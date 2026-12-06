@@ -1,0 +1,17 @@
+\begin{tabular}{lcccc}
+\toprule
+mesh & $\Lambda=I$ & diag(1,10) & diag(1,100) & rot(1,10) \\
+\midrule
+\multicolumn{5}{l}{local $\max_K|r_K|$} \\
+quad & 9.1e-14 & 1.1e-12 & 1.0e-11 & 1.0e-12 \\
+tri & 1.7e-13 & 1.3e-12 & 2.6e-11 & 1.5e-12 \\
+perturbed & 1.4e-13 & 1.6e-12 & 1.8e-11 & 1.2e-12 \\
+kershaw & 1.1e-13 & 9.4e-13 & 1.3e-11 & 9.9e-13 \\
+\midrule
+\multicolumn{5}{l}{global $|\sum_K r_K|$} \\
+quad & 4.5e-12 & 6.0e-11 & 2.9e-10 & 3.3e-11 \\
+tri & 1.7e-12 & 5.5e-11 & 2.9e-10 & 7.0e-11 \\
+perturbed & 3.0e-12 & 7.4e-11 & 3.1e-10 & 4.2e-11 \\
+kershaw & 2.3e-12 & 2.1e-11 & 2.5e-10 & 1.3e-11 \\
+\bottomrule
+\end{tabular}

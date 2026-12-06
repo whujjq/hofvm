@@ -1,0 +1,30 @@
+# Lean/Lake build artifacts
+.lake/
+*.olean
+*.ilean
+*.c
+*.trace
+
+# Pi/session state
+.pi/
+.agents/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# LaTeX auxiliaries
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS/editor
+.DS_Store
+*~
+
+# Temporary experiment logs (CSV evidence remains tracked)
+py/win_exp_run.log

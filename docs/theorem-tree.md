@@ -1,0 +1,248 @@
+# HOFVM 定理树 —— 诚实的高阶紧致有限体积格式（Lean 4）
+
+> 目标：构造**任意高阶**的紧致 FVM 格式，用 Lean 4 机器验证。
+> **路线与阶段目标见 `ROADMAP.md`**（权威）；本文档是定理现状；失败见 `FAILURES-hofvm.md`。
+> 本文档是定理树（设计规范 + 完成判据）。每个节点：定义有编号、性质有编号、判据可红灯。
+>
+> **诚实基线（2026-12-02 审计结论）**：先前两版尝试（`CMath/HighOrder/` 与 `CMath/CIMFVM/`）
+> 都在"紧致单边通量 vs 局部守恒"这个数学矛盾上糊了过去——
+> HighOrder 用"两胞同矩"空洞假设证守恒、主定理把强制性/一致性当 binder；CIMFVM 把"守恒"
+> 重定义成单单元质量平衡（丢弃跨面通量连续）。本工作区**不复制**这两版，只复用真实可用的
+> 二阶基础设施（Geometry/Scheme/Stability/FiniteVolume/Mesh，0 sorry），从正确设计重来。
+>
+> **正确的设计内核**：高阶靠"内部矩 → 二次/高次重构"（reproduction）；紧性与守恒靠
+> **单值面通量**（对称平均梯度 + 罚项，SIPG 结构），守恒是一个**定理**（不是假设）。
+
+---
+
+## L1 进展（2026-12-06，权威文件索引）
+
+| 节点 | 文件 | 已证内容 | 状态 |
+|---|---|---|---|
+| L1.1 平均保持重构 | `HOFVM/AvgReconstruction.lean` | 真实 `cellAverage`、`meanCenter`、`sigmaAvg`；平均保持、二次精确、梯度精确 | ✅ |
+| L1.2 积分法向真实通量 | `HOFVM/IntegratedFlux.lean` | 共享端点反向 ⇒ 守恒；二次场跳零、真实物理通量精确 | ✅ |
+| L1.3 平均采样左逆 | `HOFVM/AverageLeftInverse.lean` | 满列秩 ⇔ 正规矩阵可逆；最小二乘左逆；P2 函数/梯度/Hessian 精确恢复 | ✅ |
+| L1.4 消元装配 | `HOFVM/EliminatedAssembly.lean` | patch 局部性、行支撑、支撑外零元素、具体有向网格 reindex 与内部面望远镜 | ✅ |
+| L1.5 误差方程 | `HOFVM/RecoveredErrorEquation.lean` | 实际 `assembledMatrix` 的通量一致性、`A(u-u_h)=Au-f`、`u-u_h=A⁻¹·residual` | 🟡 稳定性/一致性未卸载 |
+
+L1.5 数值诊断见 `experiments/results-l1/operator_diagnostics.csv`：非正规缺陷非零，
+σ_min 随细化下降，误差/残差放大率上升；不得默认 SPD，也不得以残差下降冒充稳定性。
+
+验收：`lake build` 3162 jobs 全绿（L1.1–L1.4），以上主定理的 `#print axioms`
+均仅含标准三项。稳定性与一致性仍是当前唯一未闭合主线。
+
+## 一、格式定义（三件套）
+
+设 `-∇·(Λ∇u) = f` 在多边形网格 `T_h` 上。每单元 `K` 携带**内部矩** DOF：
+
+| 记号 | 含义 | 维数 |
+|---|---|---|
+| `u_K` | 0 阶矩（形心函数值） | 1 |
+| `m_K` | 1 阶矩（梯度） | 2 |
+| `H_K` | 2 阶矩（Hessian，对称） | 3 |
+
+**组件 1 — 重构**（`reconstruct`/`gradP`）：`p_K(x) = u_K + m_K·ξ + ½ ξᵀH_K ξ`，`ξ = x − barycenter v`。
+
+**组件 2 — 单值面通量**（`sipgFlux`）：
+`F̂_σ = -{{Λ∇p}}·n_σ + η·[p]`，`{{Λ∇p}} = (Λ∇p_K + Λ∇p_L)/2`（平均）、`[p] = p_K − p_L`（跳）。
+
+**组件 3 — 更新**：守恒量 `u_K` 由 `Σ_σ F̂_σ = f_K|K|` 更新；矩 `(m_K, H_K)` 由局部恢复
+（从邻居 `u` 最小二乘）独立闭合。
+
+---
+
+## 二、定理树（节点 = 文件，判据 = 红灯断言）
+
+**红灯断言（每个节点"完成"的唯一判据）**：
+```
+lake build 退出 0
+  ∧ 该节点所有 theorem 的 #print axioms ⊆ {propext, Classical.choice, Quot.sound}
+  ∧ 无 sorry / admit
+  ∧ 无同义反复定理（结论 ≢ 假设；不把格式的关键输入当 binder）
+```
+
+### 层 0（基础，已在 `HOFVM/Basic.lean`）
+
+| 节点 | 内容 | 判据 |
+|---|---|---|
+| M0.1 矩空间 | `HessMom`、`CellMom`（6 标量，二次） | 定义 |
+| M0.2 重构 | `xi`、`gradP`、`reconstruct` | 定义 |
+| M0.3 单值通量 | `sipgFlux`（两侧矩，平均+罚） | 定义 |
+
+**G1 几何法向红灯（2026-12-04 P0，`CMath/Geometry/PolygonCell.lean` + `HOFVM/NstarCounterexample.lean`）**：
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| G1.0 反例回归 | `nstar_not_reversed`/`nstar_not_perpendicular` | K/L 精确反例：`nstar` 不垂直于边、共享边不反向（`norm_num` 求值证明） | ✅ 反例已固化（红灯回归） |
+| G1.1 积分法向 | `integratedNormal := rot90 (edgeVector v σ)` | 无根号的边法向 | ✅ 定义 |
+| G1.2 垂直性 | `integratedNormal_dot_edge` | `dot N*_σ e_σ = 0` | ✅ 已证 |
+| G1.3 共享边反向 | `integratedNormal_shared_edge_reversed(_of_endpoints)` | 边向量反向 ⇒ 法向反向（前提显式） | ✅ 已证 |
+
+### 层 1（代数内核，`HOFVM/Basic.lean`）
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| M1.1 守恒 | `sipgFlux_conservation` | `F̂(K,L)+F̂(L,K)=0`，两胞**不同矩** + 共享边中点 + **额外法向假设** | ✅ 已证（⚠️ `hn : nstar w τ = -nstar v σ` 是额外假设而非几何推论，见 G1 反例；只能称“额外法向假设下的面级恒等式”） |
+| M1.2 reproduction | `reconstruct_exact_quadratic` | 二次场 + 精确矩 ⇒ 重构逐点精确 | ✅ 已证 |
+| M1.3 梯度精确 | `gradP_exact_quadratic` | 同上，梯度精确 | ✅ 已证 |
+
+### 层 1'（**任意阶**，`HOFVM/PkReconstruction.lean`）★ 阶段 1
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| P1.1 P_k 空间 | `monomEval`/`reconPk` | `MvPolynomial (Fin 2) ℚ` 系数合成（无 k 指标） | ✅ |
+| P1.2 系数合成恒等式 | `reconPk_eq_eval` | `reconPk q ξ = q.eval ξ`（系数→多项式 = 其本身，`as_sum`） | ⚠️ **真定理但平凡**（非 reproduction，见下） |
+| P1.3 低阶实例 | `reconPk_const`/`reconPk_linear` | 常数/线性合成恒等式 | ✅ 真但平凡 |
+| P1.4 阶无关守恒/对称 | `faceFlux_conservation`/`faceBilin_symm`（FluxGeneral） | 任意重构下守恒/对称（仅**面级**恒等式） | ✅ 真（无网格级） |
+
+### 层 1''（**真 reproduction**，`HOFVM/Recovery.lean`）★★ 阶段 1 核心
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| R1 数据/算子 | `nodal`/`interp`/`DualBasis` | 点值数据 + 插值 + 对偶基（unisolvency） | ✅ |
+| R2 **真 reproduction** | `reproduction` | 从**点值数据**经对偶基恢复 P_k，插值精确（非恒等式） | ✅ **已证，0 公理** |
+| R3 系数-点值对偶 | `nodal_eq_coeff` | 对偶基下 P_k 节点点值 = 系数（reproduction 内核） | ✅ 已证 |
+
+**真 reproduction 与 P1.2 恒等式的区别**：P1.2（`reconPk_eq_eval`）输入是多项式**自身系数**（恒等）；
+R2（`reproduction`）输入是**物理数据**（节点点值 `nodal q`），经**对偶基**（`hdual : ℓ_j(node_i)=δ_ij`）
+恢复系数再合成——从离散数据恢复 DOF，这是 FVM/DG 的真 reproduction 难点。
+
+**⚠ 诚实边界（更新 2026-12-03）**：`reproduction` 的 `hdual`（对偶基/unisolvency）是**显式命名假设**
+（标准 Lagrange 对偶，非“结论当假设”）。**对偶基本身的存在性**已在 P_1 具体实例证明（见 R4）；
+一般 P_k 的对偶基构造（多元 Lagrange/Vandermonde）待做。
+
+### 层 1'''（**unisolvency 具体证明**，`HOFVM/RecoveryP1.lean`）
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| R4.1 对偶基 | `p1_dual` | P_1 Lagrange 基 `ℓ={1−x₀−x₁,x₀,x₁}` 在 `{(0,0),(1,0),(0,1)}` 上 `ℓ_j(node_i)=δ_ij` | ✅ **unisolvency 已证** |
+| R4.2 具体 reproduction | `p1_reproduction`/`p1_reproduction_linear` | P_1 线性场由 3 点值精确恢复（**非条件**） | ✅ 已证，0 公理 |
+
+**链路已闭合（P_1）**：`p1_dual`（unisolvency，构造 Lagrange 对偶基）→ `p1_reproduction`
+（具体 reproduction）→ 线性场重现。这把 reproduction 从“条件性”推到“具体完整”。
+**一般 P_k 的对偶基构造**（unisolvency）是剩余推广步。
+
+### 层 1''''（**unisolvency 试金石 P_2**，`HOFVM/RecoveryP2.lean`）★
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| R5.1 对偶基 | `p2_dual` | P_2 Lagrange 基（3 顶点+3 边中点，形状函数 `λᵢ(2λᵢ−1),4λᵢλⱼ`）上 `ℓ_j(node_i)=δ_ij` | ✅ **unisolvency 已证**（36 例） |
+| R5.2 具体 reproduction | `p2_reproduction`/`p2_nodal_eq_coeff` | P_2 二次场由 6 节点点值精确恢复 | ✅ 已证，0 公理 |
+
+**P_2 = 任意阶试金石**：二次对偶基构造/证明闭合 ⇒ 一般 P_k 套路已验证可行
+（节点 = 标准 P_k 节点集，ℓ = P_k 形状函数，对偶性由计算或多元 Lagrange 公式给出）。
+剩余推广：一般 P_k 的对偶基存在性（多元 Lagrange/Vandermonde，N_k 节点）。
+
+### 层 1'''''（**真·任意阶**，`HOFVM/Lagrange1D.lean`）★★★
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| R6.1 任意阶对偶基 | `lagrange1d_dual` | 一维乘积公式 Lagrange 基 `L_i(x)=∏_{m≠i}(x−x_m)/(x_i−x_m)` 上 `L_i(x_j)=δ_ij`，**k 为变量** | ✅ **任意 k unisolvency 已证** |
+| R6.2 任意阶 reproduction | `reproduction1d` | 任意 k：多项式场由 k+1 节点点值精确恢复（**真·任意阶，非具体次数**） | ✅ **已证，0 公理** |
+| R6.3 对偶基包装 | `lagrange1d_dualBasis` | `DualBasis (lagrange1d k) (nodes1d k)` 任意 k | ✅ |
+
+**真·任意阶 vs 具体 P_k**：P_1/P_2/P_3 是具体次数；`reproduction1d` 的 **k 是变量**（`∀ k`），
+乘积公式对任意 k 给出对偶基，对偶性 `L_i(x_j)=δ_ij` 由乘积结构（`i=j` 得 1，`i≠j` 因 `x_j−x_j=0` 得 0）
+直接证明。这是**真正的任意高阶 reproduction**（一维）。
+**张量化到 2D（Q_k 张量积，`ℓ_{ij}=L_i(x)L_j(y)`）即得任意阶二维重构**——下一步。
+
+### 层 2（**紧性**，`HOFVM/Compactness.lean`）★ 初始目标第一半
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| C1 单面紧性 | `faceCore_compact`/`sipgFlux_compact` | 面通量只读共享两格内部矩，改其它格不影响 | ✅ 已证，0 公理 |
+| C2 局部 stencil | `cellFlux_compact` | 单元通量只依赖局部 stencil `{K}∪N(K)`，无远场；阶无关（α 任意） | ✅ 已证，0 公理 |
+
+**紧性 = 局部性（非同义反复）**：区别于旧版 `compactness_evidence`（`rfl`，结论=公式本身），
+本紧性是**关于数据指派的局部性**（改远场数据不影响 K 通量），结论≠假设。
+**阶无关**：数据类型 α = 内部矩向量（任意阶），stencil 恒 2 格/面，不随阶增长。
+**⚠ 强弱边界**：这是**通量级局部性**（邻居无关）；更强的**装配级稀疏**（全局矩阵只耦合面邻格，
+`A[i,j]=0` 除非 i,j 共面）需网格拓扑 + 装配模型，是下一步。
+
+### 层 3（**内部矩 → 高阶**，`HOFVM/MomentRecovery.lean`）★ 初始目标第二半
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| M1 内部矩数据 | `MomentData`/`DualBasisLF`/`interpLF` | 矩泛函数据 `λ_i q`（Taylor 矩/点值/积分矩）+ 对偶基 + 插值 | ✅ |
+| M2 **内部矩 reproduction** | `reproductionLF` | 任意线性矩泛函（**含 Taylor 矩**）下，从内部矩数据恢复 P_k，任意阶 | ✅ **已证，0 公理** |
+| M3 矩=系数 | `moment_eq_coeff` | 线性+对偶下 P_k 场的内部矩 = 其系数 | ✅ |
+
+**内部矩 → 高阶（fix 2）**：`reproductionLF` 的数据是**内部矩**（`mu_i q`，任意线性泛函：
+Taylor 矩 `D^α`、点值、积分矩都是特例），非点值。线性 (`hlin`) + 对偶 (`hdual`, unisolvency)
+⟹ 从内部矩精确恢复 P_k（任意阶）——**高阶由内部矩促成**，对上目标第二半。
+**下一步（具体化）**：Taylor 矩实例化（`mu=D^α(形心)`，对偶基 `ell_β=(x−c)^β/β!`）。
+**另**：内部矩**自由性**（fix 3，不被守恒锁定）待证。
+
+**⚠ 三方对抗审查（2026-12-03）修正**：P1.2 **不是** reproduction——`reconPk` 输入就是
+`q` 自己的单项式系数，`reconPk q = q.eval` 是求值=求值的展开恒等式（`as_sum`+`eval_monomial`）。
+真 FVM reproduction = 从单元平均/点值等**物理数据**恢复 DOF，该步**全项目不存在**；`reconPk` 在
+任何通量/装配中**零引用**。“任意阶”是类型（`MvPolynomial` 无次数截断）给的，不是证的——
+无 k 指标、无 k 阶精度结论。**真正的任意阶格式本体（P_k 矩计算、通量、装配、DOF 恢复）未构造。**
+
+### 层 2（一致性：从 reproduction 推导，非 binder）
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| M2.1 通量精确 | `sipgFlux_exact_quadratic`（`HOFVM/FluxAccuracy.lean`） | 二次场 + 精确矩 ⇒ `F̂_σ` = 精确面通量 | ✅ 已证 |
+| M2.2 跳零 | `jump_zero_quadratic`（`HOFVM/Bilinear.lean`） | 二次场 + 精确矩 ⇒ 共享面跳 = 0（罚项消失） | ✅ 已证 |
+| M2.3 残差界 | `|R_σ| ≤ C·h³`（光滑 u） | Taylor 展开 + 矩恢复 O(h²) | ❌ **未做**（层 5） |
+
+### 层 3（稳定性 / 强制）
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| M3.1 对称性 | `sipgA_symm`（`HOFVM/Bilinear.lean`） | 两个交叉梯度项 + 罚项 ⇒ `a_σ(d,e)=a_σ(e,d)` | ✅ 已证 |
+| M3.2 强制归约 | `sipgA_self_eq` / `sipgA_self_lower` / `sipgA_coercivity_reduction`（`HOFVM/Coercivity.lean`） | 自配对二次型分解 + 罚项下界（Sharp）+ 归约到 `hgrad_ctrl` | 🔶 **归约已证**，完整强制待 `hgrad_ctrl` |
+| M3.2 完整强制 | `c·|v|²_{1,h} ≤ a_h(v,v)` | 需范数等价 + 离散 Poincaré（吸收面梯度项） | ❌ **未做**（层 5） |
+
+### 层 4（收敛，Lax 模板）
+
+| 节点 | 定理 | 内容 | 状态 |
+|---|---|---|---|
+| M4.1 Lax 代数步 | `sipg_lax_convergence`（`HOFVM/Lax.lean`） | 误差方程+强制+一致性 ⇒ `|e|²_{1,h} ≤ ((C/c)h^p)²` | ✅ 已证（**条件性**） |
+| M4.2 L² | 对偶 ⇒ `‖e‖_{0,h} ≤ C h³` | 需伴随正则（层 5） | ❌ **未做** |
+
+**⚠ 诚实边界（2026-12-02）**：收敛链的**代数核**已建成（reproduction → 通量精确 → 跳零 → 对称 →
+Lax 代数步），但 `sipg_lax_convergence` 是**条件性**定理——其两个输入
+「一致性（M2.3 残差界 → hconsist）」与「强制性（M3.2）」**尚未卸载**。
+不声称收敛阶已证；闭合它需要层 5 连续分析 + M3.2。
+
+### 层 5（连续分析公理化，**诚实标注**）
+
+| 假设 | 内容 | 处理 |
+|---|---|---|
+| (A1) Bramble–Hilbert | P_k 逼近误差 O(h^{k+1}) | binder 假设，文档声明（不隐藏成 sorry） |
+| (A2) 伴随正则 | L² 对偶的正则性 | binder 假设 |
+| (A3) 矩恢复精度 | `|m_K − ∇u| = O(h²)`、`|H_K − ∇²u| = O(h)` | binder 假设（或后续波次去公理化） |
+
+**纪律**：层 5 的连续分析假设**只能**以 `variable` binder 形式出现在定理签名中，
+`#print axioms` 必须仍只列标准三项；**禁止**用 `sorry`/`axiom` 把假设藏进证明体。
+
+---
+
+## 三、任意高阶的推进路线
+
+本工作区从**二次（k=2，阶 3）**起步（诚实、可验证），再推广到任意 k：
+
+1. **k=2 完成**（层 0–5 全绿）——二次重构 + 单值通量 + 守恒 + 一致性 + 收敛，0 sorry。
+2. **k 一般化**：`CellMom` 推广为 P_k 系数向量 `Fin N_k → ℚ`（N_k = (k+1)(k+2)/2）；
+   重构为 P_k Taylor 多项式；`reconstruct_exact` 归纳到一般 k（用 `Polynomial ℚ` 或系数向量）。
+3. **任意阶守恒**：`sipgFlux_conservation` 的结构（平均+跳的对称/反对称）与 k 无关，
+   直接对一般 k 成立——这是"任意高阶"在守恒这一环**不随阶退化**的关键。
+
+---
+
+## 四、红灯断言一览
+
+```bash
+cd ~/AI/hofvm
+lake build                              # 退出 0
+lake env lean HOFVM/Basic.lean          # 单文件退出 0
+# 每个 theorem：#print axioms 仅标准三项
+grep -rnE 'sorry|admit' HOFVM/          # 空
+```
+
+## 五、失败账本
+
+沿用 `docs/FAILURES.md` 的纪律：一次尝试一行、不删不覆盖、`WRONG` 反例必须写进 Lean。
+本工作区新建 `docs/FAILURES-hofvm.md` 记新格式的失败（不混入二阶的旧账本）。

@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\RK}{u_K}
+\newcommand{\mK}{m_K}
+\newcommand{\HK}{H_K}
+\newcommand{\Fhat}{\widehat{F}}
+\newcommand{\avg}[1]{\{\!\{#1\}\!\}}
+\newcommand{\jmp}[1]{[\![#1]\!]}
+\newcommand{\R}{\mathbb{R}}
+
+\title{A Compact Internal-Moment Finite Volume Method for Elliptic
+Problems: Machine-Verified Algebra and Numerical Validation}
+\author{Junqing Jia}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a compact high-order finite volume method (FVM) for
+$-\nabla\cdot(\Lambda\nabla u)=f$ on polygonal meshes in which each cell
+carries, besides the conserved cell average $\RK$, internal moment degrees
+of freedom $(\mK,\HK)$ closed by a local least-squares recovery.
+The face flux is single-valued (symmetric averaged gradient plus a penalty
+jump), so inter-element antisymmetry -- and hence global conservation by
+telescoping -- holds identically, while the stencil remains bounded and
+adaptively expanded only when recovery unisolvency requires it.
+The algebraic core (quadratic reproduction, face antisymmetry, recovery
+exactness, compactness) is formalized in the Lean~4 proof assistant
+against the Mathlib library and is free of proof placeholders.
+We report a numerical campaign validating second-order convergence of the
+piecewise-quadratic reconstruction in $L^2$ and of its gradient in the broken $L^2$
+seminorm (asymptotic $L^2$ rates $1.95$--$2.42$ over four mesh families at
+$n\le 128$ for both moment variants; gradient rates $1.95$--$2.57$ with
+Hessian moments and $1.00$--$1.22$ without, per the ablation),
+near-machine-precision conservation residuals ($10^{-13}$--$3.1\times10^{-10}$ of scale),
+and mesh-independent sparsity (bounded nonzeros per row),
+including anisotropic diffusion tensors and penalty sensitivity.
+All numbers are reproducible from the accompanying experiment ledger.
+\end{abstract}
+
+\section{Introduction}
+[label: intro]
+High-order finite volume methods face a structural trade-off between
+accuracy and stencil width. We resolve it by moving high-order information
+into \emph{internal moment} degrees of freedom that are not locked by the
+conservation equation, and by closing them with a purely local least-squares
+recovery. The design is accompanied by a machine-checked algebraic
+development in Lean~4, so that the identities underpinning conservation and
+reproduction are proof artifacts rather than assumptions.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item A three-component scheme (mean-preserving quadratic reconstruction,
+        single-valued SIPG-type face flux, conservative update with
+        independent moment recovery) with a compact, adaptively expanded stencil.
+  \item A Lean~4 formalization of the algebraic core: quadratic reproduction,
+        face-level flux antisymmetry and bilinear symmetry, least-squares
+        recovery reproduction, data locality, and a conditional Lax
+        convergence template whose remaining analytic inputs are explicit.
+  \item A numerical validation campaign (convergence matrix over four mesh
+        families, anisotropic tensors, penalty sensitivity, conservation
+        and sparsity diagnostics) against red-light assertions fixed
+        before the runs.
+\end{enumerate}
+
+\section{The scheme}
+\label{sec:scheme}
+
+\subsection{Model problem and notation}
+$-\nabla\cdot(\Lambda\nabla u)=f$ on $\Omega=(0,1)^2$, $u=u_b$ on
+$\partial\Omega$; $\Lambda$ symmetric positive definite; polygonal mesh
+$\mathcal T_h$ with cell centroids $x_K$, faces $\sigma$ with midpoint
+$\mathrm{mid}_\sigma$, unit outward normal $n_\sigma$ and length
+$\lVert\sigma\rVert$.
+
+\subsection{Degrees of freedom and reconstruction}
+Each cell carries the conserved average $\RK$ and internal moments
+$\mK\in\R^2$, $\HK\in\R^{2\times2}_{\mathrm{sym}}$. With $\xi=x-x_K$ and
+$\Sigma_K=\lVert K\rVert^{-1}\int_K \xi\xi^\top dx$,
+\begin{equation}
+  p_K(x)=\RK-\tfrac12\mathrm{tr}(\HK\Sigma_K)+\mK\cdot\xi
+        +\tfrac12\xi^\top\HK\xi,
+  \qquad \nabla p_K(x)=\mK+\HK\xi .
+  \label{eq:recon}
+\end{equation}
+The mean-preserving constant term reconciles the conserved quantity
+(cell average) with the Taylor form (value at $x_K$).
+
+\subsection{Single-valued face flux}
+For an interior face $\sigma=K\cap L$,
+\begin{equation}
+  \Fhat_{K,\sigma}=-\lVert\sigma\rVert\,
+    \bigl(\avg{\Lambda\nabla p}\cdot n_\sigma\bigr)
+    +\lVert\sigma\rVert\,\eta_\sigma\,\jmp{p},
+  \qquad \eta_\sigma=\eta_0\,\sigma_{\max}(\Lambda)/h_\sigma,
+  \label{eq:flux}
+\end{equation}
+with $\avg{\Lambda\nabla p}=\tfrac12(\Lambda\nabla p_K+\Lambda\nabla p_L)$
+and $\jmp{p}=p_K(\mathrm{mid}_\sigma)-p_L(\mathrm{mid}_\sigma)$ evaluated at
+the shared midpoint. Boundary faces use a one-sided gradient and a boundary
+penalty. Since $n_L=-n_K$, $\Fhat_{K,\sigma}+\Fhat_{L,\sigma}=0$ exactly.
+
+\subsection{Update and moment recovery}
+Conservation updates $\RK$ via $\sum_{\sigma\subset\partial K}\Fhat_{K,\sigma}
+=f_K\lVert K\rVert$; the moments are closed by a local least-squares fit of a
+quadratic $q_K$ to the \emph{cell averages} of the one-ring neighbours,
+expanded only when the design matrix would otherwise be rank deficient,
+$(\mK,\HK)=(\nabla q_K,\nabla^2 q_K)(x_K)$, with adaptive patch expansion
+until the design matrix has rank six. Both operations are linear in $\{u_L\}$,
+so the steady problem is a single sparse linear system.
+
+\section{Machine-checked algebraic core}
+\label{sec:lean}
+We formalize in Lean~4 (Mathlib v4.35) over $\mathbb{Q}$ to keep evaluation
+exact. Inventory (all without proof placeholders; axioms restricted to
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}):
+\begin{itemize}
+  \item quadratic reproduction of the reconstruction and its gradient
+        (\texttt{reconstruct\_exact\_quadratic}, \texttt{gradP\_exact\_quadratic});
+  \item mean-preserving quadratic reconstruction: a genuine fan-triangle cell
+        average and second central moment, with
+        \texttt{cellAverage\_reconstructAvg},
+        \texttt{reconstructAvg\_exact\_quadratic}, and
+        \texttt{gradAvg\_exact\_quadratic};
+  \item single-valued flux antisymmetry and face bilinear symmetry
+        (\texttt{sipgFlux\_conservation}, \texttt{faceFlux\_conservation},
+        \texttt{faceBilin\_symm}); the edge-normal, mean-preserving version
+        additionally proves \texttt{integratedSipgFlux\_conservation},
+        \texttt{integratedSipgFlux\_jump\_zero\_quadratic}, and
+        \texttt{integratedSipgFlux\_exact\_quadratic};
+  \item overdetermined average-sampling recovery: full column rank is equivalent
+        to invertibility of $A^\top A$ over $\mathbb{Q}$
+        (\texttt{normal\_det\_unit\_iff\_fullColumnRank}), the explicit
+        least-squares left inverse satisfies \texttt{lsLeftInverse\_mul}, and
+        \texttt{lsRecover\_comb} yields exact P2 function, gradient, and
+        Hessian recovery;
+  \item least-squares recovery reproduction (abstract dual-basis statement
+        \texttt{Recovery.reproduction} / \texttt{reproductionLF}, concrete
+        unisolvent constructions \texttt{p1\_dual}, \texttt{p2\_dual}, and a
+        genuine arbitrary-order one-dimensional Lagrange reproduction
+        \texttt{reproduction1d});
+  \item data locality of the face flux and of the eliminated assembly:
+        \texttt{elimIntegratedFlux\_local},
+        \texttt{assembledRow\_eq\_of\_agreeOn}, and
+        \texttt{assemblyCoefficient\_zero\_of\_not\_mem}; internal-face
+        telescoping is recorded by \texttt{global\_mass\_telescope};
+  \item a conditional Lax-type convergence template (\texttt{sipg\_lax\_convergence})
+        whose consistency and coercivity inputs are explicit hypotheses, and a
+        geometry counterexample (\texttt{nstar\_not\_reversed},
+        \texttt{nstar\_not\_perpendicular}) recording that the naive normal
+        $\mathrm{rot90}(\mathrm{mid}-\mathrm{barycenter})$ is \emph{not} a face
+        normal on general meshes, motivating the edge-based normal
+        $\mathrm{rot90}(e_\sigma)$ with proven perpendicularity
+        (\texttt{integratedNormal\_dot\_edge}) and shared-edge reversal
+        (\texttt{integratedNormal\_shared\_edge\_reversed}) used in the numerics.
+\end{itemize}
+[theorem table to be inserted]
+
+\section{Numerical validation}
+\label{sec:numerics}
+All runs implement the scheme of Section~\ref{sec:scheme} exactly
+(same-type validation of the formalized design). Red-light assertions were
+fixed before the runs: exact reproduction of quadratic fields, machine
+precision face antisymmetry and global conservation, unisolvency of every
+recovery design matrix.
+
+\subsection{Convergence matrix}
+Table~\ref{tab:m1} reports asymptotic rates (finest pair $n=64\to128$) and the
+finest-level error for both cases and all mesh families. The $L^2$ error of the
+reconstruction converges at essentially second order everywhere ($1.95$--$2.42$;
+the structured families show mild superconvergence for the exponential case).
+The gradient error follows the same order \emph{only with Hessian moments}:
+the P2 ablation row gives gradient rates $1.95$--$2.57$, while the P1 variant
+(Hessian zeroed in assembly and diagnostics alike) degrades to first order
+($1.00$--$1.22$). Thus the Hessian moments' measured contribution is the
+\emph{gradient} order $1\to 2$; the $L^2$ order is two for both variants.
+
+\begin{table}[h]\centering\small
+\caption{Asymptotic convergence rates ($n=64\to128$) and finest-level $L^2$
+reconstruction error; gradient column is the broken $L^2$ seminorm of
+$\nabla u-\nabla p_h$.}
+\label{tab:m1}
+\input{tables/table_m1}
+\end{table}
+
+\subsection{Anisotropy and penalty sensitivity}
+Table~\ref{tab:m2} sweeps $\eta_0$ and the diffusion tensor. The scaled penalty
+$\eta_\sigma=\eta_0\,\sigma_{\max}(\Lambda)/h_\sigma$ keeps every configuration
+stable and second order, including rotated anisotropy; larger $\eta_0$ inflates
+the error constant by roughly an order of magnitude from $\eta_0=1$ to $40$
+without degrading the rate. The face length scale in $\eta_\sigma$ was
+adjudicated separately (Table~\ref{tab:m5}): $h_\sigma=\max(h_K,h_L)$ and
+$\min(h_K,h_L)$ coincide on uniform meshes, while $\max$ matches or improves
+the error constant on non-uniform families, so the implementation and the
+specification both use $\max$.
+
+\begin{table}[h]\centering\small
+\caption{Penalty sensitivity on the criss-cross triangular family, case $u_1$.
+$A_2$ is the scaled face antisymmetry residual (exact zero).}
+\label{tab:m2}
+\input{tables/table_m2}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Penalty length-scale adjudication (single variable $\min\leftrightarrow\max$;
+case $u_1$, $\Lambda=I$, $\eta_0=10$, P2 frozen).}
+\label{tab:m5}
+\input{tables/table_m5}
+\end{table}
+
+\subsection{Conservation residuals}
+Face antisymmetry $\max_\sigma|\Fhat_{K,\sigma}+\Fhat_{L,\sigma}|$ is exactly
+zero in floating point on every run (the cancellation is structural). Two
+distinct conservation indicators are recorded: the \emph{local equation
+residual} $\max_K|\sum_\sigma \Fhat_{K,\sigma}-f_K|K||$ (per-cell balance) and
+the \emph{global mass residual} $|\sum_K(\sum_\sigma \Fhat_{K,\sigma}-f_K|K||)|$
+(telescoping sum). Both stay between $10^{-13}$ and $3.1\times10^{-10}$ of scale
+(Table~\ref{tab:m3}).
+
+\begin{table}[h]\centering\small
+\caption{Local equation residual (upper block, $\max_K|r_K|$) and global mass
+residual (lower block, $|\sum_K r_K|$) at $n=128$, scaled by
+$\max(1,\lVert u\rVert_\infty)$; the two are recorded and accepted separately.}
+\label{tab:m3}
+\input{tables/table_m3}
+\end{table}
+
+\subsection{Compactness and sparsity}
+Table~\ref{tab:m4} shows the nonzeros per matrix row saturating ($\le 21$ on
+quads, $\le 25$ on triangles) as $n$ grows: the stencil is bounded and
+adaptively expanded, independent of $h$ and of the mesh size, confirming
+the compactness claim.
+The bandwidth grows like $O(n)$, an artifact of the lexicographic numbering
+rather than of the stencil.
+
+\begin{table}[h]\centering\small
+\caption{Mean nonzeros per row and matrix bandwidth vs. refinement.}
+\label{tab:m4}
+\input{tables/table_m4}
+\end{table}
+
+\section{Conclusion}
+We presented a compact internal-moment FVM whose algebraic core is machine-checked
+in Lean~4 and whose discretization has been validated in the same type as the
+formalized design: exact quadratic reproduction, structural face antisymmetry,
+second-order $L^2$ convergence of the reconstruction on four mesh families and
+under anisotropy, and mesh-independent stencil width. The remaining analytic
+inputs of the conditional convergence template (coercivity and consistency from
+the actual discrete operator) are the subject of ongoing formalization.
+
+\begin{thebibliography}{9}
+\bibitem{fvm-review}
+R. Eymard, T. Gallouët, and R. Herbin,
+\emph{Finite volume methods}, in Handbook of Numerical Analysis, Vol. VII, 2000, pp. 713--1020.
+\bibitem{sipg}
+D. N. Arnold,
+\emph{An interior penalty finite element method with discontinuous elements},
+SIAM Journal on Numerical Analysis 19(4), 1982, pp. 742--760.
+\bibitem{mathlib}
+The Mathlib Community, \emph{The Lean mathematical library}, 2025.
+\end{thebibliography}
+
+\end{document}
