@@ -28,3 +28,7 @@ __pycache__/
 
 # Temporary experiment logs (CSV evidence remains tracked)
 py/win_exp_run.log
+
+# Mellos transient runtime files
+.mellos/.write-lock
+.mellos/web/

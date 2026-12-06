@@ -62,19 +62,19 @@ theorem assembledMatrix_mulVec (F : (Fin N → ℚ) → Fin C → Fin C → ℚ)
       simp [T]
 
 /-- 实际截断残差：精确数据经同一消元算子作用后与源项之差。 -/
-def truncationResidual (A : Matrix (Fin C) (Fin N) ℚ)
-    (uExact : Fin N → ℚ) (rhs : Fin C → ℚ) : Fin C → ℚ := A *ᵥ uExact - rhs
+def truncationResidual {R : Type*} [Ring R] {C N : ℕ} (A : Matrix (Fin C) (Fin N) R)
+    (uExact : Fin N → R) (rhs : Fin C → R) : Fin C → R := A *ᵥ uExact - rhs
 
 /-- **实际误差方程**：误差满足 `A e = truncationResidual`，没有额外强制性/一致性假设。 -/
-theorem recovered_error_equation (A : Matrix (Fin C) (Fin N) ℚ)
-    (uExact u_h : Fin N → ℚ) (rhs : Fin C → ℚ) (hh : A *ᵥ u_h = rhs) :
+theorem recovered_error_equation {R : Type*} [Ring R] {C N : ℕ} (A : Matrix (Fin C) (Fin N) R)
+    (uExact u_h : Fin N → R) (rhs : Fin C → R) (hh : A *ᵥ u_h = rhs) :
     A *ᵥ (uExact - u_h) = truncationResidual A uExact rhs := by
   unfold truncationResidual
   rw [Matrix.mulVec_sub, hh]
 
 /-- 可逆时的误差表示：稳定性就是估计真实装配矩阵逆，而不是另设抽象强制性。 -/
-theorem error_eq_inv_residual {C : ℕ} (A : Matrix (Fin C) (Fin C) ℚ)
-    (uExact u_h rhs : Fin C → ℚ) (hh : A *ᵥ u_h = rhs) (hU : IsUnit A.det) :
+theorem error_eq_inv_residual {R : Type*} [Field R] {C : ℕ} (A : Matrix (Fin C) (Fin C) R)
+    (uExact u_h rhs : Fin C → R) (hh : A *ᵥ u_h = rhs) (hU : IsUnit A.det) :
     uExact - u_h = A⁻¹ *ᵥ truncationResidual A uExact rhs := by
   have he := recovered_error_equation A uExact u_h rhs hh
   have hleft : A⁻¹ *ᵥ (A *ᵥ (uExact - u_h)) = uExact - u_h := by

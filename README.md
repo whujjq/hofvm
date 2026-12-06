@@ -376,9 +376,23 @@ d_K=C_Ku,\qquad A_{\mathrm{FVM}}=F\circ C.
 `py/cim_fvm/operator_diagnostics.py` 实测对称缺陷、非正规缺陷、奇异值和条件数；
 小网格已观察到非零非正规缺陷，故不得默认 SPD。新增
 `error_eq_inv_residual`：可逆时 `u-u_h = A⁻¹ · truncationResidual`，稳定性分析对象明确为
-真实装配矩阵逆。n=4,8,16 的初步诊断中，σ_min 持续下降、误差/残差放大率上升
-（quad 0.124→1.102→7.093，tri 0.174→1.320→4.170），所以残差下降不能替代稳定性证明。
-**稳定性常数与一致性界尚未卸载，L1.5 不能标记完成。**
+真实装配矩阵逆。
+
+**进展（Neumann 路线）**：`HOFVM/StabilityPerturbation.lean` 已证明
+`isUnit_det_add_of_norm_lt_one`（`‖S⁻¹E‖<1 ⇒ S+E` 可逆）、
+`inverse_mulVec_norm_bound`（`‖(S+E)⁻¹r‖ ≤ (1-‖S⁻¹E‖)⁻¹‖S⁻¹‖‖r‖`）、
+`error_bound_of_neumann` 与 `error_bound_of_neumann_model`。证书只需
+`A=S+E`、主部可逆和小扰动三项；不再需要预设 SPD 或另设抽象 `hcoer`。
+`NeumannModel` 将实际算子、逆范数界和一致性界接入同一误差估计。
+数值诊断已同步计算 `neumann_rho = ‖S⁻¹(A-S)‖`，用于判定该路线适用范围。
+
+初步诊断：σ_min 持续下降、误差/残差放大率上升，残差下降不能替代稳定性证明；
+η₀ 过大时对称主部可转负，需限制参数或改走 inf-sup。进一步的 ρ 扫描显示，只有
+quad/η₀=4/n=4 满足 ρ<1，细化后 ρ 持续增大，故 Neumann 不能作为通用证明。
+已新增 `HOFVM/InfSupStability.lean`：`InfSupModel` 为每个误差向量给出非退化测试
+witness，`DualConsistencyBound` 控制残差配对，`error_bound_of_inf_sup` 直接给出
+`‖u-u_h‖ ≤ Cstab·Ccons·h²`，不需要对称性或 Neumann 小扰动。
+**具体 `F ∘ C` 的模型分解与一致性界尚未完全卸载，L1.5 不能标记完成。**
 
 以下保留原研究要求：
 

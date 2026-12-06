@@ -61,3 +61,10 @@ ssh win "cd C:\temp; C:\Users\13067\miniconda3\python.exe -u -m cim_fvm.operator
 - 新数据：`experiments/results-l1/operator_diagnostics_scaled.csv`，含参考 SPD 负范数、
   对称主部最小特征值和误差/负范数比。
 - 复现：`scripts/win_sync.sh && ssh win "cd C:\temp; C:\Users\13067\miniconda3\python.exe -u -m cim_fvm.operator_diagnostics --levels 4,8,16 --out C:\temp\cim_l15_scaled"`。
+
+## Neumann 与 inf-sup 诊断（2026-12-06）
+
+- `experiments/results-l1/stability/`：η0=1,4,10,40 × quad/tri × n=4,8,16。
+- `experiments/results-l1/neumann/`：同参数扩展至 n=32，新增 ρ=‖S⁻¹(A-S)‖ 与逆因子。
+- 复现：`scripts/win_sync.sh && for eta in 1 4 10 40; do ssh win "cd C:\temp; C:\Users\13067\miniconda3\python.exe -u -m cim_fvm.operator_diagnostics --levels 4,8,16,32 --mesh quad,tri --eta0 $eta --out C:\temp\cim_neumann"; done`。
+- 结论：仅 quad/η4/n4 满足 ρ<1；通用 Neumann 路线不适用，改走离散 inf-sup。

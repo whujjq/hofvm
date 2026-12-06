@@ -155,6 +155,13 @@ exact. Inventory (all without proof placeholders; axioms restricted to
         \texttt{assembledRow\_eq\_of\_agreeOn}, and
         \texttt{assemblyCoefficient\_zero\_of\_not\_mem}; internal-face
         telescoping is recorded by \texttt{global\_mass\_telescope};
+  \item actual recovered-operator error representation
+        (\texttt{recovered\_error\_equation}, \texttt{error\_eq\_inv\_residual})
+        and two stability routes: Neumann perturbation
+        (\texttt{isUnit\_det\_add\_of\_norm\_lt\_one},
+        \texttt{inverse\_mulVec\_norm\_bound}) and discrete inf-sup
+        (\texttt{error\_bound\_of\_inf\_sup}). Their applicability is kept
+        separate from the still-open consistency proof;
   \item a conditional Lax-type convergence template (\texttt{sipg\_lax\_convergence})
         whose consistency and coercivity inputs are explicit hypotheses, and a
         geometry counterexample (\texttt{nstar\_not\_reversed},
@@ -249,6 +256,17 @@ rather than of the stencil.
 \label{tab:m4}
 \input{tables/table_m4}
 \end{table}
+
+\subsection{Recovered-operator stability diagnostics}
+We additionally evaluated the actual eliminated matrix $A=F\circ C$ by dense
+SVD and by a reference SPD dual norm. The skew perturbation ratio
+$\rho=\|S^{-1}(A-S)\|$, $S=(A+A^T)/2$, is below one only for the coarsest
+quad case with $\eta_0=4$; it grows under refinement, so a uniform Neumann
+perturbation proof is not available. In contrast, the error-to-dual-residual
+ratio remains $O(1)$ in the reported levels. This motivates the discrete
+inf-sup route of \texttt{error\_bound\_of\_inf\_sup}, rather than an SPD
+coercivity claim. Constructing the inf-sup witness and proving the dual
+consistency bound remain open.
 
 \section{Conclusion}
 We presented a compact internal-moment FVM whose algebraic core is machine-checked

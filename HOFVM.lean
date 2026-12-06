@@ -19,3 +19,5 @@ import HOFVM.EliminatedAssembly
 import HOFVM.RecoveredErrorEquation
 import HOFVM.EliminatedLinearity
 import HOFVM.RouteAAssembly
+import HOFVM.StabilityPerturbation
+import HOFVM.InfSupStability
