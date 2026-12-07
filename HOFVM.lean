@@ -22,3 +22,6 @@ import HOFVM.RouteAAssembly
 import HOFVM.StabilityPerturbation
 import HOFVM.InfSupStability
 import HOFVM.ConsistencyDefect
+import HOFVM.ConsistencyBound
+import HOFVM.ConsistencyBound
+import HOFVM.ConsistencyBound

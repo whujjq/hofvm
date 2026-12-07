@@ -23,7 +23,7 @@
 | L1.2 积分法向真实通量 | `HOFVM/IntegratedFlux.lean` | 共享端点反向 ⇒ 守恒；二次场跳零、真实物理通量精确 | ✅ |
 | L1.3 平均采样左逆 | `HOFVM/AverageLeftInverse.lean` | 满列秩 ⇔ 正规矩阵可逆；最小二乘左逆；P2 函数/梯度/Hessian 精确恢复 | ✅ |
 | L1.4 消元装配 | `HOFVM/EliminatedAssembly.lean` | patch 局部性、行支撑、支撑外零元素、具体有向网格 reindex 与内部面望远镜 | ✅ |
-| L1.5 误差方程与扰动/inf-sup 稳定性 | `HOFVM/RecoveredErrorEquation.lean`、`HOFVM/StabilityPerturbation.lean`、`HOFVM/InfSupStability.lean` | 实际 `assembledMatrix`、`A(u-u_h)=Au-f`、`u-u_h=A⁻¹·residual`；`‖S⁻¹E‖<1` 时可逆且 `‖(S+E)⁻¹r‖≤(1-‖S⁻¹E‖)⁻¹‖S⁻¹‖‖r‖`；inf-sup witness + 负范数一致性给 `Cstab·Ccons·h²` | 🟡 模型分解/一致性未卸载 |
+| L1.5 误差方程与扰动/inf-sup 稳定性 | `HOFVM/RecoveredErrorEquation.lean`、`HOFVM/StabilityPerturbation.lean`、`HOFVM/InfSupStability.lean`、`HOFVM/ConsistencyDefect.lean`、`HOFVM/ConsistencyBound.lean` | 实际 `assembledMatrix`、`A(u-u_h)=Au-f`、`u-u_h=A⁻¹·residual`；Neumann 可逆/逆范数界；inf-sup witness + 负范数一致性给 `Cstab·Ccons·h²`；缺陷可加分解 `defect_eq_remainder` 把一致性收口到残余项缺陷 | 🟡 残余缺陷界待 Taylor 余项估计 |
 
 `NeumannModel` 将 `A=S+E`、主部可逆、小扰动和 `ConsistencyBound` 组成明确误差界。
 数值诊断已增加对应的扰动比 ρ=‖S⁻¹(A-S)‖，不能把非正规算子默认成 SPD。

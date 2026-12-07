@@ -1,8 +1,13 @@
 # HOFVM：内部矩有限体积格式与 Lean 形式化
 
-> **当前定位（2026-12-05）**：已完成若干局部 Lean 定理、P0 几何修复和路线 A 的 P2 初步数值验证。近期目标是先形成**可信、可复现的 P2 方法与理论闭环**，再以 P3 作为任意阶研究的强制判定点。
+> **当前定位（2026-12-07）**：L0 证据修复与 L1.1–L1.4 的 P2 代数/装配链已完成；
+> L1.5 已建立实际误差方程、Neumann/inf-sup 两条稳定性路线和缺陷望远镜，
+> 剩余缺口是真实 `F ∘ C` 的逆范数证书与面型残差一致性界。数值证据已用尺度化
+> 主实现全矩阵重跑，并补齐标准 P2-SIPG-DG 基线对照。
 >
-> **不再预设的结论**：当前不能声称已经实现任意高阶格式，不能声称任意阶收敛已经由 Lean 证明，也不能声称固定 patch 能对所有次数保持 unisolvency。
+> **不再预设的结论**：当前不能声称已经实现任意高阶格式，不能声称任意阶收敛已经由 Lean 证明，
+> 也不能声称固定 patch 能对所有次数保持 unisolvency。Neumann 小扰动路线已被数值否定为
+> 通用稳定性证明；实际格式的稳定性应走离散 inf-sup。
 
 ---
 
@@ -12,9 +17,9 @@
 
 | 层级 | 目标 | 当前定位 |
 |---|---|---|
-| **L0：证据可信** | 修复数值诊断和规格不一致，使现有实验可以支撑结论 | **立即执行** |
-| **L1：P2 闭环** | 完成平均保持重构、真实 recovery、消元装配、守恒、稀疏性及稳定性研究 | **近期主目标** |
-| **L2：P3 判定** | 检验高阶求积、采样秩、病态度和实际收敛阶是否支持继续推广 | **强制 go/no-go 试金石** |
+| **L0：证据可信** | 修复数值诊断和规格不一致，使现有实验可以支撑结论 | **✅ 已完成（2026-12-06）** |
+| **L1：P2 闭环** | 完成平均保持重构、真实 recovery、消元装配、守恒、稀疏性及稳定性研究 | **进行中：L1.1–L1.4 已完成，L1.5 剩稳定性证书与一致性界** |
+| **L2：P3 判定** | 检验高阶求积、采样秩、病态度和实际收敛阶是否支持继续推广 | **强制 go/no-go 试金石（L1.5 闭合后启动）** |
 | **L3：任意阶** | 在 P3 成功后研究一般 Pk 构造与误差理论 | **条件性长期目标，不预先承诺** |
 
 论文近期应围绕 **P2 内部矩 FVM 的构造、数值验证与部分 Lean 形式化** 组织，而不是以“任意高阶 + 完整 Lean 收敛证明”为题。
@@ -25,27 +30,32 @@
 
 ### 2.1 Lean 局部定理
 
-当前已经建立：
+早期已建立（条件性/抽象层级）：
 
-- P2 Taylor 重构及精确性：
-  - `reconstruct_exact_quadratic`；
-  - `gradP_exact_quadratic`。
-- 面通量代数：
-  - `faceFlux_conservation`；
-  - `faceBilin_symm`；
-  - `sipgA_symm`。
-- 抽象 recovery：
-  - `Recovery.reproduction`；
-  - `MomentRecovery.reproductionLF`。
-- 具体低阶对偶基：
-  - `p1_dual` / `p1_reproduction`；
-  - `p2_dual` / `p2_reproduction`。
-- 一维任意阶 Lagrange：
-  - `lagrange1d_dual`；
-  - `reproduction1d`。
+- P2 Taylor 重构及精确性：`reconstruct_exact_quadratic`、`gradP_exact_quadratic`；
+- 面通量代数：`faceFlux_conservation`、`faceBilin_symm`、`sipgA_symm`；
+- 抽象 recovery：`Recovery.reproduction`、`MomentRecovery.reproductionLF`；
+- 具体低阶对偶基：`p1_dual`/`p1_reproduction`、`p2_dual`/`p2_reproduction`；
+- 一维任意阶 Lagrange：`lagrange1d_dual`、`reproduction1d`；
 - 弱形式的数据局部性和条件性 Lax 代数模板。
 
-这些结果证明的是**局部代数性质或抽象结构**，尚未组成真实二维任意阶 FVM 的完整根定理。
+### 2.1b 路线 A 主链定理（2026-12-06–07 新增，均为无条件定理）
+
+| 文件 | 主要定理 |
+|---|---|
+| `AvgReconstruction.lean` | `cellAverage_quad`、`cellAverage_reconstructAvg`、`reconstructAvg_exact_quadratic`、`gradAvg_exact_quadratic` |
+| `IntegratedFlux.lean` | `integratedSipgFlux_conservation`、`integratedSipgFlux_jump_zero_quadratic`、`integratedSipgFlux_exact_quadratic` |
+| `AverageLeftInverse.lean` | `averageSampling_injective_iff`、`normal_det_unit_iff_fullColumnRank`、`lsLeftInverse_mul`、`lsRecover_comb`、`lsRecover_p2_*` |
+| `EliminatedAssembly.lean` | `elimMom_eq_of_agreeOn`、`elimIntegratedFlux_local`、`assembledRow_eq_of_agreeOn`、`assemblyCoefficient_zero_of_not_mem`、`directed_reindex`、`global_mass_telescope_directed` |
+| `EliminatedLinearity.lean` | `elimIntegratedFlux_zero/_add/_smul/_linear` |
+| `RouteAAssembly.lean` | `lsRecoveryMatrix_mulVec`、`elimMom_lsRecoveryMatrix`、`physicalFlux_antisym`、`physical_reindex`、`physical_global_mass_telescope`、`routeA_assembledMatrix_mulVec` |
+| `RecoveredErrorEquation.lean` | `recovered_error_equation`、`assembledMatrix_mulVec`、`error_eq_inv_residual` |
+| `StabilityPerturbation.lean` | `isUnit_det_add_of_norm_lt_one`、`inverse_mulVec_norm_bound`、`error_bound_of_neumann(_model)`、`symmetricMain_add_recoveryPerturbation` |
+| `InfSupStability.lean` | `error_bound_of_inf_sup`、`infSupModel_of_inverse_bound`、`error_bound_of_inf_sup_inverse` |
+| `ConsistencyDefect.lean` | `fluxDefect_antisym`、`global_defect_telescope`、`exactPhysicalFlux_antisym`、`quadratic_fluxDefect_zero` |
+
+`lean_verify.py audit`：HOFVM 24 文件、120 定理（93 无条件 / 27 条件接口），0 占位，
+全部 `#print axioms` 仅标准三项；`docs/theorem-tree.md` 同步无缺漏。
 
 ### 2.2 P0 几何修复
 
@@ -56,54 +66,50 @@
 - `integratedNormal_dot_edge`；
 - `integratedNormal_shared_edge_reversed` 及共享端点版本。
 
-当前复核结果：
+当前复核结果（2026-12-07）：
 
-- `lake build`：**3158 个任务全部成功**；
-- 新增关键定理的 `#print axioms` 只有：
-  ```text
-  [propext, Classical.choice, Quot.sound]
-  ```
-- `HOFVM/` 实际代码中未发现 `sorry` / `admit`。
+- `lake build`：**3218 个任务全部成功**；
+- `lake env lean HOFVM.lean` 退出 0；
+- `HOFVM/` 实际代码中未发现 `sorry` / `admit`（`CMath/` 遗留 42 处占位另有边界标注，见 `docs/LEGACY-CMath.md`）；
+- 新增关键定理的 `#print axioms` 只有 `[propext, Classical.choice, Quot.sound]`。
 
 旧 `sipgFlux_conservation` 已明确降格为“额外法向假设下的面级恒等式”，不再被解释为一般网格上的全局守恒定理。
 
-### 2.3 路线 A 数值实现
+### 2.3 路线 A 数值实现与实验矩阵（2026-12-06–07）
 
 已形成 `py/cim_fvm/` 和 `docs/numerical-scheme-spec.md`，主要组件为：
 
 - 单元平均作为守恒未知量；
-- 平均保持的二次重构；
-- 单值 SIPG 型面通量；
-- 邻域单元平均的最小二乘矩恢复；
+- 平均保持的二次重构（含 $\Sigma_K$ 二阶中心矩修正）；
+- 单值 SIPG 型面通量（$h_\sigma=\max(h_K,h_L)$，L0.3 裁决）；
+- 邻域单元平均的最小二乘矩恢复（按 $h_K$ 尺度化基）；
 - 消元后的稀疏线性系统；
 - 非调和二次场回归测试；
 - 多网格、各向异性、守恒和稀疏性实验。
 
-本地 A1–A4 冒烟测试曾全部通过：
+红灯套件 A1–A4、A3g、A6、A6b 全绿；变异测试可红（A6b 抓诊断截断 bug，
+A6 抓消融空转）。`py/tests/` 12 项单测全过（`test_scheme.py` 7 + `test_fvm_lab.py` 5）。
 
-```text
-A1 二次场 reproduction：9.770e-15
-A2 面反对称：          0
-A3 方程残差：          4.628e-14
-A4 最小相对奇异值：    7.022e-03
-```
+**尺度化全矩阵（`experiments/results-l1/`，Windows 逐点落盘）**：
 
-现有 P2 CSV 支持以下有限结论：
+- M1：4 网格族 × P1/P2 × u1/u2 × n=8..128，共 80 点；
+  L² 渐近阶 1.95–2.54，Hessian 贡献为**梯度阶 1→2**（P1 1.00–1.22 vs P2 1.95–2.57）；
+- M2：Λ∈{I,diag(1,10),diag(1,100),rot10} × η0∈{1,4,10,40}，全配置稳定二阶；
+- M3：局部残差 9e-14..2.6e-11，全局质量残差 1.7e-12..3.1e-10（双指标分列）；
+- M4：nnz/row 饱和 quad ≤21、tri ≤25（紧致性数值证实）；
+- M5：h_σ=min/max 单变量裁决，统一取 max。
 
-- 多类网格上重构 L² 误差呈约二阶下降；
-- 各向异性实验中最细层斜率约为 1.87–2.00；
-- quad/tri 的每行最大非零元数趋于固定值 21/25；
-- 内面通量反对称由实现结构精确成立。
+**标准 P2-SIPG-DG 基线对照（`experiments/results-l1/baseline_sipg.csv`）**：
+同网格同算例下 DG 的 L² 阶约 3、H¹ 阶约 2，但 n=128 时 DOF=196608，是路线 A 的 6 倍。
+两者近似空间与算子结构不同，不作同型声称。
 
-这些数值结果**不是** Lean 收敛证明，也不能替代全局质量账本和恢复后算子的稳定性分析。
+这些数值结果**不是** Lean 收敛证明，也不能替代稳定性分析与面型一致性界。
 
 ---
 
 ## 3. 当前不能越过的证据边界
 
-### 3.1 P1 消融诊断尚需修复重跑
-
-**✅ 已修复重跑（2026-12-06，L0.1）**。问题原貌：P1 装配时虽然令 Hessian 为零，
+### 3.1 P1 消融诊断（✅ 已修复重跑，2026-12-06，L0.1）问题原貌：P1 装配时虽然令 Hessian 为零，
 但 `run_one` 和 `face_fluxes` 曾使用完整 `sch.rec.recover(u)`，没有把诊断用的 Hessian
 同步清零——旧 M1 中 P1 的重构 L²、broken H¹ 和通量诊断不能用于比较 P1/P2。
 
@@ -113,15 +119,13 @@ A4 最小相对奇异值：    7.022e-03
 L2 高阶”不成立。红灯 A6b（诊断 == H=0 截断参考）与 A6（消融不得空转）均可变红，
 变异证据见 FAILURES 账本。
 
-### 3.2 罚参数口径尚未唯一
-
-**✅ 已裁决统一（2026-12-06，L0.3）**。问题原貌：规格写 $h_\sigma=\min(h_K,h_L)$ 而代码用
+### 3.2 罚参数口径（✅ 已裁决统一，2026-12-06，L0.3）问题原貌：规格写 $h_\sigma=\min(h_K,h_L)$ 而代码用
 $\max$。M5 单变量对照（其余全冻结，4 网格 × n=8..128）：等距网格两者相同；非均匀网格
 max 误差常数持平或更优（err(min)/err(max) = 1.000/1.000/1.146/1.005），速率与稳定性无差。
 **裁决：统一 $h_\sigma=\max(h_K,h_L)$**（规格 §1.2、代码默认、账本三处一致）；若 L1.5 强制性
 证明要求 $h_{\min}$，用 `h_sigma_mode` 开关单变量切回。
 
-### 3.3 旧 A3 不是全局质量求和
+### 3.3 局部残差与全局质量（✅ 已分列记录，2026-12-06，L0.2）
 
 旧 A3 记录的是：
 
@@ -397,8 +401,15 @@ witness，`DualConsistencyBound` 控制残差配对，`error_bound_of_inf_sup` �
 另新增 `HOFVM/ConsistencyDefect.lean`：两个各自反对称的通量，其缺陷也反对称，
 `global_defect_telescope` 保证内部面缺陷抵消；`exactPhysicalFlux_antisym` 与
 `quadratic_fluxDefect_antisym` 给出精确通量实例，`quadratic_fluxDefect_zero`
-进一步证明二次场缺陷逐点为零。**具体 `F ∘ C` 的模型分解与一致性界
-尚未完全卸载，L1.5 不能标记完成。**
+进一步证明二次场缺陷逐点为零。
+**进展（2026-12-07，缺陷可加分解）**：`HOFVM/ConsistencyBound.lean` 证明
+`CellMom` 数据的重构/通量线性（`gradAvg_add`、`reconstructAvg_add`、
+`integratedSipgFlux_add`）、真实通量梯度线性（`exactPhysicalFlux_add`）和
+`physicalFluxDefect_add`；`defect_eq_remainder` 给出收口定理：二次部分缺陷为零 ⇒
+一般缺陷严格等于残余部分缺陷。一致性证明因此收口为**唯一待估目标**——0/1/2 阶
+Taylor 矩为零的残余数据的通量缺陷界（`RemainderDefectBound`），需 Taylor 余项
+控制（Bramble–Hilton 型）于 ℝ 分析层完成。
+**具体 `F ∘ C` 的模型分解与残余缺陷界尚未完全卸载，L1.5 不能标记完成。**
 
 以下保留原研究要求：
 
@@ -506,15 +517,16 @@ P3 在二维三角形上有 10 个系数。必须：
 - 多网格和各向异性数值验证；
 - `nstar` 反例、`integratedNormal` 及局部代数定理的机器验证。
 
-### 投稿前仍需补足
+### 投稿前仍需补足（2026-12-07 状态）
 
-1. 修复并重跑 P1/P2 消融；
-2. 正式记录全局质量账本；
-3. 统一罚参数和格式规格；
-4. 增加与至少一种相关 FVM/DG/恢复型方法的对照；
-5. 分析恢复消元后算子的适定性和误差机制；
-6. 明确 Lean 已证明与未证明的边界；
-7. 提供可复现代码、配置和结果表。
+1. ✅ 修复并重跑 P1/P2 消融（L0.1，Hessian 贡献 = 梯度阶 1→2）；
+2. ✅ 正式记录全局质量账本（L0.2，双指标分列）；
+3. ✅ 统一罚参数和格式规格（L0.3，h_σ=max）；
+4. ✅ 增加标准 P2-SIPG-DG 同网格基线对照（DOF/误差/稀疏性）；
+5. 🟡 分析恢复消元后算子的适定性和误差机制——Neumann/inf-sup 两条路线已定理化，
+   但真实 `F ∘ C` 的逆范数证书与面型一致性界尚未卸载；
+6. ✅ 明确 Lean 已证明与未证明的边界（theorem-tree、LEGACY-CMath、论文均标注）；
+7. ✅ 提供可复现代码、配置和结果表（experiments/results-l1/、REPRO.md、win_* 脚本）。
 
 **当前不宜作为论文标题或摘要结论的内容：**
 
@@ -574,12 +586,20 @@ scripts/win_watch.sh                   # 盯到推进/结束/卡住才返回（�
 
 ## 7. 唯一下一步
 
-**L0 已全部完成；L1.1–L1.4 已于 2026-12-06 完成。当前唯一研究主线是 L1.5：**
-从 `assembledMatrix` 和 `recovered_error_equation` 出发，推导恢复消元后算子的稳定性与一致性，
-并用 `operator_diagnostics.py` 的非正规性、奇异值和条件数诊断约束分析路线。
+**L0、L1.1–L1.4 已完成；L1.5 已建立误差方程、Neumann/inf-sup 两条稳定性路线和
+缺陷望远镜。当前唯一研究主线：从真实 `F ∘ C` 算子把稳定性与一致性界真正卸载。**
 
-在稳定性与一致性真正从实际 `F ∘ C` 算子卸载之前，不宣称 P2 收敛主定理闭合，
-也不启动 P3/任意阶扩张。
+具体缺口（按优先序）：
+
+1. **面型残差一致性界**：从二次缺陷为零（`quadratic_fluxDefect_zero`）出发，
+   用 Taylor 余项估计光滑解的通量缺陷，证成 `DualConsistencyBound`（负范数界）；
+2. **inf-sup witness 的真实化**：`infSupModel_of_inverse_bound` 给出了逆转置 witness
+   与常数 `‖toEuclideanCLM(A⁻¹ᵀ)‖`，还需把它接到 `assembledMatrix (elimIntegratedFlux …)`
+   的实际 `IsUnit A.det` 与范数估计（或证明对称主部 + 扰动在特定 η0/h 区域内满足 ρ<1）；
+3. **组合收口**：`error_bound_of_neumann_model` / `error_bound_of_inf_sup` 将
+   稳定性与一致性合成为 `‖u-u_h‖ ≤ C·h²`，对应数值中 O(1) 的 err/dual 比值。
+
+在上述三条真正落地之前，不宣称 P2 收敛主定理闭合，也不启动 P3/任意阶扩张。
 
 ---
 
