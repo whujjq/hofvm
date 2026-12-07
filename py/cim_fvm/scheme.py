@@ -16,6 +16,11 @@ def sigma_max_2x2(Lam):
     return float(w.max())
 
 
+# 3 点 Gauss-Legendre（区间 [-1,1]，精确到 5 次），用于面通量 ∫_σ g ds
+_GAUSS3_X = np.array([-np.sqrt(3 / 5), 0.0, np.sqrt(3 / 5)])
+_GAUSS3_W = np.array([5 / 9, 8 / 9, 5 / 9])
+
+
 # ---- 平均保持 Taylor 重构（degree 参数化）----
 
 def _mom_val(monomials, d, xi, mom_cent):
@@ -137,6 +142,19 @@ class Scheme:
         hA, hB = self.mesh.h_cell(cA), self.mesh.h_cell(cB)
         return min(hA, hB) if self.h_sigma_mode == "min" else max(hA, hB)
 
+    def _face_pts(self, v0, v1):
+        """面 [v0, v1] 上的 3 点 Gauss-Legendre 求积点与权重（∫_σ g ds = Σ w·g(x)）。"""
+        p0 = self.mesh.points[v0]
+        p1 = self.mesh.points[v1]
+        ln = float(np.hypot(p1[0] - p0[0], p1[1] - p0[1]))
+        mid = 0.5 * (p0 + p1)
+        tvec = (p1 - p0) / ln
+        out = []
+        for xi, wi in zip(_GAUSS3_X, _GAUSS3_W):
+            x = mid + 0.5 * xi * ln * tvec
+            out.append((x, 0.5 * wi * ln))
+        return out
+
     def recover(self, u):
         """唯一恢复入口（L0.1）：P1 时 Hessian 及更高阶强制清零。"""
         d = self.rec.recover(u)
@@ -168,17 +186,20 @@ class Scheme:
         for fi, (cA, cB, v0, v1, mid, ln, nA) in enumerate(mesh.faces):
             hsig = self._h_sigma(cA, cB)
             eta = self.eta0 * self.smag / hsig
+            gpts = self._face_pts(v0, v1)
             if cB >= 0:
                 for (K, L, sgn) in ((cA, cB, 1.0), (cB, cA, -1.0)):
                     n = nA if K == cA else -nA
-                    xiK = mesh.xi(K, mid); xiL = mesh.xi(L, mid)
                     idxK, CK = contrib[K]; idxL, CL = contrib[L]
-                    gK = _mom_grad_rows(mons, xiK) @ CK
-                    gL = _mom_grad_rows(mons, xiL) @ CL
-                    vK = _mom_val_row(mons, xiK, self.mom_cent[K]) @ CK
-                    vL = _mom_val_row(mons, xiL, self.mom_cent[L]) @ CL
-                    coefK = -ln * 0.5 * n @ (self.Lam @ gK) + ln * eta * vK
-                    coefL = -ln * 0.5 * n @ (self.Lam @ gL) - ln * eta * vL
+                    coefK = np.zeros(len(idxK)); coefL = np.zeros(len(idxL))
+                    for x, w in gpts:
+                        xiK = mesh.xi(K, x); xiL = mesh.xi(L, x)
+                        gK = _mom_grad_rows(mons, xiK) @ CK
+                        gL = _mom_grad_rows(mons, xiL) @ CL
+                        vK = _mom_val_row(mons, xiK, self.mom_cent[K]) @ CK
+                        vL = _mom_val_row(mons, xiL, self.mom_cent[L]) @ CL
+                        coefK += w * (-0.5 * n @ (self.Lam @ gK) + eta * vK)
+                        coefL += w * (-0.5 * n @ (self.Lam @ gL) - eta * vL)
                     for j, cj in zip(idxK, coefK):
                         add_entry(K, j, cj)
                     for j, cj in zip(idxL, coefL):
@@ -186,27 +207,30 @@ class Scheme:
             else:
                 K = cA
                 n = nA
-                xiK = mesh.xi(K, mid)
                 idxK, CK = contrib[K]
-                gK = _mom_grad_rows(mons, xiK) @ CK
-                vK = _mom_val_row(mons, xiK, self.mom_cent[K]) @ CK
-                coefK = -ln * n @ (self.Lam @ gK) + ln * eta * vK
+                coefK = np.zeros(len(idxK))
+                for x, w in gpts:
+                    xiK = mesh.xi(K, x)
+                    gK = _mom_grad_rows(mons, xiK) @ CK
+                    vK = _mom_val_row(mons, xiK, self.mom_cent[K]) @ CK
+                    coefK += w * (-n @ (self.Lam @ gK) + eta * vK)
                 for j, cj in zip(idxK, coefK):
                     add_entry(K, j, cj)
                 self._bnd = getattr(self, "_bnd", [])
-                self._bnd.append((K, mid, ln, eta))
+                self._bnd.append((K, v0, v1, ln, eta))
 
         A = sp.coo_matrix((vals, (rows, cols)), shape=(nc, nc)).tocsr()
         self.A = A
         self._b = b
 
     def rhs(self, f, ub=None):
-        """b[K] = f_K |K| + 边界罚项 |σ| η u_b(mid)。"""
+        """b[K] = f_K |K| + 边界罚项 ∫_σ η u_b ds。"""
         mesh = self.mesh
         b = np.array([poly_integral(mesh, k, f) for k in range(mesh.nc)])
         if ub is not None:
-            for (K, mid, ln, eta) in getattr(self, "_bnd", []):
-                b[K] += ln * eta * ub(mid)
+            for (K, v0, v1, ln, eta) in getattr(self, "_bnd", []):
+                for x, w in self._face_pts(v0, v1):
+                    b[K] += w * eta * ub(x)
         return b
 
     def solve(self, f, ub=None):
@@ -222,20 +246,25 @@ class Scheme:
         out = []
         for fi, (cA, cB, v0, v1, mid, ln, nA) in enumerate(mesh.faces):
             eta = self.eta0 * self.smag / self._h_sigma(cA, cB)
+            gpts = self._face_pts(v0, v1)
             if cB >= 0:
-                xiK = mesh.xi(cA, mid); xiL = mesh.xi(cB, mid)
-                gK = _mom_grad(mons, rec[cA], xiK); gL = _mom_grad(mons, rec[cB], xiL)
-                vK = _mom_val(mons, rec[cA], xiK, self.mom_cent[cA])
-                vL = _mom_val(mons, rec[cB], xiL, self.mom_cent[cB])
-                avg = 0.5 * (self.Lam @ gK + self.Lam @ gL)
-                FK = -ln * float(avg @ nA) + ln * eta * (vK - vL)
-                FL = -ln * float(avg @ (-nA)) + ln * eta * (vL - vK)
+                FK = 0.0; FL = 0.0
+                for x, w in gpts:
+                    xiK = mesh.xi(cA, x); xiL = mesh.xi(cB, x)
+                    gK = _mom_grad(mons, rec[cA], xiK); gL = _mom_grad(mons, rec[cB], xiL)
+                    vK = _mom_val(mons, rec[cA], xiK, self.mom_cent[cA])
+                    vL = _mom_val(mons, rec[cB], xiL, self.mom_cent[cB])
+                    avg = 0.5 * (self.Lam @ gK + self.Lam @ gL)
+                    FK += w * (-float(avg @ nA) + eta * (vK - vL))
+                    FL += w * (-float(avg @ (-nA)) + eta * (vL - vK))
                 out.append((fi, cA, cB, FK, FL))
             else:
-                xiK = mesh.xi(cA, mid)
-                gK = _mom_grad(mons, rec[cA], xiK)
-                vK = _mom_val(mons, rec[cA], xiK, self.mom_cent[cA])
-                uval = ub(mid) if ub is not None else 0.0
-                FK = -ln * float(self.Lam @ gK @ nA) + ln * eta * (vK - uval)
+                FK = 0.0
+                for x, w in gpts:
+                    xiK = mesh.xi(cA, x)
+                    gK = _mom_grad(mons, rec[cA], xiK)
+                    vK = _mom_val(mons, rec[cA], xiK, self.mom_cent[cA])
+                    uval = ub(x) if ub is not None else 0.0
+                    FK += w * (-float(self.Lam @ gK @ nA) + eta * (vK - uval))
                 out.append((fi, cA, -1, FK, None))
         return out

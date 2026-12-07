@@ -464,6 +464,10 @@ CompleteSpace 亦然）；出路是改用 `iteratedFDeriv ℝ 3 f`（ContinuousM
 把余项范数界打包成缺陷界：`gradient_defect_le`（‖∇p(x)−∇u(x)‖ ≤ M‖ξ‖²）、
 `hessian_defect_le`（‖Hp(x)−Hu(x)‖ ≤ M‖ξ‖）。值余项 δu=O(h³) 由
 `RemainderBridge.segment_recon_remainder_le` 覆盖。缺口 1 的 ℝ 分析层已齐。
+**进展（2026-12-07，P4 面通量求积修复）**：数值诊断锁定 P4 收敛阶不足的根因——
+**面通量单点中点求积**（`|σ|·g(mid)` 代替 `∫_σ g ds`），修复为 3 点 Gauss 面求积后
+P4 quad u1 L² 阶 2.8→3.85（回升）、P3 保持 ~4 阶、四次多项式保持机器精度（3.95e-14）。
+记账见 `docs/FAILURES-hofvm.md`。这是构造 3/4 阶格式的关键突破。
 **剩余：缺口 1 组装（缺陷界 → fluxDefectGrad/Jump 界 → DualConsistencyBound）→ 缺口 5。**
 
 以下保留原研究要求：

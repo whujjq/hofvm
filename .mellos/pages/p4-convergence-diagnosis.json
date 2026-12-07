@@ -28,25 +28,32 @@
       "id": "read-core-src",
       "label": "读 scheme/recovery/quadrature",
       "layer": "source",
-      "status": "in-progress"
+      "status": "done",
+      "evidence": "读完 scheme/recovery/quadrature/mesh/diagnostics；候选根因 3 个已列出",
+      "detail": "候选：①diagnostics.val_at 只传二阶中心矩（P4 度量缺 3/4 阶修正）②面通量/边界罚项单点中点求积 ③η0 罚放大+条件数"
     },
     {
       "id": "eta0-sweep",
       "label": "η0 扫描 P4 quad u1",
       "layer": "probe",
-      "status": "planned"
+      "status": "in-progress",
+      "detail": "Gauss 变体已验证（单独节点）；等中点版 u1/u2 阶数 + η0 扫描"
     },
     {
       "id": "poly-preservation",
       "label": "四次多项式保持测试",
       "layer": "probe",
-      "status": "planned"
+      "status": "done",
+      "evidence": "补充：3 点高斯面求积变体后四次保持 3.95e-14 机器精度，证明中点求积是唯一多项式重现缺陷",
+      "detail": "根因锁定：面通量单点中点求积。x²y² 是唯一产生残差的四次单项式（r=h⁴c₂₂/3，解析+数值一致）。3 点高斯面求积变体：四次保持机器精度，u1 P4 阶 3.18→3.85（回升），P3 不受损 3.65→4.33"
     },
     {
       "id": "boundary-check",
       "label": "边界通量/中心矩检查",
       "layer": "probe",
-      "status": "planned"
+      "status": "done",
+      "evidence": "边界胞残差=内部胞残差=中点求积误差；度量 bias 3.9e-6@n=16 已量化；κ(A) η0=10→200 增 21 倍",
+      "detail": "边界无独立 bug，误差机制同内部（中点求积）；η0 敏感来自条件数/罚放大"
     },
     {
       "id": "root-cause-report",
