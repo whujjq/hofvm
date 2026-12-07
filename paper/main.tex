@@ -202,6 +202,21 @@ $\nabla u-\nabla p_h$.}
 \input{tables/table_m1}
 \end{table}
 
+\subsection{Baseline comparison with standard P2-SIPG-DG}
+Table~\ref{tab:baseline} compares the same criss-cross triangular mesh and
+manufactured solution. Standard P2-SIPG-DG converges at third order in $L^2$
+and second order in the broken $H^1$ seminorm, but carries six times as many
+unknowns. Route A has one conserved unknown per cell and a bounded recovery
+stencil; its measured order is two. The two methods are not claimed to have
+the same approximation space or the same operator structure.
+
+\begin{table}[h]\centering\small
+\caption{Same-mesh baseline at $n=128$: route A P2 versus standard P2-SIPG-DG.
+DOF counts are global unknowns; nnz/row is the mean matrix nonzeros per row.}
+\label{tab:baseline}
+\input{tables/table_baseline}
+\end{table}
+
 \subsection{Anisotropy and penalty sensitivity}
 Table~\ref{tab:m2} sweeps $\eta_0$ and the diffusion tensor. The scaled penalty
 $\eta_\sigma=\eta_0\,\sigma_{\max}(\Lambda)/h_\sigma$ keeps every configuration

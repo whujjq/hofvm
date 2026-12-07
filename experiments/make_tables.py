@@ -139,13 +139,15 @@ def table_baseline(m1, baseline, out):
         grad = rates(sub, "H1_broken")[1]
         lines.append(f"route A (P2) & {last['nc']} & {F(last, 'L2_recon'):.2e} & "
                      f"{F(grad, 'H1_broken'):.2e} & {rate(sub, 'L2_recon'):.2f} & "
-                     f"{F(last, 'nnz_row_mean'):.1f} \\")
+                     f"{F(last, 'nnz_row_mean'):.1f}")
+        lines[-1] += " \\\\"
     if baseline:
         last = rates(baseline, "L2")[1]
         grad = rates(baseline, "H1")[1]
         lines.append(f"SIPG-DG (P2) & {last['ndof']} & {F(last, 'L2'):.2e} & "
                      f"{F(grad, 'H1'):.2e} & {rate(baseline, 'L2'):.2f} & "
-                     f"{F(last, 'nnz_row_mean'):.1f} \\")
+                     f"{F(last, 'nnz_row_mean'):.1f}")
+        lines[-1] += " \\\\"
     lines += [r"\bottomrule", r"\end{tabular}"]
     open(os.path.join(out, "table_baseline.tex"), "w").write("\n".join(lines))
 
