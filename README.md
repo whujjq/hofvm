@@ -431,7 +431,16 @@ Bramble–Hilton 所需的一元核心：`taylorWithinEval_one`/`taylorWithinEva
 以及 **segment 级三具名界**：`segment_value_remainder_le`（δu，C/6）、
 `segment_grad_remainder_le`（δm/δg，C/2）、`segment_hess_remainder_le`（δH，C）。
 对任意实赋范空间 E 成立（应用时取 `Fin 2 → ℝ`），长度信息吸收进三阶方向导界 C。
-**剩余：ℝ 分析界 → ℚ 代数层（RemainderBounds）的桥接，完成后 L1.5 才能标记完成。**
+**进展（2026-12-07，ℝ 桥接收口）**：`HOFVM/RemainderBridge.lean`（0 sorryAx）建立
+ℝ 标量镜像 `reconR`/`gradR`（与 `reconstructAvg`/`gradAvg` 同形），`reconR_cast` 把镜像与
+ℚ 定义钉死（变异测试意义）；ℝ 版分量界 `abs_reconR_le`/`absNorm_gradR_le` 与
+`reconR_bound_of_component_bounds`（δu/δm/δH 分量上界 ⇒ 残余重构值界）；
+缝合定理 `segment_recon_remainder_le`：segment Taylor 界（C/6、C/2、C）代入分量传播，
+得 `|残余重构值| ≤ C·(1/6 + 2|ξ| + 6(|Σ|+|ξ|²))`。
+设计细化记录：真实函数数据为 ℝ 值，故桥接采用 ℝ 标量镜像而非单纯 `Rat.cast` 提升；
+旧 ℚ 文件零改动。
+**剩余：defect 级收口（把缝合界接回 `physicalFluxDefect_bound_of_parts`，需 ℝ 版
+fluxDefectGrad/Jump 或论文层两轨衔接）与 inf-sup witness 实例化，完成后 L1.5 才能标记完成。**
 
 以下保留原研究要求：
 

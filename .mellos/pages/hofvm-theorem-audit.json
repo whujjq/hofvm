@@ -157,7 +157,7 @@
       "label": "分量余项界收口",
       "layer": "remainder",
       "status": "in-progress",
-      "detail": "路线(a)：沿边线段参数化 g(t)=f(c+t·d)，用一元链式法则逐阶传递。目标：segment 级 δu(h³)/δm(h²)/δH(h) 三具名界，接 Taylor.lean 与 RemainderBounds.lean。文件 HOFVM/LineRestriction.lean。",
+      "detail": "路线(a)已落地：LineRestriction.lean（13 定理，0 sorryAx，ea583f3）。方向导数三级定义 + 线段链式 + segment 级三具名界 δu(C/6)/δm(C/2)/δH(C)。剩余：ℝ 分析界→ℚ 代数层（RemainderBounds）桥接。",
       "kind": "action"
     }
   ],
