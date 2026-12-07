@@ -97,8 +97,15 @@ def grad_at(d, xi):
 class Scheme:
     def __init__(self, mesh, Lam, eta0=10.0, degree="P2", h_sigma_mode="max"):
         self.mesh = mesh
-        self.Lam = np.asarray(Lam, dtype=float)
-        self.smag = sigma_max_2x2(self.Lam)
+        # Lam 可为常数 2×2 矩阵，或变系数函数 x ↦ 2×2 矩阵（在面 Gauss 点采样）
+        if callable(Lam):
+            self.Lam_fn = lambda x: np.asarray(Lam(x), dtype=float)
+        else:
+            L = np.asarray(Lam, dtype=float)
+            self.Lam_fn = lambda x: L
+        # 罚参数用全局 sup σmax(Λ)（在形心采样近似）
+        self.smag = max(sigma_max_2x2(self.Lam_fn(mesh.centroids[k]))
+                        for k in range(mesh.nc))
         self.eta0 = eta0
         self.degree = degree
         self.h_sigma_mode = h_sigma_mode
@@ -123,6 +130,10 @@ class Scheme:
             self.mom_cent.append(cent)
         self._dof_maps()
         self._assemble()
+
+    def _lam(self, x):
+        """在点 x 采样扩散张量 Λ(x)。"""
+        return self.Lam_fn(x)
 
     def _dof_maps(self):
         """每胞 d = (u, 各阶矩) 对全局 u 的线性映射 (idx, B)。"""
@@ -198,8 +209,8 @@ class Scheme:
                         gL = _mom_grad_rows(mons, xiL) @ CL
                         vK = _mom_val_row(mons, xiK, self.mom_cent[K]) @ CK
                         vL = _mom_val_row(mons, xiL, self.mom_cent[L]) @ CL
-                        coefK += w * (-0.5 * n @ (self.Lam @ gK) + eta * vK)
-                        coefL += w * (-0.5 * n @ (self.Lam @ gL) - eta * vL)
+                        coefK += w * (-0.5 * n @ (self._lam(x) @ gK) + eta * vK)
+                        coefL += w * (-0.5 * n @ (self._lam(x) @ gL) - eta * vL)
                     for j, cj in zip(idxK, coefK):
                         add_entry(K, j, cj)
                     for j, cj in zip(idxL, coefL):
@@ -213,7 +224,7 @@ class Scheme:
                     xiK = mesh.xi(K, x)
                     gK = _mom_grad_rows(mons, xiK) @ CK
                     vK = _mom_val_row(mons, xiK, self.mom_cent[K]) @ CK
-                    coefK += w * (-n @ (self.Lam @ gK) + eta * vK)
+                    coefK += w * (-n @ (self._lam(x) @ gK) + eta * vK)
                 for j, cj in zip(idxK, coefK):
                     add_entry(K, j, cj)
                 self._bnd = getattr(self, "_bnd", [])
@@ -254,7 +265,7 @@ class Scheme:
                     gK = _mom_grad(mons, rec[cA], xiK); gL = _mom_grad(mons, rec[cB], xiL)
                     vK = _mom_val(mons, rec[cA], xiK, self.mom_cent[cA])
                     vL = _mom_val(mons, rec[cB], xiL, self.mom_cent[cB])
-                    avg = 0.5 * (self.Lam @ gK + self.Lam @ gL)
+                    avg = 0.5 * (self._lam(x) @ gK + self._lam(x) @ gL)
                     FK += w * (-float(avg @ nA) + eta * (vK - vL))
                     FL += w * (-float(avg @ (-nA)) + eta * (vL - vK))
                 out.append((fi, cA, cB, FK, FL))
@@ -265,6 +276,6 @@ class Scheme:
                     gK = _mom_grad(mons, rec[cA], xiK)
                     vK = _mom_val(mons, rec[cA], xiK, self.mom_cent[cA])
                     uval = ub(x) if ub is not None else 0.0
-                    FK += w * (-float(self.Lam @ gK @ nA) + eta * (vK - uval))
+                    FK += w * (-float(self._lam(x) @ gK @ nA) + eta * (vK - uval))
                 out.append((fi, cA, -1, FK, None))
         return out
