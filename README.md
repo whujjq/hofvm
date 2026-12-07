@@ -413,7 +413,13 @@ witness，`DualConsistencyBound` 控制残差配对，`error_bound_of_inf_sup` �
 （`abs_fluxDefectGrad_le`、`abs_fluxDefectJump_le`）；`physicalFluxDefect_bound_of_parts`
 收口：两部分各自受控 ⇒ 总缺陷受控。一致性证明只剩两个具名待估量
 （`RemainderDefectBound`，需 Taylor 余项 / Bramble–Hilton 型估计于 ℝ 分析层完成）。
-**具体残余缺陷界与两个具名量的 Taylor 估计尚未卸载，L1.5 不能标记完成。**
+**进展（2026-12-07，分量界）**：`HOFVM/RemainderBounds.lean`（ℚ 代数层）把两个具名量的界
+从整体残余缺陷**拆到分量误差**（δu、δm、δH、δg）：`absNorm_gradAvg_le`（梯度重构分量界）、
+`abs_reconstructAvg_le`（重构值分量界）、`abs_second_moment_le` / `abs_linear_term_le` /
+`abs_quad_term_le`（矩项逐项界）、`abs_sub_add3_le`（五项拆绝对值）。
+**ℝ 分析层待估目标收口为逐分量 Taylor 余项界**（|δu|≲h³、|δm|≲h²、|δH|≲h、|δg|≲h²），
+其余全是 ℚ 代数。全部 5 定理 0 `sorryAx`。
+**分量 Taylor 余项界（ℝ 层）尚未卸载，L1.5 不能标记完成。**
 
 以下保留原研究要求：
 
