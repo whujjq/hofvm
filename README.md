@@ -439,8 +439,11 @@ Bramble–Hilton 所需的一元核心：`taylorWithinEval_one`/`taylorWithinEva
 得 `|残余重构值| ≤ C·(1/6 + 2|ξ| + 6(|Σ|+|ξ|²))`。
 设计细化记录：真实函数数据为 ℝ 值，故桥接采用 ℝ 标量镜像而非单纯 `Rat.cast` 提升；
 旧 ℚ 文件零改动。
-**剩余：defect 级收口（把缝合界接回 `physicalFluxDefect_bound_of_parts`，需 ℝ 版
-fluxDefectGrad/Jump 或论文层两轨衔接）与 inf-sup witness 实例化，完成后 L1.5 才能标记完成。**
+**进展（2026-12-07，几何量界）**：`HOFVM/GeomBounds.lean`（0 sorryAx）落地缺口 3：
+形状正则假设 `ShapeRegular v h`（非退化 + 重心扇一致定向 + 顶点/形心局部坐标 ≤ h），
+`xiAvg_mid_le`/`xiAvg_cellMid_le`（面中点局部坐标 `|ξ_i| ≤ h`）、`triAvg_xi_mul_le`/`sigmaAvg_le`
+（二阶中心矩 `|Σ_ij| ≤ h²`）。这是收敛证明的几何地基。
+**剩余：缺口 4（C=M·h³ 显式化）→ 缺口 1（defect ℝ 化）→ 缺口 5（汇总 h² 条件定理）。**
 
 以下保留原研究要求：
 

@@ -119,7 +119,7 @@
       "layer": "consistency",
       "status": "in-progress",
       "evidence": "ConsistencyDefect 四定理编译且公理干净",
-      "detail": "ConsistencyDefect 证明两个守恒通量的缺陷也反对称：fluxDefect_antisym、global_defect_telescope、exactPhysicalFlux_antisym、quadratic_fluxDefect_antisym。仍需从真实几何/Taylor 估计缺陷界。",
+      "detail": "分量界全链已缝合（RemainderBridge）。剩余：defect 级收口——把缝合界接回 physicalFluxDefect_bound_of_parts（需 ℝ 版 fluxDefectGrad/Jump 或论文层两轨衔接）。",
       "kind": "action"
     },
     {
@@ -156,8 +156,9 @@
       "id": "component-bounds",
       "label": "分量余项界收口",
       "layer": "remainder",
-      "status": "in-progress",
-      "detail": "路线(a)已落地：LineRestriction.lean（13 定理，0 sorryAx，ea583f3）。方向导数三级定义 + 线段链式 + segment 级三具名界 δu(C/6)/δm(C/2)/δH(C)。剩余：ℝ 分析界→ℚ 代数层（RemainderBounds）桥接。",
+      "status": "done",
+      "evidence": "门禁 PASS：29 文件/167 定理/axiom 0 失败；推送 a394e15；缝合定理 segment_recon_remainder_le 0 sorryAx",
+      "detail": "RemainderBridge.lean：ℝ 标量镜像 reconR/gradR + reconR_cast 保真 + 分量传播 + 缝合定理（|残余重构值| ≤ C·(1/6+2|ξ|+6(|Σ|+|ξ|²))）。旧 ℚ 文件零改动。真实数据为 ℝ 值，故用镜像而非单纯 cast。",
       "kind": "action"
     }
   ],
