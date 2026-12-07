@@ -147,16 +147,17 @@
       "id": "taylor-core",
       "label": "ℝ Taylor 展开基础设施",
       "layer": "taylor-core",
-      "status": "in-progress",
-      "detail": "一元 Taylor 显式展开 + Lagrange 余项界（基于 Mathlib taylor_mean_remainder_lagrange_iteratedDeriv）。n=1/2 显式形与 |R|≤C·h^{n+1}/(n+1)!。0 sorry，进 HOFVM/Taylor.lean。",
+      "status": "done",
+      "evidence": "gate PASS：27 文件/144 定理/axiom 扫描 0 失败；6 定理均 0 sorryAx，已推送 f03c2d0",
+      "detail": "HOFVM/Taylor.lean：一/二阶显式展开 + Lagrange 余项界（任意 n）+ δu(h³)/δm·δg(h²)/δH(h) 三具名界。基于 Mathlib taylor_mean_remainder_lagrange_iteratedDeriv，全局 ContDiff 假设。下一步：沿线段二元化。",
       "kind": "action"
     },
     {
       "id": "component-bounds",
       "label": "分量余项界收口",
       "layer": "remainder",
-      "status": "planned",
-      "detail": "由 Taylor 余项界导出 |δu|≲h³、|δm|≲h²、|δH|≲h、|δg|≲h²，与 RemainderBounds.lean 的 ℚ 代数层对接。",
+      "status": "in-progress",
+      "detail": "路线(a)：沿边线段参数化 g(t)=f(c+t·d)，用一元链式法则逐阶传递。目标：segment 级 δu(h³)/δm(h²)/δH(h) 三具名界，接 Taylor.lean 与 RemainderBounds.lean。文件 HOFVM/LineRestriction.lean。",
       "kind": "action"
     }
   ],

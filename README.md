@@ -425,7 +425,13 @@ Bramble–Hilton 所需的一元核心：`taylorWithinEval_one`/`taylorWithinEva
 以及三个具名界：`abs_taylor2_value_remainder_le`（δu 型，h³）、`abs_deriv_remainder_le`
 （δm/δg 型，h²）、`abs_deriv2_remainder_le`（δH 型，h）。基于 Mathlib
 `taylor_mean_remainder_lagrange_iteratedDeriv`，全局 `ContDiff` 假设。
-**剩余：沿线段二元化 + 分量界收口（component-bounds），完成后 L1.5 才能标记完成。**
+**进展（2026-12-07，沿线段二元化）**：`HOFVM/LineRestriction.lean`（0 sorryAx）落地路线 (a)：
+方向导数三级定义（`dirDeriv`/`dirDeriv2`/`dirDeriv3`）、线段限制链式法则
+（`hasDerivAt_line` 系列 + `deriv_line`/`deriv2_line`/`deriv3_line` 显式等式），
+以及 **segment 级三具名界**：`segment_value_remainder_le`（δu，C/6）、
+`segment_grad_remainder_le`（δm/δg，C/2）、`segment_hess_remainder_le`（δH，C）。
+对任意实赋范空间 E 成立（应用时取 `Fin 2 → ℝ`），长度信息吸收进三阶方向导界 C。
+**剩余：ℝ 分析界 → ℚ 代数层（RemainderBounds）的桥接，完成后 L1.5 才能标记完成。**
 
 以下保留原研究要求：
 

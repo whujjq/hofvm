@@ -25,3 +25,4 @@ import HOFVM.ConsistencyDefect
 import HOFVM.ConsistencyBound
 import HOFVM.RemainderBounds
 import HOFVM.Taylor
+import HOFVM.LineRestriction
