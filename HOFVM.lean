@@ -38,3 +38,4 @@ import HOFVM.DiscretePoincare
 import HOFVM.FixReview
 import HOFVM.ConsistencyAssembly
 import HOFVM.CoercivityAssembly
+import HOFVM.FVMConvergence

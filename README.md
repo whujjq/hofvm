@@ -475,7 +475,14 @@ P4 quad u1 L² 阶 2.8→3.85（回升）、P3 保持 ~4 阶、四次多项式�
 * `HOFVM/DefectBoundsR.lean`：ℝ 层缺陷界（梯度/跳跃/面缺陷 ≤ C·h²·|σ|，罚参数 η~1/h 显式）；
 * `HOFVM/DiscretePoincare.lean`：离散 Poincaré / 面值控制 / `hgrad_ctrl_of_poincare`（作显式假设）。
 `hcoer`、`hgrad_ctrl`（离散 Poincaré）是 FVM 文献常见假设，作 binder。
-**剩余：应用审查修正（RemainderDefectBound 重述、gradR_cast、segment_recon 修正）→ 拼装条件收敛定理。**
+**收敛定理拼装完成（2026-12-08，条件形式）**：正确框架的完整条件收敛定理已落地（40 文件、260 定理、0 sorry）：
+* `HOFVM/ConsistencyAssembly.lean`：面缺陷→单元残差→全局 ℓ2→DualConsistencyK（一致性腿）；
+* `HOFVM/CoercivityAssembly.lean`：`hbridge`（FaceGradCtrl → Coercive energyNorm）+ η 足够大（强制性腿）；
+* `HOFVM/FVMConvergence.lean`：`fvm_convergence_l2`（ℓ2 口径，`hcoer`+`hcons`→`‖u−u_h‖_{ℓ2}≤(Ccons/c)·h^k`）、
+  `fvm_convergence_of_face_bounds_l2`（面界+基数+强制性→k 阶端到端）。
+范数统一为 ℓ2（`Fin C→ℝ` 默认 sup 范数下 Cauchy–Schwarz 不成立，已修正）。
+剩余待 discharge 的 binder：hrow（残差=面缺陷和）、网格基数 `#cells·h²≤c1`、hgrad_ctrl（离散 Poincaré）、
+η 足够大、精确恢复——均为显式假设（FVM 文献标准），非无条件定理。
 
 以下保留原研究要求：
 
