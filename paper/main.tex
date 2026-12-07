@@ -46,6 +46,20 @@ Hessian moments and $1.00$--$1.22$ without, per the ablation),
 near-machine-precision conservation residuals ($10^{-13}$--$3.1\times10^{-10}$ of scale),
 and mesh-independent sparsity (bounded nonzeros per row),
 including anisotropic diffusion tensors and penalty sensitivity.
+Higher-order variants carrying third- and fourth-order internal moments
+(P3/P4) reach $L^2$ orders of $\approx 4$ and $3.85$ on quadrilateral meshes
+once the face flux is integrated with a three-point Gauss rule: the earlier
+single-point midpoint rule was diagnosed to cap P4 at order $\approx 2.8$
+through an $O(h^2)$ quartic-reproduction defect.
+Cross-validation on the four benchmark examples of the parameter-free SPD
+vertex-centred scheme of Cheng, Wu and Zhang reproduces machine-precision
+linear preservation and third- to fourth-order convergence for anisotropic
+tensors, but only $\approx 1$ order for a piecewise-discontinuous tensor,
+where the global-polynomial recovery fails at material interfaces; this
+limitation of the scheme is reported, not hidden.
+The convergence statement is formulated in the FVM-standard discrete energy
+norm with coercivity and a discrete gradient control as explicit hypotheses;
+no unconditional convergence theorem and no arbitrary-order claim is made.
 All numbers are reproducible from the accompanying experiment ledger.
 \end{abstract}
 
@@ -72,6 +86,13 @@ reproduction are proof artifacts rather than assumptions.
         families, anisotropic tensors, penalty sensitivity, conservation
         and sparsity diagnostics) against red-light assertions fixed
         before the runs.
+  \item Higher-order variants P3/P4 with matched face quadrature, and a
+        cross-validation on the four benchmark examples of the
+        parameter-free SPD vertex-centred scheme of Cheng, Wu and Zhang --
+        including an honest account of the failure mode on
+        piecewise-discontinuous tensors, and a convergence framework
+        (discrete energy norm + coercivity) whose remaining inputs are
+        stated as explicit hypotheses.
 \end{enumerate}
 
 \section{The scheme}
@@ -119,6 +140,23 @@ expanded only when the design matrix would otherwise be rank deficient,
 $(\mK,\HK)=(\nabla q_K,\nabla^2 q_K)(x_K)$, with adaptive patch expansion
 until the design matrix has rank six. Both operations are linear in $\{u_L\}$,
 so the steady problem is a single sparse linear system.
+
+\subsection{Higher-order variants and face quadrature}
+\label{sec:highorder}
+The construction extends to mean-preserving Taylor reconstructions of
+degree $k=3,4$: the recovery augments the P2 data $(u_K,\mathbf m_K,\mathsf
+H_K)$ with the third-derivative moments (four components) for P3 and the
+fourth-derivative moments (five components) for P4, closed again by the same
+overdetermined local least-squares fit of one polynomial over the one-ring
+patch. All face and boundary integrals $\int_\sigma g\,ds$ in
+\eqref{eq:flux} are evaluated with a three-point Gauss rule. This is not
+optional at higher degree: the single-point midpoint rule
+$|\sigma|\,g(\mathrm{mid}_\sigma)$ is exact only for affine $g$, and on the
+quartic terms of a degree-$4$ reconstruction it leaves an $O(h^2)$
+reproduction defect that caps the measured order
+(Section~\ref{sec:p4fix}). No claim is made that the fixed recovery stencil
+works uniformly for all degrees: patch expansion is driven by unisolvency of
+the degree-$k$ design matrix, and the reported evidence covers $k\le 4$ only.
 
 \section{Machine-checked algebraic core}
 \label{sec:lean}
@@ -202,6 +240,57 @@ $\nabla u-\nabla p_h$.}
 \input{tables/table_m1}
 \end{table}
 
+\subsection{Higher-order variants and a face-quadrature repair}
+\label{sec:p4fix}
+With the midpoint rule of \eqref{eq:flux}, the P4 variant converged at only
+order $\approx 2.8$ on the quadrilateral family (case $u_1$), even though
+quartic polynomial reproduction is an algebraic identity of the scheme: its
+residual decayed like $O(h^2)$ ($1.1\times10^{-5}\to7.2\times10^{-7}$)
+instead of reaching machine precision. Diagnosis isolated the face
+quadrature -- the single-point rule $|\sigma|\,g(\mathrm{mid}_\sigma)$ in
+place of $\int_\sigma g\,ds$ -- as the root cause (the recovery itself was
+exonerated at $10^{-12}$); a sweep of $\eta_0$ excluded the penalty
+parameter ($\eta_0=10$ optimal). Replacing it by a three-point Gauss rule
+restores quartic reproduction to machine precision ($3.95\times10^{-14}$)
+and the P4 $L^2$ order to $3.85$ (finest pair), while P3 keeps order
+$\approx 4$ ($3.65\to4.33$). Table~\ref{tab:highorder} records the
+before/after comparison.
+
+\begin{table}[h]\centering\small
+\caption{Face-quadrature repair (quadrilateral family, case $u_1$, $\eta_0=10$).
+Rates are successive-pair $L^2$ orders.}
+\label{tab:highorder}
+\input{tables/table_highorder}
+\end{table}
+
+\subsection{Cross-validation on the SM-VFVM benchmark examples}
+\label{sec:smvfvm}
+We ran the four benchmark examples of the parameter-free SPD vertex-centred
+scheme of Cheng, Wu and Zhang \cite{smvfvm} with the present
+internal-moment fluxes: Ex1, a linear solution on a constant tensor
+(linearity preservation); Ex2, uniform anisotropy
+$\Lambda=\begin{pmatrix}10&3\\3&1\end{pmatrix}$; Ex3, rotating anisotropy
+with $\beta=10^{-3}$; Ex4, a piecewise-constant tensor with $10^4$ contrast
+over the four quadrants of the domain. Table~\ref{tab:smvfvm} reports the
+successive-pair $L^2$ orders. Ex1 is reproduced to machine precision
+($\approx 10^{-14}$): the scheme is exactly linear-preserving. Ex2 and Ex3
+reach third to fourth order, with large pre-asymptotic constants on Ex2.
+Ex4 degrades to $\approx 1$ order for both P3 and P4. The cause is
+structural: the least-squares recovery fits a single global polynomial over
+the one-ring patch and is not interface-aware, so it is inaccurate where
+the tensor (and hence the solution regularity) jumps. This is a limitation
+of the current recovery, not an implementation defect; an interface-fitted
+or subdomain recovery would be required, and we do not claim high order on
+piecewise-discontinuous tensors.
+
+\begin{table}[h]\centering\small
+\caption{Cross-validation on the SM-VFVM examples \cite{smvfvm}: $L^2$
+orders of the P3/P4 variants. Entries $a\!\to\!b$ give the first and last
+successive-pair orders; parenthesised values are the asymptotic order.}
+\label{tab:smvfvm}
+\input{tables/table_smvfvm}
+\end{table}
+
 \subsection{Baseline comparison with standard P2-SIPG-DG}
 Table~\ref{tab:baseline} compares the same criss-cross triangular mesh and
 manufactured solution. Standard P2-SIPG-DG converges at third order in $L^2$
@@ -279,19 +368,71 @@ SVD and by a reference SPD dual norm. The skew perturbation ratio
 $\rho=\|S^{-1}(A-S)\|$, $S=(A+A^T)/2$, is below one only for the coarsest
 quad case with $\eta_0=4$; it grows under refinement, so a uniform Neumann
 perturbation proof is not available. In contrast, the error-to-dual-residual
-ratio remains $O(1)$ in the reported levels. This motivates the discrete
-inf-sup route of \texttt{error\_bound\_of\_inf\_sup}, rather than an SPD
-coercivity claim. Constructing the inf-sup witness and proving the dual
-consistency bound remain open.
+ratio remains $O(1)$ in the reported levels. These diagnostics rule out a uniform Neumann-perturbation proof, and they
+also rule out a \emph{bare 2-norm} inf-sup route as the carrier of the
+convergence proof: the witness constant $\|A^{-\top}\|$ grows like $h^{-2}$
+under refinement, so an error bound built on it does not close at any fixed
+order. The analysis is therefore formulated in the FVM-standard way, in a
+discrete energy norm with coercivity (Section~\ref{sec:framework}). The
+Neumann and inf-sup templates remain formalized in Lean as alternative
+stability routes, but neither is claimed to carry the convergence proof.
+
+\subsection{Convergence framework: discrete energy norm and coercivity}
+\label{sec:framework}
+The starting point is the exact error identity for the \emph{actual}
+eliminated operator $A=F\circ C$, formalized as
+\texttt{recovered\_error\_equation}, $A(u-u_h)=Au-f$, and
+\texttt{error\_eq\_inv\_residual}, $u-u_h=A^{-1}\cdot\mathrm{residual}$.
+Stability is measured in the discrete energy norm
+\begin{equation}
+  \|v\|_{1,h}^2 \;=\; \sum_K |K|\,\|\nabla v\|_{L^2(K)}^2
+       \;+\; \sum_\sigma \eta_\sigma\,[\![v]\!]_\sigma^2 ,
+  \label{eq:dgnorm}
+\end{equation}
+whose $|K|$- and $\eta_\sigma$-weights make it uniformly scaled in $h$ (the
+Lean definition \texttt{dgNorm} folds the weights into the data, so every
+entry is $h$-independent). The conditional convergence statement
+\texttt{coercive\_convergence} takes two named inputs -- coercivity
+($h_{\mathrm{coer}}$: $c\,\|v\|_{1,h}^2 \le a_h(v,v)$ with $c$ independent
+of $h$) and a consistency/defect bound ($h_{\mathrm{cons}}$:
+$|a_h(u-u_h,v)| \le C_{\mathrm{cons}} h^k \|v\|_{1,h}$) -- and concludes
+$\|u-u_h\| \le (C_{\mathrm{cons}}/c)\,h^k$; the matrix-level variant
+\texttt{sipg\_matrix\_convergence} routes the same argument through the
+actual assembled matrix via the recovered error equation. Coercivity itself
+is reduced to a face-level discrete gradient control
+($h_{\mathrm{grad\_ctrl}}$): the reduction
+\texttt{face\_lower\_bound\_of\_gradCtrl} gives
+$a_\sigma(d,d) \ge (\tfrac{\eta}{2}-2C_{\mathrm{grad}})[\![p]\!]^2 -
+\tfrac{2}{\eta}C_{\mathrm{grad}}$ per face, and
+\texttt{hgrad\_ctrl\_of\_poincare} derives the control from a discrete
+Poincar\'e/trace inequality, matching the standard FVM coercivity route.
+\paragraph{Honest boundary.}
+$h_{\mathrm{coer}}$ and $h_{\mathrm{grad\_ctrl}}$ are explicit hypotheses
+(binders) in the Lean statements, in line with common FVM practice; they are
+\emph{not} proved here for the recovered operator. The convergence statement
+is conditional accordingly, and no unconditional convergence theorem is
+claimed.
 
 \section{Conclusion}
-We presented a compact internal-moment FVM whose algebraic core is machine-checked
-in Lean~4 and whose discretization has been validated in the same type as the
-formalized design: exact quadratic reproduction, structural face antisymmetry,
-second-order $L^2$ convergence of the reconstruction on four mesh families and
-under anisotropy, and mesh-independent stencil width. The remaining analytic
-inputs of the conditional convergence template (coercivity and consistency from
-the actual discrete operator) are the subject of ongoing formalization.
+We presented a compact internal-moment FVM whose algebraic core is
+machine-checked in Lean~4 and whose discretization has been validated in the
+same type as the formalized design: exact quadratic reproduction, structural
+face antisymmetry, second-order $L^2$ convergence of the reconstruction on
+four mesh families and under anisotropy, and mesh-independent stencil width.
+Higher-order variants P3/P4 were validated numerically: after repairing the
+face quadrature to a three-point Gauss rule, P3 reaches $\approx 4$ and P4
+$3.85$ in $L^2$ on quadrilateral meshes, and the four benchmark examples of
+Cheng, Wu and Zhang are reproduced at machine precision (linear
+preservation) and at third to fourth order for anisotropic tensors. The
+boundary of the method is equally clear: on a piecewise-discontinuous tensor
+(Ex4) the global-polynomial recovery fails at interfaces and the observed
+order is only $\approx 1$; and the convergence statement is conditional on
+the coercivity and discrete-gradient-control hypotheses
+$h_{\mathrm{coer}}$, $h_{\mathrm{grad\_ctrl}}$, which remain assumptions.
+We make no arbitrary-order claim: the reported evidence covers degrees up
+to four on smooth solutions, and lifting the coercivity assumptions from
+hypotheses to theorems for the recovered operator remains the open
+analytic task.
 
 \begin{thebibliography}{9}
 \bibitem{fvm-review}
@@ -303,6 +444,11 @@ D. N. Arnold,
 SIAM Journal on Numerical Analysis 19(4), 1982, pp. 742--760.
 \bibitem{mathlib}
 The Mathlib Community, \emph{The Lean mathematical library}, 2025.
+\bibitem{smvfvm}
+T. Cheng, J. Wu, and X. Zhang,
+\emph{A parameter-free symmetric positive definite vertex-centred finite
+volume scheme for anisotropic diffusion on polygonal meshes and its error
+analysis}, preprint. % TODO: fill in venue/year before submission
 \end{thebibliography}
 
 \end{document}
