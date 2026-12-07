@@ -3,6 +3,7 @@ Copyright (c) 2026 Jage. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.ConsistencyDefect
+import Mathlib.Algebra.Order.Group.Abs
 
 /-!
 # 通量缺陷的可加分解与一致性收口（L1.5）
@@ -118,6 +119,99 @@ def RemainderDefectBound {n k : ℕ} (v : Fin n → Pt) (σ : Fin n)
   ∀ η : ℚ, ∀ Λ : Matrix (Fin 2) (Fin 2) ℚ,
     |physicalFluxDefect η Λ v σ w τ dK dL gRem| ≤ C * h ^ 2 * L
 
+/-! ## 缺陷的两部分拆分与收口（梯度部分 + 跳跃部分） -/
+
+/-- ℚ 层绝对值和范数（无根号约定）：`|p_0| + |p_1|`。 -/
+def absNorm (p : Pt) : ℚ := |p 0| + |p 1|
+
+/-- 绝对值和范数控制点积。 -/
+theorem abs_dot_le (a b : Pt) : |dot a b| ≤ absNorm a * absNorm b := by
+  unfold dot
+  have h : |a 0 * b 0 + a 1 * b 1| ≤ |a 0 * b 0| + |a 1 * b 1| := abs_add_le _ _
+  have h2 : |a 0 * b 0| + |a 1 * b 1| = |a 0| * |b 0| + |a 1| * |b 1| := by
+    rw [abs_mul, abs_mul]
+  have h3 : |a 0| * |b 0| + |a 1| * |b 1| ≤ absNorm a * absNorm b := by
+    unfold absNorm
+    have e1 : 0 ≤ |a 1| * |b 0| := mul_nonneg (abs_nonneg _) (abs_nonneg _)
+    have e2 : 0 ≤ |a 0| * |b 1| := mul_nonneg (abs_nonneg _) (abs_nonneg _)
+    simp only [add_mul, mul_add]
+    nlinarith
+  exact le_trans h ((le_of_eq h2).trans h3)
+
+/-- 面型缺陷的**梯度部分**：离散平均梯度通量与真实梯度通量之差。 -/
+def fluxDefectGrad (Λ : Matrix (Fin 2) (Fin 2) ℚ)
+    {n k : ℕ} (v : Fin n → Pt) (σ : Fin n) (w : Fin k → Pt) (τ : Fin k)
+    (dK dL : CellMom) (g : Pt) : ℚ :=
+  -dot ((CMath.CellMatrix.matvec Λ (gradAvg dK v (cellMid v σ))
+        + CMath.CellMatrix.matvec Λ (gradAvg dL w (cellMid w τ))) / 2)
+      (integratedNormal v σ)
+    + dot (CMath.CellMatrix.matvec Λ g) (integratedNormal v σ)
+
+/-- 面型缺陷的**跳跃部分**：罚项 × 重构跳跃。 -/
+def fluxDefectJump (η : ℚ) {n k : ℕ} (v : Fin n → Pt) (σ : Fin n)
+    (w : Fin k → Pt) (τ : Fin k) (dK dL : CellMom) : ℚ :=
+  η * (reconstructAvg dK v (cellMid v σ) - reconstructAvg dL w (cellMid w τ))
+
+/-- 缺陷严格分解为梯度部分 + 跳跃部分。 -/
+theorem physicalFluxDefect_eq_parts (η : ℚ) (Λ : Matrix (Fin 2) (Fin 2) ℚ)
+    {n k : ℕ} (v : Fin n → Pt) (σ : Fin n) (w : Fin k → Pt) (τ : Fin k)
+    (dK dL : CellMom) (g : Pt) :
+    physicalFluxDefect η Λ v σ w τ dK dL g =
+      fluxDefectGrad Λ v σ w τ dK dL g + fluxDefectJump η v σ w τ dK dL := by
+  unfold physicalFluxDefect integratedSipgFlux exactPhysicalFlux
+    fluxDefectGrad fluxDefectJump
+  ring
+
+/-- 梯度部分的绝对值界（待估量具名化：只依赖平均梯度偏差与真实梯度）。 -/
+theorem abs_fluxDefectGrad_le (Λ : Matrix (Fin 2) (Fin 2) ℚ)
+    {n k : ℕ} (v : Fin n → Pt) (σ : Fin n) (w : Fin k → Pt) (τ : Fin k)
+    (dK dL : CellMom) (g : Pt) :
+    |fluxDefectGrad Λ v σ w τ dK dL g| ≤
+      (absNorm ((CMath.CellMatrix.matvec Λ (gradAvg dK v (cellMid v σ))
+        + CMath.CellMatrix.matvec Λ (gradAvg dL w (cellMid w τ))) / 2)
+        + absNorm (CMath.CellMatrix.matvec Λ g))
+        * absNorm (integratedNormal v σ) := by
+  unfold fluxDefectGrad
+  have h1 := abs_add_le
+    (-dot ((CMath.CellMatrix.matvec Λ (gradAvg dK v (cellMid v σ))
+      + CMath.CellMatrix.matvec Λ (gradAvg dL w (cellMid w τ))) / 2)
+      (integratedNormal v σ))
+    (dot (CMath.CellMatrix.matvec Λ g) (integratedNormal v σ))
+  have h2 := abs_dot_le
+    ((CMath.CellMatrix.matvec Λ (gradAvg dK v (cellMid v σ))
+      + CMath.CellMatrix.matvec Λ (gradAvg dL w (cellMid w τ))) / 2)
+    (integratedNormal v σ)
+  have h3 := abs_dot_le
+    (CMath.CellMatrix.matvec Λ g) (integratedNormal v σ)
+  have h2' : |-dot ((CMath.CellMatrix.matvec Λ (gradAvg dK v (cellMid v σ))
+      + CMath.CellMatrix.matvec Λ (gradAvg dL w (cellMid w τ))) / 2)
+      (integratedNormal v σ)| = |dot ((CMath.CellMatrix.matvec Λ (gradAvg dK v (cellMid v σ))
+      + CMath.CellMatrix.matvec Λ (gradAvg dL w (cellMid w τ))) / 2)
+      (integratedNormal v σ)| := abs_neg _
+  rw [add_mul]
+  exact le_trans h1 (add_le_add ((le_of_eq h2').trans h2) h3)
+
+/-- 跳跃部分的绝对值界（待估量具名化：只依赖重构跳跃）。 -/
+theorem abs_fluxDefectJump_le (η : ℚ) {n k : ℕ} (v : Fin n → Pt) (σ : Fin n)
+    (w : Fin k → Pt) (τ : Fin k) (dK dL : CellMom) :
+    |fluxDefectJump η v σ w τ dK dL| =
+      |η| * |reconstructAvg dK v (cellMid v σ) - reconstructAvg dL w (cellMid w τ)| := by
+  unfold fluxDefectJump
+  exact abs_mul η _
+
+/-- **收口定理**：梯度部分与跳跃部分各自受控 ⇒ 总缺陷受控；
+    一致性证明只剩这两个具名待估量。 -/
+theorem physicalFluxDefect_bound_of_parts (η : ℚ) (Λ : Matrix (Fin 2) (Fin 2) ℚ)
+    {n k : ℕ} (v : Fin n → Pt) (σ : Fin n) (w : Fin k → Pt) (τ : Fin k)
+    (dK dL : CellMom) (g : Pt) (Cg Cj h L : ℚ)
+    (hg : |fluxDefectGrad Λ v σ w τ dK dL g| ≤ Cg * h ^ 2 * L)
+    (hj : |fluxDefectJump η v σ w τ dK dL| ≤ Cj * h ^ 2 * L) :
+    |physicalFluxDefect η Λ v σ w τ dK dL g| ≤ (Cg + Cj) * h ^ 2 * L := by
+  rw [physicalFluxDefect_eq_parts]
+  have habs := abs_add_le (fluxDefectGrad Λ v σ w τ dK dL g) (fluxDefectJump η v σ w τ dK dL)
+  have hkey : Cg * h ^ 2 * L + Cj * h ^ 2 * L = (Cg + Cj) * h ^ 2 * L := by ring
+  exact habs.trans ((add_le_add hg hj).trans_eq hkey)
+
 end HOFVM
 
 #print axioms HOFVM.gradAvg_add
@@ -126,3 +220,8 @@ end HOFVM
 #print axioms HOFVM.exactPhysicalFlux_add
 #print axioms HOFVM.physicalFluxDefect_add
 #print axioms HOFVM.defect_eq_remainder
+#print axioms HOFVM.abs_dot_le
+#print axioms HOFVM.physicalFluxDefect_eq_parts
+#print axioms HOFVM.abs_fluxDefectGrad_le
+#print axioms HOFVM.abs_fluxDefectJump_le
+#print axioms HOFVM.physicalFluxDefect_bound_of_parts

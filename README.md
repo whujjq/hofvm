@@ -406,10 +406,14 @@ witness，`DualConsistencyBound` 控制残差配对，`error_bound_of_inf_sup` �
 `CellMom` 数据的重构/通量线性（`gradAvg_add`、`reconstructAvg_add`、
 `integratedSipgFlux_add`）、真实通量梯度线性（`exactPhysicalFlux_add`）和
 `physicalFluxDefect_add`；`defect_eq_remainder` 给出收口定理：二次部分缺陷为零 ⇒
-一般缺陷严格等于残余部分缺陷。一致性证明因此收口为**唯一待估目标**——0/1/2 阶
-Taylor 矩为零的残余数据的通量缺陷界（`RemainderDefectBound`），需 Taylor 余项
-控制（Bramble–Hilton 型）于 ℝ 分析层完成。
-**具体 `F ∘ C` 的模型分解与残余缺陷界尚未完全卸载，L1.5 不能标记完成。**
+一般缺陷严格等于残余部分缺陷。
+**进展（2026-12-07，缺陷两部分拆分）**：`absNorm`（ℚ 层绝对值和范数）与
+`abs_dot_le`（点积控制）给出估计骨架；`physicalFluxDefect_eq_parts` 将缺陷严格拆为
+**梯度部分 + 跳跃部分**（`fluxDefectGrad` / `fluxDefectJump`），各自有具名绝对值界
+（`abs_fluxDefectGrad_le`、`abs_fluxDefectJump_le`）；`physicalFluxDefect_bound_of_parts`
+收口：两部分各自受控 ⇒ 总缺陷受控。一致性证明只剩两个具名待估量
+（`RemainderDefectBound`，需 Taylor 余项 / Bramble–Hilton 型估计于 ℝ 分析层完成）。
+**具体残余缺陷界与两个具名量的 Taylor 估计尚未卸载，L1.5 不能标记完成。**
 
 以下保留原研究要求：
 
