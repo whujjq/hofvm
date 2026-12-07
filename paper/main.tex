@@ -318,6 +318,18 @@ Rates are successive-pair $L^2$ orders.}
 \input{tables/table_highorder}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/convergence_plot.png}
+\caption{Measured $L^2$ convergence orders of the $P_k$ internal-moment
+scheme on the quad mesh ($u_1=\sin\pi x\sin\pi y$, $\Lambda=I$, $\eta_0=10$),
+with reference slopes $O(h^2)$, $O(h^3)$, $O(h^4)$. The P1 and P2 variants
+converge at order $\approx 2$, P3 at $\approx 4$ (odd-degree
+superconvergence), and P4 at $\approx 3.6$--$4$ (finest-pair order $3.60$,
+trending toward $4$).}
+\label{fig:convergence}
+\end{figure}
+
 \subsection{Cross-validation on the SM-VFVM benchmark examples}
 \label{sec:smvfvm}
 We ran the four benchmark examples of the parameter-free SPD vertex-centred
