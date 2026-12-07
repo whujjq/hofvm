@@ -246,9 +246,47 @@ def m5(levels, out):
     return rows
 
 
+def m6(levels, out):
+    """高阶收敛阶：P3（三阶格式）。4 网格 × u1/u2，Λ=I，η0=10。"""
+    rows = []
+    _start(out, "m6", 4 * 2 * len(levels))
+    for mesh_name in ("quad", "tri", "perturbed", "kershaw"):
+        for case in ("u1", "u2"):
+            sub = []
+            for n in levels:
+                r = run_point(mesh_name, n, case, "I", 10.0, "P3")
+                rows.append(r); sub.append(r)
+                print(f"M6 {mesh_name:9s} {case} n={n:4d}  L2r={r['L2_recon']:.3e}  H1={r['H1_broken']:.3e}")
+            for k in ("L2_recon", "L2_avg", "H1_broken"):
+                rr = rate(sub, k)
+                print(f"   rates {k}: " + " ".join(f"{x:.2f}" for x in rr))
+    _P.finish("finished")
+    write_csv(os.path.join(out, "m6.csv"), rows)
+    return rows
+
+
+def m7(levels, out):
+    """高阶收敛阶：P4（四阶格式）。4 网格 × u1/u2，Λ=I，η0=10。"""
+    rows = []
+    _start(out, "m7", 4 * 2 * len(levels))
+    for mesh_name in ("quad", "tri", "perturbed", "kershaw"):
+        for case in ("u1", "u2"):
+            sub = []
+            for n in levels:
+                r = run_point(mesh_name, n, case, "I", 10.0, "P4")
+                rows.append(r); sub.append(r)
+                print(f"M7 {mesh_name:9s} {case} n={n:4d}  L2r={r['L2_recon']:.3e}  H1={r['H1_broken']:.3e}")
+            for k in ("L2_recon", "L2_avg", "H1_broken"):
+                rr = rate(sub, k)
+                print(f"   rates {k}: " + " ".join(f"{x:.2f}" for x in rr))
+    _P.finish("finished")
+    write_csv(os.path.join(out, "m7.csv"), rows)
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--module", default="all", choices=["all", "m1", "m2", "m3", "m4", "m5"])
+    ap.add_argument("--module", default="all", choices=["all", "m1", "m2", "m3", "m4", "m5", "m6", "m7"])
     ap.add_argument("--levels", default="8,16,32,64")
     ap.add_argument("--out", default="results")
     ap.add_argument("--no-resume", action="store_true",
@@ -264,6 +302,8 @@ def main():
         if args.module in ("all", "m3"): m3(levels, args.out)
         if args.module in ("all", "m4"): m4(levels, args.out)
         if args.module in ("all", "m5"): m5(levels, args.out)
+        if args.module in ("all", "m6"): m6(levels, args.out)
+        if args.module in ("all", "m7"): m7(levels, args.out)
     except BaseException:
         if _P is not None:
             _P.finish("failed")
