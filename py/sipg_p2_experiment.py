@@ -116,7 +116,9 @@ def tri_geom(P, tri):
     x0,y0 = P[tri[0]]; x1,y1 = P[tri[1]]; x2,y2 = P[tri[2]]
     J = np.array([[x1-x0, x2-x0],[y1-y0, y2-y0]])
     detJ = np.linalg.det(J)
-    area = 0.5*abs(detJ)
+    if detJ <= 0.0:
+        raise ValueError(f"inverted/degenerate triangle {tuple(tri)}: detJ={detJ}")
+    area = 0.5*detJ
     invJ = np.linalg.inv(J)   # 行向量梯度变换：∇_x φ = ∇_ξ φ̂ · J^{-1}
     centroid = (P[tri[0]]+P[tri[1]]+P[tri[2]])/3.0
     return area, invJ, centroid, J

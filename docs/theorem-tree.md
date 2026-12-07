@@ -28,7 +28,10 @@
 `NeumannModel` 将 `A=S+E`、主部可逆、小扰动和 `ConsistencyBound` 组成明确误差界。
 数值诊断已增加对应的扰动比 ρ=‖S⁻¹(A-S)‖，不能把非正规算子默认成 SPD。
 进一步 `InfSupModel` 提供对偶 witness，`error_bound_of_inf_sup` 在
-`DualConsistencyBound` 下给出 `Cstab·Ccons·h²`，适用于 ρ>1 的路径。
+`DualConsistencyBound` 下给出 `Cstab·Ccons·h²`，适用于 ρ>1 的路径；
+`infSupModel_of_inverse_bound` 构造连续逆转置 witness，
+`error_bound_of_inf_sup_inverse` 将其直接接到实际矩阵。
+`ConsistencyDefect.lean` 证明两个守恒通量的缺陷也反对称，内部缺陷望远镜抵消。
 
 L1.5 数值诊断见 `experiments/results-l1/operator_diagnostics.csv`：非正规缺陷非零，
 σ_min 随细化下降，误差/残差放大率上升；不得默认 SPD，也不得以残差下降冒充稳定性。

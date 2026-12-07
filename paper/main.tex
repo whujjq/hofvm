@@ -161,7 +161,8 @@ exact. Inventory (all without proof placeholders; axioms restricted to
         (\texttt{isUnit\_det\_add\_of\_norm\_lt\_one},
         \texttt{inverse\_mulVec\_norm\_bound}) and discrete inf-sup
         (\texttt{error\_bound\_of\_inf\_sup}). Their applicability is kept
-        separate from the still-open consistency proof;
+        separate from the still-open consistency proof; internal defect
+        cancellation is recorded by \texttt{global\_defect\_telescope};
   \item a conditional Lax-type convergence template (\texttt{sipg\_lax\_convergence})
         whose consistency and coercivity inputs are explicit hypotheses, and a
         geometry counterexample (\texttt{nstar\_not\_reversed},

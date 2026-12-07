@@ -7,7 +7,12 @@ import CMath.Superconvergence.Residual
 import CMath.Superconvergence.SuperFinal
 
 /-!
-# C5 最终定理 thm_super_complete：组合 C3 + C4（完全去公理化框架）
+# C5 最终定理 thm_super_complete：组合框架（含上游 sorry，非完成证明）
+
+> ⚠️ **证据状态（2026-12-06 复核）**：本文件调用的 `hsplit_derived`、
+> `hEK_derived` 在 `Residual.lean` 中已被标明裸陈述为假且含 `sorry`；
+> `recovery_stability` 亦含占位。故本文件所有“最终定理”均继承 `sorryAx`，
+> 不得作为完整超收敛证明或路线 A 证据。
 
 把 `thm_super_proven_full`（SuperFinal.lean）的三条假设 binder 换成
 **C3 / C4 的推导定理**，得到陈述中不含 `h_u_H2` / `hsplit` / `hEK` 的最终定理：

@@ -7,7 +7,11 @@ import CMath.Approximation.Polynomial
 open CMath.Consistency.BrambleHilbert
 
 /-!
-# L2.2 插值误差界（已证）
+# L2.2 插值误差界（部分完成；含证明占位）
+
+> ⚠️ **证据状态（2026-12-06 复核）**：本文件仍含 `sorry`，不得将
+> `interp_error_bound` 等结果标为已证。仅代数定义与已完成引理可用；
+> 涉及占位的结论及其下游（尤其 `BrambleHilbert.lean`）不能作为路线 A 证据。
 
 本文件度量 L2.1 的逼近误差 `u − I_h u` 并给出 Bramble-Hilbert 型误差界。
 
@@ -304,6 +308,6 @@ theorem interp_error_bound :
 
 end CMath.Approximation
 
--- 红灯断言：`lake env lean CMath/Approximation/Interpolation.lean` 退出 0，本文件无 sorry。
--- #print axioms CMath.Approximation.interp_error_bound 只列 [propext, Classical.choice, Quot.sound]。
+-- 证据状态：本文件仍有 sorry；不得再声称“无 sorry”或把主定理作为已证结果。
+-- 修复要求：逐定理 `#print axioms`，不得仅以 lake build 绿灯代替证明完整性。
 -- 注：`l2ErrSq`/`h2SemiSq` 用 `|CMath.area v|`（面积取绝对值）；带符号面积时该界不成立。

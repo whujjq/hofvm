@@ -5,5 +5,5 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 REMOTE_DIR=${WIN_DIR:-C:/temp}
 cd "$ROOT/py"
-tar czf - --exclude=__pycache__ --exclude='._*' cim_fvm | ssh win "tar xzf - -C '${REMOTE_DIR}'"
+tar czf - --exclude=__pycache__ --exclude='._*' cim_fvm sipg_p2_experiment.py | ssh win "tar xzf - -C '${REMOTE_DIR}'"
 echo "synced: $ROOT/py/cim_fvm -> ${REMOTE_DIR}/cim_fvm"

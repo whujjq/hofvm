@@ -68,3 +68,13 @@ ssh win "cd C:\temp; C:\Users\13067\miniconda3\python.exe -u -m cim_fvm.operator
 - `experiments/results-l1/neumann/`：同参数扩展至 n=32，新增 ρ=‖S⁻¹(A-S)‖ 与逆因子。
 - 复现：`scripts/win_sync.sh && for eta in 1 4 10 40; do ssh win "cd C:\temp; C:\Users\13067\miniconda3\python.exe -u -m cim_fvm.operator_diagnostics --levels 4,8,16,32 --mesh quad,tri --eta0 $eta --out C:\temp\cim_neumann"; done`。
 - 结论：仅 quad/η4/n4 满足 ρ<1；通用 Neumann 路线不适用，改走离散 inf-sup。
+
+## 标准 P2-SIPG-DG 基线（2026-12-07）
+
+```bash
+scripts/win_sync.sh  # 现在也同步 sipg_p2_experiment.py
+ssh win "cd C:\temp; C:\Users\13067\miniconda3\python.exe -u -m cim_fvm.baseline_sipg --levels 8,16,32,64,128 --out C:\temp\cim_sipg_baseline"
+```
+
+输出 `baseline_sipg.csv`：nc、ndof、L2/H1 误差、nnz/row、带宽。`tri_geom` 已禁止负 Jacobian，
+旧扰动网格中接受翻转单元的结果不得使用。

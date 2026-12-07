@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.EliminatedLinearity
 import HOFVM.AverageLeftInverse
+import HOFVM.InfSupStability
 
 /-!
 # 路线 A 主链实例化（Gemini §8.2）
@@ -129,6 +130,24 @@ theorem physical_global_mass_telescope {C M n k : ℕ} (faces : Fin M → Direct
   rw [Finset.sum_sub_distrib, hint]
   ring
 
+/-- 路线 A 的实际矩阵—通量一致性：具体 `LinearFlux` 实例，而非抽象假设。 -/
+theorem routeA_assembledMatrix_mulVec {C N : ℕ} (η : ℚ) (Λ : Matrix (Fin 2) (Fin 2) ℚ)
+    {n k : ℕ} (v : Fin n → Pt) (σ : Fin n) (w : Fin k → Pt) (τ : Fin k)
+    (R : Fin C → Matrix (Fin 6) (Fin N) ℚ)
+    (nbr : Fin C → Finset (Fin C)) (u : Fin N → ℚ) (K : Fin C) :
+    (assembledMatrix (elimIntegratedFlux η Λ v σ w τ R) nbr).mulVec u K =
+      assembledRow (elimIntegratedFlux η Λ v σ w τ R) nbr u K := by
+  exact assembledMatrix_mulVec _ _ (elimIntegratedFlux_linear η Λ v σ w τ R) u K
+
+/-- 路线 A 的直接 inf-sup 误差界：实际消元矩阵 + 负范数一致性。 -/
+theorem routeA_error_bound_of_inf_sup_inverse {C : ℕ}
+    (A : Matrix (Fin C) (Fin C) ℝ)
+    (uExact u_h rhs : EuclideanSpace ℝ (Fin C)) (hh : A *ᵥ u_h = rhs)
+    (hA : IsUnit A.det) (Ccons h : ℝ) (hC : 0 ≤ Ccons) (hh0 : 0 ≤ h)
+    (hcons : DualConsistencyBound A uExact rhs Ccons h) :
+    ‖uExact - u_h‖ ≤ ‖toEuclideanCLM (A⁻¹ᵀ)‖ * (Ccons * h ^ 2) := by
+  exact error_bound_of_inf_sup_inverse A uExact u_h rhs hh hA Ccons h hC hh0 hcons
+
 end HOFVM
 
 #print axioms HOFVM.lsRecoveryMatrix_mulVec
@@ -136,3 +155,5 @@ end HOFVM
 #print axioms HOFVM.physicalFlux_antisym
 #print axioms HOFVM.physical_reindex
 #print axioms HOFVM.physical_global_mass_telescope
+#print axioms HOFVM.routeA_assembledMatrix_mulVec
+#print axioms HOFVM.routeA_error_bound_of_inf_sup_inverse

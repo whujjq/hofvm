@@ -126,6 +126,30 @@ def table_m5(m5, out):
     open(os.path.join(out, "table_m5.tex"), "w").write("\n".join(lines))
 
 
+def table_baseline(m1, baseline, out):
+    """路线 A P2 vs 标准 P2-SIPG-DG：同网格、同范数、同最细层。"""
+    def rate(rows, key):
+        return rates(rows, key)[0][-1]
+    lines = [r"\begin{tabular}{lccccc}", r"\toprule",
+             r"method & DOF & $L^2$ err & grad err & $L^2$ rate & nnz/row \\",
+             r"\midrule"]
+    sub = [r for r in m1 if r["degree"] == "P2" and r["case"] == "u1" and r["mesh"] == "tri"]
+    if sub:
+        last = rates(sub, "L2_recon")[1]
+        grad = rates(sub, "H1_broken")[1]
+        lines.append(f"route A (P2) & {last['nc']} & {F(last, 'L2_recon'):.2e} & "
+                     f"{F(grad, 'H1_broken'):.2e} & {rate(sub, 'L2_recon'):.2f} & "
+                     f"{F(last, 'nnz_row_mean'):.1f} \\")
+    if baseline:
+        last = rates(baseline, "L2")[1]
+        grad = rates(baseline, "H1")[1]
+        lines.append(f"SIPG-DG (P2) & {last['ndof']} & {F(last, 'L2'):.2e} & "
+                     f"{F(grad, 'H1'):.2e} & {rate(baseline, 'L2'):.2f} & "
+                     f"{F(last, 'nnz_row_mean'):.1f} \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    open(os.path.join(out, "table_baseline.tex"), "w").write("\n".join(lines))
+
+
 def main():
     res_dir, out_dir = sys.argv[1], sys.argv[2]
     os.makedirs(out_dir, exist_ok=True)
@@ -140,6 +164,9 @@ def main():
     table_m4(m4, out_dir)
     if os.path.exists(m5p):
         table_m5(load(m5p), out_dir)
+    bp = os.path.join(res_dir, "baseline_sipg.csv")
+    if os.path.exists(bp):
+        table_baseline(m1, load(bp), out_dir)
     print("tables written to", out_dir)
 
 

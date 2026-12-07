@@ -392,7 +392,13 @@ quad/η₀=4/n=4 满足 ρ<1，细化后 ρ 持续增大，故 Neumann 不能作
 已新增 `HOFVM/InfSupStability.lean`：`InfSupModel` 为每个误差向量给出非退化测试
 witness，`DualConsistencyBound` 控制残差配对，`error_bound_of_inf_sup` 直接给出
 `‖u-u_h‖ ≤ Cstab·Ccons·h²`，不需要对称性或 Neumann 小扰动。
-**具体 `F ∘ C` 的模型分解与一致性界尚未完全卸载，L1.5 不能标记完成。**
+`infSupModel_of_inverse_bound` 进一步用连续逆转置构造 witness，
+`error_bound_of_inf_sup_inverse` 将常数显式化为 `‖toEuclideanCLM(A⁻¹ᵀ)‖`。
+另新增 `HOFVM/ConsistencyDefect.lean`：两个各自反对称的通量，其缺陷也反对称，
+`global_defect_telescope` 保证内部面缺陷抵消；`exactPhysicalFlux_antisym` 与
+`quadratic_fluxDefect_antisym` 给出精确通量实例，`quadratic_fluxDefect_zero`
+进一步证明二次场缺陷逐点为零。**具体 `F ∘ C` 的模型分解与一致性界
+尚未完全卸载，L1.5 不能标记完成。**
 
 以下保留原研究要求：
 

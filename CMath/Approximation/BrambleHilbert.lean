@@ -5,9 +5,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import CMath.Approximation.Interpolation
 
 /-!
-# L2.3 Bramble-Hilbert 核心（已证）
+# L2.3 Bramble-Hilbert 核心（归约框架；上游含 sorry）
 
-本文件给出 Bramble-Hilbert 不等式的完整证明：归约 `bh_of_interp` 与主定理 `bh_inequality` 均已证。
+> ⚠️ **证据状态（2026-12-06 复核）**：`bh_inequality` 依赖
+> `Interpolation.lean` 中含占位的 `interp_error_bound`，因此不是已证定理。
+> 本文件只保留归约骨架，不得作为 Bramble-Hilbert 已完成的证据。
+
+本文件给出 Bramble-Hilbert 不等式的归约证明框架：归约 `bh_of_interp` 与主定理 `bh_inequality` 的形式。
 
 ## 数学内容
 
@@ -79,5 +83,5 @@ theorem bh_inequality :
 
 end CMath.Approximation
 
--- 红灯断言：`lake env lean CMath/Approximation/BrambleHilbert.lean` 退出 0。
--- bh_of_interp 与 bh_inequality 均无 sorry；依赖的 interp_error_bound（L2.2）已在 Interpolation.lean 证明。
+-- 证据状态：上游 `interp_error_bound` 含 sorry，`bh_of_interp` 与 `bh_inequality`
+-- 不得再标为“无 sorry/已证”。需先补上游证明，再逐定理 `#print axioms`。

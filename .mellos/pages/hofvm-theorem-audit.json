@@ -99,8 +99,8 @@
       "label": "Neumann/inf-sup 稳定性",
       "layer": "stability",
       "status": "in-progress",
-      "evidence": "StabilityPerturbation 与 InfSupStability 均编译且公理干净；neumann CSV 全参数扫描完成",
-      "detail": "Neumann 路线已证但数值判为不通用：仅 quad/η4/n4 ρ<1，细化后 ρ>1。新增 InfSupStability：InfSupModel、DualConsistencyBound、error_bound_of_inf_sup，支持非正规算子且无需 Neumann 条件。实际 witness 与模型常数仍需从格式构造。",
+      "evidence": "InfSupStability 与 RouteAAssembly 三公理干净；toEuclideanCLM 直接给 witness 和常数",
+      "detail": "inf-sup 已从接口推进到可构造：连续逆转置 witness 的 infSupModel_of_inverse_bound，error_bound_of_inf_sup_inverse；routeA_assembledMatrix_mulVec 与 routeA_error_bound_of_inf_sup_inverse 接入实际 F∘C。Neumann 扫描判通用性失败，主路线改 inf-sup。",
       "kind": "action"
     },
     {
@@ -108,8 +108,8 @@
       "label": "面型残差一致性",
       "layer": "consistency",
       "status": "in-progress",
-      "evidence": "error_bound_of_inf_sup 公理仅标准三项；err/dual 数值比约 0.04–0.38 提供提示性证据",
-      "detail": "DualConsistencyBound 已形式化，error_bound_of_inf_sup 给出 Cstab·Ccons·h²；实际面型残差界尚待从几何/Taylor 推导。",
+      "evidence": "ConsistencyDefect 四定理编译且公理干净",
+      "detail": "ConsistencyDefect 证明两个守恒通量的缺陷也反对称：fluxDefect_antisym、global_defect_telescope、exactPhysicalFlux_antisym、quadratic_fluxDefect_antisym。仍需从真实几何/Taylor 估计缺陷界。",
       "kind": "action"
     },
     {

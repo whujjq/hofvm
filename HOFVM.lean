@@ -21,3 +21,4 @@ import HOFVM.EliminatedLinearity
 import HOFVM.RouteAAssembly
 import HOFVM.StabilityPerturbation
 import HOFVM.InfSupStability
+import HOFVM.ConsistencyDefect
