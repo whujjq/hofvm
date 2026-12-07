@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "Gemini 复核后：run_point 默认 max、恢复基尺度化、ROADMAP 归档；路线 A 主链已贯通（平均保持重构→真实通量→LS 左逆→消元装配→实际误差方程）。新增 StabilityPerturbation：小扰动可逆、Neumann 逆范数界、稳定性+一致性误差界。负范数比 O(1)，但对称主部在部分 tri/大罚参数下转负，不能默认 SPD。",
-    "next": "L1.5：用 NeumannModel 连接实际 A=F∘C；数值上用 ρ=‖S⁻¹(A-S)‖ 筛选适用网格与 η0，若不满足 ρ<1 则走 inf-sup。随后证明面型残差一致性并运行 lean_verify gate。"
+    "summary": "L1.5 收口：RemainderBounds.lean（ℚ 层）已把缺陷界拆到分量误差 δu/δm/δH/δg。现按 Bramble–Hilton 路线建 ℝ 层 Taylor 展开基础设施（Mathlib 已有 Lagrange 余项定理可复用），再证四个分量余项界。",
+    "next": "建 HOFVM/Taylor.lean 一元核心（显式 n=1/2 展开 + 余项界）；然后沿线段二元化；最后接 RemainderBounds 分量界。"
   },
   "title": "HOFVM 定理树目标一致性审计",
   "kind": "architecture",
@@ -40,17 +40,27 @@
     {
       "id": "consistency",
       "name": "面型残差一致性",
-      "rank": 6
+      "rank": 8
     },
     {
       "id": "convergence",
       "name": "L² 对偶收敛",
-      "rank": 7
+      "rank": 9
     },
     {
       "id": "goal",
       "name": "根目标",
-      "rank": 8
+      "rank": 10
+    },
+    {
+      "id": "taylor-core",
+      "name": "ℝ Taylor 展开基础设施",
+      "rank": 6
+    },
+    {
+      "id": "remainder",
+      "name": "分量余项界",
+      "rank": 7
     }
   ],
   "nodes": [
@@ -132,6 +142,22 @@
       "layer": "goal",
       "status": "planned",
       "kind": "action"
+    },
+    {
+      "id": "taylor-core",
+      "label": "ℝ Taylor 展开基础设施",
+      "layer": "taylor-core",
+      "status": "in-progress",
+      "detail": "一元 Taylor 显式展开 + Lagrange 余项界（基于 Mathlib taylor_mean_remainder_lagrange_iteratedDeriv）。n=1/2 显式形与 |R|≤C·h^{n+1}/(n+1)!。0 sorry，进 HOFVM/Taylor.lean。",
+      "kind": "action"
+    },
+    {
+      "id": "component-bounds",
+      "label": "分量余项界收口",
+      "layer": "remainder",
+      "status": "planned",
+      "detail": "由 Taylor 余项界导出 |δu|≲h³、|δm|≲h²、|δH|≲h、|δg|≲h²，与 RemainderBounds.lean 的 ℚ 代数层对接。",
+      "kind": "action"
     }
   ],
   "edges": [
@@ -178,6 +204,16 @@
     {
       "from": "project-root",
       "to": "p3-gate"
+    },
+    {
+      "from": "component-bounds",
+      "to": "taylor-core",
+      "label": "Taylor 余项界 → 分量界"
+    },
+    {
+      "from": "consistency",
+      "to": "component-bounds",
+      "label": "分量界收口残余缺陷"
     }
   ]
 }

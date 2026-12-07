@@ -419,7 +419,13 @@ witness，`DualConsistencyBound` 控制残差配对，`error_bound_of_inf_sup` �
 `abs_quad_term_le`（矩项逐项界）、`abs_sub_add3_le`（五项拆绝对值）。
 **ℝ 分析层待估目标收口为逐分量 Taylor 余项界**（|δu|≲h³、|δm|≲h²、|δH|≲h、|δg|≲h²），
 其余全是 ℚ 代数。全部 5 定理 0 `sorryAx`。
-**分量 Taylor 余项界（ℝ 层）尚未卸载，L1.5 不能标记完成。**
+**进展（2026-12-07，ℝ 层 Taylor 基础设施）**：`HOFVM/Taylor.lean`（0 sorryAx）落地
+Bramble–Hilton 所需的一元核心：`taylorWithinEval_one`/`taylorWithinEval_two`（一/二阶显式展开）、
+`abs_taylor_remainder_le`（Lagrange 余项界 `|Rₙ| ≤ C·|x−x₀|^{n+1}/(n+1)!`，任意 n），
+以及三个具名界：`abs_taylor2_value_remainder_le`（δu 型，h³）、`abs_deriv_remainder_le`
+（δm/δg 型，h²）、`abs_deriv2_remainder_le`（δH 型，h）。基于 Mathlib
+`taylor_mean_remainder_lagrange_iteratedDeriv`，全局 `ContDiff` 假设。
+**剩余：沿线段二元化 + 分量界收口（component-bounds），完成后 L1.5 才能标记完成。**
 
 以下保留原研究要求：
 
