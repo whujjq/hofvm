@@ -28,3 +28,4 @@ import HOFVM.Taylor
 import HOFVM.LineRestriction
 import HOFVM.RemainderBridge
 import HOFVM.GeomBounds
+import HOFVM.DirDerivNorm

@@ -443,7 +443,13 @@ Bramble–Hilton 所需的一元核心：`taylorWithinEval_one`/`taylorWithinEva
 形状正则假设 `ShapeRegular v h`（非退化 + 重心扇一致定向 + 顶点/形心局部坐标 ≤ h），
 `xiAvg_mid_le`/`xiAvg_cellMid_le`（面中点局部坐标 `|ξ_i| ≤ h`）、`triAvg_xi_mul_le`/`sigmaAvg_le`
 （二阶中心矩 `|Σ_ij| ≤ h²`）。这是收敛证明的几何地基。
-**剩余：缺口 4（C=M·h³ 显式化）→ 缺口 1（defect ℝ 化）→ 缺口 5（汇总 h² 条件定理）。**
+**进展（2026-12-07，缺口 4 标度与范数界）**：`HOFVM/DirDerivNorm.lean`（0 sorryAx）
+证明方向导对方向的 1/2/3 次齐次性（`dirDeriv_smul`/`dirDeriv2_smul`/`dirDeriv3_smul`），
+并给出光滑性常数到线段界的传递 `dirDeriv3_line_bound_of_smooth`：
+`|dirDeriv3 f d x| ≤ M·‖d‖³` 与 `‖d‖ ≤ h` 组合得沿线段三阶导 `≤ M·h³`。
+光滑性常数 `M`（三阶导范数）与网格尺寸 `h` 分离，是 `C = M·h³` 的 Lean 化表述
+（等价于 `‖fderiv³ f‖` 一致有界，论文中的标准光滑性假设）。
+**剩余：缺口 1（defect ℝ 化组装，最后一公里）→ 缺口 5（汇总 h² 条件定理）。**
 
 以下保留原研究要求：
 
