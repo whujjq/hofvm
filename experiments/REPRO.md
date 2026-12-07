@@ -78,3 +78,9 @@ ssh win "cd C:\temp; C:\Users\13067\miniconda3\python.exe -u -m cim_fvm.baseline
 
 输出 `baseline_sipg.csv`：nc、ndof、L2/H1 误差、nnz/row、带宽。`tri_geom` 已禁止负 Jacobian，
 旧扰动网格中接受翻转单元的结果不得使用。
+
+## 全量尺度化结果（2026-12-07）
+
+`experiments/results-l1/m1.csv`–`m5.csv` 现在均为尺度化代码的完整矩阵；
+`operator_diagnostics*.csv` 与 `baseline_sipg.csv` 同目录归档。论文表格由
+`make_tables.py experiments/results-l1 paper/tables` 统一生成。
