@@ -455,7 +455,12 @@ Bramble–Hilton 所需的一元核心：`taylorWithinEval_one`/`taylorWithinEva
 `ContinuousLinearMap`（`E →L E →L E →L ℝ`）**无 Norm 实例**（synthInstanceFailed，加
 CompleteSpace 亦然）；出路是改用 `iteratedFDeriv ℝ 3 f`（ContinuousMultilinearMap，有 opNorm）
 重写，正并行探索中。
-**剩余：缺口 1（梯度/Hessian 余项范数界的 iteratedFDeriv 重写 + defect 组装）→ 缺口 5。**
+**进展（2026-12-07，梯度/Hessian 余项范数界）**：`HOFVM/GradientRemainder.lean` 突破
+三重 CLM 无 Norm 障碍（经 `iteratedFDeriv_three_apply` 桥接），证成
+`gradient_remainder_le`（‖∇f(x)−(∇f(c)+Hf(c)(x−c))‖ ≤ M‖x−c‖²）与
+`hessian_remainder_le`（‖Hf(x)−Hf(c)‖ ≤ M‖x−c‖），均 0 sorryAx。
+这是缺口 1 的 ℝ 分析地基：δm=O(h²)、δH=O(h) 的向量值范数形式。
+**剩余：缺口 1 组装（梯度/Hessian 余项界 → fluxDefectGrad/Jump 界 → DualConsistencyBound）→ 缺口 5。**
 
 以下保留原研究要求：
 

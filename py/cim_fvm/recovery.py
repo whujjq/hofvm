@@ -6,12 +6,21 @@
   仍不满秩报红（RedLight），不静默伪逆；
 - 恢复对 {u_L} 线性：显式 pinv 矩阵 W_K，供装配直接使用。
 """
+import math
 import numpy as np
-from .quadrature import basis_avg
+from .quadrature import basis_avg, _monomials
 
 
 class RankError(Exception):
     pass
+
+
+# 矩分量表：[(单项式索引, 阶乘因子 a!b!, h 幂 a+b), ...]，不含 u（u 直接取单元平均）。
+# 阶乘因子：∂^{a+b} p / ∂x₁^a ∂x₂^b (c) = a! b! · c_{ab} / h^{a+b}。
+def _moments(degree):
+    mons = _monomials(degree)
+    return [(j, math.factorial(a) * math.factorial(b), a + b)
+            for j, (a, b) in enumerate(mons) if j >= 1]
 
 
 def vertex_ring(mesh, k, vmap=None):
@@ -40,16 +49,21 @@ def patch_cells(mesh, k, rings=1, vmap=None):
 class Recovery:
     """预计算每个胞的恢复算子：d_K = (u_K, m_K, hxx, hxy, hyy) 对 {u_j} 的线性映射。
 
-    d_K = S @ c，c 为 P2 基系数 [c0..c5]：
+    d_K = S @ c，c 为基系数。P2 基系数 [c0..c5]：
       u_K = c0, m = (c1, c2), hxx = 2c3, hxy = c4, hyy = 2c5。
-    W_K = pinv(A_K) (6 × #patch)，A_K[i, j] = φ_j 在 patch[i] 的单元平均。
+    P3（degree="P3"）加三阶导 4 分量；P4 再加四阶导 5 分量。
+    W_K = pinv(A_K) (ndof × #patch)，A_K[i, j] = φ_j 在 patch[i] 的单元平均。
     """
 
-    def __init__(self, mesh, tol=1e-10):
+    def __init__(self, mesh, degree="P2", tol=1e-10):
         self.mesh = mesh
         self.tol = tol
+        self.degree = degree
+        self.pdeg = int(degree[1])           # 2 / 3 / 4
+        self.ndof = (self.pdeg + 1) * (self.pdeg + 2) // 2
+        self.moments = _moments(self.pdeg)   # [(j, fac, hp), ...]，长 ndof-1
         self.nc = mesh.nc
-        self.W = []        # 每胞 (6, #patch)
+        self.W = []        # 每胞 (ndof, #patch)
         self.patch = []    # 每胞 patch 胞号列表
         self.smin = np.zeros(self.nc)
         self.expanded = np.zeros(self.nc, dtype=int)
@@ -64,14 +78,14 @@ class Recovery:
         mesh = self.mesh
         xK = mesh.centroids[k]
         hK = mesh.h_cell(k)
-        for rings in (1, 2, 3):
+        for rings in (1, 2, 3, 4, 5):
             pat = patch_cells(mesh, k, rings, self.vmap)
-            A = np.zeros((len(pat), 6))
+            A = np.zeros((len(pat), self.ndof))
             for i, L in enumerate(pat):
-                for j in range(6):
-                    A[i, j] = basis_avg(mesh, L, xK, j, hK)
+                for j in range(self.ndof):
+                    A[i, j] = basis_avg(mesh, L, xK, j, hK, self.pdeg)
             s = np.linalg.svd(A, compute_uv=False)
-            if len(s) >= 6 and s[-1] > self.tol * s[0]:
+            if len(s) >= self.ndof and s[-1] > self.tol * s[0]:
                 self.W.append(np.linalg.pinv(A))
                 self.patch.append(pat)
                 self.smin[k] = s[-1] / s[0]
@@ -80,25 +94,22 @@ class Recovery:
         raise RankError(f"cell {k}: design matrix rank-deficient even at 3 rings")
 
     def dof_map(self, k):
-        """返回 (idx, B)：d_K[idx[i]] = u 的线性组合，B 形状 (6, #patch)。
+        """返回 (idx, B)：d_K[idx[i]] = u 的线性组合，B 形状 (ndof-1, #patch)。
 
-        行序：u, mx, my, hxx, hxy, hyy。
+        行序（P2）：u, mx, my, hxx, hxy, hyy；P3 追加 txxx,txxy,txyy,tyyy；
+        P4 追加 qxxxx,qxxxy,qxxyy,qxyyy,qyyyy。u 直接取 u[K]，不在 B 中。
         """
-        W = self.W[k]                      # (6, #patch) c = W u_patch
+        W = self.W[k]                      # (ndof, #patch)
         pat = self.patch[k]
         hK = self.mesh.h_cell(k)
-        B = np.zeros((5, len(pat)))        # (m, hxx, hxy, hyy) 由尺度化 c1..c5 组合
-        # m = (c1/hK, c2/hK)；hxx = 2c3/hK²，hxy = c4/hK²，hyy = 2c5/hK²
-        B[0] = W[1] / hK
-        B[1] = W[2] / hK
-        B[2] = 2 * W[3] / hK**2
-        B[3] = W[4] / hK**2
-        B[4] = 2 * W[5] / hK**2
+        B = np.zeros((self.ndof - 1, len(pat)))
+        for r, (j, fac, hp) in enumerate(self.moments):
+            B[r] = fac * W[j] / hK ** hp
         return pat, B
 
     def recover(self, u):
-        """从全局 u 恢复每胞 (u_K, m, H)。u_K 直接取 u[K]。"""
-        d = np.zeros((self.nc, 6))
+        """从全局 u 恢复每胞 d = (u_K, m, H, [T], [Q])。u_K 直接取 u[K]。"""
+        d = np.zeros((self.nc, self.ndof))
         for k in range(self.nc):
             pat, B = self.dof_map(k)
             d[k, 0] = u[k]
