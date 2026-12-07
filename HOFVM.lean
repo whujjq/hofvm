@@ -36,3 +36,5 @@ import HOFVM.CoerciveConvergence
 import HOFVM.DefectBoundsR
 import HOFVM.DiscretePoincare
 import HOFVM.FixReview
+import HOFVM.ConsistencyAssembly
+import HOFVM.CoercivityAssembly

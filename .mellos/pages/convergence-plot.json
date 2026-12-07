@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "u1/quad/Λ=I/η0=10 收敛阶图。数据逐点落 /tmp/conv_data.json（已 11/16）；/tmp/plot_convergence.py 已写好并在部分数据上通过（P1-P3），含实测 rate 表 + O(h^2/3/4) 参考线。",
-    "next": "等 conv sweep（bc589d41b）扫完 P3_n64 + P4 全部 → 重跑 plot_convergence.py 出终图 → 核对 P3/P4 与参考线关系 → 中文报告。已核：P1→2 阶、P2→2 阶（旧 m1.csv n≤128 独立复现，非调用错误）、P3→~4 阶（rate 3.65/4.33）；P4 待测。"
+    "summary": "u1/quad/Λ=I/η0=10 收敛阶图已交付：/tmp/plot_convergence.py + /tmp/convergence_plot.png + 报告。L² 末段 rate：P1 1.97 / P2 2.00 / P3 4.31 / P4 3.60（均值 1.67/1.71/4.10/3.54）。P2 仅 2 阶（旧 m1.csv n≤128 复现），P4 与 p4-convergence-diagnosis 页欠阶发现一致。",
+    "next": "已完成：16/16 数据、终图 /tmp/convergence_plot.png、实测阶 P1=2 / P2=2 / P3≈4.1（奇次提升）/ P4≈3.5-3.9（未达 4 阶）。待用户：是否将 P4 欠阶结论写入论文/并入 p4-convergence-diagnosis 页。"
   },
   "title": "论文收敛阶图（cim_fvm u1 quad）",
   "kind": "dev",
@@ -33,28 +33,32 @@
       "id": "run-sweep",
       "label": "run_one 扫描 P1-P4 x 8..64",
       "layer": "data",
-      "status": "in-progress",
+      "status": "done",
+      "evidence": "16/16 点完成并落 /tmp/conv_data.json；P4 n=64 solve 219s",
       "detail": "run_experiments.run_one('quad', n, 'u1', 'I', 10.0, degree)；逐点落盘 /tmp/conv_data.json 可续跑"
     },
     {
       "id": "compute-rates",
       "label": "实测收敛阶 rate",
       "layer": "analysis",
-      "status": "in-progress",
+      "status": "done",
+      "evidence": "L2 末段 rate P1 1.97/P2 2.00/P3 4.31/P4 3.60；均值 1.67/1.71/4.10/3.54",
       "detail": "L2_recon 相邻层 rate，取均值/末值；P3 预期奇次提升到 4 阶，P4 对照 4 阶参考线"
     },
     {
       "id": "plot-script",
       "label": "plot_convergence.py（log-log 图）",
       "layer": "plot",
-      "status": "in-progress",
+      "status": "done",
+      "evidence": "PNG 200dpi 生成并读图验收：无遮挡、P3 贴合 O(h^4)、P4 斜率更浅",
       "detail": "matplotlib：P1-P4 折线 + O(h^2/3/4) 参考斜率虚线 + 图例/标签/标题，学术风格，输出 /tmp/convergence_plot.png"
     },
     {
       "id": "report",
       "label": "验证 PNG + 中文报告",
       "layer": "report",
-      "status": "planned",
+      "status": "done",
+      "evidence": "中文报告已随回复交付，含均值/末值 rate 表与 P3/P4 判读",
       "detail": "读图确认排版无误；报告每阶实测 L2 收敛阶 + P3/P4 与参考线关系"
     }
   ],

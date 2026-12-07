@@ -119,14 +119,15 @@
       "layer": "consistency",
       "status": "in-progress",
       "evidence": "ConsistencyDefect 四定理编译且公理干净",
-      "detail": "分量界全链已缝合（RemainderBridge）。剩余：defect 级收口——把缝合界接回 physicalFluxDefect_bound_of_parts（需 ℝ 版 fluxDefectGrad/Jump 或论文层两轨衔接）。",
+      "detail": "组装链已探针化（/tmp/assemble_cons.lean，0 sorry）：faceContrib/directedDefectSum 逐字对齐 physicalCellInternal 求和结构；cell_residual_le_face_abs_sum（三角不等式）、cell_residual_le_of_face_bounds（面界 h^{k+1}→单元界）、face_defect_cubic_of_L_le（L≤h ⇒ h²·L=O(h³)）已证。剩余 discharge：hrow（残差分量=面缺陷和，局部截断分析）、每单元面数 #{∂K}≤4。",
       "kind": "action"
     },
     {
       "id": "l2-duality",
       "label": "L² 对偶收敛",
       "layer": "convergence",
-      "status": "planned",
+      "status": "in-progress",
+      "detail": "已证：l2_residual_le_sqrt_card（#cells·h²≤c1 ⇒ ‖r‖₂≤√c1·Ccell·h^k，h³→h²）；abs_dotProduct_le_l2（ℓ2 CS，经 EuclideanSpace）；dualConsistencyK_of_l1 / dualConsistencyK_of_l2_card；fvm_convergence_conditional = sipg_matrix_convergence 直接重述 + fvm_convergence_of_face_bounds 端到端。坑：Fin C→ℝ 实例范数是 sup 范数，|⟨r,v⟩|≤‖r‖‖v‖ 不成立，sup 口径阶数掉 1（k→k−1）；保 k=2 需范数口径统一为 ℓ2/能量范数。",
       "kind": "action"
     },
     {
@@ -173,8 +174,9 @@
       "id": "assembly-bridge",
       "label": "组装桥 hbridge",
       "layer": "stability",
-      "status": "in-progress",
-      "detail": "面级下界逐面求和 → 全局 Coercive a_h norm c；norm = jump 加权和（dgNorm 零梯度部），c = min_σ c_σ；负常数项用标量倍齐次化吸收，η 大 ⇔ c > 0。探针 /tmp/assemble_coer.lean。",
+      "status": "done",
+      "evidence": "/tmp/assemble_coer.lean 编译 0 error 0 sorry；#print axioms 9 定理仅 [propext, Classical.choice, Quot.sound]",
+      "detail": "面级下界逐面求和 → 全局 Coercive。aH = Σ_faces sipgA；norm = dgNorm 0 jump η（跳加权和）；c = min_σ c_σ，c_σ = (η_σ/2−2C_grad)/η_σ。负常数 (2/η_σ)C_grad 用 faceGradCtrl_homog（倍缩+ℚ 阿基米德）齐次化吸收，非「η 大」。η 大 ⇔ ∀σ, 4C_grad<η_σ ⇒ 0<c（coerConst_pos）。",
       "kind": "action"
     }
   ],
