@@ -158,6 +158,61 @@ reproduction defect that caps the measured order
 works uniformly for all degrees: patch expansion is driven by unisolvency of
 the degree-$k$ design matrix, and the reported evidence covers $k\le 4$ only.
 
+Table~\ref{tab:degree-construction} summarises the degree-wise construction.
+The number of recovered moments is $N_k=(k+1)(k+2)/2$, the moments are the
+Taylor coefficients $\partial^\alpha u(c_K)$ ($|\alpha|\le k$), and the
+reconstruction $p_K(\xi)=u_K+\sum_{|\alpha|\ge1}\tfrac{d_\alpha}{\alpha!}(\xi^\alpha-M_\alpha)$
+is mean-preserving for every $k$ (the corrections vanish in the cell mean for
+$|\alpha|\ge2$). The face quadrature is dictated by the penalty jump
+$[\![p]\!]$ restricted to a face, a polynomial of degree $k$: since an
+$n$-point Gauss--Legendre rule is exact to degree $2n-1$, the required number
+is $n_G=\lceil(k+1)/2\rceil$ points, and the flux term $\nabla p\cdot n$ (degree
+$k-1$) is never the binding constraint.
+
+\begin{table}[htbp]
+\centering
+\caption{Degree-wise construction of the $P_k$ internal-moment scheme.
+Recovered moments are the Taylor coefficients at the centroid; the
+least-squares recovery matches cell averages and is exact on
+$\mathbb P_k$; the reconstruction is mean-preserving; face quadrature is
+driven by the degree-$k$ penalty jump ($n_G=\lceil(k+1)/2\rceil$).}
+\label{tab:degree-construction}
+\begin{tabular}{llllll}
+\toprule
+degree & $N_k$ & moments & recovery exact on & reconstruction &
+  $\deg(\nabla p|_\sigma)$ / face rule \\
+\midrule
+P1 & 3  & $u,\ m$                  & linear (P2 fit truncated) & linear & $0$ / $1$ pt (impl. $3$) \\
+P2 & 6  & $u,\ m,\ H$              & quadratic (Lemma R2)       & quadratic & $1$ / $2$ pt (impl. $3$) \\
+P3 & 10 & $u,\ m,\ H,\ T$          & cubic                      & cubic     & $2$ / $2$ pt (impl. $3$) \\
+P4 & 15 & $u,\ m,\ H,\ T,\ Q$      & quartic                    & quartic   & $3$ / $3$ pt (impl. $3$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[arbitrary-order extension]
+The construction extends systematically to arbitrary degree $k$: the moment
+count, monomial enumeration, mean-preserving correction, least-squares
+recovery and Gauss-point count $n_G=\lceil(k+1)/2\rceil$ are all explicit in
+$k$. The obstacles are numerical rather than structural. First, the recovered
+moments scale like $a!\,b!\,h_K^{-(a+b)}$, so the least-squares condition
+number degrades rapidly with $k$ (on Kershaw $n=128$ the relative smallest
+singular value is $1.19\cdot10^{-8}$ without $h_K$-scaling and $2.11\cdot10^{-4}$
+with it); enlarging the patch flattens the sampling geometry further, and rank
+deficiency beyond five vertex rings raises an error. Second, unisolvency forces
+the stencil to grow: $N_k$ samples are needed and a one-ring vertex patch
+typically offers only $7$--$10$ cells, so already P4 requires patch expansion;
+$k$-uniform compactness (a fixed patch for all $k$) therefore fails and only
+per-degree compactness (patch growing with $k$, not with $h$) is attainable.
+Third, quadrature orders must grow with $k$, and for variable $\Lambda(x)$ the
+integrands are non-polynomial, so exactness statements hold only for constant
+$\Lambda$. In summary: the scheme generalises systematically to arbitrary $k$,
+but recovery conditioning and stencil growth deteriorate with $k$; the
+experiments reach $k=4$, $\mathbb P_k$ reproduction should not be conflated
+with $\mathbb P_k$ convergence, and arbitrary-order convergence is neither
+proved nor claimed.
+\end{remark}
+
 \section{Machine-checked algebraic core}
 \label{sec:lean}
 We formalize in Lean~4 (Mathlib v4.35) over $\mathbb{Q}$ to keep evaluation

@@ -1,0 +1,78 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "为论文生成 h vs L2 误差 log-log 收敛阶图：quad/u1/Λ=I/η0=10，P1-P4 x n=8..64，用 run_experiments.run_one 出 L2_recon/H1_broken，matplotlib 出 /tmp/convergence_plot.png。只写 /tmp，不动 py/cim_fvm 与 paper。",
+    "next": "后台扫数据 → 写 plot 脚本 → 出图 → 算实测阶 → 中文报告"
+  },
+  "title": "论文收敛阶图（cim_fvm u1 quad）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "data",
+      "name": "数据采集",
+      "rank": 0
+    },
+    {
+      "id": "analysis",
+      "name": "分析",
+      "rank": 1
+    },
+    {
+      "id": "plot",
+      "name": "出图",
+      "rank": 2
+    },
+    {
+      "id": "report",
+      "name": "报告",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "run-sweep",
+      "label": "run_one 扫描 P1-P4 x 8..64",
+      "layer": "data",
+      "status": "in-progress",
+      "detail": "run_experiments.run_one('quad', n, 'u1', 'I', 10.0, degree)；逐点落盘 /tmp/conv_data.json 可续跑"
+    },
+    {
+      "id": "compute-rates",
+      "label": "实测收敛阶 rate",
+      "layer": "analysis",
+      "status": "planned",
+      "detail": "L2_recon 相邻层 rate，取均值/末值；P3 预期奇次提升到 4 阶，P4 对照 4 阶参考线"
+    },
+    {
+      "id": "plot-script",
+      "label": "plot_convergence.py（log-log 图）",
+      "layer": "plot",
+      "status": "planned",
+      "detail": "matplotlib：P1-P4 折线 + O(h^2/3/4) 参考斜率虚线 + 图例/标签/标题，学术风格，输出 /tmp/convergence_plot.png"
+    },
+    {
+      "id": "report",
+      "label": "验证 PNG + 中文报告",
+      "layer": "report",
+      "status": "planned",
+      "detail": "读图确认排版无误；报告每阶实测 L2 收敛阶 + P3/P4 与参考线关系"
+    }
+  ],
+  "edges": [
+    {
+      "from": "compute-rates",
+      "to": "run-sweep",
+      "label": "conv_data.json"
+    },
+    {
+      "from": "plot-script",
+      "to": "compute-rates",
+      "label": "rates + 数据"
+    },
+    {
+      "from": "report",
+      "to": "plot-script",
+      "label": "PNG"
+    }
+  ]
+}

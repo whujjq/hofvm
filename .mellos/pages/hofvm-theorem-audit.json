@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "新增离散 Poincaré 编排（层 5 离散分析）：单元平均 Poincaré + 面值（迹）控制 + hgrad_ctrl 归约定理。statement 优先，分析输入作 binder（axiom-free），喂给 full-coercivity 的 hgrad_ctrl。",
-    "next": "把离散 Poincaré/迹 binder 接入 HOFVM/Coercivity.lean 的 hgrad_ctrl 证明；从零证明留后续（Bramble–Hilbert + Trace）。"
+    "summary": "组装桥编排：面级下界(face_lower_bound_of_gradCtrl) → 逐面求和 → 全局 Coercive，即 hbridge : FaceGradCtrl → Coercive a_h norm c。探针 /tmp/assemble_coer.lean，不动 HOFVM/ 正式文件。",
+    "next": "探针里证 hbridge（含 η 足够大 → c>0 显式化），编译 0 error 0 sorry，出中文报告。"
   },
   "title": "HOFVM 定理树目标一致性审计",
   "kind": "architecture",
@@ -168,6 +168,14 @@
       "status": "done",
       "evidence": "探针 /tmp/poincare.lean 编译 0 error 0 sorry；#print axioms 仅 [propext, Classical.choice, Quot.sound]",
       "detail": "层 5 离散分析：单元平均 Poincaré（‖v−v̄‖≤C_p·h·‖∇v‖）+ 面值（迹）控制 + hgrad_ctrl 归约定理。statement 优先，分析输入作 binder（axiom-free，非 sorry 非 axiom）。吸收振荡是 Poincaré 在强制性里的真用武之地。作为 full-coercivity 的 hgrad_ctrl 输入（binder）。"
+    },
+    {
+      "id": "assembly-bridge",
+      "label": "组装桥 hbridge",
+      "layer": "stability",
+      "status": "in-progress",
+      "detail": "面级下界逐面求和 → 全局 Coercive a_h norm c；norm = jump 加权和（dgNorm 零梯度部），c = min_σ c_σ；负常数项用标量倍齐次化吸收，η 大 ⇔ c > 0。探针 /tmp/assemble_coer.lean。",
+      "kind": "action"
     }
   ],
   "edges": [
