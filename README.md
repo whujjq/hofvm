@@ -460,7 +460,11 @@ CompleteSpace 亦然）；出路是改用 `iteratedFDeriv ℝ 3 f`（ContinuousM
 `gradient_remainder_le`（‖∇f(x)−(∇f(c)+Hf(c)(x−c))‖ ≤ M‖x−c‖²）与
 `hessian_remainder_le`（‖Hf(x)−Hf(c)‖ ≤ M‖x−c‖），均 0 sorryAx。
 这是缺口 1 的 ℝ 分析地基：δm=O(h²)、δH=O(h) 的向量值范数形式。
-**剩余：缺口 1 组装（梯度/Hessian 余项界 → fluxDefectGrad/Jump 界 → DualConsistencyBound）→ 缺口 5。**
+**进展（2026-12-07，梯度/Hessian 缺陷界）**：`HOFVM/FluxDefectBound.lean`（0 sorryAx）
+把余项范数界打包成缺陷界：`gradient_defect_le`（‖∇p(x)−∇u(x)‖ ≤ M‖ξ‖²）、
+`hessian_defect_le`（‖Hp(x)−Hu(x)‖ ≤ M‖ξ‖）。值余项 δu=O(h³) 由
+`RemainderBridge.segment_recon_remainder_le` 覆盖。缺口 1 的 ℝ 分析层已齐。
+**剩余：缺口 1 组装（缺陷界 → fluxDefectGrad/Jump 界 → DualConsistencyBound）→ 缺口 5。**
 
 以下保留原研究要求：
 

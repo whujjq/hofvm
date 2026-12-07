@@ -31,3 +31,4 @@ import HOFVM.GeomBounds
 import HOFVM.DirDerivNorm
 import HOFVM.GradientRemainder
 import HOFVM.GradientRemainder
+import HOFVM.FluxDefectBound
