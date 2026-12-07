@@ -29,3 +29,4 @@ import HOFVM.LineRestriction
 import HOFVM.RemainderBridge
 import HOFVM.GeomBounds
 import HOFVM.DirDerivNorm
+import HOFVM.GradientRemainder

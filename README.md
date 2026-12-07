@@ -449,7 +449,13 @@ Bramble–Hilton 所需的一元核心：`taylorWithinEval_one`/`taylorWithinEva
 `|dirDeriv3 f d x| ≤ M·‖d‖³` 与 `‖d‖ ≤ h` 组合得沿线段三阶导 `≤ M·h³`。
 光滑性常数 `M`（三阶导范数）与网格尺寸 `h` 分离，是 `C = M·h³` 的 Lean 化表述
 （等价于 `‖fderiv³ f‖` 一致有界，论文中的标准光滑性假设）。
-**剩余：缺口 1（defect ℝ 化组装，最后一公里）→ 缺口 5（汇总 h² 条件定理）。**
+**进展（2026-12-07，缺口 1 链式法则 + 障碍记录）**：`HOFVM/GradientRemainder.lean`（0 sorryAx）
+落地梯度限制的一/二阶链式（`fderiv_line_hasDeriv`/`fderiv_line_hasDeriv2`）。
+**已知障碍**：梯度/Hessian 余项范数界需取 `‖fderiv³ f x‖`，但 Mathlib 的三重
+`ContinuousLinearMap`（`E →L E →L E →L ℝ`）**无 Norm 实例**（synthInstanceFailed，加
+CompleteSpace 亦然）；出路是改用 `iteratedFDeriv ℝ 3 f`（ContinuousMultilinearMap，有 opNorm）
+重写，正并行探索中。
+**剩余：缺口 1（梯度/Hessian 余项范数界的 iteratedFDeriv 重写 + defect 组装）→ 缺口 5。**
 
 以下保留原研究要求：
 
