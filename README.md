@@ -468,7 +468,14 @@ CompleteSpace 亦然）；出路是改用 `iteratedFDeriv ℝ 3 f`（ContinuousM
 **面通量单点中点求积**（`|σ|·g(mid)` 代替 `∫_σ g ds`），修复为 3 点 Gauss 面求积后
 P4 quad u1 L² 阶 2.8→3.85（回升）、P3 保持 ~4 阶、四次多项式保持机器精度（3.95e-14）。
 记账见 `docs/FAILURES-hofvm.md`。这是构造 3/4 阶格式的关键突破。
-**剩余：缺口 1 组装（缺陷界 → fluxDefectGrad/Jump 界 → DualConsistencyBound）→ 缺口 5。**
+**方向修正（2026-12-07，强制性框架）**：审查确认「裸 2-范数 inf-sup 常数 ‖A⁻¹ᵀ‖ ~h⁻² 发散」，
+收敛证明改用 **FVM 标准的「离散能量范数 + 强制性」框架**（非线性系统稳定性）：
+* `HOFVM/CoerciveConvergence.lean`：`coercive_convergence`（`hcoer` + `hcons` → `‖u−u_h‖ ≤ (Ccons/c)·h^k`）、
+  `dgNorm`（|K| 加权离散能量范数）、`sipg_matrix_convergence`（经 recovered_error_equation 真实接入）；
+* `HOFVM/DefectBoundsR.lean`：ℝ 层缺陷界（梯度/跳跃/面缺陷 ≤ C·h²·|σ|，罚参数 η~1/h 显式）；
+* `HOFVM/DiscretePoincare.lean`：离散 Poincaré / 面值控制 / `hgrad_ctrl_of_poincare`（作显式假设）。
+`hcoer`、`hgrad_ctrl`（离散 Poincaré）是 FVM 文献常见假设，作 binder。
+**剩余：应用审查修正（RemainderDefectBound 重述、gradR_cast、segment_recon 修正）→ 拼装条件收敛定理。**
 
 以下保留原研究要求：
 

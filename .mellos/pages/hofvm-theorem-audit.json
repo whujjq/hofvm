@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "L1.5 收口：RemainderBounds.lean（ℚ 层）已把缺陷界拆到分量误差 δu/δm/δH/δg。现按 Bramble–Hilton 路线建 ℝ 层 Taylor 展开基础设施（Mathlib 已有 Lagrange 余项定理可复用），再证四个分量余项界。",
-    "next": "建 HOFVM/Taylor.lean 一元核心（显式 n=1/2 展开 + 余项界）；然后沿线段二元化；最后接 RemainderBounds 分量界。"
+    "summary": "新增离散 Poincaré 编排（层 5 离散分析）：单元平均 Poincaré + 面值（迹）控制 + hgrad_ctrl 归约定理。statement 优先，分析输入作 binder（axiom-free），喂给 full-coercivity 的 hgrad_ctrl。",
+    "next": "把离散 Poincaré/迹 binder 接入 HOFVM/Coercivity.lean 的 hgrad_ctrl 证明；从零证明留后续（Bramble–Hilbert + Trace）。"
   },
   "title": "HOFVM 定理树目标一致性审计",
   "kind": "architecture",
@@ -160,6 +160,14 @@
       "evidence": "门禁 PASS：29 文件/167 定理/axiom 0 失败；推送 a394e15；缝合定理 segment_recon_remainder_le 0 sorryAx",
       "detail": "RemainderBridge.lean：ℝ 标量镜像 reconR/gradR + reconR_cast 保真 + 分量传播 + 缝合定理（|残余重构值| ≤ C·(1/6+2|ξ|+6(|Σ|+|ξ|²))）。旧 ℚ 文件零改动。真实数据为 ℝ 值，故用镜像而非单纯 cast。",
       "kind": "action"
+    },
+    {
+      "id": "discrete-poincare",
+      "label": "离散 Poincaré 归约",
+      "layer": "stability",
+      "status": "done",
+      "evidence": "探针 /tmp/poincare.lean 编译 0 error 0 sorry；#print axioms 仅 [propext, Classical.choice, Quot.sound]",
+      "detail": "层 5 离散分析：单元平均 Poincaré（‖v−v̄‖≤C_p·h·‖∇v‖）+ 面值（迹）控制 + hgrad_ctrl 归约定理。statement 优先，分析输入作 binder（axiom-free，非 sorry 非 axiom）。吸收振荡是 Poincaré 在强制性里的真用武之地。作为 full-coercivity 的 hgrad_ctrl 输入（binder）。"
     }
   ],
   "edges": [
