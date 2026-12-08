@@ -47,3 +47,4 @@ import HOFVM.CellMomHigh
 import HOFVM.TaylorGeneric
 import HOFVM.EndToEndHigh
 import HOFVM.AssemblyHigh
+import HOFVM.HrowBridge

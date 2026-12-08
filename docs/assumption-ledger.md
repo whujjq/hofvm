@@ -191,3 +191,27 @@
 `TaylorGeneric`（局部 |δ_j|≤M·h^{k+1−j}/(k+1−j)!）→ `CellMomHigh`（分量界 O(h⁴)/O(h⁵)）→
 `AssemblyHigh`（面缺陷 C3·h³·L / C4·h⁴·L → hcell）→ `EndToEndHigh`（energyNorm ≤ C·h³/h⁴）→
 `l2_error_of_dual_k1` 例化（L² ≤ C·h⁴/h⁵）。
+
+---
+
+## F. hrow 双口径的机器验证结论（`HOFVM/HrowBridge.lean`，2026-12-08）
+
+**⚠️ 数学事实修正（反例已证，0 sorry）**：hrow 的一般 v 形态
+`∀ v, aH(e,v) = defectPairing D v` **为假**——`hrow_general_form_false`（Lean 内构造反例：
+单面三角形、err=[constMom 1, constMom 0]、test=[linMom,linMom] ⇒ aH=−2/3 ≠ 0）。
+原因：`aH` 含「测试梯度×误差跳」交叉项，不对测试跳因子化。
+
+**精确分解（已证）**：`aH e v = defectPairing(errFaceFlux) v − gradPairing e v`
+（`aH_eq_defectPairing_sub_gradPairing`），hrow ⇔ gradPairing = 0。
+
+**正确形态**（FVM 测试类 = 分片常数）：
+- `hrow_constField_canonical`：constField 测试类上 hrow **已 discharge**（canonical Dpair = 误差场单值 SIPG 面通量）；
+- `aH_eq_residual_pairing`（主连接引理）：`aH e (constField c) = Σ_K r_K·c_K`（0 假设）；
+- gradPairing 在 constField 测试类上恒零（`gradPairing_constField_zero`）。
+
+**新最小缺口 F1（DualCalMatch）**：`D(l_f,r_f) = F̂_f ∧ D(r_f,l_f) = −F̂_f`——
+矩阵口径有向缺陷 = 能量口径误差面通量的反对称化（唯一不能由现有引理组合出的部分）。
+
+**对 EndToEnd 系列的影响**：`hrow : ∀ v` binder 形态数学上不可满足，须改写为
+constField 测试类形态（或加 gradPairing=0 前提）；对偶线（L2Duality）的测试类正是
+constField 型，不受影响。主定理的 energyNorm 口径结论在 constField 测试类下成立。

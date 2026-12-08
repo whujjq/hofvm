@@ -44,7 +44,7 @@ CONDITIONAL_BINDER_HINTS = {
     "hU", "hF", "hdual", "hlin", "hreindex", "hzero", "hm",
 }
 
-DECL_RE = re.compile(r"^\s*(?:private\s+|protected\s+)?(theorem|lemma|def|structure|inductive)\s+([A-Za-z0-9_'.]+)")
+DECL_RE = re.compile(r"^\s*(?:private\s+|protected\s+)?(theorem|lemma|def|structure|inductive)\s+([\w'.]+)", re.UNICODE)
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)")
 NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z0-9_.]+)")
 END_NS_RE = re.compile(r"^\s*end\s+([A-Za-z0-9_.]+)")

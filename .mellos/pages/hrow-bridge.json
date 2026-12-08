@@ -1,0 +1,76 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "目标：连接矩阵口径 hrowMat（truncationResidual = directedDefectSum）与 energy 口径 hrow（aH(e,v) = defectPairing）。接口已读：aH/faceTerm/energyNorm（CoercivityAssembly）、meansOf/defectPairing/hrow binder（EndToEnd）、truncationResidual/directedDefectSum/faceContrib（ConsistencyAssembly+RecoveredErrorEquation）、sipgA/sipgFlux/jump/avgGrad（Bilinear/Basic）、constMom/constField（NormBridge）。",
+    "next": "写 /tmp/hrow_bridge.lean：面级恒等 + 求和重排 + 主连接引理（constField 测试类）+ 一般 v 反例；批改后一次编译。"
+  },
+  "title": "双口径连接引理 hrow bridge（探针 /tmp/hrow_bridge.lean）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "spec",
+      "name": "接口读取与 statement 钉死",
+      "rank": 0
+    },
+    {
+      "id": "face",
+      "name": "面级恒等（sipgA → sipgFlux）",
+      "rank": 1
+    },
+    {
+      "id": "sum",
+      "name": "求和层（aH 展开 / 残差重排 / 配对）",
+      "rank": 2
+    },
+    {
+      "id": "bridge",
+      "name": "主连接引理 + 反例 + 报告",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "read-interfaces",
+      "label": "读 aH/meansOf/hrow/truncationResidual 接口",
+      "layer": "spec",
+      "status": "done",
+      "evidence": "CoercivityAssembly/EndToEnd/ConsistencyAssembly/RecoveredErrorEquation/Bilinear/Basic/NormBridge 已读，statement 形态钉死"
+    },
+    {
+      "id": "face-term-constfield",
+      "label": "faceTerm_constField（面级分解）",
+      "layer": "face",
+      "status": "done",
+      "evidence": "faceTerm_general + faceTerm_constField + aH_eq_defectPairing_sub_gradPairing 已证"
+    },
+    {
+      "id": "sum-layer",
+      "label": "aH_constField + regroup + defectPairing_constField",
+      "layer": "sum",
+      "status": "done",
+      "evidence": "aH_constField/defectPairing_constField/regroup/residualMeans_pairing 已证"
+    },
+    {
+      "id": "main-bridge",
+      "label": "aH_eq_residual_pairing + meansOf 形式",
+      "layer": "bridge",
+      "status": "done",
+      "evidence": "aH_eq_residual_pairing + _means + pairings_agree + hrow_constField_canonical 已证"
+    },
+    {
+      "id": "counterexample",
+      "label": "一般 v 的 hrow 形态反例",
+      "layer": "bridge",
+      "status": "done",
+      "evidence": "hrow_general_form_false 单面三角形反例，机器验证为假"
+    },
+    {
+      "id": "compile-report",
+      "label": "0 error 0 sorry 编译 + 报告",
+      "layer": "bridge",
+      "status": "done",
+      "evidence": "lake env lean exit 0，0 error 0 warning 0 sorry，报告已交付"
+    }
+  ],
+  "edges": []
+}
