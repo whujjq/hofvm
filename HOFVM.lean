@@ -40,3 +40,4 @@ import HOFVM.ConsistencyAssembly
 import HOFVM.CoercivityAssembly
 import HOFVM.FVMConvergence
 import HOFVM.NormBridge
+import HOFVM.AssemblyConsistency
