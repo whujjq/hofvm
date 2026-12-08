@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "任务：为 paper/main.tex 写更新探针 /tmp/main_updated2.tex——三层收敛口径表（P2/P3/P4×局部/能量/L²）、收敛阶梯证明结构、假设清单引文、P3/P4 数值佐证、诚实边界英文段；纪律：不列 Lean 定理名。只写 /tmp/，不改正式文件。引文已核实：ABCM 2002 SINUM 39(5):1749-1779；ERW 核实版为 CMAME 47(1984)73-92（账本“1983”实指 SPE 会议文）；Chen–Luskin venue 留 TODO。",
+    "next": "写 /tmp/main_updated2.tex（阶梯节+对照表+诚实边界+§3 压缩）→ latexmk 编译验证 → 报告"
+  },
+  "title": "论文收敛阶梯节更新（/tmp/main_updated2.tex 探针）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "素材与引文核对",
+      "rank": 0
+    },
+    {
+      "id": "authoring",
+      "name": "LaTeX 撰写",
+      "rank": 1
+    },
+    {
+      "id": "verification",
+      "name": "编译与交付",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "read-context",
+      "label": "读 main.tex/账本/README/FAILURES",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "已读 main.tex 521 行、assumption-ledger.md 全文、README 455-530、FAILURES 120-165、table_highorder.tex"
+    },
+    {
+      "id": "verify-citations",
+      "label": "核对四条文献引文",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "ABCM 2002 SINUM 39(5):1749-1779 已核实；ERW“1983”实为 CMAME 47(1984)73-92；Chen–Luskin venue 查不到留 TODO；Gilbarg–Trudinger 无需核对"
+    },
+    {
+      "id": "ladder-section",
+      "label": "收敛阶梯节（三层口径+证明结构+假设清单）",
+      "layer": "authoring",
+      "status": "done",
+      "evidence": "main_updated2.tex 新 §A conditional convergence ladder（三层口径段+6 步阶梯+（H1）–（H10）假设清单），pdftotext 校对无误"
+    },
+    {
+      "id": "order-table",
+      "label": "阶数对照表（理论 k+1 vs 实测）",
+      "layer": "authoring",
+      "status": "done",
+      "evidence": "tab:convergence-ladder（P2/P3/P4×局部/面缺陷/能量/L²+实测 2.0/4.3/3.85），页面渲染无溢出；独立片段 /tmp/table_ladder.tex"
+    },
+    {
+      "id": "honest-boundary",
+      "label": "诚实边界英文段",
+      "layer": "authoring",
+      "status": "done",
+      "evidence": "Honest boundary 段（条件定理、不声称无条件收敛/任意阶已证、引 Remark 1），已入稿并渲染验证"
+    },
+    {
+      "id": "lean-discipline",
+      "label": "§3 按纪律压缩（不列定理名）",
+      "layer": "authoring",
+      "status": "done",
+      "evidence": "§3 从 40 行定理清单压缩为 1 段，全文仅剩 propext/Classical.choice/Quot.sound 公理名，无定理名；定理名长行 overfull 一并消除"
+    },
+    {
+      "id": "compile-verify",
+      "label": "latexmk 编译验证 0 错误无 overfull",
+      "layer": "verification",
+      "status": "done",
+      "evidence": "latexmk exit 0、0 error、0 overfull/underfull、0 undefined ref、12 页（原 11 页，原稿 main.log 曾有 10+ overfull）"
+    },
+    {
+      "id": "deliver-report",
+      "label": "交付报告 ≤600 字",
+      "layer": "verification",
+      "status": "done",
+      "evidence": "/tmp/main_updated2.tex + /tmp/table_ladder.tex + /tmp/main_updated2_修改说明.md 已交付（send_file 被工作目录限制拦阻，文件留在 /tmp，报告标注路径）"
+    }
+  ],
+  "edges": [
+    {
+      "from": "ladder-section",
+      "to": "read-context"
+    },
+    {
+      "from": "ladder-section",
+      "to": "verify-citations"
+    },
+    {
+      "from": "order-table",
+      "to": "read-context"
+    },
+    {
+      "from": "honest-boundary",
+      "to": "verify-citations"
+    },
+    {
+      "from": "compile-verify",
+      "to": "ladder-section"
+    },
+    {
+      "from": "compile-verify",
+      "to": "order-table"
+    },
+    {
+      "from": "compile-verify",
+      "to": "honest-boundary"
+    },
+    {
+      "from": "compile-verify",
+      "to": "lean-discipline"
+    }
+  ]
+}

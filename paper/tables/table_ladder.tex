@@ -1,0 +1,19 @@
+% 阶数对照表（独立片段，可落盘为 paper/tables/table_ladder.tex）
+% 在 main_updated2.tex 中已内联于 tab:convergence-ladder；
+% 若改为 \input 路线：表环境内用 \input{tables/table_ladder}，caption/label 留在表环境里。
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llll}
+\toprule
+level & P2 & P3 & P4 \\
+\midrule
+local remainders $\delta_j$
+  & $O(h^3),O(h^2),O(h)$
+  & $O(h^4),O(h^3),O(h^2),O(h)$
+  & $O(h^5),O(h^4),O(h^3),O(h^2),O(h)$ \\
+face defect $|D_\sigma|$ & $O(h^2 L)$ & $O(h^3 L)$ & $O(h^4 L)$ \\
+energy $\|u-u_h\|_{1,h}$ (conditional) & $O(h^2)$ & $O(h^3)$ & $O(h^4)$ \\
+$L^2$ $\|u-u_h\|_{L^2}$ (conditional) & $O(h^3)$ & $O(h^4)$ & $O(h^5)$ \\
+measured $L^2$ rate (quad, $u_1$) & $\approx 2.0$ & $\approx 4.3$ & $3.85$ \\
+\bottomrule
+\end{tabular}

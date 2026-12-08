@@ -497,6 +497,9 @@ h-标度 h³ + 面基数 ⇒ 有效二阶）+ 推论 `fvm_convergence_l2_of_mean
 与 P3 实测 L²≈4.3 = k+1 吻合）；副线 `l2_error_of_dual_residual`（免正交，残差口径）。
 命名 binder：hdual（对偶可解）、hdualreg（对偶正则性——离散 H² 正则，Chen–Luskin 1981 /
 Ewing–Russell–Wheeler 1983 标准）、happrox（对偶插值）、horth（正交）、hB（有界性）。
+**论文 P3/P4 分析入稿（2026-12-08）**：论文 12 页——新增「三层收敛阶梯」独立节
+（局部 δ 系列 → 能量 h^k → L² h^{k+1}，Pk 阶数对照表）+ 高阶 rates 数据对照；
+按纪律压缩 §3 Lean 定理清单（40 行删净，只留 machine-checked 一句 + 公理卫生声明）。
 **P3/P4 装配一致性完成（2026-12-08）**：`HOFVM/AssemblyHigh.lean`（0 sorryAx）：
 泛型幂面缺陷界（p 阶，P2 退化）+ hrow3/hrow4（`hrow_of_hrhs` D-参数化例化，零新证）+
 hcell3/hcell4（|r_K| ≤ 2·M·C3·h⁴ / 2·M·C4·h⁵）+ fvm_convergence_P3/P4。

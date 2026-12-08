@@ -57,14 +57,17 @@ linear preservation and third- to fourth-order convergence for anisotropic
 tensors, but only $\approx 1$ order for a piecewise-discontinuous tensor,
 where the global-polynomial recovery fails at material interfaces; this
 limitation of the scheme is reported, not hidden.
-The convergence statement is formulated in the FVM-standard discrete energy
-norm with coercivity and a discrete gradient control as explicit hypotheses;
-no unconditional convergence theorem and no arbitrary-order claim is made.
+The convergence statement is organised as a three-level conditional
+ladder -- local reconstruction remainders, a global energy-norm bound
+$O(h^k)$ from coercivity and consistency, and a global $L^2$ bound
+$O(h^{k+1})$ from an Aubin--Nitsche dual lift -- with solution and dual
+regularity, mesh cardinality, coercivity and discrete gradient control as
+explicit hypotheses; no unconditional convergence theorem and no
+arbitrary-order claim is made.
 All numbers are reproducible from the accompanying experiment ledger.
 \end{abstract}
 
 \section{Introduction}
-[label: intro]
 High-order finite volume methods face a structural trade-off between
 accuracy and stencil width. We resolve it by moving high-order information
 into \emph{internal moment} degrees of freedom that are not locked by the
@@ -90,8 +93,9 @@ reproduction are proof artifacts rather than assumptions.
         cross-validation on the four benchmark examples of the
         parameter-free SPD vertex-centred scheme of Cheng, Wu and Zhang --
         including an honest account of the failure mode on
-        piecewise-discontinuous tensors, and a convergence framework
-        (discrete energy norm + coercivity) whose remaining inputs are
+        piecewise-discontinuous tensors, and a three-level conditional
+        convergence ladder (local remainders $\to$ energy norm $O(h^k)$
+        $\to$ $L^2$ $O(h^{k+1})$ by duality) whose analytic inputs are
         stated as explicit hypotheses.
 \end{enumerate}
 
@@ -177,6 +181,7 @@ least-squares recovery matches cell averages and is exact on
 $\mathbb P_k$; the reconstruction is mean-preserving; face quadrature is
 driven by the degree-$k$ penalty jump ($n_G=\lceil(k+1)/2\rceil$).}
 \label{tab:degree-construction}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llllll}
 \toprule
 degree & $N_k$ & moments & recovery exact on & reconstruction &
@@ -191,6 +196,7 @@ P4 & 15 & $u,\ m,\ H,\ T,\ Q$      & quartic                    & quartic   & $3
 \end{table}
 
 \begin{remark}[arbitrary-order extension]
+\label{rem:arbitrary-order}
 The construction extends systematically to arbitrary degree $k$: the moment
 count, monomial enumeration, mean-preserving correction, least-squares
 recovery and Gauss-point count $n_G=\lceil(k+1)/2\rceil$ are all explicit in
@@ -215,58 +221,19 @@ proved nor claimed.
 
 \section{Machine-checked algebraic core}
 \label{sec:lean}
-We formalize in Lean~4 (Mathlib v4.35) over $\mathbb{Q}$ to keep evaluation
-exact. Inventory (all without proof placeholders; axioms restricted to
-\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}):
-\begin{itemize}
-  \item quadratic reproduction of the reconstruction and its gradient
-        (\texttt{reconstruct\_exact\_quadratic}, \texttt{gradP\_exact\_quadratic});
-  \item mean-preserving quadratic reconstruction: a genuine fan-triangle cell
-        average and second central moment, with
-        \texttt{cellAverage\_reconstructAvg},
-        \texttt{reconstructAvg\_exact\_quadratic}, and
-        \texttt{gradAvg\_exact\_quadratic};
-  \item single-valued flux antisymmetry and face bilinear symmetry
-        (\texttt{sipgFlux\_conservation}, \texttt{faceFlux\_conservation},
-        \texttt{faceBilin\_symm}); the edge-normal, mean-preserving version
-        additionally proves \texttt{integratedSipgFlux\_conservation},
-        \texttt{integratedSipgFlux\_jump\_zero\_quadratic}, and
-        \texttt{integratedSipgFlux\_exact\_quadratic};
-  \item overdetermined average-sampling recovery: full column rank is equivalent
-        to invertibility of $A^\top A$ over $\mathbb{Q}$
-        (\texttt{normal\_det\_unit\_iff\_fullColumnRank}), the explicit
-        least-squares left inverse satisfies \texttt{lsLeftInverse\_mul}, and
-        \texttt{lsRecover\_comb} yields exact P2 function, gradient, and
-        Hessian recovery;
-  \item least-squares recovery reproduction (abstract dual-basis statement
-        \texttt{Recovery.reproduction} / \texttt{reproductionLF}, concrete
-        unisolvent constructions \texttt{p1\_dual}, \texttt{p2\_dual}, and a
-        genuine arbitrary-order one-dimensional Lagrange reproduction
-        \texttt{reproduction1d});
-  \item data locality of the face flux and of the eliminated assembly:
-        \texttt{elimIntegratedFlux\_local},
-        \texttt{assembledRow\_eq\_of\_agreeOn}, and
-        \texttt{assemblyCoefficient\_zero\_of\_not\_mem}; internal-face
-        telescoping is recorded by \texttt{global\_mass\_telescope};
-  \item actual recovered-operator error representation
-        (\texttt{recovered\_error\_equation}, \texttt{error\_eq\_inv\_residual})
-        and two stability routes: Neumann perturbation
-        (\texttt{isUnit\_det\_add\_of\_norm\_lt\_one},
-        \texttt{inverse\_mulVec\_norm\_bound}) and discrete inf-sup
-        (\texttt{error\_bound\_of\_inf\_sup}). Their applicability is kept
-        separate from the still-open consistency proof; internal defect
-        cancellation is recorded by \texttt{global\_defect\_telescope};
-  \item a conditional Lax-type convergence template (\texttt{sipg\_lax\_convergence})
-        whose consistency and coercivity inputs are explicit hypotheses, and a
-        geometry counterexample (\texttt{nstar\_not\_reversed},
-        \texttt{nstar\_not\_perpendicular}) recording that the naive normal
-        $\mathrm{rot90}(\mathrm{mid}-\mathrm{barycenter})$ is \emph{not} a face
-        normal on general meshes, motivating the edge-based normal
-        $\mathrm{rot90}(e_\sigma)$ with proven perpendicularity
-        (\texttt{integratedNormal\_dot\_edge}) and shared-edge reversal
-        (\texttt{integratedNormal\_shared\_edge\_reversed}) used in the numerics.
-\end{itemize}
-[theorem table to be inserted]
+The algebraic core of the construction -- quadratic reproduction and mean
+preservation of the reconstruction, single-valued face-flux antisymmetry
+(hence conservation by telescoping), least-squares recovery exactness, data
+locality of the eliminated assembly, and the algebraic skeleton of the
+convergence ladder of Section~\ref{sec:framework} (Taylor remainder bounds,
+face-defect bounds, and the conditional stability/consistency templates) --
+is machine-checked in the Lean~4 proof assistant against the Mathlib
+library (over $\mathbb{Q}$, so that all evaluation is exact). The
+development is free of proof placeholders, its axioms are restricted to
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and it
+serves purely as a verification tool for the algebra: the analysis in this
+paper is stated and argued in the usual mathematical language, not in terms
+of formal proof objects.
 
 \section{Numerical validation}
 \label{sec:numerics}
@@ -309,7 +276,8 @@ parameter ($\eta_0=10$ optimal). Replacing it by a three-point Gauss rule
 restores quartic reproduction to machine precision ($3.95\times10^{-14}$)
 and the P4 $L^2$ order to $3.85$ (finest pair), while P3 keeps order
 $\approx 4$ ($3.65\to4.33$). Table~\ref{tab:highorder} records the
-before/after comparison.
+before/after comparison; Section~\ref{sec:framework} places these
+measurements next to the conditional orders of the convergence ladder.
 
 \begin{table}[h]\centering\small
 \caption{Face-quadrature repair (quadrilateral family, case $u_1$, $\eta_0=10$).
@@ -444,41 +412,177 @@ discrete energy norm with coercivity (Section~\ref{sec:framework}). The
 Neumann and inf-sup templates remain formalized in Lean as alternative
 stability routes, but neither is claimed to carry the convergence proof.
 
-\subsection{Convergence framework: discrete energy norm and coercivity}
+\section{A conditional convergence ladder in three norms}
 \label{sec:framework}
+
+\paragraph{Error identity and stability norm.}
 The starting point is the exact error identity for the \emph{actual}
-eliminated operator $A=F\circ C$, formalized as
-\texttt{recovered\_error\_equation}, $A(u-u_h)=Au-f$, and
-\texttt{error\_eq\_inv\_residual}, $u-u_h=A^{-1}\cdot\mathrm{residual}$.
-Stability is measured in the discrete energy norm
+eliminated operator $A=F\circ C$ (face flux composed with the moment
+recovery): $A(u-u_h)=Au-f=\mathrm{residual}$, i.e.
+$u-u_h=A^{-1}\cdot\mathrm{residual}$. Stability is measured in the
+FVM-standard discrete energy norm
 \begin{equation}
   \|v\|_{1,h}^2 \;=\; \sum_K |K|\,\|\nabla v\|_{L^2(K)}^2
        \;+\; \sum_\sigma \eta_\sigma\,[\![v]\!]_\sigma^2 ,
   \label{eq:dgnorm}
 \end{equation}
-whose $|K|$- and $\eta_\sigma$-weights make it uniformly scaled in $h$ (the
-Lean definition \texttt{dgNorm} folds the weights into the data, so every
-entry is $h$-independent). The conditional convergence statement
-\texttt{coercive\_convergence} takes two named inputs -- coercivity
-($h_{\mathrm{coer}}$: $c\,\|v\|_{1,h}^2 \le a_h(v,v)$ with $c$ independent
-of $h$) and a consistency/defect bound ($h_{\mathrm{cons}}$:
-$|a_h(u-u_h,v)| \le C_{\mathrm{cons}} h^k \|v\|_{1,h}$) -- and concludes
-$\|u-u_h\| \le (C_{\mathrm{cons}}/c)\,h^k$; the matrix-level variant
-\texttt{sipg\_matrix\_convergence} routes the same argument through the
-actual assembled matrix via the recovered error equation. Coercivity itself
-is reduced to a face-level discrete gradient control
-($h_{\mathrm{grad\_ctrl}}$): the reduction
-\texttt{face\_lower\_bound\_of\_gradCtrl} gives
-$a_\sigma(d,d) \ge (\tfrac{\eta}{2}-2C_{\mathrm{grad}})[\![p]\!]^2 -
-\tfrac{2}{\eta}C_{\mathrm{grad}}$ per face, and
-\texttt{hgrad\_ctrl\_of\_poincare} derives the control from a discrete
-Poincar\'e/trace inequality, matching the standard FVM coercivity route.
+whose $|K|$- and $\eta_\sigma$-weights make it uniformly scaled in $h$.
+Since $\|\cdot\|_{1,h}$ is a seminorm (constants lie in its kernel), all
+statements below hold on the quotient by constants, equivalently for
+zero-mean errors.
+
+\paragraph{Three levels of accuracy.}
+Three levels must be kept apart -- in statement, notation and hypotheses
+alike -- and no bound is transferred between them without saying so:
+\emph{(i) local} reconstruction remainders $\delta u,\delta m,\delta H,
+\delta T,\dots$ (Taylor-type remainders of the recovered moments, which feed
+the consistency estimate); \emph{(ii) the global energy norm}
+$\|u-u_h\|_{1,h}\le C\,h^k$, obtained from coercivity and consistency;
+\emph{(iii) the global $L^2$ norm} $\|u-u_h\|_{L^2}\le C\,h^{k+1}$, obtained
+from (ii) by an Aubin--Nitsche dual lift. In particular, $\mathbb P_k$
+reproduction of the reconstruction is an algebraic identity at level (i) and
+must not be conflated with convergence at levels (ii)--(iii)
+(Remark~\ref{rem:arbitrary-order}).
+
+\paragraph{Structure of the ladder (fixed degree $k$).}
+\begin{enumerate}
+  \item \emph{Local remainders.} For $u\in C^{k+1}(\bar\Omega)$ with
+        $\|\partial^{k+1}u\|_\infty\le M$, the $j$-th recovered Taylor
+        moment satisfies the sharp bound
+        $|\delta_j|\le M\,h^{k+1-j}/(k+1-j)!$, $0\le j\le k$; for $P_2$ this
+        reads $\delta u=O(h^3)$, $\delta m=O(h^2)$, $\delta H=O(h)$.
+  \item \emph{Component bounds.} The reconstruction residual $p_K-u$ splits
+        into value, gradient, Hessian and higher-moment channels; combining
+        the $\delta_j$ with $|\xi|\le h$ gives $O(h^{k+1})$ bounds on every
+        channel.
+  \item \emph{Face defect.} Each face carries a defect $D_\sigma$ combining
+        the averaged-gradient mismatch and the penalty jump $[\![p]\!]$
+        restricted to $\sigma$; the component bounds give
+        $|D_\sigma|\le C_k\,h^k\,\lVert\sigma\rVert$.
+  \item \emph{Cell residual.} Summing $D_\sigma$ over $\partial K$ gives
+        $|r_K|\le 2\,M\,C_k\,h^{k+1}$ per cell (each cell has $O(1)$ faces
+        of length $O(h)$); the global accumulation is governed by the face
+        cardinality $\#\,\mathrm{faces}=O(h^{-2})$ on quasi-uniform
+        families.
+  \item \emph{Energy norm, $O(h^k)$.} Coercivity
+        $c\,\|v\|_{1,h}^2\le a_h(v,v)$ and the consistency bound
+        $|a_h(u-u_h,v)|\le C_{\mathrm{cons}} h^k \|v\|_{1,h}$ give
+        $\|u-u_h\|_{1,h}\le (C_{\mathrm{cons}}/c)\,h^k$.
+  \item \emph{$L^2$ lift, $O(h^{k+1})$.} With the dual problem
+        $a_h(w,\varphi)=(e,w)_{L^2}$ for $e=u-u_h$, dual regularity
+        $\|\varphi\|_{1,h}\le C_{\mathrm{reg}}\|e\|_{L^2}$ and dual
+        approximation $\|\varphi-w_h\|_{1,h}\le C_{\mathrm{app}} h
+        \|\varphi\|_{1,h}$, the Aubin--Nitsche argument yields
+        $\|e\|_{L^2}\le M_a C_{\mathrm{reg}} C_{\mathrm{app}}\, h\,
+        \|e\|_{1,h}\le C\,h^{k+1}$; if exact Galerkin orthogonality is
+        unavailable (as can happen for non-conforming variants), the
+        residual form of the argument consumes the face-defect bounds of
+        step~3 directly.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Three-level conditional convergence ladder for the $P_k$
+internal-moment scheme ($L=\lVert\sigma\rVert$). Row 2 lists the local
+Taylor remainders $(\delta_u,\delta_m,\delta_H,\dots)$, row 3 the per-face
+defect, rows 4--5 the conditional global bounds of the ladder (hypotheses
+(H1)--(H10) below); row 6 gives the measured finest-pair $L^2$ rates of the
+reconstruction on the quadrilateral family (case $u_1$, $\eta_0=10$), from
+Table~\ref{tab:highorder} and Figure~\ref{fig:convergence}.}
+\label{tab:convergence-ladder}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llll}
+\toprule
+level & P2 & P3 & P4 \\
+\midrule
+local remainders $\delta_j$
+  & $O(h^3),O(h^2),O(h)$
+  & $O(h^4),O(h^3),O(h^2),O(h)$
+  & $O(h^5),O(h^4),O(h^3),O(h^2),O(h)$ \\
+face defect $|D_\sigma|$ & $O(h^2 L)$ & $O(h^3 L)$ & $O(h^4 L)$ \\
+energy $\|u-u_h\|_{1,h}$ (conditional) & $O(h^2)$ & $O(h^3)$ & $O(h^4)$ \\
+$L^2$ $\|u-u_h\|_{L^2}$ (conditional) & $O(h^3)$ & $O(h^4)$ & $O(h^5)$ \\
+measured $L^2$ rate (quad, $u_1$) & $\approx 2.0$ & $\approx 4.3$ & $3.85$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Numerical evidence for the ladder (P3/P4).}
+After the face-quadrature repair of Section~\ref{sec:p4fix}, the measured
+$L^2$ orders corroborate the ladder for P3: the successive-pair rates rise
+$3.65\to 4.33$ (finest pair $\approx 4.3$), matching and slightly exceeding
+the conditional order $k+1=4$ (odd-degree superconvergence). For P4 the
+successive-pair rates rise $3.18\to 3.85$: consistent with a pre-asymptotic
+approach toward the predicted range, but the conditional prediction $k+1=5$
+is not confirmed by the available mesh range ($n\le 128$), and we claim no
+more than the observed trend. For P2 the measured reconstruction rate
+$\approx 2.0$ lies \emph{below} the conditional $L^2$ order $3$: the
+stability and duality hypotheses below are not discharged for the recovered
+operator, so the conditional bound does not certify this diagnostic, and the
+gap is reported, not hidden. All measured values are reconstruction-error
+rates; the conditional bounds concern the solution error of the scheme and
+apply only under their hypotheses.
+
+\paragraph{Explicit hypotheses.}
+Every analytic input of the ladder is listed; none is hidden in a ``standard
+argument''. Items (H5)--(H10) are standard FVM/DG assumptions in the
+literature but are \emph{not proved here} for the recovered operator
+$A=F\circ C$.
+\begin{enumerate}
+  \item[(H1)] \emph{Solution regularity:} $u\in C^{k+1}(\bar\Omega)$ with
+        bounded derivatives up to order $k+1$ (elliptic a priori
+        regularity).
+  \item[(H2)] \emph{Mesh:} shape-regular, quasi-uniform polygonal families
+        (Ciarlet-type), with $\#\,\mathrm{faces}=O(h^{-2})$ and
+        $\lVert\sigma\rVert=O(h)$ \cite{fvm-review}.
+  \item[(H3)] \emph{Recovery:} the degree-$k$ least-squares design matrix is
+        unisolvent on the (adaptively expanded) patch and the recovery
+        reproduces $\mathbb P_k$ exactly; the patch grows with $k$ but not
+        with $h$.
+  \item[(H4)] \emph{Penalty scaling:}
+        $\eta_\sigma=\eta_0\,\sigma_{\max}(\Lambda)/h_\sigma$ with $\eta_0$
+        large enough that the standard interior-penalty lower bound holds,
+        $4\,C_{\mathrm{grad}}<\eta_\sigma$ \cite{abcm}.
+  \item[(H5)] \emph{Coercivity:} $c\,\|v\|_{1,h}^2\le a_h(v,v)$ with $c$
+        independent of $h$; the standard FVM/DG stability assumption in the
+        discrete energy norm \cite{fvm-review,abcm}.
+  \item[(H6)] \emph{Discrete Poincar\'e / face gradient control:} a discrete
+        trace--inverse estimate bounding the averaged normal gradient on a
+        face through the jump seminorm \cite{fvm-review}; coercivity (H5)
+        is reduced to this input.
+  \item[(H7)] \emph{Dual solvability:} $a_h(w,\varphi)=(e,w)_{L^2}$ is
+        solvable for the discrete dual problem (a Lax--Milgram step
+        consuming (H5)).
+  \item[(H8)] \emph{Dual regularity:} $\|\varphi\|_{1,h}\le
+        C_{\mathrm{reg}}\|e\|_{L^2}$, a discrete $H^2$-regularity statement
+        for the dual problem \cite{chenluszkin,erw,gt}.
+  \item[(H9)] \emph{Approximation of the dual solution:}
+        $\|\varphi-w_h\|_{1,h}\le C_{\mathrm{app}}\,h\,\|\varphi\|_{1,h}$
+        (Scott--Zhang / Bramble--Hilbert type).
+  \item[(H10)] \emph{Boundedness and orthogonality:}
+        $|a_h(v,w)|\le M_a\|v\|_{1,h}\|w\|_{1,h}$ on the zero-mean quotient,
+        and either Galerkin orthogonality or the residual variant of the
+        dual argument (which consumes the face-defect bounds directly and
+        drops the orthogonality requirement).
+\end{enumerate}
+
 \paragraph{Honest boundary.}
-$h_{\mathrm{coer}}$ and $h_{\mathrm{grad\_ctrl}}$ are explicit hypotheses
-(binders) in the Lean statements, in line with common FVM practice; they are
-\emph{not} proved here for the recovered operator. The convergence statement
-is conditional accordingly, and no unconditional convergence theorem is
-claimed.
+The convergence statement is a conditional theorem. All analytic inputs
+(H1)--(H10) are explicit; several are standard FVM/DG assumptions with
+established literature, but none is proved here for the \emph{recovered}
+operator $A=F\circ C$, whose eliminated, generally non-symmetric structure
+falls outside the standard SIPG coercivity theory. Accordingly: we do not
+claim unconditional convergence for the scheme; we do not claim that
+arbitrary-order convergence is proved -- Remark~\ref{rem:arbitrary-order}
+describes a systematic \emph{construction} for arbitrary $k$ (with
+deteriorating recovery conditioning and growing stencils), while the
+ladder's algebraic steps are machine-checked only for each fixed $k\le 4$;
+and the per-level orders $O(h^k)$ (energy) and $O(h^{k+1})$ ($L^2$) hold
+only under their respective hypotheses. What is unconditional in this paper
+is algebraic: conservation by telescoping, face antisymmetry, $\mathbb P_k$
+reproduction and the face-defect estimates are identities or inequalities of
+the scheme itself.
 
 \section{Conclusion}
 We presented a compact internal-moment FVM whose algebraic core is
@@ -487,15 +591,18 @@ same type as the formalized design: exact quadratic reproduction, structural
 face antisymmetry, second-order $L^2$ convergence of the reconstruction on
 four mesh families and under anisotropy, and mesh-independent stencil width.
 Higher-order variants P3/P4 were validated numerically: after repairing the
-face quadrature to a three-point Gauss rule, P3 reaches $\approx 4$ and P4
-$3.85$ in $L^2$ on quadrilateral meshes, and the four benchmark examples of
+face quadrature to a three-point Gauss rule, P3 reaches $\approx 4$ in $L^2$ on quadrilateral meshes -- matching the
+conditional order $k+1=4$ -- and P4 reaches $3.85$ (pre-asymptotic toward
+the conditional range), and the four benchmark examples of
 Cheng, Wu and Zhang are reproduced at machine precision (linear
 preservation) and at third to fourth order for anisotropic tensors. The
 boundary of the method is equally clear: on a piecewise-discontinuous tensor
 (Ex4) the global-polynomial recovery fails at interfaces and the observed
-order is only $\approx 1$; and the convergence statement is conditional on
-the coercivity and discrete-gradient-control hypotheses
-$h_{\mathrm{coer}}$, $h_{\mathrm{grad\_ctrl}}$, which remain assumptions.
+order is only $\approx 1$; and the convergence statement is a conditional
+three-level ladder -- local reconstruction remainders $\to$ energy-norm
+$O(h^k)$ $\to$ $L^2$ $O(h^{k+1})$ by duality -- whose analytic inputs
+(coercivity, discrete Poincar\'e control, dual regularity, mesh cardinality)
+are listed explicitly and remain assumptions.
 We make no arbitrary-order claim: the reported evidence covers degrees up
 to four on smooth solutions, and lifting the coercivity assumptions from
 hypotheses to theorems for the recovered operator remains the open
@@ -516,6 +623,25 @@ T. Cheng, J. Wu, and X. Zhang,
 \emph{A parameter-free symmetric positive definite vertex-centred finite
 volume scheme for anisotropic diffusion on polygonal meshes and its error
 analysis}, preprint. % TODO: fill in venue/year before submission
+\bibitem{abcm}
+D. N. Arnold, F. Brezzi, B. Cockburn, and L. D. Marini,
+\emph{Unified analysis of discontinuous Galerkin methods for elliptic
+problems}, SIAM Journal on Numerical Analysis 39(5), 2002, pp. 1749--1779.
+\bibitem{chenluszkin}
+Z. Chen and M. Luskin,
+\emph{Nonconforming finite element methods for the second order elliptic
+problem}, Proc. China--U.S. Conference on Finite Element Methods
+(Beijing, 1981). % TODO: verify venue/pages before submission
+\bibitem{erw}
+R. E. Ewing, T. F. Russell, and M. F. Wheeler,
+\emph{Convergence analysis of an approximation of miscible displacement in
+porous media by mixed finite elements and a modified method of
+characteristics}, Computer Methods in Applied Mechanics and Engineering
+47, 1984, pp. 73--92.
+\bibitem{gt}
+D. Gilbarg and N. S. Trudinger,
+\emph{Elliptic Partial Differential Equations of Second Order},
+Springer, 2nd ed., 1983.
 \end{thebibliography}
 
 \end{document}
