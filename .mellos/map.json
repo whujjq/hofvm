@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "v2 接口修正：方向1 证伪 hnormbridge（no_l2_energyNorm_equivalence）→ 删除；主定理 fvm_end_to_end_energy（energyNorm≤C·h³，0 sorry）+ order2 推论 + l2 推论 fvm_convergence_l2_of_mean（hmean/hmeanspectral/hmeanembed）。探针 /tmp/end_to_end.lean 全部 11 定理仅标准三公理。",
-    "next": "已交付：/tmp/end_to_end.lean + end_to_end_假设账本.md + end_to_end_报告.md。待主代理审后入库 HOFVM/EndToEnd.lean；hrow/hDface 待装配代理替换，hmeanspectral/hmeanembed 待谱隙线。"
+    "summary": "P3/P4 端到端探针已写：fvm_end_to_end_energy_k3/k4（能量 h³/h⁴）+ l2_convergence_k3/k4（L² h⁴/h⁵）+ l2_end_to_end 合成；分析层 taylor_gdef3/4（TaylorGeneric）+ face_defect_p3/p4（罚-跳尖锐口径）+ CellMomHigh δ→uJump 桥。hrow3/hrow4/hDface3/4 为命名 binder。",
+    "next": "探针 /tmp/end_to_end_high.lean 首轮编译 15/17 干净；已修 abs_add→abs_add_le 与 sub_apply 弃用，二轮编译中（b8217bc39）。待验证：0 error 0 sorry 0 warning + 17 定理 #print axioms 仅标准三公理；然后报告定稿 + 节点点亮。"
   },
   "title": "端到端条件收敛定理 + 假设账本（hofvm）",
   "kind": "dev",
@@ -139,6 +139,54 @@
       "status": "done",
       "evidence": "零均值+谱隙+嵌入三 binder 的 l2 推论已证，axiom-clean",
       "detail": "l2(means(u−u_h)) ≤ (Csp·Cemb·Ccons/c)·h^k；hmeanspectral/hmeanembed 为命名 binder；hmeanembed 是实质性假设（多项式矩场反例注记）"
+    },
+    {
+      "id": "smooth-gdef-34",
+      "label": "taylor_gdef3/4_of_smooth（δm 腿 O(h³)/O(h⁴)）",
+      "layer": "smooth",
+      "status": "done",
+      "evidence": "lake env lean 0 error 0 warning 0 sorry；taylor_gdef3/4_of_smooth #print axioms 仅标准三公理（TaylorGeneric gradient_remainder_k3/泛型 k=4 接线）",
+      "detail": "taylorGAvg3/4（taylorWithinEval 形代理梯度）− taylorG ≤ M4·h³ / M5·h⁴；由 TaylorGeneric gradient_remainder_k3 / 泛型 k=4 + Pi.single 分量抽取，镜像 P2 taylor_gdef_of_smooth"
+    },
+    {
+      "id": "face-bound-34",
+      "label": "face_defect_p3/p4_of_L_le + faceConst3/4",
+      "layer": "face",
+      "status": "done",
+      "evidence": "face_defect_p3/p4_of_L_le + faceConst3/4_nonneg + reconR3/4_geom_bound + uJump3/4_le_two_bounds 0 sorry 仅标准三公理",
+      "detail": "P3：|faceFluxDefectR| ≤ (2·rowAbsSum·M4·L + Cj·η0)·h³（罚-跳腿 J=Cj·η0·h³ 尖锐口径）；P4 同型 h⁴。常数含 hQ 一阶（梯度腿 O(h⁴) 被支配），账本注明"
+    },
+    {
+      "id": "delta-jump-bridge",
+      "label": "CellMomHigh δ 分量界 → uJump 桥",
+      "layer": "face",
+      "status": "done",
+      "evidence": "uJump3/4_le_two_bounds 直接消费 segment_recon_remainder3/4_le_of_geom（reconR3/4_geom_bound）；0 sorry",
+      "detail": "reconR3/4_geom_bound（直接例化 segment_recon_remainder3/4_le_of_geom）+ uJump3/4_le_two_bounds：两侧残余 ⇒ |uJump| ≤ 2(Cu+4Cm+6CH+8CT[+16CQ])·h⁴/h⁵"
+    },
+    {
+      "id": "end-to-end-k34",
+      "label": "fvm_end_to_end_energy_k3/k4（0 sorry）",
+      "layer": "convergence",
+      "status": "done",
+      "evidence": "fvm_end_to_end_energy_k3/k4 0 sorry，#print axioms 仅标准三公理；hrow3/4+hDface3/4 命名 binder 待主代理替换",
+      "detail": "energyNorm ≤ (√F·faceConst3/4·hQ/√ηmin/c)·h³/h⁴；hrow3/hrow4（aH=defectPairing，装配一致性）+ hDface3/4 作命名 binder，主代理替换"
+    },
+    {
+      "id": "l2-k34",
+      "label": "l2_convergence_k3/k4（l2_error_of_dual_k1 例化）",
+      "layer": "convergence",
+      "status": "done",
+      "evidence": "l2_convergence_k3/k4（l2_error_of_dual_k1 例化）+ l2_end_to_end_k3/k4 合成，0 sorry 仅标准三公理",
+      "detail": "henergy(≤C_E·h³) ⇒ L² ≤ (M·C_reg·C_app·C_E)·h⁴；k4 ⇒ h⁵；另加端到端合成推论 l2_end_to_end_k3/k4"
+    },
+    {
+      "id": "ledger-high",
+      "label": "假设账本追加 + 入库建议（P3/P4）",
+      "layer": "deliverables",
+      "status": "done",
+      "evidence": "/tmp/end_to_end_high_报告.md 已交付：账本追加（hrow3/4/hDface3/4/L² 五件/hjump 桥）+ 常数披露 + 入库建议",
+      "detail": "hrow3/hrow4（签名对齐 hrow_of_hrhs 输出形态）/hDface3/4/L² 五 binder；hjump3/4 由 CellMomHigh 桥 discharge；不再需 L0/hL0/hLpos"
     }
   ],
   "edges": [

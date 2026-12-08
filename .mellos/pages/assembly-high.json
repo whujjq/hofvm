@@ -1,0 +1,240 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "P2 装配链（AssemblyConsistency hrow/hcell + DefectBoundsR 面缺陷）的 P3/P4 例化：局部面缺陷界（CellMomHigh 分量界）接到全局单元残差界。只写探针，不改 HOFVM/。",
+    "next": "读接口 → 写探针 → lake env lean 0 error 0 sorry → #print axioms 仅标准三公理 → 报告"
+  },
+  "title": "P3/P4 装配一致性例化（探针 /tmp/assembly_high.lean）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "local-inputs",
+      "name": "局部输入（已证，CellMomHigh·TaylorGeneric）",
+      "rank": 0
+    },
+    {
+      "id": "generic-parts",
+      "name": "泛型面缺陷两部分合成",
+      "rank": 1
+    },
+    {
+      "id": "generic-total",
+      "name": "泛型幂面缺陷界（p 阶）",
+      "rank": 2
+    },
+    {
+      "id": "generic-of-l",
+      "name": "L≤h 幂提升",
+      "rank": 3
+    },
+    {
+      "id": "jump",
+      "name": "P3/P4 跳缺陷（分量界 → η·[p]）",
+      "rank": 4
+    },
+    {
+      "id": "facebounds",
+      "name": "P3/P4 面缺陷界（C3·h³·L / C4·h⁴·L）",
+      "rank": 5
+    },
+    {
+      "id": "assembly-parts",
+      "name": "hrow 例化 + 面界打包",
+      "rank": 6
+    },
+    {
+      "id": "hcell",
+      "name": "hcell 例化（≤ Ccell·h⁴ / h⁵）",
+      "rank": 7
+    },
+    {
+      "id": "conv",
+      "name": "收敛推论",
+      "rank": 8
+    },
+    {
+      "id": "verify",
+      "name": "编译验证 + 报告",
+      "rank": 9
+    }
+  ],
+  "nodes": [
+    {
+      "id": "recon-geom34",
+      "label": "segment_recon_remainder3/4_le_of_geom",
+      "layer": "local-inputs",
+      "status": "done",
+      "evidence": "HOFVM/CellMomHigh.lean 已入库（O(h⁴)/O(h⁵) 几何缩放界）",
+      "detail": "P3/P4 分量界 → 残余重构值 O(h⁴)/O(h⁵)。本探针直接复用，不改。"
+    },
+    {
+      "id": "taylor-components",
+      "label": "abs_component_k3/k4 四分量",
+      "layer": "local-inputs",
+      "status": "done",
+      "evidence": "HOFVM/TaylorGeneric.lean 已入库（abs_taylor_component_remainder_le 的 k=3/4 例化）",
+      "detail": "分量界 δu/δm/δH/δT 的 Taylor 来源（Cu·h⁴/24、Cm·h³/6、CH·h²/2、CT·h）。"
+    },
+    {
+      "id": "face-parts-pow",
+      "label": "faceFluxDefectR_bound_of_parts_pow",
+      "layer": "generic-parts",
+      "status": "planned",
+      "detail": "梯度部分 + 跳跃部分 ⇒ 总面缺陷 ≤ (Cg+Cj)·h^p·L，p 泛化。"
+    },
+    {
+      "id": "face-total-pow",
+      "label": "face_defect_total_le_pow",
+      "layer": "generic-total",
+      "status": "planned",
+      "detail": "‖gAvg−g‖≤M·h^p、|uJump|≤Cj·h^{p+1}、|N|≤L ⇒ ≤(2·rowAbsSum Λ·M+Cj·η0/L)·h^p·L。P2=p=2 退化。"
+    },
+    {
+      "id": "face-pow-of-l",
+      "label": "face_defect_pow_of_L_le",
+      "layer": "generic-of-l",
+      "status": "planned",
+      "detail": "L ≤ h ⇒ ≤(…)·h^{p+1}（泛化 face_defect_cubic_of_L_le）。"
+    },
+    {
+      "id": "jump3",
+      "label": "P3 跳缺陷（jump_bound3 + η·[p]）",
+      "layer": "jump",
+      "status": "planned",
+      "detail": "两侧 reconR3 分量界 ⇒ |rK−rL| ≤ 2(Cu+4Cm+6CH+8CT)·h⁴；η≤η0/h ⇒ η·[p] ≤ 2(…)·η0·h³。"
+    },
+    {
+      "id": "jump4",
+      "label": "P4 跳缺陷（jump_bound4 + η·[p]）",
+      "layer": "jump",
+      "status": "planned",
+      "detail": "Cj4 = 2(Cu+4Cm+6CH+8CT+16CQ)，|rK−rL| ≤ Cj4·h⁵；η·[p] ≤ Cj4·η0·h⁴。"
+    },
+    {
+      "id": "facebound3",
+      "label": "face_defect_P3（≤C3·h³·L）",
+      "layer": "facebounds",
+      "status": "planned",
+      "detail": "梯度部分 O(h³)·L + 跳缺陷 O(h³) ⇒ |faceFluxDefectR3| ≤ (2·rowAbsSum Λ·M3+Cj3·η0/L)·h³·L。"
+    },
+    {
+      "id": "facebound4",
+      "label": "face_defect_P4（≤C4·h⁴·L）",
+      "layer": "facebounds",
+      "status": "planned",
+      "detail": "梯度 O(h⁴)·L + 跳 O(h⁴) ⇒ ≤(2·rowAbsSum Λ·M4+Cj4·η0/L)·h⁴·L。"
+    },
+    {
+      "id": "hrow34",
+      "label": "hrow3/hrow4 例化",
+      "layer": "assembly-parts",
+      "status": "planned",
+      "detail": "hrow_of_hrhs 对 D 参数化 ⇒ P3/P4 零新证，只换 D=faceDefectOf（faceFluxDefectR 的 Pk 数据版）。"
+    },
+    {
+      "id": "hface34",
+      "label": "hface3/hface4（∀K L 打包）",
+      "layer": "assembly-parts",
+      "status": "planned",
+      "detail": "面缺陷界接到 hface 口径 |D K L| ≤ C·h⁴ / C·h⁵（Lb 上界 + Lb≤h）。"
+    },
+    {
+      "id": "hcell34",
+      "label": "hcell3/hcell4 例化",
+      "layer": "hcell",
+      "status": "planned",
+      "detail": "hrow3/4 + hface3/4 ⇒ |truncationResidual K| ≤ 2·M·C3·h⁴ / 2·M·C4·h⁵。"
+    },
+    {
+      "id": "conv34",
+      "label": "收敛推论 P3/P4",
+      "layer": "conv",
+      "status": "planned",
+      "detail": "fvm_convergence_of_assembly 例化：sup 范数 O(h²)（P3）/ O(h³)（P4，保守强制性口径）。"
+    },
+    {
+      "id": "probe-verify",
+      "label": "编译 + axioms + 报告",
+      "layer": "verify",
+      "status": "planned",
+      "detail": "lake env lean /tmp/assembly_high.lean 0 error 0 sorry；#print axioms 仅标准三公理；中文报告 ≤700 字。"
+    }
+  ],
+  "edges": [
+    {
+      "from": "face-total-pow",
+      "to": "face-parts-pow",
+      "label": "两部分合成"
+    },
+    {
+      "from": "face-pow-of-l",
+      "to": "face-total-pow",
+      "label": "L≤h"
+    },
+    {
+      "from": "jump3",
+      "to": "recon-geom34",
+      "label": "两侧 P3 分量界"
+    },
+    {
+      "from": "jump4",
+      "to": "recon-geom34",
+      "label": "两侧 P4 分量界"
+    },
+    {
+      "from": "facebound3",
+      "to": "face-total-pow",
+      "label": "p=3"
+    },
+    {
+      "from": "facebound3",
+      "to": "jump3",
+      "label": "跳部分"
+    },
+    {
+      "from": "facebound4",
+      "to": "face-pow-of-l",
+      "label": "p=4"
+    },
+    {
+      "from": "facebound4",
+      "to": "jump4",
+      "label": "跳部分"
+    },
+    {
+      "from": "hface34",
+      "to": "facebound3",
+      "label": "P3 打包"
+    },
+    {
+      "from": "hface34",
+      "to": "facebound4",
+      "label": "P4 打包"
+    },
+    {
+      "from": "hcell34",
+      "to": "hrow34",
+      "label": "装配行分解"
+    },
+    {
+      "from": "hcell34",
+      "to": "hface34",
+      "label": "面界"
+    },
+    {
+      "from": "conv34",
+      "to": "hcell34",
+      "label": "单元残差界"
+    },
+    {
+      "from": "probe-verify",
+      "to": "conv34",
+      "label": "红灯断言"
+    },
+    {
+      "from": "probe-verify",
+      "to": "hcell34",
+      "label": "红灯断言"
+    }
+  ]
+}

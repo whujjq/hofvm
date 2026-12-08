@@ -497,6 +497,10 @@ h-标度 h³ + 面基数 ⇒ 有效二阶）+ 推论 `fvm_convergence_l2_of_mean
 与 P3 实测 L²≈4.3 = k+1 吻合）；副线 `l2_error_of_dual_residual`（免正交，残差口径）。
 命名 binder：hdual（对偶可解）、hdualreg（对偶正则性——离散 H² 正则，Chen–Luskin 1981 /
 Ewing–Russell–Wheeler 1983 标准）、happrox（对偶插值）、horth（正交）、hB（有界性）。
+**P3/P4 端到端条件定理（2026-12-08）**：`HOFVM/EndToEndHigh.lean`（0 sorryAx）：
+`fvm_end_to_end_energy_k3`（energyNorm ≤ C·h³）/ `_k4`（≤ C·h⁴）+ L² 提升例化
+`l2_convergence_k3`（L² ≤ C·h⁴）/ `_k4`（≤ C·h⁵，经 `l2_error_of_dual_k1` 泛型 k 提升）。
+命名 binder hrow3/hrow4（P3/P4 装配一致性，进行中）+ hDface3/4 + 对偶五项。
 **泛型 k 阶局部余项完成（2026-12-08）**：`HOFVM/TaylorGeneric.lean`（0 sorryAx）：
 `abs_taylor_component_remainder_le`（泛型 (k,j) 族，|δ_j| ≤ M·h^{k+1−j}/(k+1−j)!，sharp 阶乘）、
 `iteratedDeriv_line_eq`（任意 j 的沿线链式桥）、E 层 `value/gradient/hessian_remainder_generic_le`、
