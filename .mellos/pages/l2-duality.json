@@ -1,0 +1,200 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "探针 /tmp/l2_duality.lean 修复完成并独立复核：lake env lean exit 0、0 error 0 warning、0 sorry；19 定理 #print axioms 仅标准三公理。变异测试（l2Inner_self 换 sorry）验证红灯断言可变红（sorryAx 出现并传播至 l2_error_of_dual/_k1/_residual）。主定理 l2_error_of_dual（‖e‖≤M·C_reg·C_app·h·‖e‖₁）+ _k1（≤C·h^(k+1)）+ 残差副线（免正交）。报告 /tmp/l2_duality_报告.md 已交付。",
+    "next": "全部完成。待主代理：审报告后入库 HOFVM/L2Duality.lean；horth/hB/A11 对偶正则性进假设账本；装配代理的 hrow 可替换残差线 binder。"
+  },
+  "title": "全局 L² 收敛对偶腿（Aubin–Nitsche）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "algebra",
+      "name": "代数与 L² 基础",
+      "rank": 0
+    },
+    {
+      "id": "duality-core",
+      "name": "对偶问题（定义）",
+      "rank": 1
+    },
+    {
+      "id": "duality-assump",
+      "name": "对偶假设（binder）",
+      "rank": 2
+    },
+    {
+      "id": "abstract",
+      "name": "抽象 AN 骨架",
+      "rank": 3
+    },
+    {
+      "id": "instantiation",
+      "name": "实例化与推论",
+      "rank": 4
+    },
+    {
+      "id": "concrete",
+      "name": "HOFVM 主定理",
+      "rank": 5
+    },
+    {
+      "id": "verification",
+      "name": "验证",
+      "rank": 6
+    },
+    {
+      "id": "delivery",
+      "name": "交付",
+      "rank": 7
+    }
+  ],
+  "nodes": [
+    {
+      "id": "l2-inner",
+      "label": "l2Inner + l2² 恒等（可证）",
+      "layer": "algebra",
+      "status": "done",
+      "evidence": "l2Inner_self 已证，#print axioms 仅三公理",
+      "detail": "离散 L² 内积 l2Inner e w = Σ_K meansOf e·meansOf w；l2Inner e e = AssembleProbe.l2(meansOf e)^2"
+    },
+    {
+      "id": "ah-sub",
+      "label": "aH 第二宗量线性（可证）",
+      "layer": "algebra",
+      "status": "done",
+      "evidence": "aH_sub 已证（9 层线性链），仅三公理",
+      "detail": "reconstruct/jump/gradP/avgGrad 线性链 → aH v (x−y) = aH v x − aH v y；AN 拆项需要"
+    },
+    {
+      "id": "dual-problem",
+      "label": "DualProblem + 对偶恒等式",
+      "layer": "duality-core",
+      "status": "done",
+      "evidence": "DualProblem/DualProblemH + dual_identity 已证",
+      "detail": "DualProblem a ip e φ := ∀w, a w φ = ip e w；dual_identity: ip e e = a e φ（可证）"
+    },
+    {
+      "id": "dual-regularity",
+      "label": "DualRegularity（命名假设）",
+      "layer": "duality-assump",
+      "status": "done",
+      "evidence": "DualRegularity/DualInterp 定义 + 文献注释，作命名 binder",
+      "detail": "‖φ‖_{1,h} ≤ C_reg·‖e‖_L2，作命名 binder；文献：椭圆正则 H² / Bramble–Hilbert / DG-FVM 对偶标准引理"
+    },
+    {
+      "id": "an-lifting",
+      "label": "l2_error_of_dual 抽象骨架",
+      "layer": "abstract",
+      "status": "done",
+      "evidence": "l2_le_energy_of_dual + l2_error_of_dual_abstract 已证，仅三公理",
+      "detail": "‖e‖_L2 ≤ (M·C_reg·C_app)·h·‖e‖_{1,h}；binder：有界性 hB、对偶插值 happrox、离散正交 horth、减法线性 ha_sub"
+    },
+    {
+      "id": "an-lift-corollary",
+      "label": "h^{k+1} 推论",
+      "layer": "instantiation",
+      "status": "done",
+      "evidence": "l2_lift_of_energy_bound + l2_error_of_dual_k1 已证",
+      "detail": "能量界 ‖e‖₁≤C_E·h^k ⇒ ‖e‖_L2 ≤ C·h^{k+1}"
+    },
+    {
+      "id": "residual-dual",
+      "label": "残差对偶副线（可证）",
+      "layer": "instantiation",
+      "status": "done",
+      "evidence": "l2_error_of_dual_residual(+uniform) 已证，复用 abs_defectPairing_le",
+      "detail": "l2_error_of_dual_residual: ‖e‖_L2 ≤ C_reg·‖D/√η‖₂（hrow + abs_defectPairing_le，FVM 自然形式，无需正交）"
+    },
+    {
+      "id": "main-thm",
+      "label": "l2_error_of_dual（HOFVM 实例）",
+      "layer": "concrete",
+      "status": "done",
+      "evidence": "l2_error_of_dual（HOFVM 实例）已证，binder 齐全",
+      "detail": "aH/energyNorm/meansOf 实例化主定理，命名 binder 装配（hdual/hdualreg/happrox/horth）"
+    },
+    {
+      "id": "probe-green",
+      "label": "探针 0 error 0 sorry",
+      "layer": "verification",
+      "status": "done",
+      "evidence": "/tmp/l2_duality.lean 0 error 0 sorry；19 定理仅 [propext, Classical.choice, Quot.sound]",
+      "detail": "/tmp/l2_duality.lean 编译绿 + #print axioms 仅三公理"
+    },
+    {
+      "id": "report",
+      "label": "报告+英文段+入库建议",
+      "layer": "delivery",
+      "status": "done",
+      "evidence": "/tmp/l2_duality_报告.md 已核验：中文 412 字（≤700），含定理链/DualRegularity statement+文献/英文诚实段/入库建议",
+      "detail": "中文 ≤700 字报告；论文英文段（诚实边界）；建议入库 HOFVM/L2Duality.lean"
+    }
+  ],
+  "edges": [
+    {
+      "from": "dual-problem",
+      "to": "l2-inner",
+      "label": "离散内积"
+    },
+    {
+      "from": "dual-regularity",
+      "to": "dual-problem",
+      "label": "对偶解"
+    },
+    {
+      "from": "an-lifting",
+      "to": "dual-problem",
+      "label": "对偶恒等式"
+    },
+    {
+      "from": "an-lifting",
+      "to": "dual-regularity",
+      "label": "正则性假设"
+    },
+    {
+      "from": "an-lifting",
+      "to": "ah-sub",
+      "label": "拆项线性"
+    },
+    {
+      "from": "an-lift-corollary",
+      "to": "an-lifting",
+      "label": "代入能量界"
+    },
+    {
+      "from": "residual-dual",
+      "to": "dual-problem",
+      "label": "对偶恒等式"
+    },
+    {
+      "from": "residual-dual",
+      "to": "dual-regularity",
+      "label": "正则性假设"
+    },
+    {
+      "from": "main-thm",
+      "to": "an-lifting",
+      "label": "实例化"
+    },
+    {
+      "from": "main-thm",
+      "to": "an-lift-corollary",
+      "label": "h^{k+1}"
+    },
+    {
+      "from": "main-thm",
+      "to": "residual-dual",
+      "label": "副线"
+    },
+    {
+      "from": "probe-green",
+      "to": "main-thm",
+      "label": "编译验证"
+    },
+    {
+      "from": "report",
+      "to": "probe-green",
+      "label": "证据"
+    }
+  ]
+}

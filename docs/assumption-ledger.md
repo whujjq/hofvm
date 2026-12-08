@@ -131,3 +131,41 @@
 | `fvm_end_to_end_energy_order2` | 有效二阶 | +B1 |
 | `fvm_convergence_l2_of_mean` | l2 ≤ C'·h^k | +B2、B3 |
 | 库内：`face_defect_total_le`、`face_defect_cubic_of_L_le`、`hbridge`、`hbridge_eta_large`、`fvm_convergence_energy_eta_large`、`no_l2_energyNorm_equivalence` | 面缺陷界/强制腿/汇总/反例 | — |
+
+---
+
+## D. L² 全局收敛对偶腿（`HOFVM/L2Duality.lean`）的待 discharge 假设
+
+### D1. hdual — 对偶问题可解
+- **(a)** `DualProblem a_h l2Inner e φ`：对偶解 φ 满足 `a_h(w, φ) = (e, w)_{L²}` ∀ w。
+- **(b)** Aubin–Nitsche 对偶论证标准假设（FVM/DG 误差分析）。
+- **(c)** 强制性 + Lax–Milgram 离散版可解性（需 hcoer）。
+- **(d)** 命名 binder。
+
+### D2. hdualreg — 对偶正则性
+- **(a)** `energyNorm faces ηs φ ≤ C_reg * l2Of e`，即 ‖φ‖_{1,h} ≤ C_reg·‖e‖_{L²}。
+- **(b)** 离散 H² 正则：对偶问题（数据 e 的椭圆问题）的 H² 正则离散版——Bramble–Hilbert 框架；椭圆 H² 正则（Gilbarg–Trudinger Thm 8.12 口径）；非协调元对偶 Chen–Luskin (1981)；FVM 对偶 Ewing–Russell–Wheeler (1983)。
+- **(c)** 从零证明需：网格相关离散 H² 估计（形状正则 + Bramble–Hilbert + 对偶问题稳定性）。
+- **(d)** 命名 binder（文献标准假设）。
+
+### D3. happrox — 对偶插值
+- **(a)** `energyNorm (φ − w₀) ≤ C_app * h * energyNorm φ`（离散空间对 φ 的逼近阶）。
+- **(b)** 离散空间逼近性质（Scott–Zhang 型 / FVM 重构逼近）。
+- **(c)** 插值算子构造 + Bramble–Hilbert。
+- **(d)** 命名 binder。
+
+### D4. horth — Galerkin 正交（离散）
+- **(a)** `a_h(uExact − u_h, w₀) = 0`（w₀ 为对偶插值，Galerkin 型正交）。
+- **(b)** 非协调 FVM 中精确正交可能失效——此时走残差线 `l2_error_of_dual_residual`（已证，免正交）。
+- **(c)** 格式一致性结构（或改用残差线）。
+- **(d)** 命名 binder（残差线为免此假设的替代）。
+
+### D5. hB — 双线性型有界性
+- **(a)** `|a_h(v,w)| ≤ M * energyNorm v * energyNorm w`。
+- **(b)** 标准有界性。**注意**：energyNorm 是跳半范数（常数场核），hB 仅在商空间/零均值口径成立。
+- **(c)** 代数展开 + Cauchy–Schwarz。
+- **(d)** 命名 binder。
+
+### 主定理链（已证，0 sorry）
+`l2_le_energy_of_dual`（保阶）→ `l2_error_of_dual_abstract`（提升 ‖e‖ ≤ M·C_reg·C_app·h·‖e‖₁）→ `l2_lift_of_energy_bound` → `l2_error_of_dual_k1`：能量界 `C_E·h^k` ⇒ **L² 界 `(M·C_reg·C_app·C_E)·h^{k+1}`**。
+副线（免正交）：`l2_error_of_dual_residual`：`‖e‖ ≤ C_reg·‖D/√η‖₂`。

@@ -42,3 +42,4 @@ import HOFVM.FVMConvergence
 import HOFVM.NormBridge
 import HOFVM.AssemblyConsistency
 import HOFVM.EndToEnd
+import HOFVM.L2Duality

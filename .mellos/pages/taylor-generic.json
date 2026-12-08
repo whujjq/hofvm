@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "任务：把局部 Taylor 余项估计从 P2（k=2）泛化到任意 k。只做局部层（δu/δm/δH 分量余项），不动全局能量/L² 收敛线。只写 /tmp/taylor_generic.lean，不改 HOFVM/。Mathlib 关键 API 已侦察：taylor_mean_remainder_bound、iteratedFDeriv_clm_apply_const_apply、norm_iteratedFDeriv_fderiv、DifferentiableAt.iteratedFDeriv_succ_apply_left'、ContDiff.iteratedFDeriv_right、ContDiff.deriv'。",
+    "next": "按依赖序写探针：基础引理 → 1D 泛型 (k,j) 族 → E 层 δu/δm/δH → P3/P4 corollary → 报告。每步 lake env lean 编译验证后置 done。"
+  },
+  "title": "局部重构余项泛型 k 阶分析（/tmp/taylor_generic.lean 探针）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "mathlib-api",
+      "name": "Mathlib API 地基",
+      "rank": 0
+    },
+    {
+      "id": "bridge",
+      "name": "泛型桥接引理",
+      "rank": 1
+    },
+    {
+      "id": "family-1d",
+      "name": "ℝ 层泛型 (k,j) 余项族",
+      "rank": 2
+    },
+    {
+      "id": "e-layer",
+      "name": "E 层泛型 k 分量余项",
+      "rank": 3
+    },
+    {
+      "id": "corollaries",
+      "name": "P3/P4 例化 + h 形式",
+      "rank": 4
+    },
+    {
+      "id": "delivery",
+      "name": "探针交付与报告",
+      "rank": 5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "taylor-api",
+      "label": "abs_taylor_remainder_le + taylor_mean_remainder_bound",
+      "layer": "mathlib-api",
+      "status": "done",
+      "evidence": "HOFVM/Taylor.lean 已建，0 sorry；Mathlib v4.35.0 API 已 grep 确认",
+      "detail": "HOFVM.abs_taylor_remainder_le 已对 n 泛型（sharp (n+1)! 常数）；Mathlib taylor_mean_remainder_bound 向量值但常数 /n! 不锐"
+    },
+    {
+      "id": "deriv-compose",
+      "label": "iteratedDeriv_iteratedDeriv + contDiff_iteratedDeriv_of",
+      "layer": "bridge",
+      "status": "planned",
+      "detail": "iteratedDeriv m (iteratedDeriv j f) = iteratedDeriv (m+j) f（对 m 归纳）；ContDiff (n+j) f → ContDiff n (iteratedDeriv j f)（对 j 归纳 + ContDiff.deriv'）"
+    },
+    {
+      "id": "line-bridge",
+      "label": "iteratedDeriv_line_eq_iteratedFDeriv",
+      "layer": "bridge",
+      "status": "planned",
+      "detail": "泛型版 iteratedFDeriv_three_apply/deriv3_line：iteratedDeriv j (f∘line) t = iteratedFDeriv j f (c+tξ)(fun _ => ξ)，只需 C^j。归纳 + succ_apply_left' + continuousMultilinear_apply_const"
+    },
+    {
+      "id": "clm-commute",
+      "label": "taylorWithinEval_clm_apply",
+      "layer": "bridge",
+      "status": "planned",
+      "detail": "(taylorWithinEval g n s x₀ x) u = taylorWithinEval (fun t => g t u) n s x₀ x；taylor_within_apply + iteratedFDerivWithin_clm_apply_const_apply"
+    },
+    {
+      "id": "family-1d",
+      "label": "abs_taylor_component_remainder_le (k,j 泛型)",
+      "layer": "family-1d",
+      "status": "planned",
+      "detail": "|δ_j| ≤ M·h^(k+1-j)/(k+1-j)!，j ≤ k 任意；多指标形式的 1D（沿线）版本。依赖 deriv-compose + taylor-api"
+    },
+    {
+      "id": "evalue",
+      "label": "value_remainder_le（δu，E 层）",
+      "layer": "e-layer",
+      "status": "planned",
+      "detail": "‖f(c+ξ)−P_k‖ ≤ M‖ξ‖^(k+1)/(k+1)!；依赖 line-bridge + taylor-api"
+    },
+    {
+      "id": "egrad",
+      "label": "gradient_remainder_generic_le（δm，E 层）",
+      "layer": "e-layer",
+      "status": "planned",
+      "detail": "‖∇f(c+ξ)−P_{k-1}∇f‖ ≤ M‖ξ‖^k/k!（sharp，P2 版常数保守 2 倍）；opNorm 降维 + clm-commute + line-bridge"
+    },
+    {
+      "id": "ehess",
+      "label": "hessian_remainder_generic_le（δH，E 层）",
+      "layer": "e-layer",
+      "status": "planned",
+      "detail": "‖H(c+ξ)−P_{k-2}H‖ ≤ M‖ξ‖^(k-1)/(k-1)!；双重 clm-commute + line-bridge"
+    },
+    {
+      "id": "cor-p3p4",
+      "label": "P3/P4 corollary（δu≤Mh⁴/24 等）",
+      "layer": "corollaries",
+      "status": "planned",
+      "detail": "k=3: δu≤Mh⁴/24 δm≤Mh³/6 δH≤Mh²/2 δT≤Mh；k=4: δu≤Mh⁵/120 等；h 形式 |ξ|≤h"
+    },
+    {
+      "id": "report",
+      "label": "中文报告 + 入库建议",
+      "layer": "delivery",
+      "status": "planned",
+      "detail": "≤600 字：定理清单、P3/P4、诚实边界（局部余项≠全局收敛阶）、入库建议 TaylorGeneric.lean import 关系"
+    }
+  ],
+  "edges": []
+}
