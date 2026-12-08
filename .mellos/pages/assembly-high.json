@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "P2 装配链（AssemblyConsistency hrow/hcell + DefectBoundsR 面缺陷）的 P3/P4 例化：局部面缺陷界（CellMomHigh 分量界）接到全局单元残差界。只写探针，不改 HOFVM/。",
-    "next": "读接口 → 写探针 → lake env lean 0 error 0 sorry → #print axioms 仅标准三公理 → 报告"
+    "summary": "已完成：/tmp/assembly_high.lean（18 定理，0 error 0 sorry 0 warning，#print axioms 仅标准三公理）+ /tmp/assembly_high_报告.md。P3/P4 面缺陷界（分量界→C3·h³·L / C4·h⁴·L）、hrow3/4（hrow_of_hrhs D-参数化零新证）、hcell3/4（≤2·M·C3·h⁴ / ≤2·M·C4·h⁵）+ 收敛推论。HOFVM/ 未动。",
+    "next": "待主代理审后入库 HOFVM/AssemblyHigh.lean（import DefectBoundsR/CellMomHigh/AssemblyConsistency；泛型幂引理可并入 DefectBoundsR）。边界：梯度缺陷界作 binder，discharge 待 gradAvg3/4。"
   },
   "title": "P3/P4 装配一致性例化（探针 /tmp/assembly_high.lean）",
   "kind": "dev",
@@ -79,84 +79,96 @@
       "id": "face-parts-pow",
       "label": "faceFluxDefectR_bound_of_parts_pow",
       "layer": "generic-parts",
-      "status": "planned",
+      "status": "done",
+      "evidence": "复编验证：face_defect_total_le_pow 调用链通过，0 error 0 warning，仅标准三公理",
       "detail": "梯度部分 + 跳跃部分 ⇒ 总面缺陷 ≤ (Cg+Cj)·h^p·L，p 泛化。"
     },
     {
       "id": "face-total-pow",
       "label": "face_defect_total_le_pow",
       "layer": "generic-total",
-      "status": "planned",
+      "status": "done",
+      "evidence": "lake env lean 0 error 0 warning；#print axioms 仅标准三公理",
       "detail": "‖gAvg−g‖≤M·h^p、|uJump|≤Cj·h^{p+1}、|N|≤L ⇒ ≤(2·rowAbsSum Λ·M+Cj·η0/L)·h^p·L。P2=p=2 退化。"
     },
     {
       "id": "face-pow-of-l",
       "label": "face_defect_pow_of_L_le",
       "layer": "generic-of-l",
-      "status": "planned",
+      "status": "done",
+      "evidence": "被 hface3/4 调用（p=3/4）通过编译，仅标准三公理",
       "detail": "L ≤ h ⇒ ≤(…)·h^{p+1}（泛化 face_defect_cubic_of_L_le）。"
     },
     {
       "id": "jump3",
       "label": "P3 跳缺陷（jump_bound3 + η·[p]）",
       "layer": "jump",
-      "status": "planned",
+      "status": "done",
+      "evidence": "jump_bound3 + η·[p] 版均通过编译，仅标准三公理",
       "detail": "两侧 reconR3 分量界 ⇒ |rK−rL| ≤ 2(Cu+4Cm+6CH+8CT)·h⁴；η≤η0/h ⇒ η·[p] ≤ 2(…)·η0·h³。"
     },
     {
       "id": "jump4",
       "label": "P4 跳缺陷（jump_bound4 + η·[p]）",
       "layer": "jump",
-      "status": "planned",
+      "status": "done",
+      "evidence": "jump_bound4 + η·[p] 版均通过编译，仅标准三公理",
       "detail": "Cj4 = 2(Cu+4Cm+6CH+8CT+16CQ)，|rK−rL| ≤ Cj4·h⁵；η·[p] ≤ Cj4·η0·h⁴。"
     },
     {
       "id": "facebound3",
       "label": "face_defect_P3（≤C3·h³·L）",
       "layer": "facebounds",
-      "status": "planned",
+      "status": "done",
+      "evidence": "face_defect_P3_of_component_bounds 完整证明通过，仅标准三公理",
       "detail": "梯度部分 O(h³)·L + 跳缺陷 O(h³) ⇒ |faceFluxDefectR3| ≤ (2·rowAbsSum Λ·M3+Cj3·η0/L)·h³·L。"
     },
     {
       "id": "facebound4",
       "label": "face_defect_P4（≤C4·h⁴·L）",
       "layer": "facebounds",
-      "status": "planned",
+      "status": "done",
+      "evidence": "face_defect_P4_of_component_bounds 完整证明通过，仅标准三公理",
       "detail": "梯度 O(h⁴)·L + 跳 O(h⁴) ⇒ ≤(2·rowAbsSum Λ·M4+Cj4·η0/L)·h⁴·L。"
     },
     {
       "id": "hrow34",
       "label": "hrow3/hrow4 例化",
       "layer": "assembly-parts",
-      "status": "planned",
+      "status": "done",
+      "evidence": "hrow3/4_of_hrhs = hrow_of_hrhs 直接例化，编译通过",
       "detail": "hrow_of_hrhs 对 D 参数化 ⇒ P3/P4 零新证，只换 D=faceDefectOf（faceFluxDefectR 的 Pk 数据版）。"
     },
     {
       "id": "hface34",
       "label": "hface3/hface4（∀K L 打包）",
       "layer": "assembly-parts",
-      "status": "planned",
+      "status": "done",
+      "evidence": "hface3/4_of_faceFluxDefectR 编译通过，仅标准三公理",
       "detail": "面缺陷界接到 hface 口径 |D K L| ≤ C·h⁴ / C·h⁵（Lb 上界 + Lb≤h）。"
     },
     {
       "id": "hcell34",
       "label": "hcell3/hcell4 例化",
       "layer": "hcell",
-      "status": "planned",
+      "status": "done",
+      "evidence": "hcell3/4_of_faceFluxDefectR：≤2·M·C3·h⁴ / ≤2·M·C4·h⁵，编译通过",
       "detail": "hrow3/4 + hface3/4 ⇒ |truncationResidual K| ≤ 2·M·C3·h⁴ / 2·M·C4·h⁵。"
     },
     {
       "id": "conv34",
       "label": "收敛推论 P3/P4",
       "layer": "conv",
-      "status": "planned",
+      "status": "done",
+      "evidence": "fvm_convergence_P3/P4（O(h²)/O(h³)）编译通过，仅标准三公理",
       "detail": "fvm_convergence_of_assembly 例化：sup 范数 O(h²)（P3）/ O(h³)（P4，保守强制性口径）。"
     },
     {
       "id": "probe-verify",
       "label": "编译 + axioms + 报告",
       "layer": "verify",
-      "status": "planned",
+      "status": "done",
+      "evidence": "lake env lean exit 0、0 error 0 warning、无 sorry；18/18 仅标准三公理；报告已出",
       "detail": "lake env lean /tmp/assembly_high.lean 0 error 0 sorry；#print axioms 仅标准三公理；中文报告 ≤700 字。"
     }
   ],

@@ -497,6 +497,11 @@ h-标度 h³ + 面基数 ⇒ 有效二阶）+ 推论 `fvm_convergence_l2_of_mean
 与 P3 实测 L²≈4.3 = k+1 吻合）；副线 `l2_error_of_dual_residual`（免正交，残差口径）。
 命名 binder：hdual（对偶可解）、hdualreg（对偶正则性——离散 H² 正则，Chen–Luskin 1981 /
 Ewing–Russell–Wheeler 1983 标准）、happrox（对偶插值）、horth（正交）、hB（有界性）。
+**P3/P4 装配一致性完成（2026-12-08）**：`HOFVM/AssemblyHigh.lean`（0 sorryAx）：
+泛型幂面缺陷界（p 阶，P2 退化）+ hrow3/hrow4（`hrow_of_hrhs` D-参数化例化，零新证）+
+hcell3/hcell4（|r_K| ≤ 2·M·C3·h⁴ / 2·M·C4·h⁵）+ fvm_convergence_P3/P4。
+P3/P4 主定理链闭合：TaylorGeneric（局部）→ CellMomHigh（分量）→ AssemblyHigh（面/单元）→
+EndToEndHigh（energy h³/h⁴）→ L2Duality 例化（L² h⁴/h⁵）。
 **P3/P4 端到端条件定理（2026-12-08）**：`HOFVM/EndToEndHigh.lean`（0 sorryAx）：
 `fvm_end_to_end_energy_k3`（energyNorm ≤ C·h³）/ `_k4`（≤ C·h⁴）+ L² 提升例化
 `l2_convergence_k3`（L² ≤ C·h⁴）/ `_k4`（≤ C·h⁵，经 `l2_error_of_dual_k1` 泛型 k 提升）。

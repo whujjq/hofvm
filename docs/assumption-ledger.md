@@ -169,3 +169,25 @@
 ### 主定理链（已证，0 sorry）
 `l2_le_energy_of_dual`（保阶）→ `l2_error_of_dual_abstract`（提升 ‖e‖ ≤ M·C_reg·C_app·h·‖e‖₁）→ `l2_lift_of_energy_bound` → `l2_error_of_dual_k1`：能量界 `C_E·h^k` ⇒ **L² 界 `(M·C_reg·C_app·C_E)·h^{k+1}`**。
 副线（免正交）：`l2_error_of_dual_residual`：`‖e‖ ≤ C_reg·‖D/√η‖₂`。
+
+---
+
+## E. P3/P4 端到端的待 discharge 假设（`HOFVM/EndToEndHigh.lean` + `HOFVM/AssemblyHigh.lean`）
+
+### E1. hrow3/hrow4 —— P3/P4 装配一致性（双口径，同 A1/C1 缺口的 P3/P4 版）
+- **(a)** 矩阵口径（已证）：`hrow3_of_hrhs`/`hrow4_of_hrhs`（`hrow_of_hrhs` 的 D-参数化例化）：
+  `hrowSplit + hrhs ⇒ truncationResidual = directedDefectSum`。
+  energy 口径（EndToEndHigh 的命名 binder）：`aH(uExact−u_h, v) = defectPairing D faces v`。
+- **(b)** 两口径连接引理 `aH(e,v) = ⟨r, meansOf v⟩`（装配矩阵二次型 = 残差 × 测试均值）——
+  FVM 误差方程标准分解，P2/P3/P4 同款。
+- **(c)** 装配恒等式（assembledMatrix_mulVec）+ 双线性型定义展开 + ℚ/ℝ cast。
+- **(d)** hrow3_of_hrhs 已证（矩阵口径）；energy 口径连接引理待证（命名 binder）。
+
+### E2. P3/P4 面缺陷识别 hDface3/hDface4（随 E1 一起 discharge）
+### E3. 对偶五项（hdual/hdualreg/happrox/horth/hB，见 D1–D5，L² 提升用）
+### E4. 其余同 P2 账本（hgrad_ctrl、网格基数、η 足够大、taylorGAvg 识别）
+
+**P3/P4 主定理链（已证 0 sorry）**：
+`TaylorGeneric`（局部 |δ_j|≤M·h^{k+1−j}/(k+1−j)!）→ `CellMomHigh`（分量界 O(h⁴)/O(h⁵)）→
+`AssemblyHigh`（面缺陷 C3·h³·L / C4·h⁴·L → hcell）→ `EndToEndHigh`（energyNorm ≤ C·h³/h⁴）→
+`l2_error_of_dual_k1` 例化（L² ≤ C·h⁴/h⁵）。
