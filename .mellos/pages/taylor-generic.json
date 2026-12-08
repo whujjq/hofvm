@@ -51,7 +51,7 @@
       "id": "deriv-compose",
       "label": "iteratedDeriv_iteratedDeriv + contDiff_iteratedDeriv_of",
       "layer": "bridge",
-      "status": "planned",
+      "status": "in-progress",
       "detail": "iteratedDeriv m (iteratedDeriv j f) = iteratedDeriv (m+j) f（对 m 归纳）；ContDiff (n+j) f → ContDiff n (iteratedDeriv j f)（对 j 归纳 + ContDiff.deriv'）"
     },
     {

@@ -497,6 +497,10 @@ h-标度 h³ + 面基数 ⇒ 有效二阶）+ 推论 `fvm_convergence_l2_of_mean
 与 P3 实测 L²≈4.3 = k+1 吻合）；副线 `l2_error_of_dual_residual`（免正交，残差口径）。
 命名 binder：hdual（对偶可解）、hdualreg（对偶正则性——离散 H² 正则，Chen–Luskin 1981 /
 Ewing–Russell–Wheeler 1983 标准）、happrox（对偶插值）、horth（正交）、hB（有界性）。
+**P3/P4 矩结构例化完成（2026-12-08）**：`HOFVM/CellMomHigh.lean`（0 sorryAx）：`CellMom3`/`CellMom4`
+（10/15 分量，(k+1)(k+2)/2 例化）、`reconstructAvg3/4`（Pk 平均保持重构，胞平均=d.u 已证）、
+`reconR3/4` 镜像 + 分量界链（`bound_of_component_bounds` 五通道 Au/Am/AH/AT/AQ →
+`segment_*_le_fixed` → O(h⁴)/O(h⁵)）。ofP2/ofP3 嵌入后=现有 reconstructAvg，P2 零改动。
 **三层收敛口径已明确分立**：局部重构余项（喂一致性）≠ 全局能量范数（h^k）≠ 全局 L²（h^{k+1}，对偶）。
 剩余待 discharge binder：hrow 连接引理、hDface、hmeanspectral/hmeanembed、hgrad_ctrl、
 网格基数、η 足够大、taylorGAvg 识别、对偶五项——均显式假设（FVM 文献标准），非无条件定理。

@@ -43,3 +43,4 @@ import HOFVM.NormBridge
 import HOFVM.AssemblyConsistency
 import HOFVM.EndToEnd
 import HOFVM.L2Duality
+import HOFVM.CellMomHigh

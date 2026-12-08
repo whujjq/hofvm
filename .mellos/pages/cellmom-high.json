@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "ℚ 代数层结构泛化：CellMom3(10 分量)/CellMom4(15 分量) + reconstructAvg3/4（Pk Taylor + 中心矩修正保平均）+ ℝ 镜像 reconR3/4 分量界（Au/Am/AH/AT(/AQ) 分离，h 幂不丢阶）。只写 /tmp/cellmom_high.lean，不改 HOFVM/。",
-    "next": "写探针 → lake env lean 0 error 0 sorry → 中文报告 ≤600 字 + 入库建议（HOFVM/CellMomHigh.lean 并列新结构）"
+    "summary": "已完成：/tmp/cellmom_high.lean（1232 行，0 error 0 sorry 0 warning，14 定理仅标准三公理）+ /tmp/cellmom_high_报告.md。P3 矩 10 分量/P4 15 分量，reconstructAvg3/4 平均保持，分量界三件套 O(h⁴)/O(h⁵) 各阶分离；ofP2/ofP3 证与现有 CellMom 并列兼容。HOFVM/ 未动。",
+    "next": "待主代理审后入库 HOFVM/CellMomHigh.lean（import RemainderBridge/AvgReconstruction/Mathlib.Data.Rat.Cast.Order）。后续：gradAvg3/4、ℚ 层分量界、一般 CellMomK。"
   },
   "title": "P3/P4 矩结构与分量界例化（探针 /tmp/cellmom_high.lean）",
   "kind": "dev",
@@ -33,56 +33,64 @@
       "id": "cellmom34-def",
       "label": "CellMom3/CellMom4 定义 + tauAvg",
       "layer": "q-struct",
-      "status": "planned",
+      "status": "done",
+      "evidence": "CellMom3/4+ThirdMom/FourthMom+tauAvg 编译通过；cellMom3_count/cellMom4_count norm_num 证 (k+1)(k+2)/2=10/15",
       "detail": "CellMom3 = u+m+H+T₄（10 分量）；CellMom4 再加 Q₅（15）；tauAvg v a b = 中心矩 avg(ξ₀^a ξ₁^b)；分量数 (k+1)(k+2)/2"
     },
     {
       "id": "recon34",
       "label": "reconstructAvg3/4",
       "layer": "q-recon",
-      "status": "planned",
+      "status": "done",
+      "evidence": "reconstructAvg3/4 定义（1,3,3,1/6 与 1,4,6,4,1/24）编译通过；reconR3/4_cast 证明镜像同形",
       "detail": "Pk Taylor 多项式（阶乘因子 a!b!）+ |α|≥2 项减形心中心矩 M_α；与 reconstructAvg 同形"
     },
     {
       "id": "avg-preserve",
       "label": "平均保持 cellAverage_reconstructAvg3/4",
       "layer": "q-recon",
-      "status": "planned",
+      "status": "done",
+      "evidence": "cellAverage_reconstructAvg3/4 0 error；#print axioms 仅标准三公理；cellAverage 线性引理 add/sub/mul/div/const 全部机器证明",
       "detail": "cellAverage 线性分解 + 一阶中心矩为零（cellAverage_centered_coord）+ sigmaAvg/tauAvg 定义性回代；需要 hA : area v ≠ 0"
     },
     {
       "id": "ofp2",
       "label": "ofP2 关系定理",
       "layer": "q-recon",
-      "status": "planned",
+      "status": "done",
+      "evidence": "reconstructAvg3_ofP2/reconstructAvg4_ofP3 证 P2/P3 嵌入后重构逐点等于现有 reconstructAvg/reconstructAvg3，仅三公理",
       "detail": "CellMom3.ofP2 d 代入 reconstructAvg3 = reconstructAvg（T=0 项消失，rfl/ring）——与现有 CellMom 并列不动 P2 的机器证据"
     },
     {
       "id": "r-mirror",
       "label": "reconR3/reconR4 ℝ 镜像 + 镜像保真",
       "layer": "r-bounds",
-      "status": "planned",
+      "status": "done",
+      "evidence": "reconR3/reconR4 非计算定义 + reconR3_cast/reconR4_cast（push_cast+ring）镜像保真",
       "detail": "同形标量镜像 + reconR3_cast（ℚ cast 与镜像一致，变异测试护栏）"
     },
     {
       "id": "comp-bounds",
       "label": "分量界三件套 P3/P4",
       "layer": "r-bounds",
-      "status": "planned",
+      "status": "done",
+      "evidence": "P3/P4 各 4 定理：abs_reconR*_le → bound_of_component_bounds → segment_*_le_fixed（各阶分离）→ *_le_of_geom（O(h⁴)/O(h⁵)）",
       "detail": "abs_reconR3_le → reconR3_bound_of_component_bounds → segment_recon_remainder3_le_fixed（δu≤Cu h⁴/δm≤Cm h³/δH≤CH h²/δT≤CT h ⇒ O(h⁴)，各阶分离）；P4 同理 ⇒ O(h⁵)"
     },
     {
       "id": "compile",
       "label": "lake env lean 0 error 0 sorry",
       "layer": "verify",
-      "status": "planned",
+      "status": "done",
+      "evidence": "lake env lean /tmp/cellmom_high.lean 退出 0，0 error 0 warning 0 sorryAx，14 定理 #print axioms 仅 [propext, Classical.choice, Quot.sound]",
       "detail": "红灯断言：退出码 0、无 sorry、#print axioms 仅标准三公理"
     },
     {
       "id": "report",
       "label": "中文报告 ≤600 字 + 入库建议",
       "layer": "verify",
-      "status": "planned",
+      "status": "done",
+      "evidence": "/tmp/cellmom_high_报告.md ≤600 字 + 入库建议（HOFVM/CellMomHigh.lean）",
       "detail": "HOFVM/CellMomHigh.lean、import 链、与 CellMom 并列关系"
     }
   ],
