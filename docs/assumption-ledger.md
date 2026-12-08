@@ -1,0 +1,133 @@
+# 端到端条件收敛定理 —— 假设账本（hofvm，v2 接口修正版）
+
+对应探针：`/tmp/end_to_end.lean`（0 error 0 sorry，全部定理仅含标准三公理）。
+结构：**主定理 `fvm_end_to_end_energy`（energyNorm 口径）+ 推论 `fvm_convergence_l2_of_mean`（l2 口径，带 hmean）**。
+范数接线 binder `hnormbridge` 已删除（方向1 证伪：`no_l2_energyNorm_equivalence`）。
+
+每个假设四项：**(a) 精确 statement；(b) 数学来源；(c) 从零证明需要什么；(d) 现状**。
+
+---
+
+## A. 主定理 fvm_end_to_end_energy 的待 discharge 假设
+
+### A1. hrow —— 装配一致性（energy 口径，命名 binder）
+- **(a)** `∀ v : Fin C → CellMom, aH Λ ηs faces (uExact - u_h) v = defectPairing Dpair faces v`，
+  其中 `defectPairing D faces v = Σ_f D_f · [v]_f`（逐面缺陷 × 测试函数跳）。
+- **(b)** FVM/DG 误差方程的标准分解：截断误差逐面求和后，误差双线性型 = 面缺陷与测试函数面跳的配对
+  （Eymard–Gallouët–Herbin *Finite Volume Methods* §9.1 truncation error 求和；SIPG 一致性分析同型）。
+- **(c)** 装配恒等式（矩阵行 = 逐面通量和，`physicalCellInternal` 结构）+ `recovered_error_equation`
+  推广到矩空间测试函数；含 ℚ/ℝ cast 处理。
+- **(d)** **命名 binder，装配一致性代理在证**（矩阵口径同族 binder 见 C1）。
+
+### A2. hDface —— 面缺陷识别
+- **(a)** `∀ f, |Dpair f| ≤ |faceFluxDefectR (η_f) ΛR (taylorGAvg…) (taylorG…) (N_f) (uJump_f)|`。
+- **(b)** 缺陷定义同义（Dpair 的逐面值 = `physicalFluxDefect` 的 ℝ 层 `faceFluxDefectR`）。
+- **(c)** D 的逐面定义 + 正负号/对侧约定。
+- **(d)** 作命名 binder（随 A1 一起由装配代理 discharge）。
+
+### A3. hgradCtrl —— 离散 Poincaré / 面梯度控制
+- **(a)** `FaceGradCtrl`：`X² ≤ C_grad·(η·[p]² + 1)`（X = 面法向平均梯度，[p] = 跳）。
+- **(b)** 离散 Poincaré + Trace 不等式 + 逆估计（Eymard–Gallouët–Herbin §9.2；
+  Arnold–Brezzi–Cockburn–Marini 2002（SIPG）的稳定性分析）。
+- **(c)** `hgrad_ctrl_of_poincare`（已形式化归约）的三个输入各自从零证明：
+  `DiscretePoincare`（Bramble–Hilbert 离散版）、`TraceIneq`（迹定理）、离散正则性 `hinv`（重构稳定性）。
+- **(d)** **作假设**（statement 已在 DiscretePoincare.lean 形式化；归约已证）。
+
+### A4. hηmin / hηminpos —— 罚权重下界
+- **(a)** `∀ f, ηmin ≤ ((ηs f : ℚ) : ℝ)` 且 `0 < ηmin`（ηmin 进入加权 Cauchy–Schwarz 常数 `√F·Cface/√ηmin`）。
+- **(b)** SIPG 罚参数正性/下界；通常取 `η_σ ≈ η0·|σ|/h`、η0 足够大。
+- **(c)** 若 `C_grad > 0`，由 `hbig : 4·C_grad < ηs f` 取 `ηmin := 4·C_grad` 即可派生（cast 单调）。
+- **(d)** 作假设（可从 hbig 派生，探针保留为独立 binder 以显式化常数）。
+
+### A5. hf / hM —— 光滑性（消费它们的引理已证）
+- **(a)** `hf : ContDiff ℝ 3 u`；`hM : ∀ x, ‖iteratedFDeriv ℝ 3 u x‖ ≤ M3`。
+- **(b)** 正则性假设 u ∈ C³(Ω̄)（椭圆正则性先验）。
+- **(c)** PDE 适定性 + 椭圆正则性理论（超出格式分析范围）。
+- **(d)** 作假设；`taylor_gdef_of_smooth`（已证）真实消费二者，给 `‖gAvg − g‖ ≤ M3·h²`。
+  ⚠️ 接口注：探针中 `gAvg` 是 **Taylor 代理梯度**；真实格式用矩重构平均梯度 `{{Λ∇p}}`，
+  替换时需恢复精度接口（A7 同族）。
+
+### A6. hSR —— 形状正则
+- **(a)** `∀ f, ShapeRegular (faces f).v hQ`（非退化 + 重心扇一致定向 + 局部坐标 ≤ h）。
+- **(b)** Ciarlet 型网格假设（形状正则比一致有界）。
+- **(c)** 属网格生成几何；结构已形式化（GeomBounds.lean）。
+- **(d)** 作假设；`xi_le_of_shapeRegular`（已证）真实消费，给 `‖ξ_f‖ ≤ h`。
+
+### A7. hjump —— 恢复精度（跳跃缺陷）
+- **(a)** `∀ f, |uJump f| ≤ Cj·h³`（Cj = 2·(Cu+8Cm+42CH)，重构残余三阶界）。
+- **(b)** 矩恢复 O(h³) 精度；`reconR_cubic_le`（已证）+ `jump_defect_face_le`（已证）给出从分量界
+  （|δu|≤Cu·h³、|δm|≤Cm·h²、|δH|≤CH·h）到 Cj 的显式通道。
+- **(c)** 恢复算子多项式保持 + Bramble–Hilbert 型稳定性。
+- **(d)** 作假设（恢复精度线的接口）。
+
+### A8. 几何/罚参数族
+- **(a)** `hN : absNormR N_f ≤ L_f`；`hLpos : 0 < L_f`；`hLh : L_f ≤ h`；`hL0 : L0 ≤ L_f`；
+  `hηle : ((ηs f:ℚ):ℝ) ≤ η0/h`（η ≤ η0/h）；`hCj/hη0/hQpos` 非负与正性。
+- **(b)** 几何恒等式（`|σ| = L`）+ SIPG 罚参数约定。注：`face_defect_total_le` 文档指出若按面长缩放
+  `η ≤ η0·L/h`，常数与 L 无关；现约定 `η ≤ η0/h`，故 `Cface` 含 `η0/L0` 因子。
+- **(c)** 网格几何恒等式（已证零件消费：`face_defect_cubic_of_L_le`）。
+- **(d)** 作 binder（被已证引理真实消费）。
+
+### A9. hbig —— 罚参数下界（η 足够大）
+- **(a)** `∀ f, 4·C_grad < ηs f` ⇒ `0 < coerConst C_grad ηs`。
+- **(b)** SIPG 强制性罚参数下限（Arnold–Brezzi–Cockburn–Marini 2002）。
+- **(c)** 已证（`hbridge_eta_large` / `coerConst_pos`）。
+- **(d)** **已证引理**，作 binder 输入。
+
+---
+
+## B. 两个推论的追加假设
+
+### B1. hFcard —— 面基数 h-标度（order2 推论）
+- **(a)** `(F : ℝ)·h² ≤ cF`（F = 面数）。
+- **(b)** 2D 拟一致网格 `#faces ~ h⁻²`（与 `hcard : #cells·h² ≤ c1` 同族）。
+- **(c)** 网格计数（拟一致网格族的定义性质）。
+- **(d)** 作假设。**h-标度注**：主定理阶 3 含显式因子 `√F/√ηmin`；代入 F ~ h⁻²、ηmin ~ O(1) 得
+  `√F·h³ ~ h²`，即有效二阶——order2 推论把这一步做成定理。
+
+### B2. hmean —— 零均值 / 离散守恒（l2 推论）
+- **(a)** `∑ K : Fin C, ((uExact - u_h) K).u = 0`。
+- **(b)** 守恒格式的全局守恒：Σ_K 残差 = 边界通量相消 ⇒ 误差均值为零（FVM 守恒律代数痕迹；
+  另见 `aH_consistent_kills_constants`：energyNorm 口径一致性蕴含 `aH(e, 常数场) = 0`）。
+- **(c)** 离散守恒律证明（对边界通量的对称性/相消分析）。
+- **(d)** 作假设。
+
+### B3. hmeanspectral + hmeanembed —— 谱隙与误差嵌入（l2 推论，命名 binder）
+- **(a)**
+  - `hmeanspectral : ∀ u : Fin C → ℚ, (∑ K, u K = 0) → l2 (cast u) ≤ Csp·energyNorm (constField u)`；
+  - `hmeanembed : energyNorm (constField (fun K => ((uExact−u_h) K).u)) ≤ Cemb·energyNorm (uExact−u_h)`。
+- **(b)** 加权图 Laplacian 谱隙：零均值子空间上跳半范数 ≅ H¹ 半范数（离散 Poincaré，商掉常数核）。
+  方向1 已证**不加零均值时不可能**（`no_l2_energyNorm_equivalence`，常数场反例）。
+- **(c)** hmeanspectral：连通网格图 + Cheeger/特征值下界，或 Bramble–Hilbert 离散版。
+  hmeanembed：⚠️ **实质性假设**——全矩空间 jump 核含全局多项式矩场（重构跳为 0 而均值模非零），
+  嵌入控制需误差场结构限制（高阶矩误差为零，或恢复稳定性/逆估计）。
+- **(d)** 均作**命名 binder**（精确 statement 已写入探针 §7）。
+
+---
+
+## C. 旁支（残差对偶口径）的假设
+
+### C1. hrowMat —— 矩阵行恒等式（命名 binder）
+- **(a)** `∀ K, truncationResidual A uExact rhs K = directedDefectSum (leftOf faces) (rightOf faces) D K`。
+- **(b)** 装配一致性（行和 = 逐面缺陷和，`physicalCellInternal` 求和结构）。
+- **(c)** 同 A1 的矩阵口径版本。
+- **(d)** 命名 binder（装配一致性代理在证）。旁支结论 `DualConsistencyK_l2` 已证
+  （`residual_dual_l2_of_face_bounds`），但**不声称 l2 误差界**：`fvm_convergence_l2` 还需矩阵级
+  ℓ2 强制性 `Coercive (vᵀAv, l2)`，它不由 energyNorm 强制性推出（方向1 反例）。
+
+---
+
+## D. 已证零件清单（本探针 + 库内，无假设）
+
+| 定理 | 内容 | 消费 |
+|---|---|---|
+| `taylor_gdef_of_smooth` | ‖gAvg−g‖ ≤ M·h² | hf、hM（真消费） |
+| `xi_le_of_shapeRegular` | ‖ξ_f‖ ≤ h | hSR（真消费） |
+| `faceConst_nonneg` | Cface ≥ 0 | — |
+| `abs_defectPairing_le`(+uniform) | 加权 CS：\|Σ D_f[v]_f\| ≤ (√F·B/√ηmin)·energyNorm | — |
+| `cell_residual_le_of_face_bounds_sigma` | 面界→单元残差界 | hrowMat |
+| `residual_dual_l2_of_face_bounds` | →DualConsistencyK_l2 | C1 |
+| `fvm_end_to_end_energy` | **主定理** energyNorm ≤ C·h³ | A1–A9 |
+| `fvm_end_to_end_energy_order2` | 有效二阶 | +B1 |
+| `fvm_convergence_l2_of_mean` | l2 ≤ C'·h^k | +B2、B3 |
+| 库内：`face_defect_total_le`、`face_defect_cubic_of_L_le`、`hbridge`、`hbridge_eta_large`、`fvm_convergence_energy_eta_large`、`no_l2_energyNorm_equivalence` | 面缺陷界/强制腿/汇总/反例 | — |

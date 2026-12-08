@@ -486,8 +486,15 @@ P4 quad u1 L² 阶 2.8→3.85（回升）、P3 保持 ~4 阶、四次多项式�
 而 `l2(1)=√C>0`，故 l2 界不可由 energyNorm 推出）+ `energyNorm_constField_le_l2`（正向控制）；
 主定理 `fvm_convergence_energy`（energyNorm 口径收敛）+ `fvm_convergence_energy_of_gradCtrl`
 （hbridge 两腿接线，c=coerConst）。**用户决策：主定理 energyNorm 口径 + l2 作推论（带平均模控制假设）**。
-剩余待 discharge 的 binder：hrow（装配一致性，进行中）、平均模/守恒假设、网格基数、
-hgrad_ctrl（离散 Poincaré）、η 足够大——均显式假设（FVM 文献标准），非无条件定理。
+**端到端条件收敛定理完成（2026-12-08，三方向并行整合）**：`HOFVM/EndToEnd.lean`（0 sorryAx）
+主定理 `fvm_end_to_end_energy`（energyNorm 口径，`Cface = 2·rowAbsSum Λ·M3 + Cj·η0/L0`，
+h-标度 h³ + 面基数 ⇒ 有效二阶）+ 推论 `fvm_convergence_l2_of_mean`（带 hmean 平均模假设）+
+旁支 `residual_dual_l2_of_face_bounds`（矩阵口径 hrowMat 已由 `AssemblyConsistency.hrow_of_hrhs` 部分 discharge）。
+`HOFVM/AssemblyConsistency.lean`：hrow 最小闭合（hrow_of_hrhs）+ hcell 组装 + T4 求积 binder。
+假设账本 13 项见 `docs/assumption-ledger.md`（statement/文献来源/从零证明路径/现状）。
+剩余待 discharge binder：hrow 的 energy↔矩阵口径连接引理（`aH(e,v)=⟨r,meansOf v⟩`）、
+hDface、hmeanspectral/hmeanembed（l2 推论）、hgrad_ctrl（离散 Poincaré）、网格基数、η 足够大、
+taylorGAvg 识别——均显式假设（FVM 文献标准），非无条件定理。
 
 以下保留原研究要求：
 

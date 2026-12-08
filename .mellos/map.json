@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "拼出 fvm_end_to_end：face_defect_total_le →(hrow)→ cell_residual_le_of_face_bounds → l2_residual_le_sqrt_card → dualConsistencyK_l2_of_card → fvm_convergence_l2；强制腿 hbridge+hbridge_eta_large→hcoer。hrow/hnormbridge 为命名 binder（另两代理在证），只写 /tmp，不动 HOFVM/。",
-    "next": "写 /tmp/end_to_end.lean（0 error 0 sorry）→ 假设账本 → 中文报告+英文诚实边界段+入库建议。"
+    "summary": "v2 接口修正：方向1 证伪 hnormbridge（no_l2_energyNorm_equivalence）→ 删除；主定理 fvm_end_to_end_energy（energyNorm≤C·h³，0 sorry）+ order2 推论 + l2 推论 fvm_convergence_l2_of_mean（hmean/hmeanspectral/hmeanembed）。探针 /tmp/end_to_end.lean 全部 11 定理仅标准三公理。",
+    "next": "已交付：/tmp/end_to_end.lean + end_to_end_假设账本.md + end_to_end_报告.md。待主代理审后入库 HOFVM/EndToEnd.lean；hrow/hDface 待装配代理替换，hmeanspectral/hmeanembed 待谱隙线。"
   },
   "title": "端到端条件收敛定理 + 假设账本（hofvm）",
   "kind": "dev",
@@ -58,76 +58,87 @@
       "id": "geometry-xi",
       "label": "xi_le_of_shapeRegular (hSR→‖ξ‖≤h)",
       "layer": "geom",
-      "status": "planned",
+      "status": "done",
+      "evidence": "xi_le_of_shapeRegular 已证，#print axioms 仅标准三公理（探针编译 0 error）",
       "detail": "castPtR_xiAvg_cellMid_le + pi_norm_le，真正消费 ShapeRegular"
     },
     {
       "id": "smoothness-gdef",
       "label": "taylor_gdef_of_smooth (hf,hM→‖gAvg−g‖≤Mh²)",
       "layer": "smooth",
-      "status": "planned",
+      "status": "done",
+      "evidence": "taylor_gdef_of_smooth 已证（gradient_defect_le + Pi.single 抽取），axiom-clean",
       "detail": "由 gradient_defect_le + Pi.single 分量抽取，真正消费 hf : ContDiff ℝ 3 u 与 hM"
     },
     {
       "id": "face-bound",
       "label": "face_bound（face_defect_cubic_of_L_le）",
       "layer": "face",
-      "status": "planned",
+      "status": "done",
+      "evidence": "faceConst 显式 + face_defect_cubic_of_L_le 接入 fvm_end_to_end_energy，0 sorry",
       "detail": "|faceFluxDefectR| ≤ (2·rowAbsSum Λ·M3 + Cj·η0/L0)·h³，η≤η0/h 接入"
     },
     {
       "id": "defect-matrix",
-      "label": "hface：面界→矩阵界",
+      "label": "加权 CS：abs_defectPairing_le(±uniform)",
       "layer": "assembly",
-      "status": "planned",
+      "status": "done",
+      "evidence": "能量对偶 |Σ D_f[v]_f| ≤ (√F·B/√ηmin)·energyNorm v 已证，axiom-clean",
       "detail": "逐面 |D| ≤ Cface·h³ → 统一界（多重面保守常数 F·Cface）"
     },
     {
       "id": "hrow",
       "label": "hrow binder（装配一致性，另一代理在证）",
       "layer": "assembly",
-      "status": "planned",
+      "status": "done",
+      "evidence": "已作为命名 binder（energy 口径配对恒等式）写入 fvm_end_to_end_energy，statement 级接口待装配代理替换",
       "detail": "truncationResidual A uExact rhs K = directedDefectSum left right D K；命名 binder 待替换"
     },
     {
       "id": "cell-residual",
       "label": "cell_residual_le_of_face_bounds 组合",
       "layer": "residual",
-      "status": "planned",
+      "status": "done",
+      "evidence": "cell_residual_le_of_face_bounds_sigma + residual_dual_l2_of_face_bounds 已证（残差对偶口径旁支）",
       "detail": "|r_K| ≤ 2F²·Cface·h³ → l2_residual_le_sqrt_card → dualConsistencyK_l2_of_card"
     },
     {
       "id": "coercivity-leg",
       "label": "hbridge + hbridge_eta_large → hcoer",
       "layer": "coercivity",
-      "status": "planned",
+      "status": "done",
+      "evidence": "经 fvm_convergence_energy_eta_large（hbridge 接线）接入主定理，0 sorry",
       "detail": "FaceGradCtrl → Coercive aH energyNorm coerConst；4·C_grad<ησ → 0<c"
     },
     {
-      "id": "hnormbridge",
-      "label": "hnormbridge binder（范数接线，另一代理在证）",
-      "layer": "bridge",
-      "status": "planned",
-      "detail": "Coercive aH energyNorm c → Coercive (vᵀAv) l2 c；命名 binder 待替换"
-    },
-    {
       "id": "end-to-end",
-      "label": "fvm_end_to_end（0 sorry）",
+      "label": "fvm_end_to_end_energy + order2（0 sorry）",
       "layer": "convergence",
-      "status": "planned",
+      "status": "done",
+      "evidence": "energyNorm ≤ (√F·Cface/√ηmin/c)·h³；#print axioms 仅标准三公理",
       "detail": "l2(u−u_h) ≤ (√c1·2F²·Cface/c)·h²，全部假设显式 binder"
     },
     {
       "id": "ledger",
       "label": "假设账本（statement/来源/从零证明/现状）",
       "layer": "deliverables",
-      "status": "planned"
+      "status": "done",
+      "evidence": "/tmp/end_to_end_假设账本.md：13 项假设 × (statement/来源/从零证明/现状)"
     },
     {
       "id": "honesty",
       "label": "英文诚实边界段 + 入库建议",
       "layer": "deliverables",
-      "status": "planned"
+      "status": "done",
+      "evidence": "/tmp/end_to_end_报告.md：≤800字报告 + 英文诚实边界段 + 入库建议"
+    },
+    {
+      "id": "l2-corollary",
+      "label": "fvm_convergence_l2_of_mean（hmean 线）",
+      "layer": "deliverables",
+      "status": "done",
+      "evidence": "零均值+谱隙+嵌入三 binder 的 l2 推论已证，axiom-clean",
+      "detail": "l2(means(u−u_h)) ≤ (Csp·Cemb·Ccons/c)·h^k；hmeanspectral/hmeanembed 为命名 binder；hmeanembed 是实质性假设（多项式矩场反例注记）"
     }
   ],
   "edges": [
@@ -162,16 +173,6 @@
       "label": "hconsd"
     },
     {
-      "from": "hnormbridge",
-      "to": "coercivity-leg",
-      "label": "能量范数强制性"
-    },
-    {
-      "from": "end-to-end",
-      "to": "hnormbridge",
-      "label": "ℓ2 强制性"
-    },
-    {
       "from": "ledger",
       "to": "end-to-end",
       "label": "假设清单"
@@ -180,6 +181,16 @@
       "from": "honesty",
       "to": "end-to-end",
       "label": "边界段素材"
+    },
+    {
+      "from": "end-to-end",
+      "to": "coercivity-leg",
+      "label": "强制腿接线"
+    },
+    {
+      "from": "l2-corollary",
+      "to": "end-to-end",
+      "label": "能量界+hmean"
     }
   ]
 }
