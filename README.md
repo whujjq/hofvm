@@ -497,6 +497,11 @@ h-标度 h³ + 面基数 ⇒ 有效二阶）+ 推论 `fvm_convergence_l2_of_mean
 与 P3 实测 L²≈4.3 = k+1 吻合）；副线 `l2_error_of_dual_residual`（免正交，残差口径）。
 命名 binder：hdual（对偶可解）、hdualreg（对偶正则性——离散 H² 正则，Chen–Luskin 1981 /
 Ewing–Russell–Wheeler 1983 标准）、happrox（对偶插值）、horth（正交）、hB（有界性）。
+**泛型 k 阶局部余项完成（2026-12-08）**：`HOFVM/TaylorGeneric.lean`（0 sorryAx）：
+`abs_taylor_component_remainder_le`（泛型 (k,j) 族，|δ_j| ≤ M·h^{k+1−j}/(k+1−j)!，sharp 阶乘）、
+`iteratedDeriv_line_eq`（任意 j 的沿线链式桥）、E 层 `value/gradient/hessian_remainder_generic_le`、
+P3/P4 例化 12 个 corollary（δu≤Mh⁴/24、δm≤Mh³/6、δH≤Mh²/2、δT≤Mh；k=4 同型 h⁵/120 起）。
+与 GradientRemainder 并列（P2 显式 fderiv 链 vs 泛型 taylorWithinEval）。
 **P3/P4 矩结构例化完成（2026-12-08）**：`HOFVM/CellMomHigh.lean`（0 sorryAx）：`CellMom3`/`CellMom4`
 （10/15 分量，(k+1)(k+2)/2 例化）、`reconstructAvg3/4`（Pk 平均保持重构，胞平均=d.u 已证）、
 `reconR3/4` 镜像 + 分量界链（`bound_of_component_bounds` 五通道 Au/Am/AH/AT/AQ →

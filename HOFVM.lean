@@ -44,3 +44,4 @@ import HOFVM.AssemblyConsistency
 import HOFVM.EndToEnd
 import HOFVM.L2Duality
 import HOFVM.CellMomHigh
+import HOFVM.TaylorGeneric
