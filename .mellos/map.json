@@ -1,0 +1,185 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "拼出 fvm_end_to_end：face_defect_total_le →(hrow)→ cell_residual_le_of_face_bounds → l2_residual_le_sqrt_card → dualConsistencyK_l2_of_card → fvm_convergence_l2；强制腿 hbridge+hbridge_eta_large→hcoer。hrow/hnormbridge 为命名 binder（另两代理在证），只写 /tmp，不动 HOFVM/。",
+    "next": "写 /tmp/end_to_end.lean（0 error 0 sorry）→ 假设账本 → 中文报告+英文诚实边界段+入库建议。"
+  },
+  "title": "端到端条件收敛定理 + 假设账本（hofvm）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "geom",
+      "name": "几何界（hSR→‖ξ‖≤h）",
+      "rank": 0
+    },
+    {
+      "id": "smooth",
+      "name": "光滑性界（hf,hM→hgdef）",
+      "rank": 1
+    },
+    {
+      "id": "face",
+      "name": "面缺陷界（Cface 显式）",
+      "rank": 2
+    },
+    {
+      "id": "assembly",
+      "name": "装配层（hrow / 面界→矩阵界）",
+      "rank": 3
+    },
+    {
+      "id": "residual",
+      "name": "残差链（面界→ℓ2 一致性）",
+      "rank": 4
+    },
+    {
+      "id": "coercivity",
+      "name": "强制腿（hbridge）",
+      "rank": 5
+    },
+    {
+      "id": "bridge",
+      "name": "范数接线（hnormbridge）",
+      "rank": 6
+    },
+    {
+      "id": "convergence",
+      "name": "端到端条件定理",
+      "rank": 7
+    },
+    {
+      "id": "deliverables",
+      "name": "交付（账本/报告/入库）",
+      "rank": 8
+    }
+  ],
+  "nodes": [
+    {
+      "id": "geometry-xi",
+      "label": "xi_le_of_shapeRegular (hSR→‖ξ‖≤h)",
+      "layer": "geom",
+      "status": "planned",
+      "detail": "castPtR_xiAvg_cellMid_le + pi_norm_le，真正消费 ShapeRegular"
+    },
+    {
+      "id": "smoothness-gdef",
+      "label": "taylor_gdef_of_smooth (hf,hM→‖gAvg−g‖≤Mh²)",
+      "layer": "smooth",
+      "status": "planned",
+      "detail": "由 gradient_defect_le + Pi.single 分量抽取，真正消费 hf : ContDiff ℝ 3 u 与 hM"
+    },
+    {
+      "id": "face-bound",
+      "label": "face_bound（face_defect_cubic_of_L_le）",
+      "layer": "face",
+      "status": "planned",
+      "detail": "|faceFluxDefectR| ≤ (2·rowAbsSum Λ·M3 + Cj·η0/L0)·h³，η≤η0/h 接入"
+    },
+    {
+      "id": "defect-matrix",
+      "label": "hface：面界→矩阵界",
+      "layer": "assembly",
+      "status": "planned",
+      "detail": "逐面 |D| ≤ Cface·h³ → 统一界（多重面保守常数 F·Cface）"
+    },
+    {
+      "id": "hrow",
+      "label": "hrow binder（装配一致性，另一代理在证）",
+      "layer": "assembly",
+      "status": "planned",
+      "detail": "truncationResidual A uExact rhs K = directedDefectSum left right D K；命名 binder 待替换"
+    },
+    {
+      "id": "cell-residual",
+      "label": "cell_residual_le_of_face_bounds 组合",
+      "layer": "residual",
+      "status": "planned",
+      "detail": "|r_K| ≤ 2F²·Cface·h³ → l2_residual_le_sqrt_card → dualConsistencyK_l2_of_card"
+    },
+    {
+      "id": "coercivity-leg",
+      "label": "hbridge + hbridge_eta_large → hcoer",
+      "layer": "coercivity",
+      "status": "planned",
+      "detail": "FaceGradCtrl → Coercive aH energyNorm coerConst；4·C_grad<ησ → 0<c"
+    },
+    {
+      "id": "hnormbridge",
+      "label": "hnormbridge binder（范数接线，另一代理在证）",
+      "layer": "bridge",
+      "status": "planned",
+      "detail": "Coercive aH energyNorm c → Coercive (vᵀAv) l2 c；命名 binder 待替换"
+    },
+    {
+      "id": "end-to-end",
+      "label": "fvm_end_to_end（0 sorry）",
+      "layer": "convergence",
+      "status": "planned",
+      "detail": "l2(u−u_h) ≤ (√c1·2F²·Cface/c)·h²，全部假设显式 binder"
+    },
+    {
+      "id": "ledger",
+      "label": "假设账本（statement/来源/从零证明/现状）",
+      "layer": "deliverables",
+      "status": "planned"
+    },
+    {
+      "id": "honesty",
+      "label": "英文诚实边界段 + 入库建议",
+      "layer": "deliverables",
+      "status": "planned"
+    }
+  ],
+  "edges": [
+    {
+      "from": "smoothness-gdef",
+      "to": "geometry-xi",
+      "label": "‖ξ‖≤h"
+    },
+    {
+      "from": "face-bound",
+      "to": "smoothness-gdef",
+      "label": "hgdef"
+    },
+    {
+      "from": "defect-matrix",
+      "to": "face-bound",
+      "label": "逐面 |D|"
+    },
+    {
+      "from": "cell-residual",
+      "to": "defect-matrix",
+      "label": "hface"
+    },
+    {
+      "from": "cell-residual",
+      "to": "hrow",
+      "label": "行和=面缺陷和"
+    },
+    {
+      "from": "end-to-end",
+      "to": "cell-residual",
+      "label": "hconsd"
+    },
+    {
+      "from": "hnormbridge",
+      "to": "coercivity-leg",
+      "label": "能量范数强制性"
+    },
+    {
+      "from": "end-to-end",
+      "to": "hnormbridge",
+      "label": "ℓ2 强制性"
+    },
+    {
+      "from": "ledger",
+      "to": "end-to-end",
+      "label": "假设清单"
+    },
+    {
+      "from": "honesty",
+      "to": "end-to-end",
+      "label": "边界段素材"
+    }
+  ]
+}

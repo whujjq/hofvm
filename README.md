@@ -481,8 +481,13 @@ P4 quad u1 L² 阶 2.8→3.85（回升）、P3 保持 ~4 阶、四次多项式�
 * `HOFVM/FVMConvergence.lean`：`fvm_convergence_l2`（ℓ2 口径，`hcoer`+`hcons`→`‖u−u_h‖_{ℓ2}≤(Ccons/c)·h^k`）、
   `fvm_convergence_of_face_bounds_l2`（面界+基数+强制性→k 阶端到端）。
 范数统一为 ℓ2（`Fin C→ℝ` 默认 sup 范数下 Cauchy–Schwarz 不成立，已修正）。
-剩余待 discharge 的 binder：hrow（残差=面缺陷和）、网格基数 `#cells·h²≤c1`、hgrad_ctrl（离散 Poincaré）、
-η 足够大、精确恢复——均为显式假设（FVM 文献标准），非无条件定理。
+**进展（2026-12-08，范数接线）**：`HOFVM/NormBridge.lean`（0 sorryAx）解决两腿范数错位：
+证明 `no_l2_energyNorm_equivalence`（energyNorm 是跳**半**范数，常数场核——`energyNorm(1)=0`
+而 `l2(1)=√C>0`，故 l2 界不可由 energyNorm 推出）+ `energyNorm_constField_le_l2`（正向控制）；
+主定理 `fvm_convergence_energy`（energyNorm 口径收敛）+ `fvm_convergence_energy_of_gradCtrl`
+（hbridge 两腿接线，c=coerConst）。**用户决策：主定理 energyNorm 口径 + l2 作推论（带平均模控制假设）**。
+剩余待 discharge 的 binder：hrow（装配一致性，进行中）、平均模/守恒假设、网格基数、
+hgrad_ctrl（离散 Poincaré）、η 足够大——均显式假设（FVM 文献标准），非无条件定理。
 
 以下保留原研究要求：
 

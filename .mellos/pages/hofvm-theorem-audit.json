@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "组装桥编排：面级下界(face_lower_bound_of_gradCtrl) → 逐面求和 → 全局 Coercive，即 hbridge : FaceGradCtrl → Coercive a_h norm c。探针 /tmp/assemble_coer.lean，不动 HOFVM/ 正式文件。",
-    "next": "探针里证 hbridge（含 η 足够大 → c>0 显式化），编译 0 error 0 sorry，出中文报告。"
+    "summary": "装配一致性（hrow + T4）探针推进中：/tmp/assembly_cons.lean，不改 HOFVM/ 正式文件，主代理审后入库 HOFVM/AssemblyConsistency.lean。",
+    "next": "证 hrow_of_hrhs + hrowG_of_assembly + ℚ 层 literal glue（assembledMatrix_mulVec / physicalFluxDefect）→ hcell 端到端 → T4 binder + 点态余项 → 编译 0 error 0 sorry + #print axioms 红灯 → 中文报告。"
   },
   "title": "HOFVM 定理树目标一致性审计",
   "kind": "architecture",
@@ -178,6 +178,30 @@
       "evidence": "/tmp/assemble_coer.lean 编译 0 error 0 sorry；#print axioms 9 定理仅 [propext, Classical.choice, Quot.sound]",
       "detail": "面级下界逐面求和 → 全局 Coercive。aH = Σ_faces sipgA；norm = dgNorm 0 jump η（跳加权和）；c = min_σ c_σ，c_σ = (η_σ/2−2C_grad)/η_σ。负常数 (2/η_σ)C_grad 用 faceGradCtrl_homog（倍缩+ℚ 阿基米德）齐次化吸收，非「η 大」。η 大 ⇔ ∀σ, 4C_grad<η_σ ⇒ 0<c（coerConst_pos）。",
       "kind": "action"
+    },
+    {
+      "id": "hrow-discharge",
+      "label": "hrow 最小闭合",
+      "layer": "consistency",
+      "status": "in-progress",
+      "detail": "hrow_of_hrhs：truncationResidual K = directedDefectSum K。链：truncationResidual_eq_row → assembledMatrix_mulVec（行作用=逐邻通量和）→ 通量分解（physicalFluxDefect 定义）→ hrhs（精确平衡 binder）+ 面/邻对齐 binder。探针 /tmp/assembly_cons.lean。",
+      "kind": "action"
+    },
+    {
+      "id": "hcell-e2e",
+      "label": "端到端单元界 hcell",
+      "layer": "consistency",
+      "status": "planned",
+      "detail": "hrow_of_hrhs + cell_residual_le_of_face_bounds + face_defect_total_le（hface_of_faceFluxDefectR 接入）+ 网格基数 ⇒ |r_K| ≤ Ccell·h^(k+1)，k=2 时 Ccell = 2·M·(2·rowAbsSum Λ·Mgr + Cj·η0/Lb)。",
+      "kind": "action"
+    },
+    {
+      "id": "t4-quadrature",
+      "label": "T4 求积一致性",
+      "layer": "consistency",
+      "status": "planned",
+      "detail": "|Σ_σ exactPhysicalFlux(∇u(x_σ))·N_σ − f_K·|K|| ≤ Cq·h²·|K|。3 点 Gauss 误差公式 Mathlib 无 → FaceQuadConsistencyK 显式 binder + 扰动 hrow（残差=求积失配+面缺陷和）+ taylor_mean_remainder_bound 点态余项起点。",
+      "kind": "action"
     }
   ],
   "edges": [
@@ -234,6 +258,21 @@
       "from": "consistency",
       "to": "component-bounds",
       "label": "分量界收口残余缺陷"
+    },
+    {
+      "from": "hrow-discharge",
+      "to": "mesh-assembly",
+      "label": "assembledMatrix_mulVec 接通行作用"
+    },
+    {
+      "from": "hcell-e2e",
+      "to": "component-bounds",
+      "label": "面缺陷界收口单元界"
+    },
+    {
+      "from": "t4-quadrature",
+      "to": "taylor-core",
+      "label": "Taylor 余项界 → 求积误差"
     }
   ]
 }
