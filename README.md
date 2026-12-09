@@ -1,13 +1,16 @@
 # HOFVM：内部矩有限体积格式与 Lean 形式化
 
-> **当前定位（2026-12-07）**：L0 证据修复与 L1.1–L1.4 的 P2 代数/装配链已完成；
-> L1.5 已建立实际误差方程、Neumann/inf-sup 两条稳定性路线和缺陷望远镜，
-> 剩余缺口是真实 `F ∘ C` 的逆范数证书与面型残差一致性界。数值证据已用尺度化
-> 主实现全矩阵重跑，并补齐标准 P2-SIPG-DG 基线对照。
+> **当前定位（2026-12-09）**：L0 已闭合；P2 代数/装配链（L1.1–L1.4）完成；L1.5 建立了
+> 误差方程与稳定性/一致性框架，但**两张底牌未翻**（一致性腿 = 面型残差界 / F1 DualCalMatch；
+> 稳定性腿 = H6 hgradCtrl 或 inf-sup witness 真实化）。P3/P4 的**条件收敛机器已提前建成**
+> （theorem-tree「L2 进展」L2.1–L2.13，条件以 H1–H13 显式 binder 呈现，0 sorry）；论文
+> （paper/main.tex）已按「三范数条件收敛阶梯」组织。数值侧：η0 诊断已裁明欠阶是罚参数伪影
+> （η0=1 恢复 4.3–4.7 阶），全系列 1/256 战役基建就绪备而未发。
+> **当前唯一门控与下一步见 §7**（单一视图，勿在他处另立清单）。
 >
-> **不再预设的结论**：当前不能声称已经实现任意高阶格式，不能声称任意阶收敛已经由 Lean 证明，
-> 也不能声称固定 patch 能对所有次数保持 unisolvency。Neumann 小扰动路线已被数值否定为
-> 通用稳定性证明；实际格式的稳定性应走离散 inf-sup。
+> **不再预设的结论**（继续有效）：不能声称任意高阶格式已完整实现、不能声称任意阶收敛已由
+> Lean 无条件证明、不能声称固定 patch 对所有次数保持 unisolvency。Neumann 小扰动路线已被
+> 数值否定为通用稳定性证明；稳定性主路径 = 离散 inf-sup。
 
 ---
 
@@ -18,11 +21,13 @@
 | 层级 | 目标 | 当前定位 |
 |---|---|---|
 | **L0：证据可信** | 修复数值诊断和规格不一致，使现有实验可以支撑结论 | **✅ 已完成（2026-12-06）** |
-| **L1：P2 闭环** | 完成平均保持重构、真实 recovery、消元装配、守恒、稀疏性及稳定性研究 | **进行中：L1.1–L1.4 已完成，L1.5 剩稳定性证书与一致性界** |
-| **L2：P3 判定** | 检验高阶求积、采样秩、病态度和实际收敛阶是否支持继续推广 | **强制 go/no-go 试金石（L1.5 闭合后启动）** |
-| **L3：任意阶** | 在 P3 成功后研究一般 Pk 构造与误差理论 | **条件性长期目标，不预先承诺** |
+| **L1：P2 闭环** | 完成平均保持重构、真实 recovery、消元装配、守恒、稀疏性及稳定性研究 | **进行中：L1.1–L1.4 已完成，L1.5 剩稳定性证书与一致性界（§7 主攻）** |
+| **L2：P3 判定** | 检验高阶求积、采样秩、病态度和实际收敛阶是否支持继续推广 | **⚠️ 门控已越并追认（2026-12-09）**：原定"L1.5 闭合后启动"，实际 12-07–08 已提前建成 P3/P4 条件机器（L2.1–L2.13）；数值判定：结构网格 P3≈4.3、P4 于 η0=1 达 4.3–4.7，已构成 go 侧证据。本文档自此改为如实状态，不再声称门控未被触碰 |
+| **L3：任意阶** | 在 P3 成功后研究一般 Pk 构造与误差理论 | **条件性长期目标；一维任意阶对偶基已证（Lagrange1D），多元 unisolvency 与求积误差界未做** |
 
-论文近期应围绕 **P2 内部矩 FVM 的构造、数值验证与部分 Lean 形式化** 组织，而不是以“任意高阶 + 完整 Lean 收敛证明”为题。
+论文近期应围绕 **"三范数条件收敛阶梯"（P2/P3/P4 + H1–H13 显式假设）** 组织（paper/main.tex
+已按此成稿），而不是以“任意高阶 + 完整 Lean 收敛证明”为题。~~原“P2 单篇”计划~~已被阶梯
+论文取代（2026-12-09 追认，见 §5）。
 
 ---
 
@@ -54,11 +59,11 @@
 | `InfSupStability.lean` | `error_bound_of_inf_sup`、`infSupModel_of_inverse_bound`、`error_bound_of_inf_sup_inverse` |
 | `ConsistencyDefect.lean` | `fluxDefect_antisym`、`global_defect_telescope`、`exactPhysicalFlux_antisym`、`quadratic_fluxDefect_zero` |
 
-`lean_verify.py audit`：HOFVM 24 文件、120 定理（93 无条件 / 27 条件接口），0 占位，
+`lean_verify.py audit`（2026-12-07 执行）：HOFVM 24 文件、120 定理（93 无条件 / 27 条件接口），0 占位，
 全部 `#print axioms` 仅标准三项；`docs/theorem-tree.md` 同步无缺漏。
 **口径同步（2026-12-08）**：`HOFVM/` 已增至 48 文件；后入库模块（EndToEnd/EndToEndHigh/
 TaylorGeneric/CellMomHigh/AssemblyHigh/L2Duality/HrowBridge/AssemblyConsistency 等）
-已补登记进 `docs/theorem-tree.md`「L2 进展」表。
+已补登记进 `docs/theorem-tree.md`「L2 进展」表（2026-12-09 对账：30+ 登记条目全部对上代码）。
 
 ### 2.2 P0 几何修复
 
@@ -71,7 +76,7 @@ TaylorGeneric/CellMomHigh/AssemblyHigh/L2Duality/HrowBridge/AssemblyConsistency 
 
 当前复核结果（2026-12-07）：
 
-- `lake build`：**3218 个任务全部成功**；
+- `lake build`：**3663 个任务全部成功**（2026-12-09 全量复核；原 3218 为 12-07 口径）；
 - `lake env lean HOFVM.lean` 退出 0；
 - `HOFVM/` 实际代码中未发现 `sorry` / `admit`（`CMath/` 遗留 42 处占位另有边界标注，见 `docs/LEGACY-CMath.md`）；
 - 新增关键定理的 `#print axioms` 只有 `[propext, Classical.choice, Quot.sound]`。
@@ -639,6 +644,9 @@ P3 在二维三角形上有 10 个系数。必须：
 
 ### 近期可发展的论文主题
 
+> **实际成稿（2026-12-09）：「三范数条件收敛阶梯」（paper/main.tex，H1–H13 显式假设）**。
+> 下面的 P2 单篇框架保留作备选/拆分方案，不再是当前主稿的描述。
+
 > **一种二次内部矩有限体积格式：构造、数值验证与部分 Lean 形式化**
 
 可使用的贡献点：
@@ -657,7 +665,11 @@ P3 在二维三角形上有 10 个系数。必须：
 5. 🟡 分析恢复消元后算子的适定性和误差机制——Neumann/inf-sup 两条路线已定理化，
    但真实 `F ∘ C` 的逆范数证书与面型一致性界尚未卸载；
 6. ✅ 明确 Lean 已证明与未证明的边界（theorem-tree、LEGACY-CMath、论文均标注）；
-7. ✅ 提供可复现代码、配置和结果表（experiments/results-l1/、REPRO.md、win_* 脚本）。
+7. ✅ 提供可复现代码、配置和结果表（experiments/results-l1/、REPRO.md、win_* 脚本）；
+8. ⬜ hbig vs η0=1 张力裁决（§7 P3），罚参数段落才自洽；
+9. ⬜ 两处引文核实（MathSciNet/馆藏：Chen–Luskin、Cheng–Wu–Zhang）；
+10. ⬜ P2 仅 ~2 阶的解释段（或降理论预期的表述）；
+11. ⬜ sine 网格异常可复现（归档原始脚本或降级为"未复现记录"）。
 
 **当前不宜作为论文标题或摘要结论的内容：**
 
@@ -698,6 +710,12 @@ lake env lean HOFVM.lean
 - 账本记录：实验、配方、关键指标、与断言比较、红/绿、排除了什么；
 - 一次只改变一个核心变量；
 - 数值结果用于交叉验证，Lean 证明用于形式化判据；
+- **探针（一次性脚本）**：只回答一个数值问题、文件名显式、打印中间量、不入正式代码；
+  写完自查变量遮蔽（循环变量不得复用外层名——实测踩过 `n` 被面循环改写的坑）；
+- **后台/远程作业交班**：收工报告必须列「还在跑的进程 + 输出路径 + 谁收尾」；长任务一律
+  托管（bg_run / 远端 Start-Process 重定向），禁止裸进程交班（通知不会再来，成果会丢）；
+- **文档对账**：定期 `bash scripts/check-drift.sh`，引用失效即修；编号/状态/计数类数字
+  过期视同 bug（历史教训：3162 jobs 陈旧数、三套编号撞名、n=16/n=32 笔误矛盾）。
 - 命题或规格错误必须写入 `docs/FAILURES-hofvm.md`，不能用额外假设或静默调参掩盖。
 
 ### 远程作业运行方式
@@ -715,22 +733,35 @@ scripts/win_watch.sh                   # 盯到推进/结束/卡住才返回（�
 
 ---
 
-## 7. 唯一下一步
+## 7. 唯一下一步（当前门控单一视图，2026-12-09 重排）
 
-**L0、L1.1–L1.4 已完成；L1.5 已建立误差方程、Neumann/inf-sup 两条稳定性路线和
-缺陷望远镜。当前唯一研究主线：从真实 `F ∘ C` 算子把稳定性与一致性界真正卸载。**
+**重心只有一个：把条件变定理。** P3/P4 条件机器已建成（不再扩建）；数值网格加深只是
+渐近区佐证，不是瓶颈。按优先序：
 
-具体缺口（按优先序）：
+### P1 · 一致性腿（论文强度收益最大）
+1. **面型残差一致性界**：从二次缺陷为零（`quadratic_fluxDefect_zero`）出发，用 Taylor
+   余项估计光滑解的通量缺陷，证成 `DualConsistencyBound`（负范数界）；
+2. **F1 DualCalMatch**：双口径反对称化匹配（矩阵口径有向缺陷 = 能量口径误差面通量的
+   反对称化）——HrowBridge 已把缺口收窄到这一步，是 hrow/hDface 族 binder 的最后闭合点。
 
-1. **面型残差一致性界**：从二次缺陷为零（`quadratic_fluxDefect_zero`）出发，
-   用 Taylor 余项估计光滑解的通量缺陷，证成 `DualConsistencyBound`（负范数界）；
-2. **inf-sup witness 的真实化**：`infSupModel_of_inverse_bound` 给出了逆转置 witness
-   与常数 `‖toEuclideanCLM(A⁻¹ᵀ)‖`，还需把它接到 `assembledMatrix (elimIntegratedFlux …)`
-   的实际 `IsUnit A.det` 与范数估计（或证明对称主部 + 扰动在特定 η0/h 区域内满足 ρ<1）；
-3. **组合收口**：`error_bound_of_neumann_model` / `error_bound_of_inf_sup` 将
-   稳定性与一致性合成为 `‖u-u_h‖ ≤ C·h²`，对应数值中 O(1) 的 err/dual 比值。
+### P2 · 稳定性腿（两条路选一主攻）
+3. **H6 hgradCtrl（离散 Poincaré / 面梯度控制）**：statement 已形式化（`DiscretePoincare.lean`）
+   + 归约已证（`hbridge`）；证出它即得完整强制性；或：
+4. **inf-sup witness 真实化**：把 `infSupModel_of_inverse_bound` 的逆转置 witness 接到
+   `assembledMatrix` 的实际 `IsUnit A.det` 与范数估计。
 
-在上述三条真正落地之前，不宣称 P2 收敛主定理闭合，也不启动 P3/任意阶扩张。
+### P3 · 口径裁决（论文表述自洽的前提）
+5. **hbig vs η0=1 张力**：经验最优 η0=1 与理论下界 `4·C_grad<η_σ` 矛盾（spec §1.2.1 列了
+   三种可能），需裁决或明示适用域；否则罚参数段落前后打架。
+
+### 次级（并行低成本，防审稿人戳洞）
+6. P2 实测仅 ~2 阶 vs 条件 L² 预测 3 阶的解释（论文已披露未解释）；
+7. sine 网格族异常的可复现性（原始脚本未入库，FAILURES-hofvm「SM-VFVM」节）；
+8. 两处不可核实引文（投稿前查 MathSciNet/纸质馆藏，paper 内 TODO 已标）；
+9. P0.3：Lean 侧 `reconstruct` 平均口径改造（消"两个口径"差异）。
+
+**纪律**：在 P1/P2 真正落地之前，不宣称 P2 收敛主定理闭合；不再扩建条件机器；
+1/256 数值战役（基建已就绪）只在需要渐近区证据时启动，不为加网格而加网格。
 
 ---
 

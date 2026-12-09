@@ -60,6 +60,7 @@ L1.5 数值诊断见 `experiments/results-l1/operator_diagnostics.csv`：非正�
 | L2.11 范数接线 | `HOFVM/NormBridge.lean` | `no_l2_energyNorm_equivalence`（常数场反例）、`energyNorm_constField_le_l2` | ✅ |
 | L2.12 梯度/Hessian 余项 | `HOFVM/GradientRemainder.lean` | `gradient_remainder_le`/`hessian_remainder_le`（iteratedFDeriv 桥） | ✅ |
 | L2.13 路线 A 装配补件 | `HOFVM/RouteAAssembly.lean`、`HOFVM/EliminatedLinearity.lean` | lsRecoveryMatrix 接线、物理通量反对称/望远镜、消元线性性 | ✅ |
+| L2.14 ℓ² 口径条件收敛 | `HOFVM/FVMConvergence.lean` | `DualConsistencyK_l2`（ℓ² 负范数一致性）、`consistent_of_dual_l2`、`fvm_convergence_l2`、`fvm_convergence_of_face_bounds_l2`（2026-12-09 check-drift 补登记） | 🔶 条件定理（ℓ² 版强制+一致性 binder） |
 
 **旧层表状态同步说明（不改旧链判据，2026-12-09 改判）**：M2.3（残差界）、M3.2（完整强制）、M4.2（L²）在旧
 `nstar`+点值链上的状态已由 ❌ 改判 🔶——**无条件证明仍未做**；路线 A 链的条件性替代件落点分别为
