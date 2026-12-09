@@ -61,9 +61,10 @@ L1.5 数值诊断见 `experiments/results-l1/operator_diagnostics.csv`：非正�
 | L2.12 梯度/Hessian 余项 | `HOFVM/GradientRemainder.lean` | `gradient_remainder_le`/`hessian_remainder_le`（iteratedFDeriv 桥） | ✅ |
 | L2.13 路线 A 装配补件 | `HOFVM/RouteAAssembly.lean`、`HOFVM/EliminatedLinearity.lean` | lsRecoveryMatrix 接线、物理通量反对称/望远镜、消元线性性 | ✅ |
 
-**旧层表状态同步说明（不改旧链判据）**：M2.3（残差界）、M3.2（完整强制）、M4.2（L²）在旧
-`nstar`+点值链上仍标❌；路线 A 链的条件性替代件分别为 DefectBoundsR/ConsistencyAssembly、
-CoercivityAssembly（待 H6）、L2Duality（对偶五项 binder），均**不构成旧链的无条件证明**。
+**旧层表状态同步说明（不改旧链判据，2026-12-09 改判）**：M2.3（残差界）、M3.2（完整强制）、M4.2（L²）在旧
+`nstar`+点值链上的状态已由 ❌ 改判 🔶——**无条件证明仍未做**；路线 A 链的条件性替代件落点分别为
+DefectBoundsR/ConsistencyAssembly（M2.3）、CoercivityAssembly（待 H6）+CoerciveConvergence（M3.2）、
+L2Duality（对偶五项 binder，含免正交残差线，M4.2），均**不构成旧链的无条件证明**，故不升 ✅。
 层 5 的 (A1)/(A2)/(A3) 旧名 ↔ paper H 编号对照见 `docs/assumption-ledger.md` §0。
 
 ## 一、格式定义（三件套）
@@ -220,7 +221,7 @@ Taylor 矩 `D^α`、点值、积分矩都是特例），非点值。线性 (`hli
 |---|---|---|---|
 | M2.1 通量精确 | `sipgFlux_exact_quadratic`（`HOFVM/FluxAccuracy.lean`） | 二次场 + 精确矩 ⇒ `F̂_σ` = 精确面通量 | ✅ 已证 |
 | M2.2 跳零 | `jump_zero_quadratic`（`HOFVM/Bilinear.lean`） | 二次场 + 精确矩 ⇒ 共享面跳 = 0（罚项消失） | ✅ 已证 |
-| M2.3 残差界 | `|R_σ| ≤ C·h³`（光滑 u） | Taylor 展开 + 矩恢复 O(h²) | ❌ **未做**（层 5） |
+| M2.3 残差界 | `|R_σ| ≤ C·h³`（光滑 u） | Taylor 展开 + 矩恢复 O(h²) | 🔶 **无条件仍未做**（层 5）；条件替代件：`HOFVM/DefectBoundsR.lean`/`HOFVM/ConsistencyAssembly.lean`（binder 下） |
 
 ### 层 3（稳定性 / 强制）
 
@@ -228,18 +229,19 @@ Taylor 矩 `D^α`、点值、积分矩都是特例），非点值。线性 (`hli
 |---|---|---|---|
 | M3.1 对称性 | `sipgA_symm`（`HOFVM/Bilinear.lean`） | 两个交叉梯度项 + 罚项 ⇒ `a_σ(d,e)=a_σ(e,d)` | ✅ 已证 |
 | M3.2 强制归约 | `sipgA_self_eq` / `sipgA_self_lower` / `sipgA_coercivity_reduction`（`HOFVM/Coercivity.lean`） | 自配对二次型分解 + 罚项下界（Sharp）+ 归约到 `hgrad_ctrl` | 🔶 **归约已证**，完整强制待 `hgrad_ctrl` |
-| M3.2 完整强制 | `c·|v|²_{1,h} ≤ a_h(v,v)` | 需范数等价 + 离散 Poincaré（吸收面梯度项） | ❌ **未做**（层 5） |
+| M3.2 完整强制 | `c·|v|²_{1,h} ≤ a_h(v,v)` | 需范数等价 + 离散 Poincaré（吸收面梯度项） | 🔶 **无条件仍未做**（层 5）；条件替代件：`HOFVM/CoercivityAssembly.lean`（`hbridge` 归约）+ `HOFVM/CoerciveConvergence.lean`（`hgradCtrl` binder 下条件版） |
 
 ### 层 4（收敛，Lax 模板）
 
 | 节点 | 定理 | 内容 | 状态 |
 |---|---|---|---|
 | M4.1 Lax 代数步 | `sipg_lax_convergence`（`HOFVM/Lax.lean`） | 误差方程+强制+一致性 ⇒ `|e|²_{1,h} ≤ ((C/c)h^p)²` | ✅ 已证（**条件性**） |
-| M4.2 L² | 对偶 ⇒ `‖e‖_{0,h} ≤ C h³` | 需伴随正则（层 5） | ❌ **未做** |
+| M4.2 L² | 对偶 ⇒ `‖e‖_{0,h} ≤ C h³` | 需伴随正则（层 5） | 🔶 **无条件仍未做**；条件替代件：`HOFVM/L2Duality.lean`（对偶五项 binder，含免正交残差线） |
 
-**⚠ 诚实边界（2026-12-02）**：收敛链的**代数核**已建成（reproduction → 通量精确 → 跳零 → 对称 →
+**⚠ 诚实边界（2026-12-02；2026-12-09 补注）**：收敛链的**代数核**已建成（reproduction → 通量精确 → 跳零 → 对称 →
 Lax 代数步），但 `sipg_lax_convergence` 是**条件性**定理——其两个输入
-「一致性（M2.3 残差界 → hconsist）」与「强制性（M3.2）」**尚未卸载**。
+「一致性（M2.3 残差界 → hconsist）」与「强制性（M3.2）」**尚未卸载**（指无条件形态；
+条件替代件落点见上表 🔶 行，仍以显式 binder 呈现）。
 不声称收敛阶已证；闭合它需要层 5 连续分析 + M3.2。
 
 ### 层 5（连续分析公理化，**诚实标注**）

@@ -93,10 +93,13 @@ TaylorGeneric/CellMomHigh/AssemblyHigh/L2Duality/HrowBridge/AssemblyConsistency 
 红灯套件 A1–A4、A3g、A6、A6b 全绿；变异测试可红（A6b 抓诊断截断 bug，
 A6 抓消融空转）。`py/tests/` 12 项单测全过（`test_scheme.py` 7 + `test_fvm_lab.py` 5）。
 
-- **数据异常披露（3 项）**：扰动族各层独立扰动、层间非嵌套（rate 不可信、细层为负）；
+- **数据异常披露（4 项）**：扰动族各层独立扰动、层间非嵌套（rate 不可信、细层为负）；
   Kershaw P3 粗层前渐近（n≤32 负阶，32→64 恢复正阶）；tri/u2 P4 重构口径 L² 阶 3.24 与
-  平均口径 4.90 末段分叉（待诊断）。见 `paper/main.tex` §5 “Numerical evidence for the
-  ladder (P3/P4)”（该处如实披露）与 `docs/FAILURES-hofvm.md`（m6/m7 核对表）。
+  平均口径 4.90 末段分叉（待诊断）；sine（amplitude=0.1 畸变）网格 P4 的 n=32 异常
+  （L²/H¹ 相邻对阶 2.67→−3.04 / 2.23→−3.64，L2 从 2.4e-3 突增到 1.2e-2，5 倍；疑似特定 n 下
+  退化单元或恢复秩不足（`Recovery` 扩环到 5 环仍 RankError 风险），待诊断）。
+  见 `paper/main.tex` §5 “Numerical evidence for the ladder (P3/P4)”（该处如实披露）与
+  `docs/FAILURES-hofvm.md`（m6/m7 核对表 + 「SM-VFVM 网格适配」节 sine 异常行）。
 
 **尺度化全矩阵（`experiments/results-l1/`，Windows 逐点落盘）**：
 
