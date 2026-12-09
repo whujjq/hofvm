@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "P3/P4 端到端探针已写：fvm_end_to_end_energy_k3/k4（能量 h³/h⁴）+ l2_convergence_k3/k4（L² h⁴/h⁵）+ l2_end_to_end 合成；分析层 taylor_gdef3/4（TaylorGeneric）+ face_defect_p3/p4（罚-跳尖锐口径）+ CellMomHigh δ→uJump 桥。hrow3/hrow4/hDface3/4 为命名 binder。",
-    "next": "探针 /tmp/end_to_end_high.lean 首轮编译 15/17 干净；已修 abs_add→abs_add_le 与 sub_apply 弃用，二轮编译中（b8217bc39）。待验证：0 error 0 sorry 0 warning + 17 定理 #print axioms 仅标准三公理；然后报告定稿 + 节点点亮。"
+    "summary": "P3/P4 端到端条件收敛 + 假设账本。EndToEndHigh/TaylorGeneric/CellMomHigh/AssemblyHigh/L2Duality/HrowBridge 均已入库并提交。2026-12-09 并行排错轮完成：build-health（lake build 3663 jobs 绿、0 sorry、11 主定理 axioms 仅标准三公理）、docs-consistency（H1-H13 对照表、L2 登记表、README 异常披露）、paper-bits（两处 TODO 引文保守标注、latexmk 0 error、PDF 13 页无损）均已完成并核验；p4-diagnosis 被用户叫停（部分完成，发现已记 p4-convergence-diagnosis 页：η0 伪影 + 恢复分量欠阶）。另完成定理树对账检查（30+ 条目全对上代码，修 4 处文档问题）。",
+    "next": "待用户定夺：①是否提交本轮改动（docs+paper 未提交）；②P4 诊断是否续跑收尾；③三个小项（##D 重号、sine n=32 第 4 异常披露、旧链 M2.3/M3.2/M4.2 ❌ 改判）。定后执行并收尾本轮。"
   },
   "title": "端到端条件收敛定理 + 假设账本（hofvm）",
   "kind": "dev",

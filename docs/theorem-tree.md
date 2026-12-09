@@ -23,7 +23,7 @@
 | L1.2 积分法向真实通量 | `HOFVM/IntegratedFlux.lean` | 共享端点反向 ⇒ 守恒；二次场跳零、真实物理通量精确 | ✅ |
 | L1.3 平均采样左逆 | `HOFVM/AverageLeftInverse.lean` | 满列秩 ⇔ 正规矩阵可逆；最小二乘左逆；P2 函数/梯度/Hessian 精确恢复 | ✅ |
 | L1.4 消元装配 | `HOFVM/EliminatedAssembly.lean` | patch 局部性、行支撑、支撑外零元素、具体有向网格 reindex 与内部面望远镜 | ✅ |
-| L1.5 误差方程与扰动/inf-sup 稳定性 | `HOFVM/RecoveredErrorEquation.lean`、`HOFVM/StabilityPerturbation.lean`、`HOFVM/InfSupStability.lean`、`HOFVM/ConsistencyDefect.lean`、`HOFVM/ConsistencyBound.lean`、`HOFVM/RemainderBounds.lean`、`HOFVM/Taylor.lean`、`HOFVM/LineRestriction.lean`、`HOFVM/RemainderBridge.lean`、`HOFVM/GeomBounds.lean`、`HOFVM/DirDerivNorm.lean`、`HOFVM/FluxDefectBound.lean` | 实际 `assembledMatrix`、`A(u-u_h)=Au-f`、`u-u_h=A⁻¹·residual`；Neumann 可逆/逆范数界；inf-sup witness + 负范数一致性给 `Cstab·Ccons·h²`；缺陷可加分解 `defect_eq_remainder`；缺陷两部分拆分 `physicalFluxDefect_eq_parts` 与收口 `physicalFluxDefect_bound_of_parts` | 🟡 分量界全链已缝合（`RemainderBridge.lean`：`segment_recon_remainder_le`）；剩 defect 级 ℝ 化/两轨衔接 + inf-sup witness 实例化 |
+| L1.5 误差方程与扰动/inf-sup 稳定性 | `HOFVM/RecoveredErrorEquation.lean`、`HOFVM/StabilityPerturbation.lean`、`HOFVM/InfSupStability.lean`、`HOFVM/ConsistencyDefect.lean`、`HOFVM/ConsistencyBound.lean`、`HOFVM/RemainderBounds.lean`、`HOFVM/Taylor.lean`、`HOFVM/LineRestriction.lean`、`HOFVM/RemainderBridge.lean`、`HOFVM/GeomBounds.lean`、`HOFVM/DirDerivNorm.lean`、`HOFVM/FluxDefectBound.lean` | 实际 `assembledMatrix`、`A(u-u_h)=Au-f`、`u-u_h=A⁻¹·residual`；Neumann 可逆/逆范数界；inf-sup witness + 负范数一致性给 `Cstab·Ccons·h²`；缺陷可加分解 `defect_eq_remainder`；缺陷两部分拆分 `physicalFluxDefect_eq_parts` 与收口 `physicalFluxDefect_bound_of_parts` | 🟡 分量界全链已缝合（`RemainderBridge.lean`：`segment_recon_remainder_le`）；defect 级 ℝ 化已入库（`DefectBoundsR.lean`，见 L2.9）；inf-sup witness 实例化已闭合（`infSupModel_of_inverse_bound`/`error_bound_of_inf_sup_inverse`）；剩矩阵/energy 两轨衔接，最小缺口 = F1 DualCalMatch（见 L2.7 与 assumption-ledger §F） |
 
 `NeumannModel` 将 `A=S+E`、主部可逆、小扰动和 `ConsistencyBound` 组成明确误差界。
 数值诊断已增加对应的扰动比 ρ=‖S⁻¹(A-S)‖，不能把非正规算子默认成 SPD。
@@ -36,8 +36,35 @@
 L1.5 数值诊断见 `experiments/results-l1/operator_diagnostics.csv`：非正规缺陷非零，
 σ_min 随细化下降，误差/残差放大率上升；不得默认 SPD，也不得以残差下降冒充稳定性。
 
-验收：`lake build` 3162 jobs 全绿（L1.1–L1.4），以上主定理的 `#print axioms`
-均仅含标准三项。稳定性与一致性仍是当前唯一未闭合主线。
+验收：`lake build` 3162 jobs 全绿（L1.1–L1.4 验收时；2026-12-09 全量复核 3663 jobs 仍全绿），以上主定理的 `#print axioms`
+均仅含标准三项。稳定性与一致性（H6 完整强制、F1 DualCalMatch）仍是当前未闭合主线。
+
+## L2 进展（2026-12-07–08 已入库；2026-12-08 补登记，口径同步）
+
+> 先前漏登记的模块一次性补齐。依据：`paper/main.tex` §5「A conditional convergence ladder in
+> three norms」的三层阶梯与 (H1)–(H13) 假设清单；假设/binder 新旧编号对照见
+> `docs/assumption-ledger.md` §0。以下均为条件定理或无条件代数件，假设以显式 binder 呈现。
+
+| 节点 | 文件 | 已证内容 | 状态 |
+|---|---|---|---|
+| L2.1 泛型局部余项 | `HOFVM/TaylorGeneric.lean` | 泛型 (k,j) Taylor 余项 \|δ_j\|≤M·h^{k+1−j}/(k+1−j)!；P3/P4 12 例化 | ✅ |
+| L2.2 P3/P4 矩结构 | `HOFVM/CellMomHigh.lean` | CellMom3/4（10/15 分量）、reconstructAvg3/4 平均保持、分量界链 | ✅ |
+| L2.3 P3/P4 装配 | `HOFVM/AssemblyHigh.lean` | 泛型幂面缺陷界、hrow3/hrow4（`hrow_of_hrhs` 例化）、hcell3/4、fvm_convergence_P3/P4 | ✅（energy 口径连接为 binder，= H11） |
+| L2.4 P3/P4 端到端 | `HOFVM/EndToEndHigh.lean` | `fvm_end_to_end_energy_k3/k4`、`l2_convergence_k3/k4`、`l2_end_to_end_k3/k4` | 🔶 条件定理（H1–H13 binder） |
+| L2.5 P2 端到端 | `HOFVM/EndToEnd.lean` | `fvm_end_to_end_energy`(+order2)、`fvm_convergence_l2_of_mean` | 🔶 条件定理（A1–A9+B1–B3+C1） |
+| L2.6 L² 对偶提升 | `HOFVM/L2Duality.lean` | Aubin–Nitsche 链 `l2_error_of_dual_k1`（h^k→h^{k+1}）、`l2_error_of_dual_residual`（免正交） | 🔶 条件（对偶五项 = H7–H10/H13） |
+| L2.7 双口径桥 | `HOFVM/HrowBridge.lean` | 一般 hrow 形态反例 `hrow_general_form_false`、精确分解 `aH_eq_defectPairing_sub_gradPairing`、constField 口径 `hrow_constField_canonical`/`aH_eq_residual_pairing`（0 假设） | ✅ 0 sorry（含机器验证反例） |
+| L2.8 装配一致性 | `HOFVM/AssemblyConsistency.lean` | `hrow_of_hrhs` 最小闭合、hcell、T4 求积 binder | ✅（hrowMat 部分 discharge） |
+| L2.9 一致性腿 | `HOFVM/ConsistencyAssembly.lean`、`HOFVM/DefectBoundsR.lean`、`HOFVM/FixReview.lean` | 面缺陷→单元残差→ℓ2；ℝ 层缺陷界（η~1/h 显式）；η/Λ 受控修正界 | ✅ |
+| L2.10 强制腿 | `HOFVM/CoercivityAssembly.lean`、`HOFVM/DiscretePoincare.lean`、`HOFVM/CoerciveConvergence.lean` | `hbridge`（FaceGradCtrl→Coercive）、`coercive_convergence`、dgNorm | 🔶 归约已证，完整强制待 H6（hgradCtrl） |
+| L2.11 范数接线 | `HOFVM/NormBridge.lean` | `no_l2_energyNorm_equivalence`（常数场反例）、`energyNorm_constField_le_l2` | ✅ |
+| L2.12 梯度/Hessian 余项 | `HOFVM/GradientRemainder.lean` | `gradient_remainder_le`/`hessian_remainder_le`（iteratedFDeriv 桥） | ✅ |
+| L2.13 路线 A 装配补件 | `HOFVM/RouteAAssembly.lean`、`HOFVM/EliminatedLinearity.lean` | lsRecoveryMatrix 接线、物理通量反对称/望远镜、消元线性性 | ✅ |
+
+**旧层表状态同步说明（不改旧链判据）**：M2.3（残差界）、M3.2（完整强制）、M4.2（L²）在旧
+`nstar`+点值链上仍标❌；路线 A 链的条件性替代件分别为 DefectBoundsR/ConsistencyAssembly、
+CoercivityAssembly（待 H6）、L2Duality（对偶五项 binder），均**不构成旧链的无条件证明**。
+层 5 的 (A1)/(A2)/(A3) 旧名 ↔ paper H 编号对照见 `docs/assumption-ledger.md` §0。
 
 ## 一、格式定义（三件套）
 
@@ -154,7 +181,7 @@ R2（`reproduction`）输入是**物理数据**（节点点值 `nodal q`），�
 直接证明。这是**真正的任意高阶 reproduction**（一维）。
 **张量化到 2D（Q_k 张量积，`ℓ_{ij}=L_i(x)L_j(y)`）即得任意阶二维重构**——下一步。
 
-### 层 2（**紧性**，`HOFVM/Compactness.lean`）★ 初始目标第一半
+### 支线·紧性（`HOFVM/Compactness.lean`）★ 初始目标第一半（节点号 C1/C2）
 
 | 节点 | 定理 | 内容 | 状态 |
 |---|---|---|---|
@@ -167,13 +194,13 @@ R2（`reproduction`）输入是**物理数据**（节点点值 `nodal q`），�
 **⚠ 强弱边界**：这是**通量级局部性**（邻居无关）；更强的**装配级稀疏**（全局矩阵只耦合面邻格，
 `A[i,j]=0` 除非 i,j 共面）需网格拓扑 + 装配模型，是下一步。
 
-### 层 3（**内部矩 → 高阶**，`HOFVM/MomentRecovery.lean`）★ 初始目标第二半
+### 支线·内部矩 → 高阶（`HOFVM/MomentRecovery.lean`）★ 初始目标第二半（节点号 MR1–MR3）
 
 | 节点 | 定理 | 内容 | 状态 |
 |---|---|---|---|
-| M1 内部矩数据 | `MomentData`/`DualBasisLF`/`interpLF` | 矩泛函数据 `λ_i q`（Taylor 矩/点值/积分矩）+ 对偶基 + 插值 | ✅ |
-| M2 **内部矩 reproduction** | `reproductionLF` | 任意线性矩泛函（**含 Taylor 矩**）下，从内部矩数据恢复 P_k，任意阶 | ✅ **已证，0 公理** |
-| M3 矩=系数 | `moment_eq_coeff` | 线性+对偶下 P_k 场的内部矩 = 其系数 | ✅ |
+| MR1 内部矩数据 | `MomentData`/`DualBasisLF`/`interpLF` | 矩泛函数据 `λ_i q`（Taylor 矩/点值/积分矩）+ 对偶基 + 插值 | ✅ |
+| MR2 **内部矩 reproduction** | `reproductionLF` | 任意线性矩泛函（**含 Taylor 矩**）下，从内部矩数据恢复 P_k，任意阶 | ✅ **已证，0 公理** |
+| MR3 矩=系数 | `moment_eq_coeff` | 线性+对偶下 P_k 场的内部矩 = 其系数 | ✅ |
 
 **内部矩 → 高阶（fix 2）**：`reproductionLF` 的数据是**内部矩**（`mu_i q`，任意线性泛函：
 Taylor 矩 `D^α`、点值、积分矩都是特例），非点值。线性 (`hlin`) + 对偶 (`hdual`, unisolvency)
@@ -222,6 +249,11 @@ Lax 代数步），但 `sipg_lax_convergence` 是**条件性**定理——其两
 | (A1) Bramble–Hilbert | P_k 逼近误差 O(h^{k+1}) | binder 假设，文档声明（不隐藏成 sorry） |
 | (A2) 伴随正则 | L² 对偶的正则性 | binder 假设 |
 | (A3) 矩恢复精度 | `|m_K − ∇u| = O(h²)`、`|H_K − ∇²u| = O(h)` | binder 假设（或后续波次去公理化） |
+
+**2026-12-08 口径同步**：层 5 的 (A1)/(A2)/(A3) 是**旧名**，paper 以 (H1)–(H13) 为准
+（`paper/main.tex` §5）：(A1)≈H3（逼近/恢复精度链）、(A2)=H8（对偶正则性）、
+(A3)≈H3 恢复精度接口（δm/δH 族）。**勿与账本 A1–A9、红灯 A1–A4/A3g/A6/A6b 混淆**；
+完整新旧对照表见 `docs/assumption-ledger.md` §0。
 
 **纪律**：层 5 的连续分析假设**只能**以 `variable` binder 形式出现在定理签名中，
 `#print axioms` 必须仍只列标准三项；**禁止**用 `sorry`/`axiom` 把假设藏进证明体。

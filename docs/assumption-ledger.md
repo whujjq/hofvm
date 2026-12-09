@@ -8,6 +8,39 @@
 
 ---
 
+## 0. paper H1–H13 ↔ 本账本编号对照（2026-12-08 口径同步）
+
+> **权威口径**：论文假设总清单以 `paper/main.tex` §5（"A conditional convergence ladder in
+> three norms" → "Explicit hypotheses" 段）的 **(H1)–(H13)** 为准。本账本的 A/B/C/D/E/F 编号
+> 与 binder 旧名**不删除**，按下表与 H 编号互相索引。注意两套"13 项"**分解不同**：
+> 账本 A1–A9+B1–B3+C1=13 项只覆盖能量阶梯，paper 的 H1–H13 还含对偶腿（D1–D5 族）。
+
+| paper | 假设名（paper 口径） | 本账本旧编号 | binder 旧名 | 现状 |
+|---|---|---|---|---|
+| H1 | 解正则性 u∈C^{k+1}（导数有界） | A5 | hf/hM（P2 例化 ContDiff 3 / M3） | 作假设；一般 k 例化见 `HOFVM/TaylorGeneric.lean` |
+| H2 | 网格：形状正则、拟一致、#faces=O(h⁻²)、‖σ‖=O(h) | A6 + B1 + A8（几何族） | hSR、hFcard、hN/hLpos/hLh/hL0 | 作假设/binder |
+| H3 | 恢复：LS 设计矩阵 unisolvent、P_k 精确重现、patch 随 k 不随 h | A7（恢复精度接口）+ unisolvency 线（`Recovery*`/`Lagrange1D`） | hjump | 作假设（精度接口）；unisolvency 已证至任意 k（一维）；patch 维数上限见 README §3.4 |
+| H4 | 罚参数标度 η_σ=η0·σmax(Λ)/h_σ、4C_grad<η_σ | A4 + A9 + A8（hηle） | hηmin/hηminpos、hbig、hηle | A9 已证（`hbridge_eta_large`/`coerConst_pos`）；余作假设/binder |
+| H5 | 强制性 c‖v‖²_{1,h}≤a_h(v,v) | —（theorem-tree M3.2） | hcoer / hbridge | 归约已证（`CoercivityAssembly.hbridge`：FaceGradCtrl→Coercive）；完整强制待 H6 |
+| H6 | 离散 Poincaré / 面梯度控制 | A3 | hgradCtrl | statement 已形式化（`DiscretePoincare.lean`）+ 归约已证；作假设 |
+| H7 | 对偶可解 | D1 | hdual | 命名 binder |
+| H8 | 对偶正则性 | D2 | hdualreg | 命名 binder |
+| H9 | 对偶插值 | D3 | happrox | 命名 binder |
+| H10 | 有界性 + Galerkin 正交（零均值商；或残差变体） | D5 + D4 | hB、horth | 命名 binder；残差变体免正交（`l2_error_of_dual_residual`，已证） |
+| H11 | 装配一致性（energy caliber；一般 ∀v 形态为假） | A1 + C1 + E1 + §F | hrow、hrowMat、hrow3/hrow4 | 一般 ∀v 形态**已证伪**（`hrow_general_form_false`）；constField 测试类**已 discharge**（`hrow_constField_canonical`、`aH_eq_residual_pairing`）；矩阵口径 `hrow_of_hrhs` 部分 discharge；余 F1 |
+| H12 | 面缺陷识别（D = 单值 SIPG 面通量，含符号/对侧约定） | A2 + E2 + §F | hDface、hDface3/4 | 命名 binder；最小缺口 = **F1 DualCalMatch**（双口径反对称化匹配） |
+| H13 | L²-lift extras（H8 + 对偶插值 + 正交/残差变体 + 零均值商有界性） | D3+D4+D5 复述 + B2/B3 | happrox/horth/hB + hmean/hmeanspectral/hmeanembed | 命名 binder；B2/B3 是 `fvm_convergence_l2_of_mean` 推论的均值模附加，paper 未单列编号 |
+
+**命名空间冲突警示**（三套 "A" 编号互不相干，勿混）：
+1. 本账本 A1–A9（hrow/hDface/hgradCtrl…）；
+2. `docs/theorem-tree.md` 层 5 的 (A1) Bramble–Hilbert / (A2) 伴随正则 / (A3) 矩恢复精度——
+   对应 paper：(A1)≈H3（逼近/恢复精度链）、(A2)=H8、(A3)≈H3 恢复精度接口（δm/δH，A7 族）；
+3. 红灯套件 A1–A4/A3g/A6/A6b（README §2.3）：实验断言编号，与假设无关。
+
+另：本账本有两处 "## D"（"已证零件清单" 与 "L² 全局收敛对偶腿 D1–D5"）；引用 D1–D5 时指后者。
+
+---
+
 ## A. 主定理 fvm_end_to_end_energy 的待 discharge 假设
 
 ### A1. hrow —— 装配一致性（energy 口径，命名 binder）
@@ -17,13 +50,16 @@
   （Eymard–Gallouët–Herbin *Finite Volume Methods* §9.1 truncation error 求和；SIPG 一致性分析同型）。
 - **(c)** 装配恒等式（矩阵行 = 逐面通量和，`physicalCellInternal` 结构）+ `recovered_error_equation`
   推广到矩空间测试函数；含 ℚ/ℝ cast 处理。
-- **(d)** **命名 binder，装配一致性代理在证**（矩阵口径同族 binder 见 C1）。
+- **(d)** 命名 binder（P2 energy 口径，= paper **H11**）。**2026-12-08 更新（`HOFVM/HrowBridge.lean`）**：
+  一般 `∀ v` 形态已证伪（`hrow_general_form_false`），constField 测试类形态已 discharge
+  （`hrow_constField_canonical`、`aH_eq_residual_pairing`，详见 §F）；矩阵口径同族 binder 见 C1。
 
 ### A2. hDface —— 面缺陷识别
 - **(a)** `∀ f, |Dpair f| ≤ |faceFluxDefectR (η_f) ΛR (taylorGAvg…) (taylorG…) (N_f) (uJump_f)|`。
 - **(b)** 缺陷定义同义（Dpair 的逐面值 = `physicalFluxDefect` 的 ℝ 层 `faceFluxDefectR`）。
 - **(c)** D 的逐面定义 + 正负号/对侧约定。
-- **(d)** 作命名 binder（随 A1 一起由装配代理 discharge）。
+- **(d)** 作命名 binder（= paper **H12**）；随 A1 的 constField 口径闭合，最小缺口收窄为
+  **F1 DualCalMatch**（§F：矩阵口径有向缺陷 = 能量口径误差面通量的反对称化）。
 
 ### A3. hgradCtrl —— 离散 Poincaré / 面梯度控制
 - **(a)** `FaceGradCtrl`：`X² ≤ C_grad·(η·[p]² + 1)`（X = 面法向平均梯度，[p] = 跳）。
@@ -111,7 +147,8 @@
 - **(a)** `∀ K, truncationResidual A uExact rhs K = directedDefectSum (leftOf faces) (rightOf faces) D K`。
 - **(b)** 装配一致性（行和 = 逐面缺陷和，`physicalCellInternal` 求和结构）。
 - **(c)** 同 A1 的矩阵口径版本。
-- **(d)** 命名 binder（装配一致性代理在证）。旁支结论 `DualConsistencyK_l2` 已证
+- **(d)** 命名 binder（= paper **H11** 矩阵口径）；已由 `HOFVM/AssemblyConsistency.hrow_of_hrhs`
+  **部分 discharge**（输入 hrowSplit/hrhs）。旁支结论 `DualConsistencyK_l2` 已证
   （`residual_dual_l2_of_face_bounds`），但**不声称 l2 误差界**：`fvm_convergence_l2` 还需矩阵级
   ℓ2 强制性 `Coercive (vᵀAv, l2)`，它不由 energyNorm 强制性推出（方向1 反例）。
 

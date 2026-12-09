@@ -56,6 +56,9 @@
 
 `lean_verify.py audit`：HOFVM 24 文件、120 定理（93 无条件 / 27 条件接口），0 占位，
 全部 `#print axioms` 仅标准三项；`docs/theorem-tree.md` 同步无缺漏。
+**口径同步（2026-12-08）**：`HOFVM/` 已增至 48 文件；后入库模块（EndToEnd/EndToEndHigh/
+TaylorGeneric/CellMomHigh/AssemblyHigh/L2Duality/HrowBridge/AssemblyConsistency 等）
+已补登记进 `docs/theorem-tree.md`「L2 进展」表。
 
 ### 2.2 P0 几何修复
 
@@ -89,6 +92,11 @@
 
 红灯套件 A1–A4、A3g、A6、A6b 全绿；变异测试可红（A6b 抓诊断截断 bug，
 A6 抓消融空转）。`py/tests/` 12 项单测全过（`test_scheme.py` 7 + `test_fvm_lab.py` 5）。
+
+- **数据异常披露（3 项）**：扰动族各层独立扰动、层间非嵌套（rate 不可信、细层为负）；
+  Kershaw P3 粗层前渐近（n≤32 负阶，32→64 恢复正阶）；tri/u2 P4 重构口径 L² 阶 3.24 与
+  平均口径 4.90 末段分叉（待诊断）。见 `paper/main.tex` §5 “Numerical evidence for the
+  ladder (P3/P4)”（该处如实披露）与 `docs/FAILURES-hofvm.md`（m6/m7 核对表）。
 
 **尺度化全矩阵（`experiments/results-l1/`，Windows 逐点落盘）**：
 
@@ -492,11 +500,15 @@ h-标度 h³ + 面基数 ⇒ 有效二阶）+ 推论 `fvm_convergence_l2_of_mean
 旁支 `residual_dual_l2_of_face_bounds`（矩阵口径 hrowMat 已由 `AssemblyConsistency.hrow_of_hrhs` 部分 discharge）。
 `HOFVM/AssemblyConsistency.lean`：hrow 最小闭合（hrow_of_hrhs）+ hcell 组装 + T4 求积 binder。
 假设账本 13 项见 `docs/assumption-ledger.md`（statement/文献来源/从零证明路径/现状）。
+论文的假设总清单是 `paper/main.tex` §5「Explicit hypotheses」的 **(H1)–(H13)**；
+与账本 A/B/C/D/E/F 旧编号（含 horth/hB/hrow/hrhs 等 binder 旧名）的逐一对照见账本 §0
+（两套均为 13 项但分解不同，H1–H13 含对偶腿）。
 **L² 全局收敛对偶腿完成（2026-12-08）**：`HOFVM/L2Duality.lean`（0 sorryAx，Aubin–Nitsche）：
 `l2_error_of_dual_k1`：能量范数界 `C_E·h^k` ⇒ **L² 界 `C·h^{k+1}`**（对偶提升一阶，
 与 P3 实测 L²≈4.3 = k+1 吻合）；副线 `l2_error_of_dual_residual`（免正交，残差口径）。
-命名 binder：hdual（对偶可解）、hdualreg（对偶正则性——离散 H² 正则，Chen–Luskin 1981 /
-Ewing–Russell–Wheeler 1983 标准）、happrox（对偶插值）、horth（正交）、hB（有界性）。
+命名 binder：hdual（对偶可解，=H7）、hdualreg（对偶正则性——离散 H² 正则，Chen–Luskin 1981 /
+Ewing–Russell–Wheeler 1983 标准，=H8）、happrox（对偶插值，=H9）、horth（正交，=H10）、
+hB（有界性，=H10）；L²-lift 复述项 = H13（见 paper/main.tex §5）。
 **论文 P3/P4 分析入稿（2026-12-08）**：论文 12 页——新增「三层收敛阶梯」独立节
 （局部 δ 系列 → 能量 h^k → L² h^{k+1}，Pk 阶数对照表）+ 高阶 rates 数据对照；
 按纪律压缩 §3 Lean 定理清单（40 行删净，只留 machine-checked 一句 + 公理卫生声明）。
@@ -508,7 +520,7 @@ EndToEndHigh（energy h³/h⁴）→ L2Duality 例化（L² h⁴/h⁵）。
 **P3/P4 端到端条件定理（2026-12-08）**：`HOFVM/EndToEndHigh.lean`（0 sorryAx）：
 `fvm_end_to_end_energy_k3`（energyNorm ≤ C·h³）/ `_k4`（≤ C·h⁴）+ L² 提升例化
 `l2_convergence_k3`（L² ≤ C·h⁴）/ `_k4`（≤ C·h⁵，经 `l2_error_of_dual_k1` 泛型 k 提升）。
-命名 binder hrow3/hrow4（P3/P4 装配一致性，进行中）+ hDface3/4 + 对偶五项。
+命名 binder hrow3/hrow4（P3/P4 装配一致性，=paper H11）+ hDface3/4（=H12）+ 对偶五项（=H7–H10/H13）。
 **泛型 k 阶局部余项完成（2026-12-08）**：`HOFVM/TaylorGeneric.lean`（0 sorryAx）：
 `abs_taylor_component_remainder_le`（泛型 (k,j) 族，|δ_j| ≤ M·h^{k+1−j}/(k+1−j)!，sharp 阶乘）、
 `iteratedDeriv_line_eq`（任意 j 的沿线链式桥）、E 层 `value/gradient/hessian_remainder_generic_le`、
@@ -519,8 +531,13 @@ P3/P4 例化 12 个 corollary（δu≤Mh⁴/24、δm≤Mh³/6、δH≤Mh²/2、�
 `reconR3/4` 镜像 + 分量界链（`bound_of_component_bounds` 五通道 Au/Am/AH/AT/AQ →
 `segment_*_le_fixed` → O(h⁴)/O(h⁵)）。ofP2/ofP3 嵌入后=现有 reconstructAvg，P2 零改动。
 **三层收敛口径已明确分立**：局部重构余项（喂一致性）≠ 全局能量范数（h^k）≠ 全局 L²（h^{k+1}，对偶）。
-剩余待 discharge binder：hrow 连接引理、hDface、hmeanspectral/hmeanembed、hgrad_ctrl、
-网格基数、η 足够大、taylorGAvg 识别、对偶五项——均显式假设（FVM 文献标准），非无条件定理。
+剩余待 discharge binder（2026-12-08 口径同步）：~~hrow 连接引理~~ 已闭合——
+`aH_eq_residual_pairing`（0 假设）且一般 `∀ v` 形态已证伪（`hrow_general_form_false`，
+`HOFVM/HrowBridge.lean`）；余下为 **DualCalMatch（F1，双口径面通量匹配）**、
+hDface（=H12）、hmeanspectral/hmeanembed、hgrad_ctrl（=H6）、网格基数（=H2）、
+η 足够大（=H4）、taylorGAvg 识别、对偶五项（=H7–H10/H13）——均显式假设（FVM 文献标准），
+非无条件定理；完整清单以 `paper/main.tex` §5 的 H1–H13 为准（对照表见
+`docs/assumption-ledger.md` §0）。
 
 以下保留原研究要求：
 
