@@ -10,8 +10,46 @@
 > 重定义成单单元质量平衡（丢弃跨面通量连续）。本工作区**不复制**这两版，只复用真实可用的
 > 二阶基础设施（Geometry/Scheme/Stability/FiniteVolume/Mesh，0 sorry），从正确设计重来。
 >
-> **正确的设计内核**：高阶靠"内部矩 → 二次/高次重构"（reproduction）；紧性与守恒靠
+> **正确的设计内核**：高阶靠“内部矩 → 二次/高次重构”（reproduction）；紧性与守恒靠
 > **单值面通量**（对称平均梯度 + 罚项，SIPG 结构），守恒是一个**定理**（不是假设）。
+
+---
+
+## ★ 主干：收敛阶梯 8 站（2026-12-09 重组；导航以本节为准，登记表保留于后）
+
+> 每站：模块 → 核心定理 → 红灯断言。依赖锥核查（49 模块 import 图，无环）确认36 个在
+> 最终定理（`fvm_end_to_end_energy_k3/k4`、`l2_end_to_end_k3/k4`）锥内；其余归 §外围。
+
+| 站 | 模块 | 核心定理 | 红灯断言 | 状态 |
+|---|---|---|---|---|
+| S0 格式定义 | `Basic` | CellMom/reconstruct/gradP/sipgFlux 定义 | type-check + 0 sorry | ✅ |
+| S1 重构+守恒通量 | `AvgReconstruction` → `IntegratedFlux` | `cellAverage_reconstructAvg`、`reconstructAvg_exact_quadratic`、`integratedSipgFlux_conservation` | 二次精确 + 逐面抵消 1e-12 | ✅ |
+| S2 恢复+装配 | `AverageLeftInverse` → `EliminatedAssembly`/`EliminatedLinearity`/`RouteAAssembly`（`Bilinear` 对称性同站） | `lsLeftInverse_mul`、`global_mass_telescope_directed`、`physicalFlux_antisym`、`sipgA_symm` | 望远镜和 = 0 机器精度 | ✅ |
+| S3 误差方程 | `RecoveredErrorEquation` | `recovered_error_equation`、`error_eq_inv_residual` | 恒等式级 | ✅ |
+| S4 一致性腿 | `ConsistencyDefect` → `ConsistencyBound` → `Taylor`/`LineRestriction`/`GradientRemainder`/`RemainderBounds`/`RemainderBridge`（←`TaylorGeneric`/`CellMomHigh`）→ `DefectBoundsR`/`FixReview`/`FluxDefectBound`/`GeomBounds` → `ConsistencyAssembly`/`AssemblyConsistency`（`HrowBridge` 双口径桥同站） | `defect_eq_remainder`、`segment_recon_remainder_le`、`physicalFluxDefect_bound_of_parts`、`hrow_of_hrhs`（部分）、`hrow_constField_canonical` | 缺陷界两部分拆分收口 | 🟡 差 G1/G3 |
+| S5 稳定性腿 | `Coercivity` → `CoercivityAssembly` → `InfSupStability`/`StabilityPerturbation` → `CoerciveConvergence` | `sipgA_coercivity_reduction`、`hbridge`、`error_bound_of_inf_sup_inverse` | 归约链 + witness 接线 | 🟡 差 G2 |
+| S6 能量汇合 | `NormBridge` → `FVMConvergence` → `EndToEnd` | `fvm_end_to_end_energy`(+order2) | 条件定理 #print axioms 三公理 | 🔶 条件 |
+| S7 对偶提升 | `L2Duality` | `l2_error_of_dual_k1`、`l2_error_of_dual_residual`（免正交） | 变异测试可红 | 🔶 条件（H7–H10/H13） |
+| S8 P3/P4 例化 | `AssemblyHigh` → `EndToEndHigh` | `fvm_end_to_end_energy_k3/k4`、`l2_end_to_end_k3/k4` | 同 S6 + 12 例化分量界 | 🔶 条件 |
+
+## ★ 缺口登记（主干上的断点；收敛阶证明闭合 = G1–G4 全绿）
+
+| # | 缺口 | 内容 | 现状 |
+|---|---|---|---|
+| **G1** ★新发现 | **hjump 接线断裂** | 「LS 恢复精度 ⇒ `|uJump| ≤ Cj·h⁴`」无任何定理——hjump 是纯 binder，全库无 uJump 界产生定理（2026-12-09 依赖图核查；`CellMomHigh` 不含 uJump，地图旧述“δ→uJump 桥”不实）。**收敛阶的“阶”的来源就在此步**；备料：`Recovery`（unisolvency/reproduction）+ `CellMomHigh` 分量界三件套 | ❌ 未接线 |
+| G2 | H6 hgradCtrl | 离散 Poincaré / 面梯度控制；statement 已形式化（`DiscretePoincare.lean`） | ❌ binder |
+| G3 | F1 DualCalMatch | 矩阵口径有向缺陷 = 能量口径误差面通量的反对称化（hrow/hDface 族最小缺口） | ❌ binder |
+| G4 | T4 求积 + halign/hrhs | P3/P4 源项/面求积误差界、面-邻对齐、精确平衡（Mathlib 无 Gauss 误差公式） | ❌ binder |
+
+## 外围三类（附录定位；不进主干叙事，代码全保留）
+
+- **A 试金石**（证明路线可行，未消费进主链；G1 接线后才可能入链）：`Recovery`（`reproduction`/`nodal_eq_coeff`）、`RecoveryP1`、`RecoveryP2`、`Lagrange1D`。
+- **B 反例/回归**（红灯回归件）：`NstarCounterexample`（nstar 几何反例）。
+- **C 历史/设计参考**（superseded 标注）：`Lax`（旧条件收敛模板，superseded by S6）、`FluxAccuracy`（面级精确，superseded by S4 缺陷链）、`FluxGeneral`（面级守恒/对称恒等式）、`PkReconstruction`（系数合成恒等式，零引用已诚实标注）、`MomentRecovery`（抽象矩 reproduction，孤岛，待 Taylor 实例化）、`Compactness`（通量级局部性）、`DiscretePoincare`（= G2 目标件）、`DirDerivNorm`（导数范数工具，未被主链消费）。
+
+---
+
+## 登记表与历史分层（保留不删；导航以主干为准）
 
 ---
 

@@ -739,26 +739,30 @@ scripts/win_watch.sh                   # 盯到推进/结束/卡住才返回（�
 渐近区佐证，不是瓶颈。按优先序：
 
 ### P1 · 一致性腿（论文强度收益最大）
-1. **面型残差一致性界**：从二次缺陷为零（`quadratic_fluxDefect_zero`）出发，用 Taylor
+1. **★ G1 hjump 接线（2026-12-09 依赖图核查发现，定理树缺口登记 G1）**：证
+   「LS 恢复精度 ⇒ `|uJump| ≤ Cj·h⁴`」——**收敛阶里“阶”字的来源**，目前是纯 binder
+   且全库无接线定理；备料已齐（`Recovery` unisolvency/reproduction + `CellMomHigh`
+   分量界三件套），缺最后一桥；
+2. **面型残差一致性界**：从二次缺陷为零（`quadratic_fluxDefect_zero`）出发，用 Taylor
    余项估计光滑解的通量缺陷，证成 `DualConsistencyBound`（负范数界）；
-2. **F1 DualCalMatch**：双口径反对称化匹配（矩阵口径有向缺陷 = 能量口径误差面通量的
+3. **F1 DualCalMatch**：双口径反对称化匹配（矩阵口径有向缺陷 = 能量口径误差面通量的
    反对称化）——HrowBridge 已把缺口收窄到这一步，是 hrow/hDface 族 binder 的最后闭合点。
 
 ### P2 · 稳定性腿（两条路选一主攻）
-3. **H6 hgradCtrl（离散 Poincaré / 面梯度控制）**：statement 已形式化（`DiscretePoincare.lean`）
+4. **H6 hgradCtrl（离散 Poincaré / 面梯度控制）**：statement 已形式化（`DiscretePoincare.lean`）
    + 归约已证（`hbridge`）；证出它即得完整强制性；或：
-4. **inf-sup witness 真实化**：把 `infSupModel_of_inverse_bound` 的逆转置 witness 接到
+5. **inf-sup witness 真实化**：把 `infSupModel_of_inverse_bound` 的逆转置 witness 接到
    `assembledMatrix` 的实际 `IsUnit A.det` 与范数估计。
 
 ### P3 · 口径裁决（论文表述自洽的前提）
-5. **hbig vs η0=1 张力**：经验最优 η0=1 与理论下界 `4·C_grad<η_σ` 矛盾（spec §1.2.1 列了
+6. **hbig vs η0=1 张力**：经验最优 η0=1 与理论下界 `4·C_grad<η_σ` 矛盾（spec §1.2.1 列了
    三种可能），需裁决或明示适用域；否则罚参数段落前后打架。
 
 ### 次级（并行低成本，防审稿人戳洞）
-6. P2 实测仅 ~2 阶 vs 条件 L² 预测 3 阶的解释（论文已披露未解释）；
-7. sine 网格族异常的可复现性（原始脚本未入库，FAILURES-hofvm「SM-VFVM」节）；
-8. 两处不可核实引文（投稿前查 MathSciNet/纸质馆藏，paper 内 TODO 已标）；
-9. P0.3：Lean 侧 `reconstruct` 平均口径改造（消"两个口径"差异）。
+7. P2 实测仅 ~2 阶 vs 条件 L² 预测 3 阶的解释（论文已披露未解释）；
+8. sine 网格族异常的可复现性（原始脚本未入库，FAILURES-hofvm「SM-VFVM」节）；
+9. 两处不可核实引文（投稿前查 MathSciNet/纸质馆藏，paper 内 TODO 已标）；
+10. P0.3：Lean 侧 `reconstruct` 平均口径改造（消"两个口径"差异）。
 
 **纪律**：在 P1/P2 真正落地之前，不宣称 P2 收敛主定理闭合；不再扩建条件机器；
 1/256 数值战役（基建已就绪）只在需要渐近区证据时启动，不为加网格而加网格。
