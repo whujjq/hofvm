@@ -37,11 +37,33 @@ $$\boxed{\;\hat F_{K,\sigma}=-\|\sigma\|\,\bigl(\{\!\{\Lambda\nabla p\}\!\}\cdot
 - $\{\!\{\Lambda\nabla p\}\!\}=\tfrac12\bigl(\Lambda\nabla p_K(\mathrm{mid}_\sigma)+\Lambda\nabla p_L(\mathrm{mid}_\sigma)\bigr)$；
 - $[\![p]\!]=p_K(\mathrm{mid}_\sigma)-p_L(\mathrm{mid}_\sigma)$；
 - **罚参数** $\eta_\sigma=\eta_0\,\sigma_{\max}(\Lambda)/h_\sigma$，$h_\sigma=\max(h_K,h_L)$（L0.3 裁决 2026-12-06：min/max 单变量对照后统一取 max——等距网格两者相同，非均匀网格 max 误差常数持平或更优；若强制性证明要求 h_min 再切回，代码留 `h_sigma_mode` 开关），默认 $\eta_0=10$
-  （缩放依据：FAILURES 账本 A5'，固定 η 对大 $\sigma_{\max}(\Lambda)$ 欠罚）；
+  （缩放依据：FAILURES 账本 A5'，固定 η 对大 $\sigma_{\max}(\Lambda)$ 欠罚）；**2026-12-09 更新：数值最优与默认值存在张力，选择建议见 §1.2.1**；
 - $\hat F_{L,\sigma}$ 同式（$n_L=-n_K$），故 $\hat F_{K,\sigma}+\hat F_{L,\sigma}=0$
   **逐面精确抵消**——这是 `sipgFlux_conservation`/`faceFlux_conservation` 的数值对应，
   也是全局守恒望远镜和的来源。**注意 Lean 侧 `hn : nstar w τ = -nstar v σ` 目前是显式假设**；
   数值侧用真单位法向自动满足（`integratedNormal` 反向性，P0.2 已证）。
+
+### 1.2.1 罚参数 $\eta_0$ 选择口径（2026-12-09 补充）——经验最优 vs 理论下界，张力待解
+
+**数值证据**（详见 `numerical-experiments.md`「P4 收敛阶诊断收尾」，探针 `experiments/results-highorder/probes/`）：
+
+- P4 三网格族（quad/tri/kerhaw，u1、Λ=I）末段 L² rate：$\eta_0{=}1$ → 4.77/4.55/4.34（红灯「≥3.8」全绿）；
+  $\eta_0{=}2$ → 3.84/3.66/3.71；$\eta_0{=}5,10$ → 3.5–3.8 全红。P2 收敛阶不受 $\eta_0$ 影响，但误差常数 $\eta_0{=}1$ 最小（M2）。
+- 机制（probe_p4e2 分解）：恢复矩 rec3/rec4 本征欠阶（~2.4/~1 阶，与 $\eta_0$ 无关），
+  $\eta_0{\ge}2$ 时 $\eta$ 加权罚项把该误差放大进解误差；$\eta_0{=}1$ 将罚项稀释 ÷10 后解阶恢复。
+  $s_{\min}(A)$ 全配置为正（最低 9.6e-3），未见失正，但 SPD/coercivity 仍未证（见 L1.5/inf-sup 口径）。
+
+**选择建议**：数值实验与论文报告口径取 $\eta_0=1$（P2/P4、光滑解；quad/tri/kerhaw 已验证）。
+各向异性缩放 $\eta\propto\sigma_{\max}(\Lambda)/h_\sigma$ 保留（A5' 教训），$\eta_0$ 只是无量纲倍数；
+大 $\sigma_{\max}(\Lambda)$ 下 $\eta_0{=}1$ 未单独验证，沿用 M2 的 $\eta_0\in\{1,4,10,40\}$ 扫描确认。
+
+**张力（诚实标注，勿掩盖）**：理论强制性要求 $\eta$ 大——假设账本 H4/hbig 要求
+$4\cdot C_{\rm grad} < \eta_\sigma$（`hbridge_eta_large`/`coerConst_pos` 的 coercivity 下界），
+而数值最优恰在小罚 $\eta_0{=}1$，且 $\eta_0$ 越大越差。矛盾未裁决，三种可能：
+(a) $C_{\rm grad}$ 实际很小，$\eta_0{=}1$ 仍满足 hbig；(b) 强制性界非 sharp，大 $\eta$ 的理论安全以精度为代价；
+(c) 需要 $\eta$ 随 $h$/网格族缩放的更细口径（如 $h_{\min}$ 与局部恢复常数）。
+**结论口径：经验最优（$\eta_0{=}1$）与理论下界（hbig）的权衡待解。** 论文中数值结果按 $\eta_0{=}1$
+报告并注明 hbig 假设未在该取值下核实；理论陈述保留 H4 为假设，不以数值绿灯冒充强制性证明。
 
 ### 1.3 更新 + 矩恢复（↔ 守恒量更新 / 独立矩恢复）
 

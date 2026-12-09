@@ -98,3 +98,35 @@
 | 尺度化 M2–M5 全矩阵 | Windows 同 outdir 顺序完成 m2/m3/m4/m5，回收 results-l1/m1–m5 全量 CSV | M2 与旧值最大相对差 1.51e-8；M3 双指标保持 local 9e-14..2.6e-11、global 1.7e-12..3.1e-10；M4 nnz/row 饱和 quad 20.9/tri 24.7；M5 min/max 裁决数据一致 | 表格由 results-l1 全量重生成 | 绿 | 全部论文表格与尺度化主实现同源，证据链闭合 |
 
 <!-- 实验完成后在此追加行，不改写历史行 -->
+
+## P4 收敛阶诊断收尾（2026-12-09，py/cim_fvm/ P4，探针归档 experiments/results-highorder/probes/）
+
+> 背景：P4（degree="P4"）quad/u1/Λ=I 实测 ~3.6 阶（m7，η0=10），低于理论 4。前轮（probe_p4d/e/f）
+> 定位两发现，本轮（probe_p4e2/g）复测收尾。配置冻结：u1、Λ=I、P4、L2avg=‖u−ū‖_{ℓ²_h}、
+> n=8/16/32（quad 末段另有 n=64）；Mac 本机，恢复预计算 ≈0.05 s/胞（quad n=32 单例 ≈60 s，
+> tri n=32 ≈110 s），故 tri/kerhaw 未加 n=64（单例预计 >8 分钟，超「<3 分钟」门槛）。
+
+| 实验 | 配方 | 关键指标 | 与断言比较 | 红/绿 | 排除了什么 |
+|---|---|---|---|---|---|
+| P4-η0 扫描（前轮，probe_p4d/f） | quad u1 Λ=I P4，η0∈{1,2,5,10}，n=8/16/32 + η0=1/2/5 加 n=64 | 32→64 L2 rate：η0=1→4.77、2→3.84、5→3.56、10→3.60（m7）；η0=1 的 n=8/16/32 rates 3.64/4.68 | 红灯「P4 末段 rate ≥3.8」 | 绿（η0=1）/红（η0≥2） | 欠阶主因是罚参数 η0 伪影，不是格式阶数不够 |
+| P4-rec 分解（前轮，probe_p4e，η0=10） | quad u1 Λ=I P4 η0=10，逐面残差分解 + 恢复矩误差（精确平均恢复隔离求解误差） | flux_int/bnd、pen_int/bnd、jump 全 4.36–5.28 阶干净；rec1 2.93→3.76、rec2 2.10→2.87、rec3 2.36→2.40、rec4 1.03→0.84 | —（诊断，无断言） | 黄 | 残差侧瓶颈是恢复矩分量（rec3/rec4 严重） |
+| P4-rec 分解 η0=1 复测（本轮，probe_p4e2） | 同上口径，η0∈{1,10} 对照，另加 recS（用解出的 u 恢复） | rec1–4 与 η0=10 **逐位相同**（恢复算子 η 无关，代码可证）；pen 项恰 ÷10（8.756e-3 vs 8.756e-2）；recS(η0=1) rates：recS1 3.67/3.89、recS2 2.61/2.92、recS3 2.46/2.61、recS4 1.01/0.72 仍欠阶；recS(η0=10) 更差（recS3 0.05/1.26、recS4 −0.29/0.27） | —（诊断） | 黄 | 「rec 欠阶是 η0 伪影」**排除**：恢复精度欠阶是本征的、与 η0 无关；但 L² 解欠阶确由 η 放大项驱动（η0=1 稀释 ÷10 后解阶恢复 4.68/4.77） |
+| P4 网格族交叉（本轮，probe_p4g） | tri、kershaw × η0∈{1,2,10} × n=8/16/32，其余冻结 | 末段 16→32 L2 rate：tri 4.55/3.66/3.62、kershaw 4.34/3.71/3.50（η0=1/2/10）；resid 全程 4.31–4.99；smin(A) 全正（η0=1 最低 tri 9.6e-3、kershaw 1.1e-2） | 红灯「末段 ≥3.8」：η0=1 两族绿，η0=2/10 全红 | 绿（η0=1）/红（η0≥2） | η0=1 恢复阶不是 quad 特有；tri/kerhaw 同样成立 |
+
+**红灯断言「P4 末段 L2 rate ≥ 3.8」达成情况（如实）**：η0=1 下 quad（32→64，4.77）、tri（16→32，4.55）、
+kershaw（16→32，4.34）**全绿**；η0=2/10 在 tri/kerhaw **全红**（3.50–3.71），quad η0=10（32→64，3.60）红。
+口径注意：tri/kerhaw 末段为 16→32（n=64 超时门槛未加），与 quad 的 32→64 不同段。
+
+**判读（三级：场级标量）**：欠阶 = η0 伪影（主因）+ 恢复矩精度不足（本征，rec3/rec4 最大范数仅 ~2.4/~1 阶）。
+η0=1 时 η 加权罚项 ÷10，恢复跳/矩误差不再主导解误差 → 解阶恢复 4.3–4.7。恢复欠阶本身不阻断解的四阶
+（通量只用面平均梯度，高阶矩误差面平均抵消），但它是 η0≥2 时被罚项放大的误差源；大 η0 还污染解的
+恢复输入（recS(η0=10) 几乎不收敛）。
+
+**复现**（探针已归档 `experiments/results-highorder/probes/`，脚本 stdout 即输出，*.out 为归档）：
+
+```bash
+cd py && ~/miniconda3/envs/py312/bin/python ../experiments/results-highorder/probes/probe_p4e2.py   # η0∈{1,10} rec 分解 + recS
+cd py && ~/miniconda3/envs/py312/bin/python ../experiments/results-highorder/probes/probe_p4g.py tri      # tri 交叉
+cd py && ~/miniconda3/envs/py312/bin/python ../experiments/results-highorder/probes/probe_p4g.py kershaw  # kershaw 交叉
+# 前轮：probe_p4d.py（η0 扫描）/ probe_p4e.py（η0=10 分解）/ probe_p4f.py（η0=1 加 n=64 + P3 对照）
+```
