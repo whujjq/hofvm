@@ -209,6 +209,9 @@ Taylor 矩 `D^α`、点值、积分矩都是特例），非点值。线性 (`hli
 ⟹ 从内部矩精确恢复 P_k（任意阶）——**高阶由内部矩促成**，对上目标第二半。
 **下一步（具体化）**：Taylor 矩实例化（`mu=D^α(形心)`，对偶基 `ell_β=(x−c)^β/β!`）。
 **另**：内部矩**自由性**（fix 3，不被守恒锁定）待证。
+**依赖图核查（2026-12-09）**：本文件当前是**孤岛**（零内部 import、零下游消费者），
+与 `DiscretePoincare`/`NstarCounterexample`/`PkReconstruction` 同列；前两者属设计中的
+待证目标/回归件，本文件待 Taylor 矩实例化后接入 `RemainderBridge` 系。
 
 **⚠ 三方对抗审查（2026-12-03）修正**：P1.2 **不是** reproduction——`reconPk` 输入就是
 `q` 自己的单项式系数，`reconPk q = q.eval` 是求值=求值的展开恒等式（`as_sum`+`eval_monomial`）。
@@ -216,7 +219,8 @@ Taylor 矩 `D^α`、点值、积分矩都是特例），非点值。线性 (`hli
 任何通量/装配中**零引用**。“任意阶”是类型（`MvPolynomial` 无次数截断）给的，不是证的——
 无 k 指标、无 k 阶精度结论。**真正的任意阶格式本体（P_k 矩计算、通量、装配、DOF 恢复）未构造。**
 
-### 层 2（一致性：从 reproduction 推导，非 binder）
+### 层 2（一致性：从**精确矩**直接推导，非 binder）〔精确注：不吃 `Recovery.reproduction`，
+而是假设精确矩（`quadData c g H`）；recovery 精度 → 矩误差 → 缺陷的桥在 `RemainderBridge`/`DefectBoundsR`，2026-12-09 依赖图核查修正〕
 
 | 节点 | 定理 | 内容 | 状态 |
 |---|---|---|---|

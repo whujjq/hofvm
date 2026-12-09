@@ -54,7 +54,42 @@ EOF
 echo "== 6. TODO/FIXME 清单（应随交付递减） =="
 grep -rn 'TODO\|FIXME' README.md docs/*.md paper/main.tex 2>/dev/null | grep -v check-drift | sed 's/^/  /'
 
-echo "== 7. 关键计数快照（人工核对是否过期） =="
+echo "== 7. import 依赖图（环检测 + 孤岛清单） =="
+python3 - <<'EOF' || FAIL=1
+import re, glob, os
+text = open('HOFVM/Basic.lean', encoding='utf-8')  # 占位，确保 HOFVM 可读
+text.close()
+mods = {}
+for f in sorted(glob.glob('HOFVM/*.lean')):
+    name = os.path.basename(f)[:-5]
+    mods[name] = {m.group(1)[6:] for line in open(f, encoding='utf-8')
+                  if (m := re.match(r'^import\s+(HOFVM\.\S+)', line))}
+# DFS 环检测
+WHITE, GRAY, BLACK = 0, 1, 2
+color = {m: WHITE for m in mods}; cycles = []
+def dfs(v, path):
+    color[v] = GRAY
+    for w in mods[v]:
+        if w not in mods: continue
+        if color[w] == GRAY: cycles.append(path + [w])
+        elif color[w] == WHITE: dfs(w, path + [w])
+    color[v] = BLACK
+for m in mods:
+    if color[m] == WHITE: dfs(m, [m])
+if cycles:
+    print('FAIL  import 环:', cycles); raise SystemExit(1)
+print('OK    import 图无环（DAG）')
+imported_by = {m: set() for m in mods}
+for a, bs in mods.items():
+    for b in bs:
+        if b in mods: imported_by[b].add(a)
+islands = sorted(m for m in mods if not mods[m] and not imported_by[m])
+if islands:
+    print('WARN  孤岛模块（零内部边，确认是否应在依赖树上）:', ', '.join(islands))
+roots = sorted(m for m in mods if not imported_by[m])
+print(f'INFO  根节点 {len(roots)}，叶子 {sum(1 for m in mods if not mods[m])}，模块 {len(mods)}，边 {sum(len(v & mods.keys()) for v in mods.values())}')
+EOF
+echo "== 8. 关键计数快照（人工核对是否过期） =="
 echo "  HOFVM 文件数: $(ls HOFVM/*.lean | wc -l | tr -d ' ')"
 echo "  lake build 最近一次 jobs 数（README 应与此一致）: 见 README §2.2"
 git log --oneline -1 | sed 's/^/  HEAD: /'
