@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "根因诊断基本定位（探针 /tmp/probe_p4d/e/f，quad/u1/Λ=I）：①欠阶主要是罚参数 η0 伪影——η0 扫描末段 32→64 L² rate：η0=5→3.56、η0=2→3.84、η0=1→4.77（≈干净五阶，L²≈900·h⁵口径）；η0=10 时 3.16/3.81。②残差分解（probe_p4e 修复变量遮蔽后）：flux/pen/jump 各分量均 4.6–5.3 阶收敛，唯恢复分量欠阶（rec1 2.9→3.8、rec2 2.1→2.9、rec3 2.4、rec4 1.0→0.8）——恢复矩分量是残差侧瓶颈。",
-    "next": "被用户中途叫停（部分完成）：未做 η0=1 下的 rec 分解复测、未与其他网格族（tri/Kershaw）交叉、未出正式报告。待定：是否继续收尾（η0 选择写入 scheme spec / 论文口径）或先搁置。"
+    "summary": "收尾轮完成（2026-12-09）：①η0=1 rec 分解复测（probe_p4e2）——rec1–4 与 η0=10 逐位相同（恢复算子 η 无关），recS(η0=1) 仍欠阶（末段 recS3 2.61、recS4 0.72）→ 恢复欠阶本征、非 η0 伪影；pen 项恰 ÷10 → L² 欠阶确由 η 放大项驱动。②tri/kerhaw 交叉（probe_p4g）：η0=1 末段 4.55/4.34 绿，η0=2/10 全红（3.50–3.71）。③报告入 docs/numerical-experiments.md「P4 收敛阶诊断收尾（2026-12-09）」。④η0 口径入 docs/numerical-scheme-spec.md §1.2.1（张力如实标注）。探针+输出归档 experiments/results-highorder/probes/。",
+    "next": "遗留：η0=1 vs hbig（4C_grad<η_σ）张力待解（三种可能已写入 spec）；tri/kerhaw 未跑 n=64（超 3 分钟门槛）；大 σmax(Λ) 各向异性下 η0=1 未单独验证。"
   },
   "title": "P4 收敛阶诊断（cim_fvm）",
   "kind": "dev",
@@ -36,7 +36,8 @@
       "id": "eta0-sweep",
       "label": "η0 扫描 P4 quad u1",
       "layer": "probe",
-      "status": "in-progress",
+      "status": "done",
+      "evidence": "probe_p4d/f：η0=1 32→64 L2 rate 4.77、η0=2 3.84、η0=5 3.56（quad u1 Λ=I P4）",
       "detail": "Gauss 变体已验证（单独节点）；等中点版 u1/u2 阶数 + η0 扫描"
     },
     {
@@ -60,7 +61,56 @@
       "label": "根因 + 报告",
       "layer": "report",
       "status": "planned"
+    },
+    {
+      "id": "rec-decomp-eta01",
+      "label": "η0=1 rec 分解复测（probe_p4e2）",
+      "layer": "probe",
+      "status": "done",
+      "evidence": "probe_p4e2.out：rec1–4 与 η0=10 逐位相同；recS(η0=1) 末段 3.89/2.92/2.61/0.72 仍欠阶；pen ÷10",
+      "detail": "η0∈{1,10} 精确平均分解 + 解恢复 recS1-4 对照，n=8/16/32。回答 rec 欠阶是恢复精度本身还是 η0 伪影。依赖 eta0-sweep。bg_run b700e88a6"
+    },
+    {
+      "id": "grid-crossval",
+      "label": "tri/kerhaw × η0 交叉验证（probe_p4g）",
+      "layer": "probe",
+      "status": "done",
+      "evidence": "probe_p4g_tri/kerhaw.out：η0=1 末段 4.55/4.34 绿；η0=2 3.66/3.71 红；η0=10 3.62/3.50 红；smin(A) 全正",
+      "detail": "tri 与 kershaw、η0∈{1,2,10}、n=8/16/32（u1 Λ=I P4 冻结）。红灯：末段 16→32 L2 rate ≥3.8。依赖 eta0-sweep。bg_run b0848a791 / bf3f8ffb9"
+    },
+    {
+      "id": "report-ledger",
+      "label": "报告入 docs/numerical-experiments.md",
+      "layer": "report",
+      "status": "done",
+      "evidence": "docs/numerical-experiments.md 新节含 4 账本行 + 红灯达成 + 复现命令；.out 归档 probes/",
+      "detail": "前轮+本轮账本行格式 + 复现命令（探针拷进 experiments/）；红灯断言达成情况如实写。依赖 rec-decomp-eta01 + grid-crossval"
+    },
+    {
+      "id": "spec-eta0-guidance",
+      "label": "η0 口径入 scheme-spec",
+      "layer": "report",
+      "status": "done",
+      "evidence": "docs/numerical-scheme-spec.md §1.2.1：η0=1 选择建议 + hbig 张力三可能 + 权衡待解",
+      "detail": "η0 选择建议 + 诚实标注张力：理论强制 4C_grad<η_σ（H4/hbig）vs 数值最优 η0=1，权衡待解。依赖 rec-decomp-eta01 + grid-crossval"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "report-ledger",
+      "to": "rec-decomp-eta01"
+    },
+    {
+      "from": "report-ledger",
+      "to": "grid-crossval"
+    },
+    {
+      "from": "spec-eta0-guidance",
+      "to": "rec-decomp-eta01"
+    },
+    {
+      "from": "spec-eta0-guidance",
+      "to": "grid-crossval"
+    }
+  ]
 }
