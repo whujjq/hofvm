@@ -739,10 +739,10 @@ scripts/win_watch.sh                   # 盯到推进/结束/卡住才返回（�
 渐近区佐证，不是瓶颈。按优先序：
 
 ### P1 · 一致性腿（论文强度收益最大）
-1. **★ G1 hjump 接线（2026-12-09 依赖图核查发现，定理树缺口登记 G1）**：证
-   「LS 恢复精度 ⇒ `|uJump| ≤ Cj·h⁴`」——**收敛阶里“阶”字的来源**，目前是纯 binder
-   且全库无接线定理；备料已齐（`Recovery` unisolvency/reproduction + `CellMomHigh`
-   分量界三件套），缺最后一桥；
+1. **★ G1 hjump 接线**：引理层已闭合（2026-12-09，`HOFVM/JumpBounds.lean`：具体 `uJumpOf3/4` +
+   跳桥 + geom 例化 + `hjump3/4_of_component_bounds`，0 sorry 三公理）——**收敛阶的“阶”
+   已有机器证明的来源**；剩两步：faces 携矩后例化进端到端定理、分量界 δ/hstar 假设待
+   Recovery 侧 discharge；
 2. **面型残差一致性界**：从二次缺陷为零（`quadratic_fluxDefect_zero`）出发，用 Taylor
    余项估计光滑解的通量缺陷，证成 `DualConsistencyBound`（负范数界）；
 3. **F1 DualCalMatch**：双口径反对称化匹配（矩阵口径有向缺陷 = 能量口径误差面通量的

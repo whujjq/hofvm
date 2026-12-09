@@ -46,5 +46,6 @@ import HOFVM.L2Duality
 import HOFVM.CellMomHigh
 import HOFVM.TaylorGeneric
 import HOFVM.EndToEndHigh
+import HOFVM.JumpBounds
 import HOFVM.AssemblyHigh
 import HOFVM.HrowBridge

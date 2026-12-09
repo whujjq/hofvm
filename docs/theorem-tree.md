@@ -36,7 +36,7 @@
 
 | # | 缺口 | 内容 | 现状 |
 |---|---|---|---|
-| **G1** ★新发现 | **hjump 接线断裂** | 「LS 恢复精度 ⇒ `|uJump| ≤ Cj·h⁴`」无任何定理——hjump 是纯 binder，全库无 uJump 界产生定理（2026-12-09 依赖图核查；`CellMomHigh` 不含 uJump，地图旧述“δ→uJump 桥”不实）。**收敛阶的“阶”的来源就在此步**；备料：`Recovery`（unisolvency/reproduction）+ `CellMomHigh` 分量界三件套 | ❌ 未接线 |
+| **G1** ★新发现 | **hjump 接线** | 「LS 恢复精度 ⇒ `|uJump| ≤ Cj·h⁴`」。**修正（同日核实）**：抽象跳桥早已在 `EndToEndHigh` §2b（`uJump3/4_le_two_bounds` 等，但以 `hU : uJump = RK−RL` 为假设）；真断点是**具体 uJump 定义层**。**2026-12-09 引理层已闭合**：`HOFVM/JumpBounds.lean`（`uJumpOf3/4` 定义 + 跳桥产生 hU + `reconR3/4_geom_bound` 例化 + 主定理 `hjump3/4_of_component_bounds`，Cj:=2·(Cu+4Cm+6CH+8CT[+16CQ])，14 定理 0 sorry 三公理，变异可红）。剩：① faces 携矩数据结构后例化进端到端定理；② 分量界 δ/hstar 假设待 Recovery 侧 discharge | 🟡 引理层已闭合 |
 | G2 | H6 hgradCtrl | 离散 Poincaré / 面梯度控制；statement 已形式化（`DiscretePoincare.lean`） | ❌ binder |
 | G3 | F1 DualCalMatch | 矩阵口径有向缺陷 = 能量口径误差面通量的反对称化（hrow/hDface 族最小缺口） | ❌ binder |
 | G4 | T4 求积 + halign/hrhs | P3/P4 源项/面求积误差界、面-邻对齐、精确平衡（Mathlib 无 Gauss 误差公式） | ❌ binder |
