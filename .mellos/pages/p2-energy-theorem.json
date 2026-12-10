@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "Gate-3 assembly: P2 energy convergence ‖u-p_h‖_{1,h} ≤ Ch²‖u‖_{W^{3,∞}} from (A) Prop-6 approximation, (B) face-defect global consistency Thm 3, (C) uniform inf-sup A5 (the only unproved analytic input). Two deliverables: docs/p2-energy-theorem.md + HOFVM/P2Energy.lean (0 sorry).",
+    "next": "Write the doc + Lean file, verify lake env lean exit 0, mark nodes done with evidence."
+  },
+  "title": "P2 energy-convergence theorem (conditional on A5)",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "p2-assembly",
+      "name": "P2 energy theorem assembly",
+      "rank": 2
+    },
+    {
+      "id": "abstract-templates",
+      "name": "abstract templates",
+      "rank": 1
+    },
+    {
+      "id": "analytic-inputs",
+      "name": "analytic inputs A/B/C",
+      "rank": 0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "p2-doc",
+      "label": "docs/p2-energy-theorem.md",
+      "layer": "p2-assembly",
+      "status": "done",
+      "evidence": "docs/p2-energy-theorem.md written: Thm-P2 conditional on A5, error-equation sign +R_h, coercive remark η0∈{1,4}"
+    },
+    {
+      "id": "p2energy-lean",
+      "label": "HOFVM/P2Energy.lean",
+      "layer": "p2-assembly",
+      "status": "done",
+      "evidence": "lake env lean HOFVM/P2Energy.lean exit 0; #print axioms = propext/Classical.choice/Quot.sound (no sorryAx)"
+    },
+    {
+      "id": "energy-infsup-tpl",
+      "label": "EnergyInfSup template",
+      "layer": "abstract-templates",
+      "status": "done",
+      "evidence": "lake env lean HOFVM/EnergyInfSup.lean exit 0, axioms propext/Classical.choice/Quot.sound"
+    },
+    {
+      "id": "coercive-tpl",
+      "label": "CoerciveInfSup template",
+      "layer": "abstract-templates",
+      "status": "done",
+      "evidence": "lake env lean HOFVM/CoerciveInfSup.lean exit 0, axioms propext/Classical.choice/Quot.sound"
+    },
+    {
+      "id": "input-a",
+      "label": "A: reconstruction approx (Prop 6)",
+      "layer": "analytic-inputs",
+      "status": "done",
+      "evidence": "paper/main.tex Prop 6 (corrected), ‖u-I_hu‖_{1,h}≤Ch²|u|_{W^{3,∞}}"
+    },
+    {
+      "id": "input-b",
+      "label": "B: global consistency (Thm 3)",
+      "layer": "analytic-inputs",
+      "status": "done",
+      "evidence": "docs/face-defect-consistency.md Thm 3"
+    },
+    {
+      "id": "input-c",
+      "label": "C: uniform inf-sup (A5)",
+      "layer": "analytic-inputs",
+      "status": "done",
+      "evidence": "docs/boundary-stability.md Outcome A, numerically verified, analytically open"
+    }
+  ],
+  "edges": [
+    {
+      "from": "p2energy-lean",
+      "to": "energy-infsup-tpl",
+      "label": "calls energy_error_of_infsup k=2"
+    },
+    {
+      "from": "p2energy-lean",
+      "to": "coercive-tpl",
+      "label": "calls energy_error_of_coercive k=2"
+    },
+    {
+      "from": "p2-doc",
+      "to": "input-a",
+      "label": "approx estimate"
+    },
+    {
+      "from": "p2-doc",
+      "to": "input-b",
+      "label": "consistency bound"
+    },
+    {
+      "from": "p2-doc",
+      "to": "input-c",
+      "label": "stability (named hypothesis)"
+    }
+  ]
+}

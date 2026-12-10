@@ -1,0 +1,94 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "Gate-2 CONSISTENCY half done. P2 face-defect |Dσ|≤Ch³ (W^{3,∞}) / O(h²) (H³); cell-average-difference lemma with explicit Poincaré C_P h_K + trace scaling; global residual |R_h(u;w_h)|≤Ch²|u|_{W^{3,∞}}‖w_h‖_{1,h} (NOT h³: L¹–L² duality Σ‖∇w‖≤Ch^{-1}‖∇w‖ + jump (Ση^{-1})^{1/2}=O(h^{-1/2})). docs/face-defect-consistency.md written; 4 LaTeX blocks compile clean standalone. Genuine inputs disclosed: pointwise (PI) needs W^{3,∞} (not from as:approx); H³ cannot reach O(h³) face defect.",
+    "next": "Optional: integrate the 4 LaTeX blocks into paper/main.tex §3 (user has not asked to modify the paper; blocks are ready-to-drop-in) and promote as:consistency to a Proposition since it is now discharged. Nothing pushed."
+  },
+  "title": "P2 face-defect & global residual consistency (Gate-2, paper §3)",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "local",
+      "name": "local estimates",
+      "rank": 0
+    },
+    {
+      "id": "global",
+      "name": "global theorem",
+      "rank": 1
+    },
+    {
+      "id": "deliverable",
+      "name": "deliverable",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "face-defect-lemma",
+      "label": "P2 face-defect |Dσ| ≤ Ch³",
+      "layer": "local",
+      "status": "done",
+      "evidence": "|Dσ|≤Ch³ under W^{3,∞}, O(h²) under H³; each h-power checked (|σ|·h²=h³, η·|σ|·h³=h³; trace h^{-1/2}h²+h^{1/2}h=h^{3/2}→O(h²)).",
+      "detail": "Dσ = F̂_{K,σ}(I_h u) + ∫σ Λ∇u·n. Under W^{3,∞}: |Dσ| ≤ C h³|u|_{W^{3,∞}(ωσ)}; under H³ only: O(h²). Trace step explicit."
+    },
+    {
+      "id": "cellavg-diff-lemma",
+      "label": "cell-average-difference lemma",
+      "layer": "local",
+      "status": "done",
+      "evidence": "Poincaré C_P h_K + trace C_tr(h^{-1/2}·+h^{1/2}·) combine with |σ|^{-1/2}=O(h_K^{-1/2}) to O(1) constant; middle term h^{-1/2}‖[w]‖.",
+      "detail": "|w̄K−w̄L| ≤ C(‖∇w‖_{K}+‖∇w‖_{L}+h^{-1/2}‖[w]‖_σ) + boundary analogue. Poincaré/trace h-scaling explicit."
+    },
+    {
+      "id": "global-residual-thm",
+      "label": "global residual ≤ C h²‖w‖_{1,h}",
+      "layer": "global",
+      "status": "done",
+      "evidence": "Telescoping sign-checked; gradient O(h³)·O(h^{-1})=O(h²), jump O(h^{5/2})·(Ση^{-1})^{1/2}=O(h^{5/2})O(h^{-1/2})=O(h²); final Ch²‖w‖_{1,h}.",
+      "detail": "Telescoping identity R_h = Σ Dσ(w̄K−w̄L) + Σ∂Ω Dσ w̄K, L¹–L² duality Σ‖∇w‖ ≤ C h^{-1}‖∇w‖, jump part via (Ση‖[w]‖²)^{1/2}(Ση^{-1})^{1/2}."
+    },
+    {
+      "id": "latex-integration",
+      "label": "LaTeX for paper §3",
+      "layer": "deliverable",
+      "status": "done",
+      "evidence": "4 LaTeX blocks (lem:facedefect new, lem:localresid, lem:celldiff, as:consistency) compile standalone: pdflatex exit=0, 0 errors, 22 warnings all undefined-refs to paper labels.",
+      "detail": "Corrected lem:localresid, as:consistency, lem:celldiff, new face-defect lemma (general k + k=2). Do not edit main.tex."
+    },
+    {
+      "id": "consistency-doc",
+      "label": "docs/face-defect-consistency.md",
+      "layer": "deliverable",
+      "status": "done",
+      "evidence": "docs/face-defect-consistency.md written (681 lines): 3 Propositions/Thm + full proofs + regularity table + LaTeX + report (final h-power h²).",
+      "detail": "Three numbered Propositions/Theorems with full proofs, every h-power checked, exact regularity per term, + LaTeX block."
+    }
+  ],
+  "edges": [
+    {
+      "from": "global-residual-thm",
+      "to": "face-defect-lemma"
+    },
+    {
+      "from": "global-residual-thm",
+      "to": "cellavg-diff-lemma"
+    },
+    {
+      "from": "latex-integration",
+      "to": "global-residual-thm"
+    },
+    {
+      "from": "latex-integration",
+      "to": "face-defect-lemma"
+    },
+    {
+      "from": "latex-integration",
+      "to": "cellavg-diff-lemma"
+    },
+    {
+      "from": "consistency-doc",
+      "to": "global-residual-thm"
+    }
+  ]
+}

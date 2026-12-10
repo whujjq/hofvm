@@ -61,3 +61,4 @@ import HOFVM.EnergyGram
 import HOFVM.FourierSymbol
 import HOFVM.BoundaryFace
 import HOFVM.GlobalConsistency
+import HOFVM.P2Energy

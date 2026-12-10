@@ -1,0 +1,158 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "Gate-2 有界 Dirichlet P2 稳定性裁决完成：inf-sup(β_h)>0 均匀成立（Outcome A）；α_h<0 在 η0≥10，由非 SIPG 罚项的有界截断不定性驱动（周期罚项 PSD），负模为光滑内部单峰模（非边界局部化）；边界局部修复 (a)罚缩放/(b)min_rings/(c)角点 均不能恢复 α_h>0，唯一诚实修复=保持 η0∈{1,4}。",
+    "next": "已完成：复现/模态/周期对照/边界修复/裁决全部闭合并写入 docs/boundary-stability.md。遗留：β_h 在 η0=40 的 n>64 极限未闭合（密集 svd 上限 4096）。"
+  },
+  "title": "P2 bounded-Dirichlet 边界稳定性诊断（Gate-2 α_h<0）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "reproduce",
+      "name": "复现 β_h/α_h",
+      "rank": 0
+    },
+    {
+      "id": "modes",
+      "name": "主导模提取",
+      "rank": 1
+    },
+    {
+      "id": "characterize",
+      "name": "特征化",
+      "rank": 2
+    },
+    {
+      "id": "fixes",
+      "name": "周期对照+修复",
+      "rank": 3
+    },
+    {
+      "id": "verdict",
+      "name": "A/B/C 结论",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "repro-grid",
+      "label": "复现 n=8..64 网格",
+      "layer": "reproduce",
+      "status": "done",
+      "evidence": "复现与 CSV 逐位一致"
+    },
+    {
+      "id": "mode-alpha",
+      "label": "α_h 负定模 (λ_min)",
+      "layer": "modes",
+      "status": "done",
+      "evidence": "η0=40 n=32 光滑内部单峰模，ring r0=0.007"
+    },
+    {
+      "id": "mode-beta",
+      "label": "β_h 右奇异向量 (σ_min)",
+      "layer": "modes",
+      "status": "done",
+      "evidence": "β_h>0，η0=40 时 0.305→0.117"
+    },
+    {
+      "id": "energy-breakdown",
+      "label": "梯度/跳跃能量分解",
+      "layer": "characterize",
+      "status": "done",
+      "evidence": "grad=0.49 jump=0.51；D=+0.41 P=-1.11"
+    },
+    {
+      "id": "ring-localization",
+      "label": "按胞环空间定位",
+      "layer": "characterize",
+      "status": "done",
+      "evidence": "r0=0.007 非边界局部化"
+    },
+    {
+      "id": "periodic-op",
+      "label": "周期算子 α_h>0",
+      "layer": "fixes",
+      "status": "done",
+      "evidence": "α_periodic=0.61..0.89>0，罚符号 PSD"
+    },
+    {
+      "id": "fix-bpenalty",
+      "label": "(a) 边界罚缩放",
+      "layer": "fixes",
+      "status": "done",
+      "evidence": "×0.1 α≈0 但 β 崩；×10 更负"
+    },
+    {
+      "id": "fix-brecov",
+      "label": "(b) 边界 min_rings",
+      "layer": "fixes",
+      "status": "done",
+      "evidence": "min_rings=2 无变化、3 仍负"
+    },
+    {
+      "id": "fix-corner",
+      "label": "(c) 角点处理",
+      "layer": "fixes",
+      "status": "done",
+      "evidence": "角点 η 增大更负"
+    },
+    {
+      "id": "verdict-ab",
+      "label": "A/B/C 裁决",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "inf-sup Outcome A；α_h<0 需小 η0，无边界局部修复"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mode-alpha",
+      "to": "repro-grid"
+    },
+    {
+      "from": "mode-beta",
+      "to": "repro-grid"
+    },
+    {
+      "from": "energy-breakdown",
+      "to": "mode-alpha"
+    },
+    {
+      "from": "ring-localization",
+      "to": "mode-alpha"
+    },
+    {
+      "from": "periodic-op",
+      "to": "repro-grid"
+    },
+    {
+      "from": "fix-bpenalty",
+      "to": "mode-alpha"
+    },
+    {
+      "from": "fix-brecov",
+      "to": "mode-alpha"
+    },
+    {
+      "from": "fix-corner",
+      "to": "mode-alpha"
+    },
+    {
+      "from": "verdict-ab",
+      "to": "periodic-op"
+    },
+    {
+      "from": "verdict-ab",
+      "to": "fix-bpenalty"
+    },
+    {
+      "from": "verdict-ab",
+      "to": "fix-brecov"
+    },
+    {
+      "from": "verdict-ab",
+      "to": "fix-corner"
+    }
+  ]
+}

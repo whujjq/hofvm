@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "Analytic proof attempt for uniform inf-sup of bounded Dirichlet P2 operator (A5). Proved: factorization A=LR, reduction to discrete LBB/Poincare-Friedrichs (PF); Lemma B diffusion lower bound (explicit constants, tight at checkerboard); width-2 boundary-layer localization. Obstruction: coercivity route provably dead (smooth bump has vanishing jumps), inf-sup reduces exactly to (PF).",
+    "next": "To close A5: prove (PF) via discrete max principle or Aubin-Nitsche duality using recovery reproduction + bulk ellipticity. Optional: formalize Lemma B in Lean (mirror FourierSymbol.lean)."
+  },
+  "title": "P2 uniform inf–sup analytic proof attempt (A5)",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "symbol",
+      "name": "Fourier symbol / periodic",
+      "rank": 0
+    },
+    {
+      "id": "lemmas",
+      "name": "analytic lemmas",
+      "rank": 1
+    },
+    {
+      "id": "reduction",
+      "name": "clean reduction",
+      "rank": 2
+    },
+    {
+      "id": "verdict",
+      "name": "verdict",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "fourier-symbol",
+      "label": "periodic symbol lambda>=(14/9)s",
+      "layer": "symbol",
+      "status": "done",
+      "evidence": "HOFVM/FourierSymbol.lean 0 sorry + docs/fourier-symbol.md"
+    },
+    {
+      "id": "lemma-b",
+      "label": "diffusion coercive-up-to-jumps",
+      "layer": "lemmas",
+      "status": "done",
+      "evidence": "two-variable proof F_mu>=0 for mu>=1; numeric scan confirms tight at checkerboard",
+      "detail": "9s-12p >= 7s - mu(3s^2+6p-2ps) for 0<=s<=4, 0<=p<=s^2/4, mu>=1; full proof via affine-in-p + endpoint check."
+    },
+    {
+      "id": "factorization",
+      "label": "A=L∘R reduction to discrete LBB",
+      "layer": "reduction",
+      "status": "done",
+      "evidence": "a_h(v,w)=<Lv,Bw>, A=LR; beta_h=inf_v ||Lv||_{G^-1}/||v||_{1,h}",
+      "detail": "Theorem R: inf_h beta_h>0 iff L_h uniformly bounded below (discrete LBB)."
+    },
+    {
+      "id": "bulk-localization",
+      "label": "width-2 boundary layer",
+      "layer": "lemmas",
+      "status": "done",
+      "evidence": "probe: A_pen skew mass 8.2 on dist<=2 layer, <1e-14 on dist>=3 (n=16,32)",
+      "detail": "non-symmetry and penalty indefiniteness confined to width-2 boundary layer; bulk equals periodic operator (symmetric, symbol>=14/9 s)."
+    },
+    {
+      "id": "missing-ineq",
+      "label": "discrete Poincare on cell-average space",
+      "layer": "reduction",
+      "status": "done",
+      "evidence": "stated precisely as (PF): sum ||grad v||^2 + sum eta||[v]||^2 <= C0 ||L v||_{G^-1}^2",
+      "detail": "discrete Poincare-Friedrichs for flux-divergence; equivalent to A5 itself; NOT obtainable from Fourier symbol. Remains unproven."
+    },
+    {
+      "id": "verdict",
+      "label": "honest verdict",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "docs/uniform-infsup-proof.md written; coercivity route provably blocked, operator route reduces to (PF)",
+      "detail": "inf-sup plausibly true but not provable from symbol alone; coercivity dead at large eta0 (smooth bump has vanishing jumps). A5 stays an assumption until (PF) proven."
+    }
+  ],
+  "edges": []
+}
