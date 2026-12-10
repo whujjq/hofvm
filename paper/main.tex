@@ -606,33 +606,23 @@ Let $\pi_K u$ denote a bounded $\PP_k$ projection of $u$ on the patch $\omega_K$
 coefficients $\partial^\alpha\pi_K u(x_K)$ are well-defined linear functionals of
 $u\in H^{k+1}(\omega_K)$ for every $\snorm{\alpha}\le k$. (We do \emph{not} use
 the pointwise derivative $\partial^\alpha u(x_K)$ for $\snorm{\alpha}=k$, which
-need not exist.) We first bound the cell-average residual. For $L\in\omega_K$
-and $\snorm{\alpha}=k+1$, expanding
-$\xi=x-x_K=(x-x_L)+(x_L-x_K)=:\xi'+\Delta$ and using that $x_L$ is the centroid
-of $L$ ($\int_L\xi'\,dx=0$),
-\begin{equation}
-  \frac1{|L|}\int_L\xi^\alpha\,dx
-  =\Delta^\alpha+\sum_{\substack{\beta\le\alpha\\|\beta|\ge2}}
-    \binom{\alpha}{\beta}\Delta^{\alpha-\beta}\frac1{|L|}\int_L(\xi')^\beta\,dx
-  =O(h_K^{k+1}) .
-  \label{eq:momentcancel}
-\end{equation}
-By the Bramble--Hilbert lemma (applied to the linear functional
-$F(u)=\frac1{|L|}\int_L(u-\pi_K u)\,dx$, which annihilates $\PP_k$, together with
-\eqref{eq:momentcancel} on the Peano kernel),
+need not exist.) The cell-average residual is bounded by the Cauchy--Schwarz and
+Bramble--Hilbert estimates: the functional
+$F(u)=\frac1{|L|}\int_L(u-\pi_Ku)\,dx$ annihilates $\PP_k$, and in two dimensions
+$|L|^{-1/2}=O(h_K^{-1})$, so
 \begin{equation}
   \Bigl|\frac1{|L|}\int_L(u-\pi_Ku)\,dx\Bigr|
-  \le C h_K^{k+1}\snorm{u}_{H^{k+1}(\omega_K)} .
+  \le |L|^{-1/2}\norm{u-\pi_Ku}_{L^2(L)}
+  \le C h_K^{k}\snorm{u}_{H^{k+1}(\omega_K)} .
   \label{eq:cellavgres}
 \end{equation}
-\emph{A direct Cauchy--Schwarz argument would give only $O(h_K^k)$; the
-$O(h_K^{k+1})$ is due to the cancellation in \eqref{eq:momentcancel}.} Inserting
-\eqref{eq:cellavgres} as the data bound in the spectral bridge
+This order is sharp (Remark~\ref{rem:cellavg}). Inserting \eqref{eq:cellavgres}
+as the data bound in the spectral bridge
 $|d_{K,\alpha}-\partial^\alpha\pi_Ku(x_K)|\le s\cdot E/c_0$ with
-$s=\alpha!\,h_K^{-\snorm{\alpha}}$, $E=C h_K^{k+1}\snorm{u}_{H^{k+1}(\omega_K)}$,
+$s=\alpha!\,h_K^{-\snorm{\alpha}}$, $E=C h_K^{k}\snorm{u}_{H^{k+1}(\omega_K)}$,
 \begin{equation}
   \bigl|d_{K,\alpha}-\partial^\alpha\pi_K u(x_K)\bigr|
-  \le C h_K^{k+1-\snorm{\alpha}}\snorm{u}_{H^{k+1}(\omega_K)} .
+  \le C h_K^{k-\snorm{\alpha}}\snorm{u}_{H^{k+1}(\omega_K)} .
   \label{eq:momenta}
 \end{equation}
 Writing
@@ -641,13 +631,32 @@ Writing
     +\sum_{1\le\snorm{\alpha}\le k}
       \frac{\partial^\alpha\pi_Ku(x_K)-d_{K,\alpha}}{\alpha!}(\xi^\alpha-M_{K,\alpha}),
 \end{equation}
-and using
 and using $\norm{\xi^\alpha-M_{K,\alpha}}_{L^2(K)}=O(h_K^{\snorm{\alpha}+1})$,
 $\norm{\nabla(\xi^\alpha-M_{K,\alpha})}_{L^2(K)}=O(h_K^{\snorm{\alpha}})$, one obtains
-\eqref{eq:approx-local}; the global estimates follow by summation. The jump bound
+\eqref{eq:approx-local}: the $h_K^{k-\snorm{\alpha}}$ moment error multiplied by the
+$h_K^{\snorm{\alpha}+1}$ (resp.\ $h_K^{\snorm{\alpha}}$) reconstruction kernel gives
+$h_K^{k+1}$ (resp.\ $h_K^k$). The global estimates follow by summation; the jump bound
 for \eqref{eq:approx-global} uses the trace estimate
 $\norm{\jmp{I_hu-u}}_{L^2(\sigma)}\le C(h^{-1/2}h^{k+1}+h^{1/2}h^{k})=Ch^{k+1/2}\snorm{u}$.
 \end{proof}
+
+\begin{remark}[sharpness of the cell-average bound]
+\label{rem:cellavg}
+The order $O(h_K^k)$ in \eqref{eq:cellavgres} is sharp. On a uniform Cartesian mesh
+with $k=1$ and $\pi_Ku$ the $L^2(\omega_K)$-projection onto $\PP_1$ (an allowed choice),
+take $u=x^2$ on the symmetric $3\times3$ patch $\omega_K=[-3h/2,3h/2]^2$; then
+$\pi_Ku=\tfrac34h^2$ and, for the right neighbour $L=[h/2,3h/2]\times[-h/2,h/2]$,
+$\tfrac1{|L|}\int_Lu=\tfrac{13}{12}h^2$, so
+$\bigl|\tfrac1{|L|}\int_L(u-\pi_Ku)\bigr|=\tfrac{h^2}{3}$ while
+$\snorm{u}_{H^2(\omega_K)}=6h$, giving the ratio $\tfrac{h}{18}=O(h)$, not $O(h^2)$.
+The moment identity $\mu_L(\xi^\alpha)=O(h^{|\alpha|})$ (with the $|\beta|=1$ terms
+vanishing at the centroid) does not supply an extra power of $h$: the $\beta=0$ term
+$\Delta^\alpha=O(h^{|\alpha|})$ is the leading term, and the $|L|^{-1/2}=O(h^{-1})$
+normalisation is what lowers the order to $h^k$. This intermediate bound is one order
+below an earlier manuscript claim, but the final reconstruction orders
+\eqref{eq:approx-local}--\eqref{eq:approx-global} are unaffected (the powers of $h$
+recombine).
+\end{remark}
 
 \begin{lemma}[local cell residual]
 \label{lem:localresid}

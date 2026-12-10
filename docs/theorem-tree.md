@@ -31,8 +31,8 @@
 | `HOFVM/EnergyEndToEnd.lean` | 定理 8 端到端 | `hofvm_energy_convergence`：A4+A5+A6+hrow/hmatch ⟹ 能量收敛 |
 | `HOFVM/CoerciveInfSup.lean` | P2 强制→Lax–Milgram | `infSup_of_coercive`、`energy_error_of_coercive` |
 | `HOFVM/BrambleHilbert.lean` | A4 连续层（C^{k+1}） | `bh_taylor_remainder_le`、`cellAverage_remainder_le`、`moment_remainder_bh_le` |
-| `HOFVM/MomentCancellation.lean` | Lemma 1.1 代数内核 | `binomial_shift`、`shiftedMoment_monomial`（|β|=1 项消去的逐项界组装未收口） |
-| `HOFVM/EnergyGram.lean` | A5 Gram 矩阵对称 | `energyBilin_symm`、`gramMatrix_symm`（正定性 `energy_posDef` 未收口） |
+| `HOFVM/MomentCancellation.lean` | 多项位移恒等（结构） | `binomial_shift`、`shiftedMoment_monomial`、`shiftedMoment_no_first_order`（矩界 O(h^{\|α\|}) 是平凡界，见下方反例更正） |
+| `HOFVM/EnergyGram.lean` | A5 Gram 矩阵对称+正定 | `energyBilin_symm`、`gramMatrix_symm`、`energy_posDef`（零能量⇒零向量） |
 
 **稳定性判定（数值，`experiments/results-l1/infsup_diagnostic.csv`）**：
 - P2 小罚（η₀=1,4）**均匀强制**（α_h 稳定 >0）→ 能量定理可走 Lax–Milgram（Mathlib `IsCoercive`）；
@@ -45,10 +45,14 @@
   **L² 定理是 O(h^k) 而非 O(h^{k+1})**（对偶加权一致性被单元平均测试空间阻断），已落论文。
 - **法证审计**：0 Critical / 0 High / 4 Medium / 6 Low；T1 多项式复现、T2 独立装配、T3 误差源分离全过；
   u2=eˣsin y 谐和（f=0，弱基准）已注记。
+- **独立审计更正（2026-12-10）**：Prop 6 的胞平均残差是 **O(h^k)** 非 O(h^{k+1})（`u=x²`、k=1 反例：
+  `|(1/\|L\|)∫_L(u−π_Ku)|=h²/3`、`|u|_{H²}=6h` → 比 `h/18=O(h)`；矩恒等 `μ_L(ξ^α)=O(h^{\|α\|})` 是平凡界，
+  β=0 项 `Δ^α` 是主项，`|L|^{-1/2}=O(h^{-1})` 归一化把阶降到 h^k）。矩界修正为 O(h^{k-\|α\|})，
+  但最终逼近阶 O(h^{k+1})（L²）/ O(h^k)（H¹）**不变**（h 幂重组）。已落论文 Remark `rem:cellavg`。
 
 **未闭合（显式 binder，诚实）**：A4/A6 的连续分析卸载（Bramble–Hilbert / 迹估计）、
-G2（hgradCtrl 离散 Poincaré）、对偶正则（A7）、`moment_cancellation_le` 的逐项界组装、
-`energy_posDef` 的正定性论证。这些是条件定理的输入，不作 sorry。
+G2（hgradCtrl 离散 Poincaré）、对偶正则（A7）、P2 均匀 inf–sup/强制的**解析证明**（数值上
+P2 小罚强制、P3 需 2 圈补丁）。这些是条件定理的输入，不作 sorry。
 
 ---
 

@@ -5,9 +5,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib
 
 /-!
-# Lemma 1.1：多项位移恒等式（binomial shift）
+# Lemma 1.1：多项位移恒等式与一阶矩消去
 
-对应 `docs/deepseek-audit/02-corrected-proofs.md` §1.1 的代数内核。
+对应 `docs/deepseek-audit/02-corrected-proofs.md` §1.1 的代数内核（修正版）。
 
 对单元 `L`（形心 `x_L`）、参考单元 `K`（形心 `x_K`），令 `ξ' = x - x_L`、`Δ = x_L - x_K`、
 `ξ = ξ' + Δ`。形心矩展开为
@@ -16,13 +16,17 @@ import Mathlib
 
 本文件在干净的多指标抽象层（`Fin d → ℝ` / `Fin d → ℕ`）上证明：
 
-* **`binomial_shift`**：多项位移恒等式
+* `binomial_shift`：多项位移恒等式
   `monomial (ξ'+Δ) α = Σ_{β ∈ boundedMonomials α} binom(α,β)·Δ^{α-β}·monomial ξ' β`；
-* `shiftedMoment_monomial`：其矩形式。
+* `shiftedMoment_monomial`：其矩形式；
+* `shiftedMoment_no_first_order`：形心假设 `m β = 0`（`|β| = 1`）下消去一阶项。
 
-这是 Lemma 1.1 的数学核心（`|β|=1` 项在形心消失 → 和式只留 `|β|≠1` 项，从而
-`|μ_L(ξ^α)| ≤ C·h^{|α|}`）。**尚未形式化**的部分（一阶矩消去的逐项界组装
-`shiftedMoment_no_first_order` 与 `moment_cancellation_le`）留待后续，不作 sorry。
+**重要更正（2026-12-10）**：`μ_L(ξ^α) = O(h^{|α|})` 是**平凡界**（`β = 0` 项 `Δ^α = O(h^{|α|})`
+是主项，一阶矩消去只去掉更低阶的 `|β| = 1` 项），**不额外给出 h 因子**。因此它**不能**推出
+胞平均残差 `|(1/|L|)∫_L(u−π_Ku)dx| = O(h^{k+1})`：后者由 Cauchy–Schwarz + Bramble–Hilbert
+给 `O(h^k)|u|_{H^{k+1}}`（`|L|^{-1/2}=O(h^{-1})` 归一化所致，见论文 Remark `rem:cellavg`
+的 `u=x²`、`k=1` 反例）。故本文件只保留**恒等式**（`binomial_shift`）与**结构消去**
+（`shiftedMoment_no_first_order`），不再声称一个非平凡的高阶界。
 
 红灯断言：`lake env lean HOFVM/MomentCancellation.lean` 退出 0，且
 `#print axioms` 仅列 `propext` / `Classical.choice` / `Quot.sound`。
@@ -33,6 +37,9 @@ namespace HOFVM
 open scoped BigOperators
 
 /-! ## 多指标与单项式 -/
+
+/-- 多指标总阶 `|α| = ∑ᵢ αᵢ`。 -/
+def degree {d : ℕ} (α : Fin d → ℕ) : ℕ := ∑ i : Fin d, α i
 
 /-- 单项式 `ξ^α = ∏ᵢ ξᵢ^{αᵢ}`。 -/
 def monomial {d : ℕ} (ξ : Fin d → ℝ) (α : Fin d → ℕ) : ℝ :=
@@ -46,20 +53,17 @@ def mChoose {d : ℕ} (α β : Fin d → ℕ) : ℝ :=
 def shiftPow {d : ℕ} (Δ : Fin d → ℝ) (α β : Fin d → ℕ) : ℝ :=
   ∏ i : Fin d, Δ i ^ (α i - β i)
 
-/-- 有界单项式集 `{β : β ≤ α}`（`βᵢ ∈ range (αᵢ+1)` 即 `βᵢ ≤ αᵢ`）。 -/
+/-- 有界单项式集 `{β : β ≤ α}`。 -/
 def boundedMonomials {d : ℕ} (α : Fin d → ℕ) : Finset (Fin d → ℕ) :=
   Fintype.piFinset (fun i => Finset.range (α i + 1))
 
-/-- 形心矩 `μ_L(ξ^α) = Σ_{β ≤ α} binom(α,β) · Δ^{α-β} · m_β`（`m` 是矩映射）。 -/
+/-- 形心矩 `μ_L(ξ^α) = Σ_{β ≤ α} binom(α,β) · Δ^{α-β} · m_β`。 -/
 def shiftedMoment {d : ℕ} (Δ : Fin d → ℝ) (α : Fin d → ℕ) (m : (Fin d → ℕ) → ℝ) : ℝ :=
   ∑ β ∈ boundedMonomials α, mChoose α β * shiftPow Δ α β * m β
 
 /-! ## 多项位移恒等式（binomial shift） -/
 
-/-- **多项位移恒等式**：`monomial (ξ'+Δ) α = Σ_{β ∈ boundedMonomials α} binom(α,β)·Δ^{α-β}·monomial ξ' β`。
-
-    逐维 `(ξ'ᵢ + Δᵢ)^{αᵢ}` 用 `add_pow` 展开后，用 `prod_univ_sum` 交换「积」与「和」，
-    再把每项 `∏ (a·b·c)` 拆成三个积的乘积（`ring`）。 -/
+/-- **多项位移恒等式**：`monomial (ξ'+Δ) α = Σ_{β ∈ boundedMonomials α} binom(α,β)·Δ^{α-β}·monomial ξ' β`。 -/
 theorem binomial_shift {d : ℕ} (ξ' Δ : Fin d → ℝ) (α : Fin d → ℕ) :
     monomial (ξ' + Δ) α =
       ∑ β ∈ boundedMonomials α, mChoose α β * shiftPow Δ α β * monomial ξ' β := by
@@ -80,13 +84,30 @@ theorem binomial_shift {d : ℕ} (ξ' Δ : Fin d → ℝ) (α : Fin d → ℕ) :
   intro i hi
   simpa only [Pi.add_apply] using (add_pow (ξ' i) (Δ i) (α i))
 
-/-- `binomial_shift` 的矩形式：`shiftedMoment Δ α (monomial ξ') = monomial (ξ'+Δ) α`。 -/
+/-- `binomial_shift` 的矩形式。 -/
 theorem shiftedMoment_monomial {d : ℕ} (ξ' Δ : Fin d → ℝ) (α : Fin d → ℕ) :
     shiftedMoment Δ α (fun β => monomial ξ' β) = monomial (ξ' + Δ) α := by
   simpa [shiftedMoment] using (binomial_shift ξ' Δ α).symm
+
+/-! ## 一阶矩消去 -/
+
+/-- **消去一阶矩**：`m β = 0`（`|β| = 1`）下，和式仅需对 `|β| ≠ 1` 的项求和。 -/
+theorem shiftedMoment_no_first_order {d : ℕ} (Δ : Fin d → ℝ) (α : Fin d → ℕ) (m : (Fin d → ℕ) → ℝ)
+    (hm1 : ∀ β : Fin d → ℕ, degree β = 1 → m β = 0) :
+    shiftedMoment Δ α m =
+      ∑ β ∈ (boundedMonomials α).filter (fun β => degree β ≠ 1),
+        mChoose α β * shiftPow Δ α β * m β := by
+  unfold shiftedMoment
+  rw [Finset.sum_filter]
+  refine Finset.sum_congr rfl ?_
+  intro β hβ
+  by_cases h : degree β = 1
+  · simp [h, hm1 β h]
+  · simp [h]
 
 end HOFVM
 
 -- 红灯断言：应仅列标准三项公理，无 sorryAx
 #print axioms HOFVM.binomial_shift
 #print axioms HOFVM.shiftedMoment_monomial
+#print axioms HOFVM.shiftedMoment_no_first_order

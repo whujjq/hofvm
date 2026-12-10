@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib
 
 /-!
-# Assumption 5（§1–3）：能量 Gram 矩阵的对称性
+# Assumption 5（§1–3）：能量 Gram 矩阵的对称性与正定性
 
 对应 `docs/deepseek-audit/03-stability.md` §1–3。
 
@@ -15,12 +15,8 @@ import Mathlib
 
 * **对称（按构造）**：能量双线性型 `energyBilin`（逐项对称 `qBᵢ`、`bB`）对称，
   故其 Gram 矩阵 `gramMatrix` 对称（`gramMatrix_symm`）；
-* `gradBilin`（体量项标准实例 `(T u)·(T v)`）对称且对角非负。
-
-**尚未形式化**（留待后续，不作 sorry）：正定性 `Q(v)=0 ⇒ v=0`（`energy_posDef`）——
-其论证结构（体量项消失 ⇒ 常数 + 边界项在非零常数上严格正 ⇒ 常数=0）已在
-`docs/deepseek-audit/03-stability.md` §2–3 给出，但逐项非负和为零的 `nlinarith`
-组装尚待收口。
+* **正定（零能量 ⇒ 零向量）**：在「体量项非负」「边界项在非零常数向量上严格正」
+  「体量项消失 ⇒ 常数」之下，`Q(v) = 0 ⇒ v = 0`（`energy_posDef`）。
 
 红灯断言：`lake env lean HOFVM/EnergyGram.lean` 退出 0，且
 `#print axioms` 仅列 `propext` / `Classical.choice` / `Quot.sound`。
@@ -91,6 +87,44 @@ theorem gramMatrix_symm {n m : ℕ} (qB : Fin m → (Fin n → ℝ) → (Fin n �
   change energyBilin qB bB (basisVec i) (basisVec j) = energyBilin qB bB (basisVec j) (basisVec i)
   exact energyBilin_symm qB bB hq hb (basisVec i) (basisVec j)
 
+/-! ## 4. 正定性（零能量 ⇒ 零向量） -/
+
+/-- **正定性（零能量 ⇒ 零向量）**：
+
+    若每个体量二次型非负（`hq_nonneg`）、边界二次型非负（`hb_nonneg`）、
+    体量项全部消失 ⇒ 向量是常数（`hbulk`）、且边界项在非零常数向量上严格正（`hbdry`），
+    则 `Q(v) = 0 ⇒ v = 0`。 -/
+theorem energy_posDef {n m : ℕ} (qB : Fin m → (Fin n → ℝ) → (Fin n → ℝ) → ℝ)
+    (bB : (Fin n → ℝ) → (Fin n → ℝ) → ℝ) (v : Fin n → ℝ)
+    (hq_nonneg : ∀ i v, 0 ≤ qB i v v)
+    (hb_nonneg : ∀ v, 0 ≤ bB v v)
+    (hbulk : ∀ v, (∀ i, qB i v v = 0) → ∃ c : ℝ, v = constVec c)
+    (hbdry : ∀ c : ℝ, c ≠ 0 → 0 < bB (constVec c) (constVec c)) :
+    energyQ qB bB v = 0 → v = 0 := by
+  intro hQ
+  have hbulk_nonneg : 0 ≤ ∑ i : Fin m, qB i v v :=
+    Finset.sum_nonneg (fun i _ => hq_nonneg i v)
+  have hsum : (∑ i : Fin m, qB i v v) + bB v v = 0 := by
+    simpa [energyQ, energyBilin] using hQ
+  have hbulk0 : ∑ i : Fin m, qB i v v = 0 := by
+    nlinarith [hbulk_nonneg, hb_nonneg v, hsum]
+  have hb0 : bB v v = 0 := by
+    nlinarith [hbulk_nonneg, hb_nonneg v, hsum]
+  have hq0 : ∀ i, qB i v v = 0 := by
+    intro i
+    exact (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hq_nonneg i v)).mp hbulk0 i (Finset.mem_univ i)
+  obtain ⟨c, hconst⟩ := hbulk v hq0
+  have hbconst : bB (constVec c) (constVec c) = 0 := by
+    rw [← hconst]
+    exact hb0
+  by_cases hc : c = 0
+  · rw [hconst, hc]
+    ext i
+    simp [constVec]
+  · exfalso
+    have hpos : 0 < bB (constVec c) (constVec c) := hbdry c hc
+    linarith [hpos, hbconst]
+
 end HOFVM
 
 -- 红灯断言：应仅列标准三项公理，无 sorryAx
@@ -98,3 +132,4 @@ end HOFVM
 #print axioms HOFVM.gradBilin_nonneg
 #print axioms HOFVM.energyBilin_symm
 #print axioms HOFVM.gramMatrix_symm
+#print axioms HOFVM.energy_posDef
