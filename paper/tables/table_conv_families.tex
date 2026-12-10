@@ -1,0 +1,29 @@
+\begin{tabular}{llrrr}
+\toprule
+\multicolumn{5}{l}{\emph{Case $u_1=\sin\pi x\,\sin\pi y$}} \\
+\cmidrule(lr){1-5}
+mesh & degree & $L^2$ EOC & $H^1$ EOC & $\|u-p_h\|_{L^2}$ ($n{=}128$) \\
+\midrule
+  quad & P1 & 2.00 & 1.20 & 1.567e-3 \\
+  quad & P2 & 2.00 & 2.01 & 1.520e-3 \\
+  tri & P1 & 2.00 & 1.13 & 9.691e-4 \\
+  tri & P2 & 2.00 & 2.00 & 9.365e-4 \\
+  perturbed & P1 & 2.00 & 1.11 & 9.139e-4 \\
+  perturbed & P2 & 2.00 & 2.00 & 8.842e-4 \\
+  kershaw & P1 & 1.95 & 1.22 & 1.553e-3 \\
+  kershaw & P2 & 1.95 & 1.95 & 1.405e-3 \\
+\midrule
+\multicolumn{5}{l}{\emph{Case $u_2=e^{x}\sin y$}} \\
+\cmidrule(lr){1-5}
+mesh & degree & $L^2$ EOC & $H^1$ EOC & $\|u-p_h\|_{L^2}$ ($n{=}128$) \\
+\midrule
+  quad & P1 & 2.33 & 1.00 & 1.186e-5 \\
+  quad & P2 & 2.34 & 2.33 & 9.584e-6 \\
+  tri & P1 & 2.19 & 1.00 & 7.033e-6 \\
+  tri & P2 & 2.42 & 2.36 & 3.748e-6 \\
+  perturbed & P1 & 2.15 & 1.00 & 8.141e-6 \\
+  perturbed & P2 & 2.40 & 2.57 & 3.518e-6 \\
+  kershaw & P1 & 1.97 & 1.00 & 3.694e-5 \\
+  kershaw & P2 & 1.98 & 2.00 & 2.176e-5 \\
+\bottomrule
+\end{tabular}

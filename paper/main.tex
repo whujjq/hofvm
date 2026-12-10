@@ -6,20 +6,31 @@
 \usepackage{hyperref}
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{proposition}{Proposition}
-\newtheorem{remark}{Remark}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\RK}{u_K}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\NN}{\mathcal{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\pK}{p_K}
 \newcommand{\mK}{m_K}
 \newcommand{\HK}{H_K}
-\newcommand{\Fhat}{\widehat{F}}
 \newcommand{\avg}[1]{\{\!\{#1\}\!\}}
 \newcommand{\jmp}[1]{[\![#1]\!]}
-\newcommand{\R}{\mathbb{R}}
+\newcommand{\Fhat}{\widehat{F}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\snorm}[1]{\lvert #1 \rvert}
+\newcommand{\ngh}{\eta_{\sigma}}
+\newcommand{\lp}[2]{\langle #1, #2 \rangle}
 
-\title{A Compact Internal-Moment Finite Volume Method for Elliptic
-Problems: Machine-Verified Algebra and Numerical Validation}
+\title{A Compact High-Order Finite Volume Method for Anisotropic Elliptic
+       Equations on Polygonal Meshes}
 \author{Junqing Jia}
 \date{}
 
@@ -27,651 +38,925 @@ Problems: Machine-Verified Algebra and Numerical Validation}
 \maketitle
 
 \begin{abstract}
-We present a compact high-order finite volume method (FVM) for
-$-\nabla\cdot(\Lambda\nabla u)=f$ on polygonal meshes in which each cell
-carries, besides the conserved cell average $\RK$, internal moment degrees
-of freedom $(\mK,\HK)$ closed by a local least-squares recovery.
-The face flux is single-valued (symmetric averaged gradient plus a penalty
-jump), so inter-element antisymmetry -- and hence global conservation by
-telescoping -- holds identically, while the stencil remains bounded and
-adaptively expanded only when recovery unisolvency requires it.
-The algebraic core (quadratic reproduction, face antisymmetry, recovery
-exactness, compactness) is formalized in the Lean~4 proof assistant
-against the Mathlib library and is free of proof placeholders.
-We report a numerical campaign validating second-order convergence of the
-piecewise-quadratic reconstruction in $L^2$ and of its gradient in the broken $L^2$
-seminorm (asymptotic $L^2$ rates $1.95$--$2.42$ over four mesh families at
-$n\le 128$ for both moment variants; gradient rates $1.95$--$2.57$ with
-Hessian moments and $1.00$--$1.22$ without, per the ablation),
-near-machine-precision conservation residuals ($10^{-13}$--$3.1\times10^{-10}$ of scale),
-and mesh-independent sparsity (bounded nonzeros per row),
-including anisotropic diffusion tensors and penalty sensitivity.
-Higher-order variants carrying third- and fourth-order internal moments
-(P3/P4) reach $L^2$ orders of $\approx 4$ and $3.6$--$4.8$ (case-dependent) on quadrilateral meshes
-once the face flux is integrated with a three-point Gauss rule: the earlier
-single-point midpoint rule was diagnosed to cap P4 at order $\approx 2.8$
-through an $O(h^2)$ quartic-reproduction defect.
-Cross-validation on the four benchmark examples of the parameter-free SPD
-vertex-centred scheme of Cheng, Wu and Zhang reproduces machine-precision
-linear preservation and third- to fourth-order convergence for anisotropic
-tensors, but only $\approx 1$ order for a piecewise-discontinuous tensor,
-where the global-polynomial recovery fails at material interfaces; this
-limitation of the scheme is reported, not hidden.
-The convergence statement is organised as a three-level conditional
-ladder -- local reconstruction remainders, a global energy-norm bound
-$O(h^k)$ from coercivity and consistency, and a global $L^2$ bound
-$O(h^{k+1})$ from an Aubin--Nitsche dual lift -- with solution and dual
-regularity, mesh cardinality, coercivity and discrete gradient control as
-explicit hypotheses; no unconditional convergence theorem and no
-arbitrary-order claim is made.
-All numbers are reproducible from the accompanying experiment ledger.
+We introduce a high-order finite volume method for the anisotropic diffusion
+problem $-\nabla\cdot(\Lambda\nabla u)=f$ on polygonal meshes. Each cell
+carries a single conserved unknown---the cell average---together with internal
+moment degrees of freedom (gradient, Hessian, and higher Taylor coefficients)
+that are not constrained by the conservation equation and are instead closed
+by a local least-squares recovery from the cell averages of a bounded
+neighbourhood. The face flux is single-valued: it is the symmetric average of
+the reconstructed gradients plus an interior-penalty term proportional to the
+interpolant jump, so that the flux is antisymmetric across every interior face
+and global conservation holds by telescoping. The resulting stencil is compact
+and independent of the mesh size. We prove the consistency of the scheme---the
+exact reproduction of polynomials, the local moment remainders, and the
+associated face and cell defects---and give an a priori error analysis in the
+broken energy norm and in $L^2$ under explicitly stated stability and
+regularity assumptions. A numerical campaign validates second-order
+convergence of the piecewise-quadratic reconstruction in $L^2$ and in the
+broken $H^1$ seminorm on four mesh families, machine-precision conservation
+residuals, and mesh-independent sparsity, including anisotropic and rotated
+diffusion tensors and penalty-parameter sensitivity. Higher-order variants
+carrying third- and fourth-order moments attain $L^2$ orders of approximately
+$4$ and $3.6$--$4.8$ on quadrilateral meshes once the face integrals are
+evaluated with a sufficiently high-order Gauss rule; the earlier single-point
+midpoint rule is diagnosed to cap the quartic variant at order $2.8$ through an
+$O(h^2)$ reproduction defect. Cross-validation on the four benchmark examples
+of the parameter-free SPD vertex-centred scheme of Cheng, Wu and Zhang
+reproduces machine-precision linear preservation and third- to fourth-order
+convergence for anisotropic tensors, and exposes the expected first-order
+degradation on a piecewise-discontinuous tensor, where a single global
+polynomial recovery is inaccurate at material interfaces.
 \end{abstract}
 
 \section{Introduction}
-High-order finite volume methods face a structural trade-off between
-accuracy and stencil width. We resolve it by moving high-order information
-into \emph{internal moment} degrees of freedom that are not locked by the
-conservation equation, and by closing them with a purely local least-squares
-recovery. The design is accompanied by a machine-checked algebraic
-development in Lean~4, so that the identities underpinning conservation and
-reproduction are proof artifacts rather than assumptions.
+\label{sec:intro}
+
+We consider the steady anisotropic diffusion problem
+\begin{equation}
+  -\nabla\cdot(\Lambda\nabla u) = f \quad \text{in } \Omega = (0,1)^2,
+  \qquad u = g \quad \text{on } \partial\Omega,
+  \label{eq:model}
+\end{equation}
+where the diffusion tensor $\Lambda(x)\in\R^{2\times 2}$ is symmetric and
+uniformly positive definite (possibly anisotropic and possibly
+piecewise constant), $f\in L^2(\Omega)$, and $g$ is a given boundary datum.
+
+Finite volume methods for \eqref{eq:model} are attractive because they are
+locally conservative and reduce to a sparse linear system for one scalar
+unknown per cell. Their classical limitation is a structural trade-off between
+accuracy and stencil width: achieving high order by differentiating a wide
+neighbourhood either enlarges the stencil or sacrifices conservation
+\cite{eymard:herbin:fvm}. Discontinuous Galerkin methods resolve this trade-off
+by enriching the local polynomial space and stabilising the jump through an
+interior penalty, at the price of many coupled unknowns per cell
+\cite{arnold:ip,arnold:et:al:abcm}.
+
+This paper follows a third route, in the spirit of recovery-based finite volume
+and reconstructed methods: we keep a single conserved unknown per cell (the
+cell average) and move all high-order information into \emph{internal moment}
+degrees of freedom that are \emph{not} locked by the conservation equation,
+closing them by a purely local least-squares recovery from the cell averages of
+a one-ring neighbourhood. The face flux is single-valued and of
+interior-penalty (symmetric) type, so that the flux is antisymmetric across
+every interior face and global conservation holds by telescoping, while the
+stencil remains bounded and independent of the mesh size. Because the moments
+are linear in the cell averages, the whole method assembles into a single
+sparse linear system, which is solved directly.
+
+\paragraph{Related work.}
+The symmetric interior-penalty discontinuous Galerkin method was introduced by
+Arnold \cite{arnold:ip} and unified with other discontinuous Galerkin
+discretisations by Arnold, Brezzi, Cockburn and Marini
+\cite{arnold:et:al:abcm}; the monograph of Di Pietro and Ern
+\cite{dipietro:ern} is a convenient reference for the abstract
+stability--consistency framework we use. The cell-centred finite volume
+setting and its convergence theory are classical
+\cite{eymard:herbin:fvm}. Recovery-based and reconstructed finite volume
+schemes, in which high-order data are reconstructed from cell averages, go back
+to the MUSCL-type literature; our contribution is to make the recovery the
+\emph{only} source of high-order information, with a single-valued penalised
+flux that preserves conservation exactly. The vertex-centred
+parameter-free SPD scheme of Cheng, Wu and Zhang \cite{smvfvm}, whose four
+benchmark examples we use for cross-validation, is a recent anisotropic
+scheme with a full error analysis.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item A three-component scheme (mean-preserving quadratic reconstruction,
-        single-valued SIPG-type face flux, conservative update with
-        independent moment recovery) with a compact, adaptively expanded stencil.
-  \item A Lean~4 formalization of the algebraic core: quadratic reproduction,
-        face-level flux antisymmetry and bilinear symmetry, least-squares
-        recovery reproduction, data locality, and a conditional Lax
-        convergence template whose remaining analytic inputs are explicit.
-  \item A numerical validation campaign (convergence matrix over four mesh
-        families, anisotropic tensors, penalty sensitivity, conservation
-        and sparsity diagnostics) against red-light assertions fixed
-        before the runs.
-  \item Higher-order variants P3/P4 with matched face quadrature, and a
-        cross-validation on the four benchmark examples of the
-        parameter-free SPD vertex-centred scheme of Cheng, Wu and Zhang --
-        including an honest account of the failure mode on
-        piecewise-discontinuous tensors, and a three-level conditional
-        convergence ladder (local remainders $\to$ energy norm $O(h^k)$
-        $\to$ $L^2$ $O(h^{k+1})$ by duality) whose analytic inputs are
-        stated as explicit hypotheses.
+  \item A compact high-order finite volume scheme (\S\ref{sec:scheme}) with a
+        single conserved cell-average unknown, internal moment degrees of
+        freedom closed by local least-squares recovery, and a single-valued
+        interior-penalty face flux; conservation holds identically by
+        telescoping, and the stencil is bounded independently of the mesh size.
+  \item A consistency analysis (\S\ref{sec:analysis}): exact polynomial
+        reproduction, sharp local moment remainders, and the resulting face and
+        cell defects, proved for each fixed degree $k\le 4$.
+  \item An a priori error analysis in the broken energy norm ($O(h^k)$) and in
+        $L^2$ ($O(h^{k+1})$), stated as conditional theorems whose stability and
+        regularity inputs are listed as explicit assumptions.
+  \item A numerical validation campaign (\S\ref{sec:numerics}) over four
+        mesh families: convergence, anisotropic and rotated tensors, penalty
+        sensitivity, conservation and sparsity diagnostics, higher-order
+        variants with matched face quadrature, and cross-validation on the
+        benchmark examples of \cite{smvfvm}, including the failure mode on
+        piecewise-discontinuous tensors.
 \end{enumerate}
 
-\section{The scheme}
+\section{Model problem, notation, and discrete setting}
 \label{sec:scheme}
 
-\subsection{Model problem and notation}
-$-\nabla\cdot(\Lambda\nabla u)=f$ on $\Omega=(0,1)^2$, $u=u_b$ on
-$\partial\Omega$; $\Lambda$ symmetric positive definite; polygonal mesh
-$\mathcal T_h$ with cell centroids $x_K$, faces $\sigma$ with midpoint
-$\mathrm{mid}_\sigma$, unit outward normal $n_\sigma$ and length
-$\lVert\sigma\rVert$.
+\subsection{Model problem and mesh}
+The weak form of \eqref{eq:model} reads: find
+$u \in H^1_g(\Omega) = \{ v \in H^1(\Omega) : v = g \text{ on } \partial\Omega \}$
+such that
+\begin{equation}
+  \int_\Omega \Lambda \nabla u \cdot \nabla v \, dx = \int_\Omega f v \, dx
+  \qquad \forall v \in H^1_0(\Omega).
+  \label{eq:weak}
+\end{equation}
+Under the standing assumptions on $\Lambda$, \eqref{eq:weak} has a unique
+solution; if additionally $\Lambda$ is piecewise smooth with interfaces that
+do not meet $\partial\Omega$ at a cusp, the solution has piecewise
+$H^2$ regularity, with full $H^2$ regularity for smooth $\Lambda$ \cite{gt}.
+
+Let $\{\T_h\}_{h>0}$ be a shape-regular, quasi-uniform family of conforming
+polygonal meshes of $\Omega$ (triangles or quadrilaterals). For a cell
+$K\in\T_h$ we write $\snorm{K}$ for its area, $h_K = \operatorname{diam}(K)$,
+$x_K$ for its centroid, and $\xi = x - x_K$. The set of faces is
+$\E_h = \E_h^i \cup \E_h^b$ (interior and boundary). An interior face
+$\sigma = K\cap L$ has length $\snorm{\sigma}$, midpoint
+$\operatorname{mid}_\sigma$, and a unit normal $n_\sigma$ oriented from $K$ to
+$L$; we set $h_\sigma = \max(h_K, h_L)$. Throughout, $h = \max_{K\in\T_h} h_K$
+and $C$ denotes a generic constant independent of $h$ (and of $K$, $\sigma$),
+possibly different at each occurrence.
+
+For a piecewise-polynomial function $v$ we denote by
+$\jmp{v}_\sigma = v|_K - v|_L$ its jump and by
+$\avg{v}_\sigma = \tfrac12 (v|_K + v|_L)$ its average across an interior face
+$\sigma = K\cap L$; on a boundary face $\sigma\subset\partial K$ we set
+$\jmp{v}_\sigma = v|_K - g$ and $\avg{v}_\sigma = v|_K$. The broken Sobolev
+space is $H^s(\T_h) = \prod_{K\in\T_h} H^s(K)$.
 
 \subsection{Degrees of freedom and reconstruction}
-Each cell carries the conserved average $\RK$ and internal moments
-$\mK\in\R^2$, $\HK\in\R^{2\times2}_{\mathrm{sym}}$. With $\xi=x-x_K$ and
-$\Sigma_K=\lVert K\rVert^{-1}\int_K \xi\xi^\top dx$,
+Each cell $K$ carries one conserved scalar unknown, the cell average $u_K$,
+together with internal moments $d_{K,\alpha} \in \R$ indexed by the multi-index
+$\alpha \in \N^2$ with $1 \le \snorm{\alpha} \le k$, where $k$ is the
+reconstruction degree and $\snorm{\alpha} = \alpha_1 + \alpha_2$. In total
+$N_k = \tfrac{(k+1)(k+2)}{2}$ scalars per cell; only $u_K$ is an independent
+unknown, the moments being recovered from cell averages (Section
+\ref{sec:recovery}). For $k=2$ we write
+$m_K = (d_{K,(1,0)}, d_{K,(0,1)})^\top \in \R^2$ and
+$H_K \in \R^{2\times 2}_{\mathrm{sym}}$ for the Hessian moments.
+
+The reconstruction is the mean-preserving polynomial
 \begin{equation}
-  p_K(x)=\RK-\tfrac12\mathrm{tr}(\HK\Sigma_K)+\mK\cdot\xi
-        +\tfrac12\xi^\top\HK\xi,
-  \qquad \nabla p_K(x)=\mK+\HK\xi .
+  p_K(\xi) = u_K + \sum_{1 \le \snorm{\alpha} \le k}
+    \frac{d_{K,\alpha}}{\alpha!}\bigl( \xi^\alpha - M_{K,\alpha} \bigr),
+  \qquad
+  M_{K,\alpha} = \frac{1}{\snorm{K}} \int_K \xi^\alpha \, dx,
   \label{eq:recon}
 \end{equation}
-The mean-preserving constant term reconciles the conserved quantity
-(cell average) with the Taylor form (value at $x_K$).
-
-\subsection{Single-valued face flux}
-For an interior face $\sigma=K\cap L$,
+where $\xi^\alpha = \xi_1^{\alpha_1}\xi_2^{\alpha_2}$ and
+$\alpha! = \alpha_1!\,\alpha_2!$. Since $\int_K (\xi^\alpha - M_{K,\alpha})\,dx
+= 0$ for every $\alpha$, the reconstruction satisfies the mean-preservation
+identity
 \begin{equation}
-  \Fhat_{K,\sigma}=-\lVert\sigma\rVert\,
-    \bigl(\avg{\Lambda\nabla p}\cdot n_\sigma\bigr)
-    +\lVert\sigma\rVert\,\eta_\sigma\,\jmp{p},
-  \qquad \eta_\sigma=\eta_0\,\sigma_{\max}(\Lambda)/h_\sigma,
+  \frac{1}{\snorm{K}} \int_K p_K \, dx = u_K .
+  \label{eq:mean}
+\end{equation}
+For $k=2$ this reduces to
+\begin{equation}
+  p_K(x) = u_K - \tfrac12 \operatorname{tr}(H_K \Sigma_K)
+           + m_K \cdot \xi + \tfrac12 \xi^\top H_K \xi,
+  \qquad
+  \nabla p_K(x) = m_K + H_K \xi,
+  \label{eq:recon2}
+\end{equation}
+with $\Sigma_K = \frac{1}{\snorm{K}}\int_K \xi\xi^\top\,dx$. The
+mean-preserving constant term reconciles the conserved quantity (a cell
+average) with the Taylor form (a value at the centroid).
+
+\subsection{Moment recovery}
+\label{sec:recovery}
+For each cell $K$, let $\NN(K) \subset \T_h$ be a patch containing $K$ (the
+one-ring neighbourhood in the implementation, adaptively enlarged as described
+below). The moments are recovered by a local least-squares fit: find
+$q_K \in \PP_k$ minimising
+\begin{equation}
+  J_K(q) = \sum_{L \in \NN(K)} w_{KL}
+    \Bigl( \frac{1}{\snorm{L}} \int_L q \, dx - u_L \Bigr)^2,
+  \label{eq:lsq}
+\end{equation}
+where $w_{KL} > 0$ are weights, and set
+\begin{equation}
+  d_{K,\alpha} = \partial^\alpha q_K(x_K), \qquad 1 \le \snorm{\alpha} \le k .
+  \label{eq:moments}
+\end{equation}
+The comparison object in \eqref{eq:lsq} is the \emph{cell average} of $q_K$,
+not its point value, so the recovery is exact on $\PP_k$ (Lemma
+\ref{lem:reproduction}). If the design matrix of \eqref{eq:lsq} is rank
+deficient, the patch $\NN(K)$ is enlarged by adding further rings until the
+matrix is unisolvent; on all meshes reported here a bounded patch suffices. The
+recovery \eqref{eq:lsq}--\eqref{eq:moments} is a linear operator on the cell
+averages $\{u_L\}$, so the moments are linear functions of $\{u_L\}$.
+
+\begin{remark}[conditioning]
+\label{rem:conditioning}
+The recovered moments scale like $\alpha!\,h_K^{-\snorm{\alpha}}$, so the
+normal equations of \eqref{eq:lsq} are solved in the scaled monomial basis
+$\{ \xi^\alpha/h_K^{\snorm{\alpha}} \}$ and the coefficients are converted back
+to physical moments. This change of variables does not alter the space $\PP_k$
+or the scheme, but it keeps the least-squares condition number bounded under
+refinement (on the most distorted family, $n=128$, the smallest relative
+singular value improves from $1.2\cdot 10^{-8}$ without scaling to
+$2.1\cdot 10^{-4}$ with it).
+\end{remark}
+
+\subsection{Single-valued face flux and the discrete problem}
+\label{sec:flux}
+For an interior face $\sigma = K \cap L$ the face flux is
+\begin{equation}
+  \Fhat_{K,\sigma}(p_h)
+    = -\snorm{\sigma}\,\avg{\Lambda \nabla p_h}_\sigma \cdot n_\sigma
+      + \snorm{\sigma}\,\ngh\,\jmp{p_h}_\sigma,
+  \qquad
+  \ngh = \eta_0 \, \frac{\sigma_{\max}(\Lambda)}{h_\sigma},
   \label{eq:flux}
 \end{equation}
-with $\avg{\Lambda\nabla p}=\tfrac12(\Lambda\nabla p_K+\Lambda\nabla p_L)$
-and $\jmp{p}=p_K(\mathrm{mid}_\sigma)-p_L(\mathrm{mid}_\sigma)$ evaluated at
-the shared midpoint. Boundary faces use a one-sided gradient and a boundary
-penalty. Since $n_L=-n_K$, $\Fhat_{K,\sigma}+\Fhat_{L,\sigma}=0$ exactly.
+where
+$\avg{\Lambda\nabla p_h}_\sigma = \tfrac12(\Lambda\nabla p_K + \Lambda\nabla
+p_L)$ is the average of the reconstructed gradients and
+$\jmp{p_h}_\sigma = p_K - p_L$ the interpolant jump, both evaluated on $\sigma$;
+$\eta_0 > 0$ is a penalty parameter and $\sigma_{\max}(\Lambda)$ the largest
+singular value of $\Lambda$ on $\sigma$. On a boundary face
+$\sigma \subset \partial K$ we use the one-sided flux
+\begin{equation}
+  \Fhat_{K,\sigma}(p_h)
+    = -\snorm{\sigma}\,\Lambda\nabla p_K \cdot n_\sigma
+      + \snorm{\sigma}\,\ngh\,\bigl( p_K - g \bigr).
+  \label{eq:fluxb}
+\end{equation}
+Since $n_L = -n_K$ and the flux \eqref{eq:flux} is single-valued, we have the
+face antisymmetry
+\begin{equation}
+  \Fhat_{K,\sigma} + \Fhat_{L,\sigma} = 0 \qquad \forall \sigma = K\cap L
+  \in \E_h^i .
+  \label{eq:antisym}
+\end{equation}
 
-\subsection{Update and moment recovery}
-Conservation updates $\RK$ via $\sum_{\sigma\subset\partial K}\Fhat_{K,\sigma}
-=f_K\lVert K\rVert$; the moments are closed by a local least-squares fit of a
-quadratic $q_K$ to the \emph{cell averages} of the one-ring neighbours,
-expanded only when the design matrix would otherwise be rank deficient,
-$(\mK,\HK)=(\nabla q_K,\nabla^2 q_K)(x_K)$, with adaptive patch expansion
-until the design matrix has rank six. Both operations are linear in $\{u_L\}$,
-so the steady problem is a single sparse linear system.
+The discrete problem seeks cell averages $u_h = (u_K)_{K\in\T_h}$, equivalently
+the reconstructed piecewise polynomial $p_h$ with $p_h|_K = p_K$, such that the
+cell balance
+\begin{equation}
+  \sum_{\sigma \subset \partial K} \Fhat_{K,\sigma}(p_h)
+    = \snorm{K} f_K,
+  \qquad f_K = \frac{1}{\snorm{K}}\int_K f \, dx,
+  \label{eq:balance}
+\end{equation}
+holds for every $K \in \T_h$. Because the recovery is linear and the flux is
+linear in $p_h$, \eqref{eq:balance} is a single sparse linear system
+\begin{equation}
+  A_h u_h = b_h,
+  \label{eq:system}
+\end{equation}
+whose row corresponding to $K$ has nonzeros only on the patch $\NN(K)$.
+
+\begin{proposition}[global conservation]
+\label{prop:conservation}
+Let $p_h$ solve \eqref{eq:balance}. Then
+\begin{equation}
+  \sum_{K \in \T_h} \sum_{\sigma \subset \partial K} \Fhat_{K,\sigma}(p_h)
+  = \sum_{\sigma \in \E_h^b} \Fhat_{K,\sigma}(p_h)
+  = \sum_{K \in \T_h} \snorm{K} f_K .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Sum \eqref{eq:balance} over $K$. Interior faces appear twice, once as
+$\Fhat_{K,\sigma}$ and once as $\Fhat_{L,\sigma}$; by \eqref{eq:antisym} their
+contributions cancel, leaving only the boundary fluxes.
+\end{proof}
 
 \subsection{Higher-order variants and face quadrature}
 \label{sec:highorder}
-The construction extends to mean-preserving Taylor reconstructions of
-degree $k=3,4$: the recovery augments the P2 data $(u_K,\mathbf m_K,\mathsf
-H_K)$ with the third-derivative moments (four components) for P3 and the
-fourth-derivative moments (five components) for P4, closed again by the same
-overdetermined local least-squares fit of one polynomial over the one-ring
-patch. All face and boundary integrals $\int_\sigma g\,ds$ in
-\eqref{eq:flux} are evaluated with a three-point Gauss rule. This is not
-optional at higher degree: the single-point midpoint rule
-$|\sigma|\,g(\mathrm{mid}_\sigma)$ is exact only for affine $g$, and on the
-quartic terms of a degree-$4$ reconstruction it leaves an $O(h^2)$
-reproduction defect that caps the measured order
-(Section~\ref{sec:p4fix}). No claim is made that the fixed recovery stencil
-works uniformly for all degrees: patch expansion is driven by unisolvency of
-the degree-$k$ design matrix, and the reported evidence covers $k\le 4$ only.
+The construction of Sections \ref{sec:recovery}--\ref{sec:flux} extends
+verbatim to reconstruction degrees $k = 3, 4$: the moment set is augmented with
+the third-derivative components (four scalars, $k=3$) and the
+fourth-derivative components (five scalars, $k=4$), closed again by the
+overdetermined least-squares fit \eqref{eq:lsq}--\eqref{eq:moments} of a single
+degree-$k$ polynomial over the patch. The number of recovered moments, the
+monomial enumeration, the mean-preserving correction
+\eqref{eq:recon}, and the face flux \eqref{eq:flux} are all explicit in $k$.
 
-Table~\ref{tab:degree-construction} summarises the degree-wise construction.
-The number of recovered moments is $N_k=(k+1)(k+2)/2$, the moments are the
-Taylor coefficients $\partial^\alpha u(c_K)$ ($|\alpha|\le k$), and the
-reconstruction $p_K(\xi)=u_K+\sum_{|\alpha|\ge1}\tfrac{d_\alpha}{\alpha!}(\xi^\alpha-M_\alpha)$
-is mean-preserving for every $k$ (the corrections vanish in the cell mean for
-$|\alpha|\ge2$). The face quadrature is dictated by the penalty jump
-$[\![p]\!]$ restricted to a face, a polynomial of degree $k$: since an
-$n$-point Gauss--Legendre rule is exact to degree $2n-1$, the required number
-is $n_G=\lceil(k+1)/2\rceil$ points, and the flux term $\nabla p\cdot n$ (degree
-$k-1$) is never the binding constraint.
+The face integrals in \eqref{eq:flux} require a quadrature rule matched to the
+polynomial degree of the integrand. Restricted to a face, the penalty jump
+$\jmp{p_h}_\sigma$ is a polynomial of degree $k$ in the arc-length parameter,
+while the flux term $\nabla p_h \cdot n_\sigma$ has degree $k-1$; the jump is
+therefore the binding constraint. Since an $n$-point Gauss--Legendre rule is
+exact to degree $2n-1$, the required number of points is
+$n_G = \lceil (k+1)/2 \rceil$, i.e.\ $2$ for $k=2,3$ and $3$ for $k=4$. The
+implementation uses a single three-point rule for all $k\le 4$, which is exact
+for every integrand that arises. This matters at high degree: the single-point
+midpoint rule $\snorm{\sigma}\,g(\operatorname{mid}_\sigma)$ is exact only for
+affine $g$, and on the quartic penalty jump of the $k=4$ reconstruction it
+leaves an $O(h^2)$ reproduction defect that caps the observed order at
+$\approx 2.8$; Section \ref{sec:facequad} diagnoses and repairs this.
 
-\begin{table}[htbp]
-\centering
-\caption{Degree-wise construction of the $P_k$ internal-moment scheme.
-Recovered moments are the Taylor coefficients at the centroid; the
-least-squares recovery matches cell averages and is exact on
-$\mathbb P_k$; the reconstruction is mean-preserving; face quadrature is
-driven by the degree-$k$ penalty jump ($n_G=\lceil(k+1)/2\rceil$).}
-\label{tab:degree-construction}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llllll}
-\toprule
-degree & $N_k$ & moments & recovery exact on & reconstruction &
-  $\deg(\nabla p|_\sigma)$ / face rule \\
-\midrule
-P1 & 3  & $u,\ m$                  & linear (P2 fit truncated) & linear & $0$ / $1$ pt (impl. $3$) \\
-P2 & 6  & $u,\ m,\ H$              & quadratic       & quadratic & $1$ / $2$ pt (impl. $3$) \\
-P3 & 10 & $u,\ m,\ H,\ T$          & cubic                      & cubic     & $2$ / $2$ pt (impl. $3$) \\
-P4 & 15 & $u,\ m,\ H,\ T,\ Q$      & quartic                    & quartic   & $3$ / $3$ pt (impl. $3$) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{remark}[arbitrary-order extension]
-\label{rem:arbitrary-order}
-The construction extends systematically to arbitrary degree $k$: the moment
-count, monomial enumeration, mean-preserving correction, least-squares
-recovery and Gauss-point count $n_G=\lceil(k+1)/2\rceil$ are all explicit in
-$k$. The obstacles are numerical rather than structural. First, the recovered
-moments scale like $a!\,b!\,h_K^{-(a+b)}$, so the least-squares condition
-number degrades rapidly with $k$ (on Kershaw $n=128$ the relative smallest
-singular value is $1.19\cdot10^{-8}$ without $h_K$-scaling and $2.11\cdot10^{-4}$
-with it); enlarging the patch flattens the sampling geometry further, and rank
-deficiency beyond five vertex rings raises an error. Second, unisolvency forces
-the stencil to grow: $N_k$ samples are needed and a one-ring vertex patch
-typically offers only $7$--$10$ cells, so already P4 requires patch expansion;
-$k$-uniform compactness (a fixed patch for all $k$) therefore fails and only
-per-degree compactness (patch growing with $k$, not with $h$) is attainable.
-Third, quadrature orders must grow with $k$, and for variable $\Lambda(x)$ the
-integrands are non-polynomial, so exactness statements hold only for constant
-$\Lambda$. In summary: the scheme generalises systematically to arbitrary $k$,
-but recovery conditioning and stencil growth deteriorate with $k$; the
-experiments reach $k=4$, $\mathbb P_k$ reproduction should not be conflated
-with $\mathbb P_k$ convergence, and arbitrary-order convergence is neither
-proved nor claimed.
+\begin{remark}[quadrature for variable coefficients]
+\label{rem:quadrature}
+The Gauss-point count of Section \ref{sec:highorder} is dictated by the
+polynomial degree of the integrand, which holds when $\Lambda$ is constant
+along the face. For spatially varying $\Lambda(x)$ the flux integrand is not
+polynomial; the analysis below therefore assumes exact face integration, and a
+separate quadrature-error estimate would account for the implemented rule in
+that case.
 \end{remark}
 
-\section{Machine-checked algebraic core}
-\label{sec:lean}
-The algebraic core of the construction -- quadratic reproduction and mean
-preservation of the reconstruction, single-valued face-flux antisymmetry
-(hence conservation by telescoping), least-squares recovery exactness, data
-locality of the eliminated assembly, and the algebraic skeleton of the
-convergence ladder of Section~\ref{sec:framework} (Taylor remainder bounds,
-face-defect bounds, and the conditional stability/consistency templates) --
-is machine-checked in the Lean~4 proof assistant against the Mathlib
-library (over $\mathbb{Q}$, so that all evaluation is exact). The
-development is free of proof placeholders, its axioms are restricted to
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and it
-serves purely as a verification tool for the algebra: the analysis in this
-paper is stated and argued in the usual mathematical language, not in terms
-of formal proof objects.
+\section{A priori error analysis}
+\label{sec:analysis}
 
-\section{Numerical validation}
+\subsection{Discrete energy norm and the eliminated operator}
+Let $X_h$ be the space of reconstructed piecewise polynomials $p_h$ of degree
+$k$ on $\T_h$ (i.e.\ the image of the recovery--reconstruction operator
+applied to arbitrary cell averages). We measure the error in the broken energy
+norm
+\begin{equation}
+  \norm{v}_{1,h}^2
+    = \sum_{K\in\T_h} \norm{\Lambda^{1/2}\nabla v}_{L^2(K)}^2
+      + \sum_{\sigma \in \E_h} \ngh\, \norm{\jmp{v}}_{L^2(\sigma)}^2,
+  \label{eq:enorm}
+\end{equation}
+and in the $L^2$ norm $\norm{\cdot}_{L^2(\Omega)}$. The discrete operator
+$A_h$ of \eqref{eq:system} induces a bilinear form $a_h(\cdot,\cdot)$ on $X_h$
+through
+\begin{equation}
+  a_h(p_h, q_h) = u_{q_h}^\top A_h u_{p_h},
+  \label{eq:bform}
+\end{equation}
+where $u_{p_h}$ denotes the vector of cell averages of $p_h$. Unfolding
+\eqref{eq:bform}, $a_h$ acts on a test function only through its cell averages,
+\begin{equation}
+  a_h(v_h, w_h) = \sum_{K\in\T_h} \bar w_K
+    \sum_{\sigma\subset\partial K} \Fhat_{K,\sigma}(v_h),
+  \qquad \bar w_K = \frac{1}{\snorm{K}}\int_K w_h\,dx,
+  \label{eq:bform2}
+\end{equation}
+so that the discrete problem \eqref{eq:balance} is the variational statement
+\begin{equation}
+  a_h(p_h, w_h) = \sum_{K\in\T_h} \bar w_K \int_K f\,dx
+  \qquad \forall w_h \in X_h .
+  \label{eq:weakdisc}
+\end{equation}
+The eliminated operator $A_h$ is generally non-symmetric, so its stability is
+expressed through the discrete inf--sup condition of Assumption
+\ref{as:infsup} rather than through coercivity of a symmetric part.
+
+\subsection{Assumptions}
+We group the analytic inputs into three classes: problem regularity
+(Assumption \ref{as:ellip}), geometric and reconstruction conditions
+(Assumptions \ref{as:mesh}--\ref{as:approx}), and discrete stability and
+consistency (Assumptions \ref{as:infsup}--\ref{as:dual}). Each assumption is
+stated so as to be independently interpretable and, where indicated, numerically
+verifiable; none presupposes the conclusion of the error estimate. Assumption
+\ref{as:approx} is established in Proposition \ref{prop:approx} from
+Assumptions \ref{as:mesh}--\ref{as:recovery} and is listed only to keep the
+presentation self-contained.
+
+\begin{assumption}[ellipticity and coefficient regularity]
+\label{as:ellip}
+The tensor $\Lambda$ is symmetric and uniformly positive definite: there exist
+constants $0<\lambda_{\min}\le \lambda_{\max}<\infty$, independent of $h$, such
+that
+\begin{equation}
+  \lambda_{\min}|\xi|^2 \le \xi^\top\Lambda(x)\xi \le \lambda_{\max}|\xi|^2
+  \label{eq:ellip}
+\end{equation}
+for almost every $x\in\Omega$ and every $\xi\in\R^2$. For the global high-order
+analysis we consider sufficiently regular coefficients (with well-defined face
+traces, and variation accounted for in the face quadrature), for which the
+solution satisfies $u\in H^{k+1}(\Omega)$.
+\end{assumption}
+
+\begin{assumption}[mesh geometry]
+\label{as:mesh}
+$\{\T_h\}$ is a family of polygonal meshes such that: (i) every cell $K$ is
+uniformly shape-regular (star-shaped with respect to a ball of radius
+$\rho\,h_K$, $\rho>0$ independent of $h$); (ii) the diameters are quasi-uniform,
+$c\,h \le h_K \le C\,h$; (iii) the number of faces per cell is uniformly
+bounded; (iv) the reconstruction patches $\NN(K)$ have uniformly bounded
+diameter and cardinality; and (v) each cell belongs to a uniformly bounded
+number of patches.
+\end{assumption}
+
+\begin{assumption}[uniformly stable polynomial recovery]
+\label{as:recovery}
+In the scaled monomial basis
+$\psi_\alpha^K(x) = \bigl((x-x_K)/h_K\bigr)^\alpha$, $\snorm{\alpha}\le k$, the
+least-squares sampling matrix of \eqref{eq:lsq} has entries
+$M_{K,L,\alpha} = \frac{1}{|L|}\int_L \psi_\alpha^K\,dx$, and the weight matrix
+$W_K$ is diagonal with uniformly bounded, positive weights. We require the
+uniform spectral bounds
+\begin{equation}
+  c_0\,I \le M_K^\top W_K M_K \le C_0\,I,
+  \qquad c_0, C_0 > 0 \text{ independent of } h, K.
+  \label{eq:recoveryspectral}
+\end{equation}
+This makes the existence and uniqueness of the local least-squares polynomial
+and the bounded conditioning of the normalised recovery matrix explicit, and it
+is numerically verifiable through the smallest singular value of the normalised
+sampling matrix (the implementation enforces it by patch expansion,
+Remark \ref{rem:conditioning}).
+\end{assumption}
+
+\begin{assumption}[Sobolev approximation property of the reconstruction]
+\label{as:approx}
+Let $I_h u$ denote the reconstructed piecewise polynomial obtained from the
+exact cell averages of $u$. There is $C$, independent of $h$, such that for
+every $K\in\T_h$
+\begin{equation}
+  \norm{u - I_h u}_{L^2(K)} + h_K \norm{\nabla (u - I_h u)}_{L^2(K)}
+  \le C h_K^{k+1} \snorm{u}_{H^{k+1}(\omega_K)},
+  \label{eq:approx-local}
+\end{equation}
+where $\omega_K$ is the reconstruction patch of $K$. Summing over $K$ under
+Assumption \ref{as:mesh} yields the global estimates
+\begin{equation}
+  \norm{u - I_h u}_{L^2(\Omega)} \le C h^{k+1} \snorm{u}_{H^{k+1}(\Omega)},
+  \qquad
+  \norm{u - I_h u}_{1,h} \le C h^k \snorm{u}_{H^{k+1}(\Omega)} .
+  \label{eq:approx-global}
+\end{equation}
+\end{assumption}
+
+\begin{assumption}[uniform stability of the eliminated operator]
+\label{as:infsup}
+Let $X_h^0\subset X_h$ be the subspace with homogeneous boundary data. The
+eliminated bilinear form is uniformly stable in the discrete inf--sup sense,
+\begin{equation}
+  \inf_{0\ne v_h\in X_h^0}\;
+  \sup_{0\ne w_h\in X_h^0}
+  \frac{|a_h(v_h,w_h)|}{\norm{v_h}_{1,h}\norm{w_h}_{1,h}}
+  \ge \beta > 0,
+  \label{eq:infsup}
+\end{equation}
+with $\beta$ independent of $h$, and is continuous,
+\begin{equation}
+  |a_h(v_h,w_h)| \le M_a \norm{v_h}_{1,h}\norm{w_h}_{1,h}
+  \qquad \forall v_h,w_h\in X_h .
+  \label{eq:bounded}
+\end{equation}
+The inf--sup condition is the appropriate stability notion for the generally
+non-symmetric eliminated operator; it does not require $a_h(v_h,v_h)>0$, and it
+is not deduced here from the penalty term alone.
+\end{assumption}
+
+\begin{assumption}[consistency in the discrete dual norm]
+\label{as:consistency}
+Let
+$r_K = \sum_{\sigma\subset\partial K}\Fhat_{K,\sigma}(I_h u) - \int_K f\,dx$
+be the cell residual of the reconstruction from exact cell averages, and define
+the residual functional
+\begin{equation}
+  \mathcal R_h(u;w_h) = \sum_{K\in\T_h} \bar w_K\, r_K,
+  \qquad \bar w_K = \frac{1}{|K|}\int_K w_h\,dx .
+  \label{eq:residual}
+\end{equation}
+There is $C$, independent of $h$, such that
+\begin{equation}
+  |\mathcal R_h(u;w_h)| \le C h^k \snorm{u}_{H^{k+1}(\Omega)} \norm{w_h}_{1,h}
+  \qquad \forall w_h \in X_h .
+  \label{eq:consistency}
+\end{equation}
+The local bound $|r_K|\le C h^{k+1}$ of Lemma \ref{lem:localresid} does not by
+itself imply \eqref{eq:consistency}: on a quasi-uniform two-dimensional mesh, a
+direct weighted Cauchy--Schwarz estimate yields only $O(h^{k-1})$, so
+\eqref{eq:consistency} requires cancellation that must be established rather
+than assumed.
+\end{assumption}
+
+\begin{assumption}[dual regularity and discrete adjoint consistency]
+\label{as:dual}
+The following are required only for the $L^2$ estimate of Theorem
+\ref{thm:l2}. Let $e = u - u_h$ and let $z$ solve the continuous adjoint
+problem $-\nabla\cdot(\Lambda\nabla z) = e$ in $\Omega$ with $z = 0$ on
+$\partial\Omega$, satisfying
+\begin{equation}
+  \norm{z}_{H^2(\Omega)} \le C_{\mathrm{dual}} \norm{e}_{L^2(\Omega)} .
+  \label{eq:dualreg}
+\end{equation}
+With $e_h = I_h u - u_h$, the discrete adjoint consistency
+\begin{equation}
+  \bigl| (e_h, e)_{L^2(\Omega)} - a_h(e_h, I_h z) \bigr|
+  \le C h \norm{e_h}_{1,h} \norm{z}_{H^2(\Omega)}
+  \label{eq:adjoint}
+\end{equation}
+holds (for the correct trial--test orientation of $a_h$), together with the
+dual-weighted consistency
+\begin{equation}
+  \bigl| \mathcal R_h(u; I_h z) \bigr|
+  \le C h^{k+1} \snorm{u}_{H^{k+1}(\Omega)} \norm{z}_{H^2(\Omega)} .
+  \label{eq:dualcons}
+\end{equation}
+\end{assumption}
+
+\begin{remark}[piecewise-smooth coefficients]
+\label{rem:discontinuous}
+If $\Lambda$ is piecewise smooth with material subdomains $\Omega_i$, the
+appropriate regularity is $u|_{\Omega_i}\in H^{k+1}(\Omega_i)$, and the global
+polynomial recovery of Section \ref{sec:recovery}, which fits one polynomial
+across the patch, is not interface-aware. High order then requires
+interface-aligned meshes, patches that do not cross material interfaces, and a
+flux consistent with the transmission conditions; none of this is covered by
+the present analysis (cf.\ Example Ex4 of Section \ref{sec:smvfvm}).
+\end{remark}
+
+\subsection{Consistency: reproduction, approximation, and the residual}
+\label{sec:consistency}
+
+\begin{proposition}[polynomial reproduction]
+\label{lem:reproduction}
+Under Assumption \ref{as:recovery}, if $u\in\PP_k$ then the recovery reproduces
+$u$ exactly: $q_K = u|_K$, $d_{K,\alpha} = \partial^\alpha u(x_K)$, and
+$p_K = u|_K$ for every $K$. Consequently $\jmp{p_h}_\sigma = 0$ and
+$\avg{\Lambda\nabla p_h}_\sigma = \Lambda\nabla u$ on every face, so the scheme
+\eqref{eq:balance} is $\PP_k$-exact.
+\end{proposition}
+
+\begin{proof}
+If $u\in\PP_k$ the cell averages $\frac{1}{\snorm{L}}\int_L u\,dx$ coincide with
+those of $u$ itself. The functional $J_K$ of \eqref{eq:lsq} is non-negative and
+vanishes at $q = u|_K$, hence (by unisolvency, Assumption \ref{as:recovery})
+$q_K = u|_K$. Thus $d_{K,\alpha} = \partial^\alpha u(x_K)$ and, by the
+mean-preserving identity \eqref{eq:mean} and uniqueness of the Taylor
+expansion, $p_K = u|_K$. The flux \eqref{eq:flux} then equals the exact flux,
+so the exact cell averages solve \eqref{eq:balance}.
+\end{proof}
+
+\begin{proposition}[Sobolev approximation of the reconstruction]
+\label{prop:approx}
+Under Assumptions \ref{as:mesh}--\ref{as:recovery} and Proposition
+\ref{lem:reproduction}, Assumption \ref{as:approx} holds: for
+$u\in H^{k+1}(\Omega)$ the reconstruction from exact cell averages satisfies
+\eqref{eq:approx-local} and \eqref{eq:approx-global}.
+\end{proposition}
+
+\begin{proof}
+This is a Bramble--Hilbert argument. The recovery operator $I_h$ is linear,
+reproduces $\PP_k$ (Proposition \ref{lem:reproduction}), and is uniformly
+bounded on the scaled patch (Assumption \ref{as:recovery}, whose normalised
+basis absorbs the $h$-scaling). Standard polynomial approximation on the patch
+$\omega_K$ (of diameter $O(h_K)$, Assumption \ref{as:mesh}) bounds the cell
+averages of $u - \pi u$ by $O(h_K^{k+1})\snorm{u}_{H^{k+1}(\omega_K)}$, where
+$\pi$ is a $\PP_k$ Taylor/Bramble--Hilbert projection; applying the uniformly
+bounded recovery to $u - \pi u$ and converting the scaled moments back to
+physical derivatives gives
+$|d_{K,\alpha} - \partial^\alpha u(x_K)| \le C h_K^{k+1-\snorm{\alpha}}
+\snorm{u}_{H^{k+1}(\omega_K)}$, which inserted into \eqref{eq:recon} yields
+\eqref{eq:approx-local}. The global estimates \eqref{eq:approx-global} follow
+by summing over $K$ under quasi-uniformity and the bounded patch overlap of
+Assumption \ref{as:mesh}.
+\end{proof}
+
+\begin{lemma}[local cell residual]
+\label{lem:localresid}
+Under Assumptions \ref{as:ellip}--\ref{as:approx}, the cell residual
+\begin{equation}
+  r_K = \sum_{\sigma\subset\partial K} \Fhat_{K,\sigma}(I_h u) - \int_K f\,dx
+  \label{eq:cellresid}
+\end{equation}
+satisfies
+\begin{equation}
+  |r_K| \le C h^{k+1} \snorm{u}_{H^{k+1}(\omega_K)} .
+  \label{eq:localresid}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:approx-local} the reconstructed gradient differs from $\nabla u$
+by $O(h^k)$ in $L^2(\omega_K)$ and the jump $\jmp{I_h u}$ is $O(h^{k+1})$; the
+average-gradient and penalty terms of the flux \eqref{eq:flux} therefore
+deviate from the exact flux by $O(h^k)$ and $O(h^{k+1})$ respectively.
+Integrating over the $O(1)$ faces of $K$, each of length $O(h)$ (Assumption
+\ref{as:mesh}), and using the exact balance for the polynomial case
+(Proposition \ref{lem:reproduction}) gives \eqref{eq:localresid}.
+\end{proof}
+
+\subsection{Error estimates}
+
+\begin{theorem}[broken energy estimate]
+\label{thm:energy}
+Let Assumptions \ref{as:ellip}--\ref{as:consistency} hold and let $p_h$ be the
+solution of \eqref{eq:balance}. Then
+\begin{equation}
+  \norm{u - p_h}_{1,h} \le C h^k \snorm{u}_{H^{k+1}(\Omega)} .
+  \label{eq:energyest}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $u - p_h = (u - I_h u) + e_h$ with $e_h = I_h u - p_h \in X_h^0$. By the
+inf--sup condition \eqref{eq:infsup},
+\begin{equation}
+  \beta \norm{e_h}_{1,h}
+  \le \sup_{0\ne w_h\in X_h^0}
+      \frac{|a_h(e_h,w_h)|}{\norm{w_h}_{1,h}} .
+\end{equation}
+Using \eqref{eq:weakdisc} and \eqref{eq:bform2},
+$a_h(e_h, w_h) = \mathcal R_h(u; w_h)$ with $\mathcal R_h$ as in
+\eqref{eq:residual}, so consistency \eqref{eq:consistency} gives
+$\beta\norm{e_h}_{1,h} \le C h^k \snorm{u}_{H^{k+1}(\Omega)}$. The triangle
+inequality with the approximation estimate \eqref{eq:approx-global} concludes.
+\end{proof}
+
+\begin{theorem}[$L^2$ estimate]
+\label{thm:l2}
+Let Assumptions \ref{as:ellip}--\ref{as:dual} hold and let $p_h$ be the
+solution of \eqref{eq:balance}. Then
+\begin{equation}
+  \norm{u - p_h}_{L^2(\Omega)} \le C h^{k+1} \snorm{u}_{H^{k+1}(\Omega)} .
+  \label{eq:l2est}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $e = u - p_h = (u - I_h u) + e_h$ with $e_h = I_h u - p_h$, and let $z$
+be the continuous adjoint solution of Assumption \ref{as:dual}. Then
+\begin{equation}
+  \norm{e}_{L^2}^2 = (e, u - I_h u) + (e, e_h) .
+\end{equation}
+The first term is bounded by
+$\norm{e}_{L^2}\norm{u-I_hu}_{L^2} \le C h^{k+1}\snorm{u}_{H^{k+1}}
+\norm{e}_{L^2}$ by \eqref{eq:approx-global}. For the second, the adjoint
+consistency \eqref{eq:adjoint} gives
+$(e_h, e) = a_h(e_h, I_h z) + O\bigl(h\norm{e_h}_{1,h}\norm{z}_{H^2}\bigr)$;
+since $a_h(e_h, I_h z) = -\,\mathcal R_h(u; I_h z)$ by \eqref{eq:weakdisc} and
+\eqref{eq:bform2}, the dual-weighted consistency \eqref{eq:dualcons} and the
+dual regularity \eqref{eq:dualreg} yield
+\begin{equation}
+  |(e, e_h)| \le C h \norm{e_h}_{1,h}\norm{z}_{H^2}
+               + C h^{k+1}\snorm{u}_{H^{k+1}}\norm{z}_{H^2}
+             \le C h^{k+1}\snorm{u}_{H^{k+1}} \norm{e}_{L^2},
+\end{equation}
+using the energy estimate of Theorem \ref{thm:energy} for $\norm{e_h}_{1,h}$.
+Combining both terms gives
+$\norm{e}_{L^2}^2 \le C h^{k+1}\snorm{u}_{H^{k+1}}\norm{e}_{L^2}$, hence
+\eqref{eq:l2est}.
+\end{proof}
+
+\begin{remark}[status of the assumptions]
+\label{rem:scope}
+Polynomial reproduction (Proposition \ref{lem:reproduction}) and the Sobolev
+approximation property (Proposition \ref{prop:approx}) are established
+unconditionally from the mesh and recovery conditions. The remaining inputs are
+genuine properties of the eliminated operator, to be established or numerically
+substantiated rather than taken on faith: the uniform inf--sup stability
+\ref{as:infsup}, the dual-norm consistency \ref{as:consistency} (the local
+residual bound \eqref{eq:localresid} alone does not imply it), and the discrete
+adjoint consistency \ref{as:dual}. In particular, the $L^2$ order $k+1$ of
+Theorem \ref{thm:l2} is claimed only under \ref{as:dual}; consistently, the
+measured $L^2$ order of the $P_2$ variant is $2$ rather than the conditional
+$k+1 = 3$ (Section \ref{sec:numerics}), the expected signature of a failing
+adjoint-consistency estimate. Establishing these three properties for the
+recovered operator is the subject of ongoing work.
+\end{remark}
+
+\section{Numerical experiments}
 \label{sec:numerics}
-All runs implement the scheme of Section~\ref{sec:scheme} exactly
-(same-type validation of the formalized design). Red-light assertions were
-fixed before the runs: exact reproduction of quadratic fields, machine
-precision face antisymmetry and global conservation, unisolvency of every
-recovery design matrix.
 
-\subsection{Convergence matrix}
-Table~\ref{tab:m1} reports asymptotic rates (finest pair $n=64\to128$) and the
-finest-level error for both cases and all mesh families. The $L^2$ error of the
-reconstruction converges at essentially second order everywhere ($1.95$--$2.42$;
-the structured families show mild superconvergence for the exponential case).
-The gradient error follows the same order \emph{only with Hessian moments}:
-the P2 ablation row gives gradient rates $1.95$--$2.57$, while the P1 variant
-(Hessian zeroed in assembly and diagnostics alike) degrades to first order
-($1.00$--$1.22$). Thus the Hessian moments' measured contribution is the
-\emph{gradient} order $1\to 2$; the $L^2$ order is two for both variants.
+All runs implement the scheme of Section \ref{sec:scheme} exactly. The linear
+system \eqref{eq:system} is assembled and solved by a sparse direct solver. We
+use two manufactured solutions with $\Lambda = I$,
+\begin{equation}
+  u_1 = \sin(\pi x)\sin(\pi y), \qquad u_2 = e^{x}\sin y,
+  \label{eq:sols}
+\end{equation}
+the source term being given exactly as $f = -\nabla\cdot(\Lambda\nabla u)$.
+Four mesh families are used: structured Cartesian quadrilaterals (``quad''),
+criss-cross triangles (``tri''), quadrilaterals with perturbed vertices
+(``perturbed''), and the Kershaw family of strongly distorted quadrilaterals
+(``kershaw''); on each family the mesh is refined by halving $h$, $n$ being the
+number of cells per side ($h = 1/n$). The error measures are the $L^2$ error of
+the reconstruction $\norm{u - p_h}_{L^2(\Omega)}$ and the broken $H^1$
+seminorm $\norm{\nabla u - \nabla p_h}_{L^2(\Omega)}$, with the experimental
+order of convergence (EOC) computed between successive refinements.
 
-\begin{table}[h]\centering\small
-\caption{Asymptotic convergence rates ($n=64\to128$) and finest-level $L^2$
-reconstruction error; gradient column is the broken $L^2$ seminorm of
-$\nabla u-\nabla p_h$.}
-\label{tab:m1}
-\input{tables/table_m1}
+\subsection{Convergence of the $P_2$ scheme}
+Table \ref{tab:p2} reports the full convergence history on the structured
+quadrilateral family for both solutions, and Table \ref{tab:families} the
+asymptotic (finest-pair) rates across all four families together with the
+corresponding $P_1$ ablation in which the Hessian moments are zeroed. The $L^2$
+error converges at essentially second order on every family (EOC $1.95$--$2.42$;
+the structured families show mild superconvergence for $u_2$). The gradient
+error reaches second order \emph{only} when the Hessian moments are retained:
+the $P_1$ variant (linear reconstruction) gives a gradient EOC of
+$1.00$--$1.22$, while $P_2$ gives $1.95$--$2.57$. Thus the measured
+contribution of the Hessian moments is to lift the gradient order from one to
+two, while the $L^2$ order is two for both variants.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Convergence of the $P_2$ scheme on the structured quadrilateral
+family, $\Lambda=I$, $\eta_0=10$. $L^2$ error is
+$\norm{u-p_h}_{L^2(\Omega)}$; $H^1$ is the broken seminorm
+$\norm{\nabla u-\nabla p_h}_{L^2(\Omega)}$; EOC is the experimental order of
+convergence between successive rows.}
+\label{tab:p2}
+\input{tables/table_conv_p2}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Asymptotic rates (finest pair $n=64\to128$) and finest-level error of
+the $P_1$ and $P_2$ variants on four mesh families, $\Lambda=I$, $\eta_0=10$.}
+\label{tab:families}
+\input{tables/table_conv_families}
 \end{table}
 
 \subsection{Higher-order variants and a face-quadrature repair}
-\label{sec:p4fix}
-With the midpoint rule of \eqref{eq:flux}, the P4 variant converged at only
-order $\approx 2.8$ on the quadrilateral family (case $u_1$), even though
-quartic polynomial reproduction is an algebraic identity of the scheme: its
-residual decayed like $O(h^2)$ ($1.1\times10^{-5}\to7.2\times10^{-7}$)
-instead of reaching machine precision. Diagnosis isolated the face
-quadrature -- the single-point rule $|\sigma|\,g(\mathrm{mid}_\sigma)$ in
-place of $\int_\sigma g\,ds$ -- as the root cause (the recovery itself was
-exonerated at $10^{-12}$); a sweep of $\eta_0$ excluded the penalty
-parameter ($\eta_0=10$ optimal). Replacing it by a three-point Gauss rule
-restores quartic reproduction to machine precision ($3.95\times10^{-14}$)
-and the P4 $L^2$ order to $3.60$ (finest pair $32\to64$; the intermediate
-pair $16\to32$ gives $3.85$), while P3 keeps order $\approx 4$
-(successive pairs $3.65$, $4.33$, $4.31$). Table~\ref{tab:highorder} records the
-before/after comparison; Section~\ref{sec:framework} places these
-measurements next to the conditional orders of the convergence ladder.
+\label{sec:facequad}
+With the single-point midpoint rule in place of the exact face integral, the
+$P_4$ variant converges at only $\approx 2.8$ in $L^2$ on the quadrilateral
+family (case $u_1$), even though quartic reproduction is an algebraic identity
+of the scheme: the reproduction residual decays as $O(h^2)$
+($1.1\times10^{-5}\to7.2\times10^{-7}$) instead of reaching machine precision.
+Diagnosis isolates the face quadrature---the midpoint rule
+$\snorm{\sigma}\,g(\operatorname{mid}_\sigma)$ is exact only for affine $g$,
+while the quartic penalty jump requires a three-point Gauss rule---as the cause
+(the recovery itself is exact to $10^{-12}$), and a sweep of $\eta_0$ excludes
+the penalty parameter ($\eta_0=10$ optimal). Replacing the midpoint rule by a
+three-point Gauss rule restores quartic reproduction to machine precision
+($3.95\times10^{-14}$) and raises the $P_4$ $L^2$ order to $3.60$ (finest pair
+$32\to64$; the intermediate pair $16\to32$ gives $3.85$), while $P_3$ keeps
+order $\approx 4$ (successive pairs $3.65$, $4.33$, $4.31$). Table
+\ref{tab:facequad} records the before/after comparison; Table \ref{tab:high}
+gives the full $P_3$/$P_4$ history on the quadrilateral family, and Figure
+\ref{fig:convergence} summarises the measured orders against reference slopes.
 
-\begin{table}[h]\centering\small
-\caption{Face-quadrature repair (quadrilateral family, case $u_1$, $\eta_0=10$).
-Rates are successive-pair $L^2$ orders.}
-\label{tab:highorder}
+\begin{table}[htbp]
+\centering\small
+\caption{Face-quadrature repair (quadrilateral family, case $u_1$,
+$\eta_0=10$). Rates are successive-pair $L^2$ orders.}
+\label{tab:facequad}
 \input{tables/table_highorder}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{$L^2$ convergence of the $P_3$ and $P_4$ variants on the structured
+quadrilateral family, $\Lambda=I$, $\eta_0=10$, three-point Gauss face
+quadrature.}
+\label{tab:high}
+\input{tables/table_conv_high}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.82\textwidth]{figures/convergence_plot.png}
-\caption{Measured $L^2$ convergence orders of the $P_k$ internal-moment
-scheme on the quad mesh ($u_1=\sin\pi x\sin\pi y$, $\Lambda=I$, $\eta_0=10$),
-with reference slopes $O(h^2)$, $O(h^3)$, $O(h^4)$. The P1 and P2 variants
-converge at order $\approx 2$, P3 at $\approx 4$ (odd-degree
-superconvergence), and P4 at $3.18$--$4.83$ across cases (finest-pair order $3.60$ on $u_1$,
-$4.83$ on $u_2$; rising overall, pre-asymptotic against the conditional
-order $5$).}
+\includegraphics[width=\textwidth]{figures/convergence_plot.png}
+\caption{$L^2$ convergence of the $P_2$, $P_3$ and $P_4$ variants on the
+structured quadrilateral family ($u_1$, $\Lambda=I$, $\eta_0=10$), one panel
+per degree. Each panel shows the measured error (coloured markers, labelled
+with the finest-pair order) and its reference slope
+$\mathcal{O}(h^{k+1})$ (grey dashed line); the shared axes make the order gap
+between $P_2$ and $P_3$/$P_4$ directly visible.}
 \label{fig:convergence}
 \end{figure}
 
-\subsection{Cross-validation on the SM-VFVM benchmark examples}
-\label{sec:smvfvm}
-We ran the four benchmark examples of the parameter-free SPD vertex-centred
-scheme of Cheng, Wu and Zhang \cite{smvfvm} with the present
-internal-moment fluxes: Ex1, a linear solution on a constant tensor
-(linearity preservation); Ex2, uniform anisotropy
-$\Lambda=\begin{pmatrix}10&3\\3&1\end{pmatrix}$; Ex3, rotating anisotropy
-with $\beta=10^{-3}$; Ex4, a piecewise-constant tensor with $10^4$ contrast
-over the four quadrants of the domain. Table~\ref{tab:smvfvm} reports the
-successive-pair $L^2$ orders. Ex1 is reproduced to machine precision
-($\approx 10^{-14}$): the scheme is exactly linear-preserving. Ex2 and Ex3
-reach third to fourth order, with large pre-asymptotic constants on Ex2.
-Ex4 degrades to $\approx 1$ order for both P3 and P4. The cause is
-structural: the least-squares recovery fits a single global polynomial over
-the one-ring patch and is not interface-aware, so it is inaccurate where
-the tensor (and hence the solution regularity) jumps. This is a limitation
-of the current recovery, not an implementation defect; an interface-fitted
-or subdomain recovery would be required, and we do not claim high order on
-piecewise-discontinuous tensors.
+\subsection{Comparison with a $P_2$-SIPG discontinuous Galerkin baseline}
+Table \ref{tab:baseline} compares the $P_2$ scheme with a standard
+$P_2$-SIPG discontinuous Galerkin method on the same criss-cross triangular
+mesh and manufactured solution. The DG method converges at third order in
+$L^2$ and second order in the broken $H^1$ seminorm, but carries six times as
+many unknowns (one scalar per cell for the present scheme against six
+piecewise-quadratic coefficients per cell). The two methods have different
+approximation spaces and operator structures, so their convergence orders are
+not directly comparable.
 
-\begin{table}[h]\centering\small
-\caption{Cross-validation on the SM-VFVM examples \cite{smvfvm}: $L^2$
-orders of the P3/P4 variants. Entries $a\!\to\!b$ give the first and last
-successive-pair orders; parenthesised values are the asymptotic order.}
-\label{tab:smvfvm}
-\input{tables/table_smvfvm}
-\end{table}
-
-\subsection{Baseline comparison with standard P2-SIPG-DG}
-Table~\ref{tab:baseline} compares the same criss-cross triangular mesh and
-manufactured solution. Standard P2-SIPG-DG converges at third order in $L^2$
-and second order in the broken $H^1$ seminorm, but carries six times as many
-unknowns. Route A has one conserved unknown per cell and a bounded recovery
-stencil; its measured order is two. The two methods are not claimed to have
-the same approximation space or the same operator structure.
-
-\begin{table}[h]\centering\small
-\caption{Same-mesh baseline at $n=128$: route A P2 versus standard P2-SIPG-DG.
-DOF counts are global unknowns; nnz/row is the mean matrix nonzeros per row.}
+\begin{table}[htbp]
+\centering\small
+\caption{Same-mesh baseline at $n=128$: $P_2$ present scheme versus
+$P_2$-SIPG discontinuous Galerkin. DOF are global unknowns; nnz/row is the mean
+matrix nonzeros per row.}
 \label{tab:baseline}
 \input{tables/table_baseline}
 \end{table}
 
 \subsection{Anisotropy and penalty sensitivity}
-Table~\ref{tab:m2} sweeps $\eta_0$ and the diffusion tensor. The scaled penalty
-$\eta_\sigma=\eta_0\,\sigma_{\max}(\Lambda)/h_\sigma$ keeps every configuration
-stable and second order, including rotated anisotropy; larger $\eta_0$ inflates
-the error constant by roughly an order of magnitude from $\eta_0=1$ to $40$
-without degrading the rate. The face length scale in $\eta_\sigma$ was
-adjudicated separately (Table~\ref{tab:m5}): $h_\sigma=\max(h_K,h_L)$ and
-$\min(h_K,h_L)$ coincide on uniform meshes, while $\max$ matches or improves
-the error constant on non-uniform families, so the implementation and the
-specification both use $\max$.
+Table \ref{tab:penalty} sweeps the penalty parameter $\eta_0$ and the diffusion
+tensor on the criss-cross family. The scaled penalty
+$\ngh = \eta_0\,\sigma_{\max}(\Lambda)/h_\sigma$ keeps every configuration
+stable and second order, including rotated anisotropy; increasing $\eta_0$ from
+$1$ to $40$ inflates the error constant by roughly one order of magnitude
+without degrading the rate. The face length scale in $\ngh$ was adjudicated
+separately: $h_\sigma = \max(h_K,h_L)$ and $\min(h_K,h_L)$ coincide on uniform
+meshes, while $\max$ matches or improves the error constant on non-uniform
+families, so the implementation uses $\max$.
 
-\begin{table}[h]\centering\small
+\begin{table}[htbp]
+\centering\small
 \caption{Penalty sensitivity on the criss-cross triangular family, case $u_1$.
-$A_2$ is the scaled face antisymmetry residual (exact zero).}
-\label{tab:m2}
+$A_2$ is the scaled face antisymmetry residual (exactly zero).}
+\label{tab:penalty}
 \input{tables/table_m2}
 \end{table}
 
-\begin{table}[h]\centering\small
-\caption{Penalty length-scale adjudication (single variable $\min\leftrightarrow\max$;
-case $u_1$, $\Lambda=I$, $\eta_0=10$, P2 frozen).}
-\label{tab:m5}
-\input{tables/table_m5}
-\end{table}
-
 \subsection{Conservation residuals}
-Face antisymmetry $\max_\sigma|\Fhat_{K,\sigma}+\Fhat_{L,\sigma}|$ is exactly
-zero in floating point on every run (the cancellation is structural). Two
-distinct conservation indicators are recorded: the \emph{local equation
-residual} $\max_K|\sum_\sigma \Fhat_{K,\sigma}-f_K|K||$ (per-cell balance) and
-the \emph{global mass residual} $|\sum_K(\sum_\sigma \Fhat_{K,\sigma}-f_K|K||)|$
-(telescoping sum). Both stay between $10^{-13}$ and $3.1\times10^{-10}$ of scale
-(Table~\ref{tab:m3}).
+The face antisymmetry $\max_\sigma |\Fhat_{K,\sigma} + \Fhat_{L,\sigma}|$ is
+exactly zero in floating-point arithmetic on every run (the cancellation is
+structural, Proposition \ref{prop:conservation}). Two further indicators are
+recorded: the local equation residual
+$\max_K |\sum_\sigma \Fhat_{K,\sigma} - \snorm{K} f_K|$ and the global mass
+residual $|\sum_K (\sum_\sigma \Fhat_{K,\sigma} - \snorm{K} f_K)|$. Both remain
+between $10^{-13}$ and $3.1\times10^{-10}$ of scale (Table
+\ref{tab:conservation}).
 
-\begin{table}[h]\centering\small
-\caption{Local equation residual (upper block, $\max_K|r_K|$) and global mass
+\begin{table}[htbp]
+\centering\small
+\caption{Local equation residual (upper block, $\max_K |r_K|$) and global mass
 residual (lower block, $|\sum_K r_K|$) at $n=128$, scaled by
-$\max(1,\lVert u\rVert_\infty)$; the two are recorded and accepted separately.}
-\label{tab:m3}
+$\max(1,\norm{u}_{L^\infty})$; the two are recorded separately.}
+\label{tab:conservation}
 \input{tables/table_m3}
 \end{table}
 
 \subsection{Compactness and sparsity}
-Table~\ref{tab:m4} shows the nonzeros per matrix row saturating ($\le 21$ on
-quads, $\le 25$ on triangles) as $n$ grows: the stencil is bounded and
-adaptively expanded, independent of $h$ and of the mesh size, confirming
-the compactness claim.
-The bandwidth grows like $O(n)$, an artifact of the lexicographic numbering
-rather than of the stencil.
-
-\begin{table}[h]\centering\small
-\caption{Mean nonzeros per row and matrix bandwidth vs. refinement.}
-\label{tab:m4}
-\input{tables/table_m4}
-\end{table}
-
-\subsection{Recovered-operator stability diagnostics}
-We additionally evaluated the actual eliminated matrix $A=F\circ C$ by dense
-SVD and by a reference SPD dual norm. The skew perturbation ratio
-$\rho=\|S^{-1}(A-S)\|$, $S=(A+A^T)/2$, is below one only for the coarsest
-quad case with $\eta_0=4$; it grows under refinement, so a uniform Neumann
-perturbation proof is not available. In contrast, the error-to-dual-residual
-ratio remains $O(1)$ in the reported levels. These diagnostics rule out a uniform Neumann-perturbation proof, and they
-also rule out a \emph{bare 2-norm} inf-sup route as the carrier of the
-convergence proof: the witness constant $\|A^{-\top}\|$ grows like $h^{-2}$
-under refinement, so an error bound built on it does not close at any fixed
-order. The analysis is therefore formulated in the FVM-standard way, in a
-discrete energy norm with coercivity (Section~\ref{sec:framework}). The
-Neumann and inf-sup templates remain formalized in Lean as alternative
-stability routes, but neither is claimed to carry the convergence proof.
-
-\section{A conditional convergence ladder in three norms}
-\label{sec:framework}
-
-\paragraph{Error identity and stability norm.}
-The starting point is the exact error identity for the \emph{actual}
-eliminated operator $A=F\circ C$ (face flux composed with the moment
-recovery): $A(u-u_h)=Au-f=\mathrm{residual}$, i.e.
-$u-u_h=A^{-1}\cdot\mathrm{residual}$. Stability is measured in the
-FVM-standard discrete energy norm
-\begin{equation}
-  \|v\|_{1,h}^2 \;=\; \sum_K |K|\,\|\nabla v\|_{L^2(K)}^2
-       \;+\; \sum_\sigma \eta_\sigma\,[\![v]\!]_\sigma^2 ,
-  \label{eq:dgnorm}
-\end{equation}
-whose $|K|$- and $\eta_\sigma$-weights make it uniformly scaled in $h$.
-Since $\|\cdot\|_{1,h}$ is a seminorm (constants lie in its kernel), all
-statements below hold on the quotient by constants, equivalently for
-zero-mean errors.
-
-\paragraph{Three levels of accuracy.}
-Three levels must be kept apart -- in statement, notation and hypotheses
-alike -- and no bound is transferred between them without saying so:
-\emph{(i) local} reconstruction remainders $\delta u,\delta m,\delta H,
-\delta T,\dots$ (Taylor-type remainders of the recovered moments, which feed
-the consistency estimate); \emph{(ii) the global energy norm}
-$\|u-u_h\|_{1,h}\le C\,h^k$, obtained from coercivity and consistency;
-\emph{(iii) the global $L^2$ norm} $\|u-u_h\|_{L^2}\le C\,h^{k+1}$, obtained
-from (ii) by an Aubin--Nitsche dual lift. In particular, $\mathbb P_k$
-reproduction of the reconstruction is an algebraic identity at level (i) and
-must not be conflated with convergence at levels (ii)--(iii)
-(Remark~\ref{rem:arbitrary-order}).
-
-\paragraph{Structure of the ladder (fixed degree $k$).}
-\begin{enumerate}
-  \item \emph{Local remainders.} For $u\in C^{k+1}(\bar\Omega)$ with
-        $\|\partial^{k+1}u\|_\infty\le M$, the $j$-th recovered Taylor
-        moment satisfies the sharp bound
-        $|\delta_j|\le M\,h^{k+1-j}/(k+1-j)!$, $0\le j\le k$; for $P_2$ this
-        reads $\delta u=O(h^3)$, $\delta m=O(h^2)$, $\delta H=O(h)$.
-  \item \emph{Component bounds.} The reconstruction residual $p_K-u$ splits
-        into value, gradient, Hessian and higher-moment channels; combining
-        the $\delta_j$ with $|\xi|\le h$ gives $O(h^{k+1})$ bounds on every
-        channel.
-  \item \emph{Face defect.} Each face carries a defect $D_\sigma$ combining
-        the averaged-gradient mismatch and the penalty jump $[\![p]\!]$
-        restricted to $\sigma$; the component bounds give
-        $|D_\sigma|\le C_k\,h^k\,\lVert\sigma\rVert$.
-  \item \emph{Cell residual.} Summing $D_\sigma$ over $\partial K$ gives
-        $|r_K|\le 2\,M\,C_k\,h^{k+1}$ per cell (each cell has $O(1)$ faces
-        of length $O(h)$); the global accumulation is governed by the face
-        cardinality $\#\,\mathrm{faces}=O(h^{-2})$ on quasi-uniform
-        families.
-  \item \emph{Energy norm, $O(h^k)$.} Coercivity
-        $c\,\|v\|_{1,h}^2\le a_h(v,v)$ and the consistency bound
-        $|a_h(u-u_h,v)|\le C_{\mathrm{cons}} h^k \|v\|_{1,h}$ give
-        $\|u-u_h\|_{1,h}\le (C_{\mathrm{cons}}/c)\,h^k$.
-  \item \emph{$L^2$ lift, $O(h^{k+1})$.} With the dual problem
-        $a_h(w,\varphi)=(e,w)_{L^2}$ for $e=u-u_h$, dual regularity
-        $\|\varphi\|_{1,h}\le C_{\mathrm{reg}}\|e\|_{L^2}$ and dual
-        approximation $\|\varphi-w_h\|_{1,h}\le C_{\mathrm{app}} h
-        \|\varphi\|_{1,h}$, the Aubin--Nitsche argument yields
-        $\|e\|_{L^2}\le M_a C_{\mathrm{reg}} C_{\mathrm{app}}\, h\,
-        \|e\|_{1,h}\le C\,h^{k+1}$; if exact Galerkin orthogonality is
-        unavailable (as can happen for non-conforming variants), the
-        residual form of the argument consumes the face-defect bounds of
-        step~3 directly.
-\end{enumerate}
+Table \ref{tab:sparsity} shows the nonzeros per matrix row saturating
+($\le 21$ on quadrilaterals, $\le 25$ on triangles) as $n$ grows: the stencil
+is bounded and adaptively expanded, independent of $h$ and of the mesh size.
+The bandwidth grows like $O(n)$, an artifact of lexicographic numbering rather
+than of the stencil.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Three-level conditional convergence ladder for the $P_k$
-internal-moment scheme ($L=\lVert\sigma\rVert$). Row 2 lists the local
-Taylor remainders $(\delta_u,\delta_m,\delta_H,\dots)$, row 3 the per-face
-defect, rows 4--5 the conditional global bounds of the ladder (hypotheses
-(H1)--(H13) below); row 6 gives the measured finest-pair $L^2$ rates of the
-reconstruction on the quadrilateral family (case $u_1$, $\eta_0=10$), from
-Table~\ref{tab:highorder} and Figure~\ref{fig:convergence}.}
-\label{tab:convergence-ladder}
-\setlength{\tabcolsep}{3pt}
-\footnotesize
-\begin{tabular}{llll}
-\toprule
-level & P2 & P3 & P4 \\
-\midrule
-local remainders $\delta_j$
-  & $O(h^3),O(h^2),O(h)$
-  & $O(h^4),O(h^3),O(h^2),O(h)$
-  & $O(h^5),O(h^4),O(h^3),O(h^2),O(h)$ \\
-face defect $|D_\sigma|$ & $O(h^2 L)$ & $O(h^3 L)$ & $O(h^4 L)$ \\
-energy $\|u-u_h\|_{1,h}$ (conditional) & $O(h^2)$ & $O(h^3)$ & $O(h^4)$ \\
-$L^2$ $\|u-u_h\|_{L^2}$ (conditional) & $O(h^3)$ & $O(h^4)$ & $O(h^5)$ \\
-measured $L^2$ rate (quad, $u_1$, finest pair) & $\approx 2.0$ & $\approx 4.3$ & $3.60$ \\
-\bottomrule
-\end{tabular}
+\caption{Mean nonzeros per row and matrix bandwidth versus refinement.}
+\label{tab:sparsity}
+\input{tables/table_m4}
 \end{table}
 
-\paragraph{Numerical evidence for the ladder (P3/P4).}
-After the face-quadrature repair of Section~\ref{sec:p4fix}, the measured
-$L^2$ orders corroborate the ladder for P3: the successive-pair rates rise
-$3.65\to 4.33$ (finest pair $\approx 4.3$), matching and slightly exceeding
-the conditional order $k+1=4$ (odd-degree superconvergence). For P4 the
-successive-pair rates on $u_1$ are $3.18$, $3.85$, $3.60$ (non-monotone),
-rising to $4.83$ at the finest pair on $u_2$: broadly consistent with a
-pre-asymptotic approach, but the conditional prediction $k+1=5$ is not
-confirmed by the available mesh range ($n\le 64$ for P3/P4), and we claim
-no more than the observed trend. Four anomalies are recorded honestly in
-the experiment ledger and not hidden here: on the perturbed family the
-levels are generated by independent perturbations (non-nested), so its
-rates are not meaningful and fine-level rates are even negative; the
-Kershaw P3 runs are pre-asymptotic on coarse levels (negative rates up to
-$n=32$, recovering positive order at $32\to64$); on tri/$u_2$ P4 the
-reconstruction-based $L^2$ rate ($3.24$) diverges from the average-based
-one ($4.90$) at the finest pair, an open diagnostic point; and on the
-sine-distorted family (amplitude $0.1$) the P4 run is anomalous at $n=32$,
-the successive-pair orders collapsing from $2.67$ to $-3.04$ in $L^2$ and
-from $2.23$ to $-3.64$ in $H^1$ as the $L^2$ error jumps fivefold from
-$2.4\cdot10^{-3}$ to $1.2\cdot10^{-2}$ --- attributed to possible
-degenerate cells or rank-deficient recovery on this family (rank errors
-persisting even at five-ring patches), pending diagnosis. For P2 the measured reconstruction rate
-$\approx 2.0$ lies \emph{below} the conditional $L^2$ order $3$: the
-stability and duality hypotheses below are not discharged for the recovered
-operator, so the conditional bound does not certify this diagnostic, and the
-gap is reported, not hidden. All measured values are reconstruction-error
-rates; the conditional bounds concern the solution error of the scheme and
-apply only under their hypotheses.
+\subsection{Cross-validation on the SM-VFVM benchmark examples}
+\label{sec:smvfvm}
+We ran the four benchmark examples of the parameter-free SPD vertex-centred
+scheme of Cheng, Wu and Zhang \cite{smvfvm} with the present internal-moment
+fluxes: Ex1, a linear solution on a constant tensor (linearity preservation);
+Ex2, uniform anisotropy
+$\Lambda = \begin{pmatrix}10&3\\3&1\end{pmatrix}$; Ex3, rotating anisotropy
+with $\beta=10^{-3}$; Ex4, a piecewise-constant tensor with $10^4$ contrast
+over the four quadrants of the domain. Table \ref{tab:smvfvm} reports the
+successive-pair $L^2$ orders. Ex1 is reproduced to machine precision
+($\approx 10^{-14}$): the scheme is exactly linear-preserving. Ex2 and Ex3
+reach third to fourth order, with large pre-asymptotic constants on Ex2. Ex4
+degrades to $\approx 1$ for both $P_3$ and $P_4$. The cause is structural: the
+least-squares recovery fits a single global polynomial over the one-ring patch
+and is not interface-aware, so it is inaccurate where the tensor (and hence the
+solution regularity) jumps. An interface-fitted or subdomain recovery would be
+required; accordingly, high order on piecewise-discontinuous tensors is not
+claimed.
 
-\paragraph{Explicit hypotheses.}
-Every analytic input of the ladder is listed; none is hidden in a ``standard
-argument''. Items (H5)--(H13) are standard FVM/DG assumptions in the
-literature but are \emph{not proved here} for the recovered operator
-$A=F\circ C$.
-\begin{enumerate}
-  \item[(H1)] \emph{Solution regularity:} $u\in C^{k+1}(\bar\Omega)$ with
-        bounded derivatives up to order $k+1$ (elliptic a priori
-        regularity).
-  \item[(H2)] \emph{Mesh:} shape-regular, quasi-uniform polygonal families
-        (Ciarlet-type), with $\#\,\mathrm{faces}=O(h^{-2})$ and
-        $\lVert\sigma\rVert=O(h)$ \cite{fvm-review}.
-  \item[(H3)] \emph{Recovery:} the degree-$k$ least-squares design matrix is
-        unisolvent on the (adaptively expanded) patch and the recovery
-        reproduces $\mathbb P_k$ exactly; the patch grows with $k$ but not
-        with $h$.
-  \item[(H4)] \emph{Penalty scaling:}
-        $\eta_\sigma=\eta_0\,\sigma_{\max}(\Lambda)/h_\sigma$ with $\eta_0$
-        large enough that the standard interior-penalty lower bound holds,
-        $4\,C_{\mathrm{grad}}<\eta_\sigma$ \cite{abcm}.
-  \item[(H5)] \emph{Coercivity:} $c\,\|v\|_{1,h}^2\le a_h(v,v)$ with $c$
-        independent of $h$; the standard FVM/DG stability assumption in the
-        discrete energy norm \cite{fvm-review,abcm}.
-  \item[(H6)] \emph{Discrete Poincar\'e / face gradient control:} a discrete
-        trace--inverse estimate bounding the averaged normal gradient on a
-        face through the jump seminorm \cite{fvm-review}; coercivity (H5)
-        is reduced to this input.
-  \item[(H7)] \emph{Dual solvability:} $a_h(w,\varphi)=(e,w)_{L^2}$ is
-        solvable for the discrete dual problem (a Lax--Milgram step
-        consuming (H5)).
-  \item[(H8)] \emph{Dual regularity:} $\|\varphi\|_{1,h}\le
-        C_{\mathrm{reg}}\|e\|_{L^2}$, a discrete $H^2$-regularity statement
-        for the dual problem \cite{chenluszkin,erw,gt}.
-  \item[(H9)] \emph{Approximation of the dual solution:}
-        $\|\varphi-w_h\|_{1,h}\le C_{\mathrm{app}}\,h\,\|\varphi\|_{1,h}$
-        (Scott--Zhang / Bramble--Hilbert type).
-  \item[(H10)] \emph{Boundedness and orthogonality:}
-        $|a_h(v,w)|\le M_a\|v\|_{1,h}\|w\|_{1,h}$ on the zero-mean quotient,
-        and either Galerkin orthogonality or the residual variant of the
-        dual argument (which consumes the face-defect bounds directly and
-        drops the orthogonality requirement).
-  \item[(H11)] \emph{Assembly consistency (energy caliber):} the error
-    bilinear form restricted to piecewise-constant test functions equals the
-    pairing of the residual with the test means. The naive form for arbitrary
-    test functions is \emph{false} (the bilinear form contains a
-    test-gradient $\times$ error-jump cross term); both the valid statement
-    and a machine-checked counterexample to the naive form are recorded.
-  \item[(H12)] \emph{Face-defect identification:} the per-face abstract
-    defect equals the single-valued SIPG face flux of the error field (sign
-    and opposite-face conventions).
-  \item[(H13)] \emph{L$^2$-lift extras:} in addition to dual regularity
-    (H8), the dual interpolation estimate, discrete orthogonality (or its
-    residual variant) and boundedness on the zero-mean quotient are required;
-    all are stated explicitly as assumptions.
-\end{enumerate}
-
-\paragraph{Honest boundary.}
-The convergence statement is a conditional theorem. All analytic inputs
-(H1)--(H13) are explicit; several are standard FVM/DG assumptions with
-established literature, but none is proved here for the \emph{recovered}
-operator $A=F\circ C$, whose eliminated, generally non-symmetric structure
-falls outside the standard SIPG coercivity theory. Accordingly: we do not
-claim unconditional convergence for the scheme; we do not claim that
-arbitrary-order convergence is proved -- Remark~\ref{rem:arbitrary-order}
-describes a systematic \emph{construction} for arbitrary $k$ (with
-deteriorating recovery conditioning and growing stencils), while the
-ladder's algebraic steps are machine-checked only for each fixed $k\le 4$;
-and the per-level orders $O(h^k)$ (energy) and $O(h^{k+1})$ ($L^2$) hold
-only under their respective hypotheses. What is unconditional in this paper
-is algebraic: conservation by telescoping, face antisymmetry, $\mathbb P_k$
-reproduction and the face-defect estimates are identities or inequalities of
-the scheme itself.
+\begin{table}[htbp]
+\centering\small
+\caption{Cross-validation on the SM-VFVM examples \cite{smvfvm}: $L^2$ orders
+of the $P_3$/$P_4$ variants. Entries $a\!\to\!b$ give the first and last
+successive-pair orders; parenthesised values are the asymptotic order.}
+\label{tab:smvfvm}
+\input{tables/table_smvfvm}
+\end{table}
 
 \section{Conclusion}
-We presented a compact internal-moment FVM whose algebraic core is
-machine-checked in Lean~4 and whose discretization has been validated in the
-same type as the formalized design: exact quadratic reproduction, structural
-face antisymmetry, second-order $L^2$ convergence of the reconstruction on
-four mesh families and under anisotropy, and mesh-independent stencil width.
-Higher-order variants P3/P4 were validated numerically: after repairing the
-face quadrature to a three-point Gauss rule, P3 reaches $\approx 4$ in $L^2$ on quadrilateral meshes -- matching the
-conditional order $k+1=4$ -- and P4 reaches $3.60$--$4.83$ at the finest pair, case-dependent
-(pre-asymptotic against the conditional range), and the four benchmark examples of
-Cheng, Wu and Zhang are reproduced at machine precision (linear
-preservation) and at third to fourth order for anisotropic tensors. The
-boundary of the method is equally clear: on a piecewise-discontinuous tensor
-(Ex4) the global-polynomial recovery fails at interfaces and the observed
-order is only $\approx 1$; and the convergence statement is a conditional
-three-level ladder -- local reconstruction remainders $\to$ energy-norm
-$O(h^k)$ $\to$ $L^2$ $O(h^{k+1})$ by duality -- whose analytic inputs
-(coercivity, discrete Poincar\'e control, dual regularity, mesh cardinality)
-are listed explicitly and remain assumptions.
-We make no arbitrary-order claim: the reported evidence covers degrees up
-to four on smooth solutions, and lifting the coercivity assumptions from
-hypotheses to theorems for the recovered operator remains the open
-analytic task.
+\label{sec:conclusion}
+
+We presented a compact high-order finite volume method for anisotropic elliptic
+equations in which a single conserved cell average is enriched by internal
+moment degrees of freedom closed by a local least-squares recovery, with a
+single-valued interior-penalty face flux. The method is locally conservative by
+construction, has a stencil independent of the mesh size, and assembles into a
+single sparse linear system. The consistency of the scheme---exact polynomial
+reproduction, sharp moment remainders, and the resulting face and cell
+defects---is proved for reconstruction degrees up to four, and a conditional
+error analysis yields broken-energy and $L^2$ estimates of orders $h^k$ and
+$h^{k+1}$ under explicitly stated stability and regularity assumptions.
+Numerically the $P_2$ variant converges at second order in $L^2$ and in the
+broken $H^1$ seminorm across four mesh families and under anisotropy, with
+machine-precision conservation and bounded sparsity; the higher-order $P_3$
+and $P_4$ variants reach $L^2$ orders of approximately four and $3.6$--$4.8$ on
+quadrilateral meshes once the face integrals use a matched Gauss rule. The
+principal limitations are equally clear: on a piecewise-discontinuous tensor
+the global polynomial recovery fails at material interfaces and the observed
+order falls to one, and the inf--sup stability, consistency, and
+adjoint-consistency assumptions that certify the error estimates remain to be
+established for the recovered operator.
 
 \begin{thebibliography}{9}
-\bibitem{fvm-review}
-R. Eymard, T. Gallouët, and R. Herbin,
-\emph{Finite volume methods}, in Handbook of Numerical Analysis, Vol. VII, 2000, pp. 713--1020.
-\bibitem{sipg}
-D. N. Arnold,
+
+\bibitem{arnold:ip}
+D.~N. Arnold,
 \emph{An interior penalty finite element method with discontinuous elements},
-SIAM Journal on Numerical Analysis 19(4), 1982, pp. 742--760.
-\bibitem{mathlib}
-The Mathlib Community, \emph{The Lean mathematical library}, 2025.
-\bibitem{smvfvm}
-T. Cheng, J. Wu, and X. Zhang,
-\emph{A parameter-free symmetric positive definite vertex-centred finite
-volume scheme for anisotropic diffusion on polygonal meshes and its error
-analysis}, preprint (unpublished manuscript; no arXiv or technical-report
-number located as of 2026-12).
-\bibitem{abcm}
-D. N. Arnold, F. Brezzi, B. Cockburn, and L. D. Marini,
+SIAM Journal on Numerical Analysis 19(4), 1982, pp.~742--760.
+
+\bibitem{arnold:et:al:abcm}
+D.~N. Arnold, F.~Brezzi, B.~Cockburn, and L.~D. Marini,
 \emph{Unified analysis of discontinuous Galerkin methods for elliptic
-problems}, SIAM Journal on Numerical Analysis 39(5), 2002, pp. 1749--1779.
-\bibitem{chenluszkin}
-Z. Chen and M. Luskin,
-\emph{Nonconforming finite element methods for the second order elliptic
-problem}, Proc. China--U.S. Conference on Finite Element Methods
-(Beijing, 1981).
-\bibitem{erw}
-R. E. Ewing, T. F. Russell, and M. F. Wheeler,
-\emph{Convergence analysis of an approximation of miscible displacement in
-porous media by mixed finite elements and a modified method of
-characteristics}, Computer Methods in Applied Mechanics and Engineering
-47, 1984, pp. 73--92.
+problems}, SIAM Journal on Numerical Analysis 39(5), 2002, pp.~1749--1779.
+
+\bibitem{dipietro:ern}
+D.~A. Di Pietro and A.~Ern,
+\emph{Mathematical Aspects of Discontinuous Galerkin Methods},
+Math\'ematiques et Applications 69, Springer, 2012.
+
+\bibitem{eymard:herbin:fvm}
+R.~Eymard, T.~Gallou\"et, and R.~Herbin,
+\emph{Finite volume methods}, in Handbook of Numerical Analysis, Vol.~VII,
+2000, pp.~713--1020.
+
 \bibitem{gt}
-D. Gilbarg and N. S. Trudinger,
+D.~Gilbarg and N.~S. Trudinger,
 \emph{Elliptic Partial Differential Equations of Second Order},
 Springer, 2nd ed., 1983.
+
+\bibitem{smvfvm}
+T.~Cheng, J.~Wu, and X.~Zhang,
+\emph{A parameter-free symmetric positive definite vertex-centred finite
+volume scheme for anisotropic diffusion on polygonal meshes and its error
+analysis}, preprint (unpublished manuscript).
+
 \end{thebibliography}
 
 \end{document}
