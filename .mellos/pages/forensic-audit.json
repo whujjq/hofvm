@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "独立审计 py/cim_fvm 数值管线：T1 多项式复现(P1-P4)、T2 独立矩阵装配 vs 生产矩阵、T3 误差分解、u2=e^x sin y 谐和基准、阶段审计(重构/恢复/通量/网格/求积/求解器/MMS/性质测试/纸码一致性)。基线 commit bfe0b7f，工作树有 paper/main.tex 未提交改动。",
+    "next": "写 scripts/audit/*.py 独立测试并运行，逐项记录缺陷到 docs/forensic-audit/。"
+  },
+  "title": "独立法证审计 hofvm 数值管线（T1/T2/T3 + u2 谐和 + 阶段审计）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "baseline",
+      "name": "基线/纸码阅读",
+      "rank": 0
+    },
+    {
+      "id": "t1",
+      "name": "T1 多项式复现",
+      "rank": 1
+    },
+    {
+      "id": "t2",
+      "name": "T2 独立装配",
+      "rank": 2
+    },
+    {
+      "id": "t3",
+      "name": "T3 误差分解",
+      "rank": 3
+    },
+    {
+      "id": "u2",
+      "name": "u2 谐和基准",
+      "rank": 4
+    },
+    {
+      "id": "stages",
+      "name": "阶段审计",
+      "rank": 5
+    },
+    {
+      "id": "props",
+      "name": "性质/纸码一致性",
+      "rank": 6
+    },
+    {
+      "id": "deliver",
+      "name": "交付文档",
+      "rank": 7
+    }
+  ],
+  "nodes": [
+    {
+      "id": "read-baseline",
+      "label": "读论文+代码",
+      "layer": "baseline",
+      "status": "done",
+      "evidence": "paper/main.tex 全文 + scheme/recovery/quadrature/mesh/run_experiments/diagnostics/redlights 已读"
+    },
+    {
+      "id": "t1-repro",
+      "label": "T1 多项式复现",
+      "layer": "t1",
+      "status": "done",
+      "evidence": "复现误差~1e-14(P1-P4 quad+tri)，矩系数误差 P4 达 1e-9(条件数 smin_rel~2e-4)；3-ring(16胞)补丁数值奇异(3e-18)"
+    },
+    {
+      "id": "t2-assembly",
+      "label": "T2 独立装配",
+      "layer": "t2",
+      "status": "done",
+      "evidence": "独立设计矩阵+lstsq 恢复 B 差 1e-13；独立装配 A 差 1e-13；反对称/线性/守恒/排列全通过"
+    },
+    {
+      "id": "t3-decomp",
+      "label": "T3 误差分解",
+      "layer": "t3",
+      "status": "done",
+      "evidence": "P2: 离散(胞平均)误差 O(h^2) 主导，插值 O(h^3)；P3: 离散 O(h^4)=O(h^{k+1})，偶数/奇数阶超收敛"
+    },
+    {
+      "id": "u2-harmonic",
+      "label": "u2 谐和",
+      "layer": "u2",
+      "status": "done",
+      "evidence": "∂xx u2=e^x sin y, ∂yy=-e^x sin y ⇒ Δu2=0, f=0，非齐次 Dirichlet，源项积分未被 u2 测试"
+    },
+    {
+      "id": "stage-audit",
+      "label": "阶段审计",
+      "layer": "stages",
+      "status": "done",
+      "evidence": "求解器精确(1e-15)、残差 1e-17、A 非对称、sym A 不定(P3 λmin<0)；误差求积阶不敏感；性质测试通过"
+    },
+    {
+      "id": "props-consist",
+      "label": "性质/纸码一致性",
+      "layer": "props",
+      "status": "done",
+      "evidence": "纸码一致性：h_K=sqrt(area)≠diam；smag 全局非面局部；§2.4 'nonzeros only on N(K)' 不准确；Theorem2 O(h^k) 与 P3 阶 4 矛盾"
+    },
+    {
+      "id": "deliverables",
+      "label": "交付文档",
+      "layer": "deliver",
+      "status": "done",
+      "evidence": "EXECUTIVE_REPORT/TRACEABILITY/DEFECT_LEDGER/IMPLICATIONS/REPRODUCIBILITY 均写入 docs/forensic-audit/；scripts/audit/ 四套独立测试可运行"
+    }
+  ],
+  "edges": []
+}

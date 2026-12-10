@@ -29,14 +29,26 @@
 | `HOFVM/RecoverySpectral.lean` | A3 谱界 | `RecoverySpectralBound`、`normalMatrix_isUnit`、`moment_remainder_le` |
 | `HOFVM/ReconApprox.lean` | Prop 6 / A4 | `reconApproxLocal_of_orders`、`reconApprox_local2/3/4`（矩余项→逼近，阶数计数） |
 | `HOFVM/EnergyEndToEnd.lean` | 定理 8 端到端 | `hofvm_energy_convergence`：A4+A5+A6+hrow/hmatch ⟹ 能量收敛 |
+| `HOFVM/CoerciveInfSup.lean` | P2 强制→Lax–Milgram | `infSup_of_coercive`、`energy_error_of_coercive` |
+| `HOFVM/BrambleHilbert.lean` | A4 连续层（C^{k+1}） | `bh_taylor_remainder_le`、`cellAverage_remainder_le`、`moment_remainder_bh_le` |
+| `HOFVM/MomentCancellation.lean` | Lemma 1.1 代数内核 | `binomial_shift`、`shiftedMoment_monomial`（|β|=1 项消去的逐项界组装未收口） |
+| `HOFVM/EnergyGram.lean` | A5 Gram 矩阵对称 | `energyBilin_symm`、`gramMatrix_symm`（正定性 `energy_posDef` 未收口） |
 
 **稳定性判定（数值，`experiments/results-l1/infsup_diagnostic.csv`）**：
 - P2 小罚（η₀=1,4）**均匀强制**（α_h 稳定 >0）→ 能量定理可走 Lax–Milgram（Mathlib `IsCoercive`）；
-- P3 在 tri 上 β_h 快速衰减（Case C，β≈0.003→0.00009）→ 能量范数下不稳定，需改稳定化或限 quad；
+- P3 在 tri 上 β_h 快速衰减（Case C）→ 根因是 **1 圈恢复补丁**（`p3tri_rings.csv`：2/3 圈修复 β 且保 ~4 阶收敛）；
 - 罚项非 SIPG（大 η 反而破坏强制），与式 (26)/(27) 结构分析一致。
 
+**审计结论（`docs/deepseek-audit/`、`docs/forensic-audit/`，2026-12-10）**：
+- **数学审计**：Prop 6 的 O(h^{k+1}) 正确（矩抵消 + 投影参考）；但一致性（A6）与 L² 阶**正则受限**——
+  局部残差 O(h^k)（H） / O(h^{k+1}）（W^{k+1,∞}）；全局一致性 O(h^{k-1})（H） / O(h^k)（W）；
+  **L² 定理是 O(h^k) 而非 O(h^{k+1})**（对偶加权一致性被单元平均测试空间阻断），已落论文。
+- **法证审计**：0 Critical / 0 High / 4 Medium / 6 Low；T1 多项式复现、T2 独立装配、T3 误差源分离全过；
+  u2=eˣsin y 谐和（f=0，弱基准）已注记。
+
 **未闭合（显式 binder，诚实）**：A4/A6 的连续分析卸载（Bramble–Hilbert / 迹估计）、
-G2（hgradCtrl 离散 Poincaré）、对偶正则（A7）。这些是条件定理的输入，不作 sorry。
+G2（hgradCtrl 离散 Poincaré）、对偶正则（A7）、`moment_cancellation_le` 的逐项界组装、
+`energy_posDef` 的正定性论证。这些是条件定理的输入，不作 sorry。
 
 ---
 

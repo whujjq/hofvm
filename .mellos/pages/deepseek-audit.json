@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "审计完成，六份交付入 docs/deepseek-audit/。裁决：Prop6 结论 O(h^{k+1}) 对（直接CS给h^k，需 centroid 矩消去，已数值验证 r/h²=0.0833 常数）；Lemma7/A6 在 H^{k+1} 下分别 O(h^k)/O(h^{k-1})，需 W^{k+1,∞} 才 O(h^{k+1})/O(h^k)；A5 β_h=σ_min 恒等正确、G_h SPD、罚项不定、小η_0强制大η_0失稳；L² 饱和 O(h^k)（对偶加权一致性 O(h^k) 非 O(h^{k+1})）。",
+    "next": "交付完成。可选后续：①把 05 的 LaTeX 集成进 paper/main.tex；②P3-tri min_rings≥2 收敛复测；③(14) 强制性的正式证明（离散 Poincaré + 恢复稳定性）。"
+  },
+  "title": "DeepSeek 数学审计：三个决定性问题",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "deliverables",
+      "name": "交付文件",
+      "rank": 9
+    },
+    {
+      "id": "problems",
+      "name": "三个决定性问题",
+      "rank": 5
+    },
+    {
+      "id": "foundations",
+      "name": "基础事实",
+      "rank": 0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "p6-scaling",
+      "label": "Prop6 缩放",
+      "layer": "problems",
+      "status": "done",
+      "evidence": "1D u=x² 数值验证 cell-average 余项 O(h²)；centroid 矩 μ_L(ξ^α)=O(h^{k+1})",
+      "detail": "Sobolev 逼近 O(h^{k+1})：结论对，证明需 centroid 消去 + 投影参考（非点导数）"
+    },
+    {
+      "id": "a6-consistency",
+      "label": "A6 对偶一致性",
+      "layer": "problems",
+      "status": "done",
+      "evidence": "trace 界 ‖∇(u-I_hu)‖_{L²(σ)}=O(h^{k-1/2})；Σ_σ‖∇w‖ 的 h^{-1} L¹-L² 对偶",
+      "detail": "R_h=ΣD_σ(w̄_K-w̄_L)：H^{k+1} 下 O(h^{k-1})，W^{k+1,∞} 下 O(h^k)。面缺陷 O(h^k) 非 O(h^{k+1})"
+    },
+    {
+      "id": "a5-infsup",
+      "label": "A5 inf-sup",
+      "layer": "problems",
+      "status": "done",
+      "evidence": "有限维算子论 + 数值 α_h/β_h 表",
+      "detail": "β_h=σ_min(G^{-1/2}AG^{-1/2}) 证；G_h SPD 证；D_h+P_h 分解；罚项不定"
+    },
+    {
+      "id": "l2-order",
+      "label": "L² 阶 O(h^k)",
+      "layer": "problems",
+      "status": "done",
+      "evidence": "Σ_σ|z̄_K-z̄_L| 的 h^{-1} 结构",
+      "detail": "对偶加权一致性 O(h^k) 非 O(h^{k+1}) → L² 饱和 O(h^k)"
+    },
+    {
+      "id": "telescoping",
+      "label": "面望远镜",
+      "layer": "foundations",
+      "status": "done",
+      "evidence": "DualNormConsistency.lean",
+      "detail": "R_h=ΣD_σ(w̄_K-w̄_L)+Σ_b D_σ w̄_K（通量反对称）"
+    },
+    {
+      "id": "cellavg-diff",
+      "label": "胞平均差估计",
+      "layer": "foundations",
+      "status": "done",
+      "evidence": "Poincaré+trace",
+      "detail": "|w̄_K-w̄_L|≤C(‖∇w‖_{K∪L}+h^{-1/2}‖[w]‖_σ)"
+    },
+    {
+      "id": "matrix-infsup",
+      "label": "矩阵 inf-sup 恒等",
+      "layer": "foundations",
+      "status": "done",
+      "evidence": "有限维算子的最小奇异值",
+      "detail": "β_h=σ_min(G_h^{-1/2}A_hG_h^{-1/2})"
+    }
+  ],
+  "edges": []
+}

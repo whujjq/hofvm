@@ -56,3 +56,5 @@ import HOFVM.ReconApprox
 import HOFVM.EnergyEndToEnd
 import HOFVM.CoerciveInfSup
 import HOFVM.BrambleHilbert
+import HOFVM.MomentCancellation
+import HOFVM.EnergyGram
