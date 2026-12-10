@@ -55,10 +55,11 @@ class Recovery:
     W_K = pinv(A_K) (ndof × #patch)，A_K[i, j] = φ_j 在 patch[i] 的单元平均。
     """
 
-    def __init__(self, mesh, degree="P2", tol=1e-10):
+    def __init__(self, mesh, degree="P2", tol=1e-10, min_rings=1):
         self.mesh = mesh
         self.tol = tol
         self.degree = degree
+        self.min_rings = min_rings
         self.pdeg = int(degree[1])           # 2 / 3 / 4
         self.ndof = (self.pdeg + 1) * (self.pdeg + 2) // 2
         self.moments = _moments(self.pdeg)   # [(j, fac, hp), ...]，长 ndof-1
@@ -78,7 +79,7 @@ class Recovery:
         mesh = self.mesh
         xK = mesh.centroids[k]
         hK = mesh.h_cell(k)
-        for rings in (1, 2, 3, 4, 5):
+        for rings in range(self.min_rings, 6):
             pat = patch_cells(mesh, k, rings, self.vmap)
             A = np.zeros((len(pat), self.ndof))
             for i, L in enumerate(pat):
