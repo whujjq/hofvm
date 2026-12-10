@@ -97,7 +97,8 @@ and reconstructed methods: we keep a single conserved unknown per cell (the
 cell average) and move all high-order information into \emph{internal moment}
 degrees of freedom that are \emph{not} locked by the conservation equation,
 closing them by a purely local least-squares recovery from the cell averages of
-a one-ring neighbourhood. The face flux is single-valued and of
+a bounded, degree-dependent neighbourhood (one vertex ring for $k\le2$, more
+rings for $k\ge3$). The face flux is single-valued and of
 interior-penalty (symmetric) type, so that the flux is antisymmetric across
 every interior face and global conservation holds by telescoping, while the
 stencil remains bounded and independent of the mesh size. Because the moments
@@ -132,7 +133,7 @@ scheme with a full error analysis.
         reproduction, sharp local moment remainders, and the resulting face and
         cell defects, proved for each fixed degree $k\le 4$.
   \item An a priori error analysis in the broken energy norm ($O(h^k)$) and in
-        $L^2$ ($O(h^{k+1})$), stated as conditional theorems whose stability and
+        $L^2$ ($O(h^k)$), stated as conditional theorems whose stability and
         regularity inputs are listed as explicit assumptions.
   \item A numerical validation campaign (\S\ref{sec:numerics}) over four
         mesh families: convergence, anisotropic and rotated tensors, penalty
@@ -219,7 +220,8 @@ average) with the Taylor form (a value at the centroid).
 \subsection{Moment recovery}
 \label{sec:recovery}
 For each cell $K$, let $\NN(K) \subset \T_h$ be a patch containing $K$ (the
-one-ring neighbourhood in the implementation, adaptively enlarged as described
+one vertex ring for $k\le2$, enlarged to more rings for $k\ge3$, adaptively
+expanded as described
 below). The moments are recovered by a local least-squares fit: find
 $q_K \in \PP_k$ minimising
 \begin{equation}
@@ -299,7 +301,8 @@ linear in $p_h$, \eqref{eq:balance} is a single sparse linear system
   A_h u_h = b_h,
   \label{eq:system}
 \end{equation}
-whose row corresponding to $K$ has nonzeros only on the patch $\NN(K)$.
+whose row corresponding to $K$ has nonzeros only on $\NN(K)$ and the patches of
+its face neighbours.
 
 \begin{proposition}[global conservation]
 \label{prop:conservation}
@@ -411,10 +414,16 @@ that
   \lambda_{\min}|\xi|^2 \le \xi^\top\Lambda(x)\xi \le \lambda_{\max}|\xi|^2
   \label{eq:ellip}
 \end{equation}
-for almost every $x\in\Omega$ and every $\xi\in\R^2$. For the global high-order
-analysis we consider sufficiently regular coefficients (with well-defined face
-traces, and variation accounted for in the face quadrature), for which the
-solution satisfies $u\in H^{k+1}(\Omega)$.
+for almost every $x\in\Omega$ and every $\xi\in\R^2$. For the high-order
+analysis we assume the solution satisfies
+\begin{equation}
+  u\in W^{k+1,\infty}(\Omega)
+  \qquad\text{(pointwise regularity for the flux consistency)},
+  \label{eq:wpreg}
+\end{equation}
+in addition to the weaker $u\in H^{k+1}(\Omega)$, which suffices for the
+approximation property (Proposition~\ref{prop:approx}). For constant SPD
+$\Lambda$ on the square, the adjoint problem enjoys $H^2$ regularity.
 \end{assumption}
 
 \begin{assumption}[mesh geometry]
@@ -501,17 +510,28 @@ the residual functional
   \qquad \bar w_K = \frac{1}{|K|}\int_K w_h\,dx .
   \label{eq:residual}
 \end{equation}
-There is $C$, independent of $h$, such that
+Under \eqref{eq:wpreg} there is $C$, independent of $h$, such that
 \begin{equation}
-  |\mathcal R_h(u;w_h)| \le C h^k \snorm{u}_{H^{k+1}(\Omega)} \norm{w_h}_{1,h}
+  |\mathcal R_h(u;w_h)| \le C h^k \norm{u}_{W^{k+1,\infty}(\Omega)} \norm{w_h}_{1,h}
   \qquad \forall w_h \in X_h .
   \label{eq:consistency}
 \end{equation}
-The local bound $|r_K|\le C h^{k+1}$ of Lemma \ref{lem:localresid} does not by
-itself imply \eqref{eq:consistency}: on a quasi-uniform two-dimensional mesh, a
-direct weighted Cauchy--Schwarz estimate yields only $O(h^{k-1})$, so
+Under only $u\in H^{k+1}(\Omega)$ the available bound is one order weaker,
+\begin{equation}
+  |\mathcal R_h(u;w_h)| \le C h^{k-1} \snorm{u}_{H^{k+1}(\Omega)} \norm{w_h}_{1,h} .
+\end{equation}
+The local bound of Lemma \ref{lem:localresid} does not by itself imply
+\eqref{eq:consistency}: on a quasi-uniform two-dimensional mesh, a direct
+weighted Cauchy--Schwarz estimate yields only $O(h^{k-1})$, so
 \eqref{eq:consistency} requires cancellation that must be established rather
-than assumed.
+than assumed -- specifically, the flux-antisymmetry telescoping
+\begin{equation}
+  \mathcal R_h(u;w) = \sum_{\sigma=K|L} D_\sigma\,(\bar w_K-\bar w_L)
+    + \sum_{\sigma\subset\partial\Omega} D_\sigma\,\bar w_K,
+  \label{eq:residual-face}
+\end{equation}
+with $D_\sigma$ the face defect of Lemma \ref{lem:localresid}, followed by the
+cell-average-difference estimate of Lemma \ref{lem:celldiff}.
 \end{assumption}
 
 \begin{assumption}[dual regularity and discrete adjoint consistency]
@@ -534,7 +554,7 @@ holds (for the correct trial--test orientation of $a_h$), together with the
 dual-weighted consistency
 \begin{equation}
   \bigl| \mathcal R_h(u; I_h z) \bigr|
-  \le C h^{k+1} \snorm{u}_{H^{k+1}(\Omega)} \norm{z}_{H^2(\Omega)} .
+  \le C h^{k} \norm{u}_{W^{k+1,\infty}(\Omega)} \norm{z}_{H^2(\Omega)} .
   \label{eq:dualcons}
 \end{equation}
 \end{assumption}
@@ -581,54 +601,111 @@ $u\in H^{k+1}(\Omega)$ the reconstruction from exact cell averages satisfies
 \end{proposition}
 
 \begin{proof}
-This is a Bramble--Hilbert argument. The recovery operator $I_h$ is linear,
-reproduces $\PP_k$ (Proposition \ref{lem:reproduction}), and is uniformly
-bounded on the scaled patch (Assumption \ref{as:recovery}, whose normalised
-basis absorbs the $h$-scaling). Standard polynomial approximation on the patch
-$\omega_K$ (of diameter $O(h_K)$, Assumption \ref{as:mesh}) bounds the cell
-averages of $u - \pi u$ by $O(h_K^{k+1})\snorm{u}_{H^{k+1}(\omega_K)}$, where
-$\pi$ is a $\PP_k$ Taylor/Bramble--Hilbert projection; applying the uniformly
-bounded recovery to $u - \pi u$ and converting the scaled moments back to
-physical derivatives gives
-$|d_{K,\alpha} - \partial^\alpha u(x_K)| \le C h_K^{k+1-\snorm{\alpha}}
-\snorm{u}_{H^{k+1}(\omega_K)}$, which inserted into \eqref{eq:recon} yields
-\eqref{eq:approx-local}. The global estimates \eqref{eq:approx-global} follow
-by summing over $K$ under quasi-uniformity and the bounded patch overlap of
-Assumption \ref{as:mesh}.
+Let $\pi_K u$ denote a bounded $\PP_k$ projection of $u$ on the patch $\omega_K$
+(the averaged Taylor polynomial, or the $L^2(\omega_K)$-projection), so that its
+coefficients $\partial^\alpha\pi_K u(x_K)$ are well-defined linear functionals of
+$u\in H^{k+1}(\omega_K)$ for every $\snorm{\alpha}\le k$. (We do \emph{not} use
+the pointwise derivative $\partial^\alpha u(x_K)$ for $\snorm{\alpha}=k$, which
+need not exist.) We first bound the cell-average residual. For $L\in\omega_K$
+and $\snorm{\alpha}=k+1$, expanding
+$\xi=x-x_K=(x-x_L)+(x_L-x_K)=:\xi'+\Delta$ and using that $x_L$ is the centroid
+of $L$ ($\int_L\xi'\,dx=0$),
+\begin{equation}
+  \frac1{|L|}\int_L\xi^\alpha\,dx
+  =\Delta^\alpha+\sum_{\substack{\beta\le\alpha\\|\beta|\ge2}}
+    \binom{\alpha}{\beta}\Delta^{\alpha-\beta}\frac1{|L|}\int_L(\xi')^\beta\,dx
+  =O(h_K^{k+1}) .
+  \label{eq:momentcancel}
+\end{equation}
+By the Bramble--Hilbert lemma (applied to the linear functional
+$F(u)=\frac1{|L|}\int_L(u-\pi_K u)\,dx$, which annihilates $\PP_k$, together with
+\eqref{eq:momentcancel} on the Peano kernel),
+\begin{equation}
+  \Bigl|\frac1{|L|}\int_L(u-\pi_Ku)\,dx\Bigr|
+  \le C h_K^{k+1}\snorm{u}_{H^{k+1}(\omega_K)} .
+  \label{eq:cellavgres}
+\end{equation}
+\emph{A direct Cauchy--Schwarz argument would give only $O(h_K^k)$; the
+$O(h_K^{k+1})$ is due to the cancellation in \eqref{eq:momentcancel}.} Inserting
+\eqref{eq:cellavgres} as the data bound in the spectral bridge
+$|d_{K,\alpha}-\partial^\alpha\pi_Ku(x_K)|\le s\cdot E/c_0$ with
+$s=\alpha!\,h_K^{-\snorm{\alpha}}$, $E=C h_K^{k+1}\snorm{u}_{H^{k+1}(\omega_K)}$,
+\begin{equation}
+  \bigl|d_{K,\alpha}-\partial^\alpha\pi_K u(x_K)\bigr|
+  \le C h_K^{k+1-\snorm{\alpha}}\snorm{u}_{H^{k+1}(\omega_K)} .
+  \label{eq:momenta}
+\end{equation}
+Writing
+\begin{equation}
+  \pi_Ku-p_K=\bigl(\overline{\pi_Ku}-\bar u_K\bigr)
+    +\sum_{1\le\snorm{\alpha}\le k}
+      \frac{\partial^\alpha\pi_Ku(x_K)-d_{K,\alpha}}{\alpha!}(\xi^\alpha-M_{K,\alpha}),
+\end{equation}
+and using
+and using $\norm{\xi^\alpha-M_{K,\alpha}}_{L^2(K)}=O(h_K^{\snorm{\alpha}+1})$,
+$\norm{\nabla(\xi^\alpha-M_{K,\alpha})}_{L^2(K)}=O(h_K^{\snorm{\alpha}})$, one obtains
+\eqref{eq:approx-local}; the global estimates follow by summation. The jump bound
+for \eqref{eq:approx-global} uses the trace estimate
+$\norm{\jmp{I_hu-u}}_{L^2(\sigma)}\le C(h^{-1/2}h^{k+1}+h^{1/2}h^{k})=Ch^{k+1/2}\snorm{u}$.
 \end{proof}
 
 \begin{lemma}[local cell residual]
 \label{lem:localresid}
-Under Assumptions \ref{as:ellip}--\ref{as:approx}, the cell residual
+Under Assumptions \ref{as:ellip}--\ref{as:approx} and \eqref{eq:wpreg}, the cell
+residual
 \begin{equation}
   r_K = \sum_{\sigma\subset\partial K} \Fhat_{K,\sigma}(I_h u) - \int_K f\,dx
   \label{eq:cellresid}
 \end{equation}
 satisfies
 \begin{equation}
-  |r_K| \le C h^{k+1} \snorm{u}_{H^{k+1}(\omega_K)} .
+  |r_K| \le C h^{k+1} \norm{u}_{W^{k+1,\infty}(\omega_K)} .
   \label{eq:localresid}
 \end{equation}
+Under only $u\in H^{k+1}(\omega_K)$ the available bound is one order weaker,
+$|r_K|\le C h^k \snorm{u}_{H^{k+1}(\omega_K)}$.
 \end{lemma}
 
 \begin{proof}
-By \eqref{eq:approx-local} the reconstructed gradient differs from $\nabla u$
-by $O(h^k)$ in $L^2(\omega_K)$ and the jump $\jmp{I_h u}$ is $O(h^{k+1})$; the
-average-gradient and penalty terms of the flux \eqref{eq:flux} therefore
-deviate from the exact flux by $O(h^k)$ and $O(h^{k+1})$ respectively.
-Integrating over the $O(1)$ faces of $K$, each of length $O(h)$ (Assumption
-\ref{as:mesh}), and using the exact balance for the polynomial case
-(Proposition \ref{lem:reproduction}) gives \eqref{eq:localresid}.
+Write $r_K=\sum_{\sigma}D_{K,\sigma}$ with
+$D_{K,\sigma}=\Fhat_{K,\sigma}(I_hu)+\int_\sigma\Lambda\nabla u\cdot n\,ds$
+(the flux defect). The diffusion part is
+$\int_\sigma\Lambda\nabla(u-I_hu)\cdot n\,ds$: under \eqref{eq:wpreg},
+$\nabla(u-I_hu)=O(h^k)$ pointwise on $\sigma$, hence this is $O(h^{k+1})$; the
+penalty part $\eta_\sigma\int_\sigma\jmp{I_hu}\,ds$ is likewise $O(h^{k+1})$ since
+$\jmp{I_hu}=\jmp{I_hu-u}=O(h^{k+1})$ pointwise. With $O(1)$ faces per cell,
+\eqref{eq:localresid} follows. Under $H^{k+1}$ alone the trace of the gradient
+error gives only $O(h^k)$ per face.
+\end{proof}
+
+\begin{lemma}[cell-average difference]
+\label{lem:celldiff}
+There is $C$ independent of $h$ such that for every interior face $\sigma=K|L$
+and every $w\in H^1(K)\times H^1(L)$,
+\begin{equation}
+  |\bar w_K-\bar w_L|\le C\Bigl(\norm{\nabla w}_{L^2(K)}+\norm{\nabla w}_{L^2(L)}
+  +h_\sigma^{-1/2}\norm{\jmp{w}}_{L^2(\sigma)}\Bigr),
+\end{equation}
+and on a boundary face $\sigma\subset\partial K$,
+$|\bar w_K|\le C(\norm{\nabla w}_{L^2(K)}+h_\sigma^{-1/2}\norm{\jmp{w}}_{L^2(\sigma)})$.
+\end{lemma}
+
+\begin{proof}
+Split $\bar w_K-\bar w_L=\bigl(\bar w_K-\tfrac1{|\sigma|}\int_\sigma w_K\bigr)
++\bigl(\tfrac1{|\sigma|}\int_\sigma w_K-\tfrac1{|\sigma|}\int_\sigma w_L\bigr)
++\bigl(\tfrac1{|\sigma|}\int_\sigma w_L-\bar w_L\bigr)$; the first and third terms
+are bounded by the Poincar\'e--trace inequality, the middle by
+$\norm{\jmp{w}}_{L^2(\sigma)}/|\sigma|^{1/2}$.
 \end{proof}
 
 \subsection{Error estimates}
 
 \begin{theorem}[broken energy estimate]
 \label{thm:energy}
-Let Assumptions \ref{as:ellip}--\ref{as:consistency} hold and let $p_h$ be the
-solution of \eqref{eq:balance}. Then
+Let Assumptions \ref{as:ellip}--\ref{as:consistency} hold (with \eqref{eq:wpreg})
+and let $p_h$ be the solution of \eqref{eq:balance}. Then
 \begin{equation}
-  \norm{u - p_h}_{1,h} \le C h^k \snorm{u}_{H^{k+1}(\Omega)} .
+  \norm{u - p_h}_{1,h} \le C h^k \norm{u}_{W^{k+1,\infty}(\Omega)} .
   \label{eq:energyest}
 \end{equation}
 \end{theorem}
@@ -644,16 +721,16 @@ inf--sup condition \eqref{eq:infsup},
 Using \eqref{eq:weakdisc} and \eqref{eq:bform2},
 $a_h(e_h, w_h) = \mathcal R_h(u; w_h)$ with $\mathcal R_h$ as in
 \eqref{eq:residual}, so consistency \eqref{eq:consistency} gives
-$\beta\norm{e_h}_{1,h} \le C h^k \snorm{u}_{H^{k+1}(\Omega)}$. The triangle
+$\beta\norm{e_h}_{1,h} \le C h^k \norm{u}_{W^{k+1,\infty}(\Omega)}$. The triangle
 inequality with the approximation estimate \eqref{eq:approx-global} concludes.
 \end{proof}
 
 \begin{theorem}[$L^2$ estimate]
 \label{thm:l2}
-Let Assumptions \ref{as:ellip}--\ref{as:dual} hold and let $p_h$ be the
-solution of \eqref{eq:balance}. Then
+Let Assumptions \ref{as:ellip}--\ref{as:dual} hold (with \eqref{eq:wpreg}) and let
+$p_h$ be the solution of \eqref{eq:balance}. Then
 \begin{equation}
-  \norm{u - p_h}_{L^2(\Omega)} \le C h^{k+1} \snorm{u}_{H^{k+1}(\Omega)} .
+  \norm{u - p_h}_{L^2(\Omega)} \le C h^{k} \norm{u}_{W^{k+1,\infty}(\Omega)} .
   \label{eq:l2est}
 \end{equation}
 \end{theorem}
@@ -661,26 +738,15 @@ solution of \eqref{eq:balance}. Then
 \begin{proof}
 Write $e = u - p_h = (u - I_h u) + e_h$ with $e_h = I_h u - p_h$, and let $z$
 be the continuous adjoint solution of Assumption \ref{as:dual}. Then
-\begin{equation}
-  \norm{e}_{L^2}^2 = (e, u - I_h u) + (e, e_h) .
-\end{equation}
-The first term is bounded by
-$\norm{e}_{L^2}\norm{u-I_hu}_{L^2} \le C h^{k+1}\snorm{u}_{H^{k+1}}
-\norm{e}_{L^2}$ by \eqref{eq:approx-global}. For the second, the adjoint
-consistency \eqref{eq:adjoint} gives
-$(e_h, e) = a_h(e_h, I_h z) + O\bigl(h\norm{e_h}_{1,h}\norm{z}_{H^2}\bigr)$;
-since $a_h(e_h, I_h z) = -\,\mathcal R_h(u; I_h z)$ by \eqref{eq:weakdisc} and
-\eqref{eq:bform2}, the dual-weighted consistency \eqref{eq:dualcons} and the
-dual regularity \eqref{eq:dualreg} yield
-\begin{equation}
-  |(e, e_h)| \le C h \norm{e_h}_{1,h}\norm{z}_{H^2}
-               + C h^{k+1}\snorm{u}_{H^{k+1}}\norm{z}_{H^2}
-             \le C h^{k+1}\snorm{u}_{H^{k+1}} \norm{e}_{L^2},
-\end{equation}
-using the energy estimate of Theorem \ref{thm:energy} for $\norm{e_h}_{1,h}$.
-Combining both terms gives
-$\norm{e}_{L^2}^2 \le C h^{k+1}\snorm{u}_{H^{k+1}}\norm{e}_{L^2}$, hence
-\eqref{eq:l2est}.
+$\norm{e}_{L^2}^2 = (e, u - I_h u) + (e, e_h)$. The first term is
+$O(h^{k+1})\norm{u}$ by \eqref{eq:approx-global}. For the second,
+\eqref{eq:adjoint} and the error equation $a_h(e_h, I_h z) = -\,\mathcal R_h(u; I_h z)$
+give
+$|(e, e_h)| \le C h \norm{e_h}_{1,h}\norm{z}_{H^2} + |\mathcal R_h(u; I_h z)|$,
+and \eqref{eq:dualcons} with $\norm{e_h}_{1,h} \le C h^k\norm{u}$
+(Theorem~\ref{thm:energy}) and $\norm{z}_{H^2}\le C_{\mathrm{dual}}\norm{e}_{L^2}$
+yield $|(e, e_h)| \le C h^k\norm{u}_{W^{k+1,\infty}}\norm{e}_{L^2}$. Hence
+$\norm{e}_{L^2}^2 \le C h^k\norm{u}\norm{e}_{L^2}$, giving \eqref{eq:l2est}.
 \end{proof}
 
 \begin{remark}[status of the assumptions]
@@ -690,14 +756,16 @@ approximation property (Proposition \ref{prop:approx}) are established
 unconditionally from the mesh and recovery conditions. The remaining inputs are
 genuine properties of the eliminated operator, to be established or numerically
 substantiated rather than taken on faith: the uniform inf--sup stability
-\ref{as:infsup}, the dual-norm consistency \ref{as:consistency} (the local
-residual bound \eqref{eq:localresid} alone does not imply it), and the discrete
-adjoint consistency \ref{as:dual}. In particular, the $L^2$ order $k+1$ of
-Theorem \ref{thm:l2} is claimed only under \ref{as:dual}; consistently, the
-measured $L^2$ order of the $P_2$ variant is $2$ rather than the conditional
-$k+1 = 3$ (Section \ref{sec:numerics}), the expected signature of a failing
-adjoint-consistency estimate. Establishing these three properties for the
-recovered operator is the subject of ongoing work.
+\ref{as:infsup}, the dual-norm consistency \ref{as:consistency} (which, being
+regularity-limited, holds at order $h^k$ under $W^{k+1,\infty}$ but only
+$h^{k-1}$ under $H^{k+1}$), and the discrete adjoint consistency \ref{as:dual}.
+The $L^2$ estimate of Theorem \ref{thm:l2} is of order $h^k$, not $h^{k+1}$: the
+dual-weighted consistency \eqref{eq:dualcons} is $O(h^k)$, because the eliminated
+operator tests only cell averages (a piecewise-constant test space), so the
+adjoint solution enters only through first-order cell averages, blocking the
+Aubin--Nitsche boost. This matches the measured $P_2$ $L^2$ order $2$. Establishing
+the uniform inf--sup and consistency properties for the recovered operator is
+the subject of ongoing work.
 \end{remark}
 
 \section{Numerical experiments}
@@ -711,6 +779,9 @@ use two manufactured solutions with $\Lambda = I$,
   \label{eq:sols}
 \end{equation}
 the source term being given exactly as $f = -\nabla\cdot(\Lambda\nabla u)$.
+Note that $u_2=e^x\sin y$ is harmonic ($\Delta u_2=0$, so $f=0$): it exercises
+the boundary treatment and the homogeneous-equation operator, but not the
+source-term integration, which only $u_1$ (with $f=2\pi^2 u_1$) tests.
 Four mesh families are used: structured Cartesian quadrilaterals (``quad''),
 criss-cross triangles (``tri''), quadrilaterals with perturbed vertices
 (``perturbed''), and the Kershaw family of strongly distorted quadrilaterals
@@ -885,7 +956,7 @@ successive-pair $L^2$ orders. Ex1 is reproduced to machine precision
 ($\approx 10^{-14}$): the scheme is exactly linear-preserving. Ex2 and Ex3
 reach third to fourth order, with large pre-asymptotic constants on Ex2. Ex4
 degrades to $\approx 1$ for both $P_3$ and $P_4$. The cause is structural: the
-least-squares recovery fits a single global polynomial over the one-ring patch
+least-squares recovery fits a single global polynomial over the recovery patch
 and is not interface-aware, so it is inaccurate where the tensor (and hence the
 solution regularity) jumps. An interface-fitted or subdomain recovery would be
 required; accordingly, high order on piecewise-discontinuous tensors is not
@@ -911,13 +982,16 @@ construction, has a stencil independent of the mesh size, and assembles into a
 single sparse linear system. The consistency of the scheme---exact polynomial
 reproduction, sharp moment remainders, and the resulting face and cell
 defects---is proved for reconstruction degrees up to four, and a conditional
-error analysis yields broken-energy and $L^2$ estimates of orders $h^k$ and
-$h^{k+1}$ under explicitly stated stability and regularity assumptions.
+error analysis yields broken-energy and $L^2$ estimates of order $h^k$ under
+explicitly stated stability and regularity assumptions.
 Numerically the $P_2$ variant converges at second order in $L^2$ and in the
 broken $H^1$ seminorm across four mesh families and under anisotropy, with
 machine-precision conservation and bounded sparsity; the higher-order $P_3$
 and $P_4$ variants reach $L^2$ orders of approximately four and $3.6$--$4.8$ on
 quadrilateral meshes once the face integrals use a matched Gauss rule. The
+$P_3$ order $4$ exceeds the provable $L^2$ order $h^k$ (which is $3$ for $k=3$);
+this odd-degree superconvergence matches the standard even--odd pattern of
+interior-penalty methods and is not captured by Theorem~\ref{thm:l2}. The
 principal limitations are equally clear: on a piecewise-discontinuous tensor
 the global polynomial recovery fails at material interfaces and the observed
 order falls to one, and the inf--sup stability, consistency, and
