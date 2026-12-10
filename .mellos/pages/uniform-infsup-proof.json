@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "Analytic proof attempt for uniform inf-sup of bounded Dirichlet P2 operator (A5). Proved: factorization A=LR, reduction to discrete LBB/Poincare-Friedrichs (PF); Lemma B diffusion lower bound (explicit constants, tight at checkerboard); width-2 boundary-layer localization. Obstruction: coercivity route provably dead (smooth bump has vanishing jumps), inf-sup reduces exactly to (PF).",
-    "next": "To close A5: prove (PF) via discrete max principle or Aubin-Nitsche duality using recovery reproduction + bulk ellipticity. Optional: formalize Lemma B in Lean (mirror FourierSymbol.lean)."
+    "summary": "PF estimate attacked. Proved: periodic full-energy gap beta_per∈[0.61,0.89] (symbol); gradient control (7/9) from Lemma B + g_grad≤2s; Theorem C interior cut-off (interior ∇ controlled up to width-3 layer, reduces PF exactly to boundary-layer ineq BL). Numerically: beta_h→0.106>0 at eta0=40 (n≤256), no near-kernel mode; worst mode = smooth interior bump, inf-sup realized by boundary-framed test w (cos(v,w)=0.51, penalty-skew dominated). Obstruction: BL not closable by coercivity (dead), max-principle (dead, negative reconstruction weights), Aubin-Nitsche (circular). Deliverable docs/poincare-friedrichs.md written.",
+    "next": "A5 remains open: needs a discrete boundary-layer trace estimate (construction of boundary-framed inf-sup test w with uniform constants). Optional follow-ups: derive closed-form Gram symbol g_grad+g_jump to formalize beta_per≥c in Lean; formalize Lemma B in Lean."
   },
   "title": "P2 uniform inf–sup analytic proof attempt (A5)",
   "kind": "dev",
@@ -75,6 +75,38 @@
       "status": "done",
       "evidence": "docs/uniform-infsup-proof.md written; coercivity route provably blocked, operator route reduces to (PF)",
       "detail": "inf-sup plausibly true but not provable from symbol alone; coercivity dead at large eta0 (smooth bump has vanishing jumps). A5 stays an assumption until (PF) proven."
+    },
+    {
+      "id": "bulk-coercivity",
+      "label": "periodic full-energy gap β_per∈[0.61,0.89]",
+      "layer": "lemmas",
+      "status": "done",
+      "evidence": "probe_pf_bulk.py symbol min λ/g; gradient control (7/9) from Lemma B + g_grad≤2s",
+      "detail": "λ≥(14/9)s (proved); g_grad≤2s (numeric); full symbol λ≥β_per g with β_per=0.610/0.825/0.869/0.891 for μ=1/4/10/40, min at checkerboard"
+    },
+    {
+      "id": "interior-control",
+      "label": "Theorem C: interior ∇ ≤ dual norm + width-3 layer",
+      "layer": "lemmas",
+      "status": "done",
+      "evidence": "cut-off χ + Lemma C + bulk coercivity + flux continuity; documented in poincare-friedrichs.md §4",
+      "detail": "sum_{dist≥3}||∇v||² ≤ C(||L_h v||²_{G⁻¹} + sum_{dist<3}||∇v||² + bdry jump energy); reduces PF exactly to boundary-layer (BL)"
+    },
+    {
+      "id": "boundary-closure",
+      "label": "BL missing inequality (the crux)",
+      "layer": "reduction",
+      "status": "done",
+      "evidence": "probe_pf_infsup/mechanism: worst mode smooth bump, cos(v,w)=0.51, a(v,w) penalty-skew dominated; BL stated precisely",
+      "detail": "exact missing ineq: boundary-layer energy ≤ C||L_h v||²_{G⁻¹} + ε·interior ∇². Not obtainable from symbol; coercivity dead, max-principle dead, Aubin-Nitsche circular"
+    },
+    {
+      "id": "counterexample-search",
+      "label": "no near-kernel: β_h→0.106>0",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "probe_pf_trend/sparse: η0=40 β_h 0.305→0.1072 (n=8..256), correction order →0.03",
+      "detail": "β_h converges to positive limit at all η0∈{1,4,10,40}; inf-sup realized by boundary-framed test w (negative boundary ring)"
     }
   ],
   "edges": []
