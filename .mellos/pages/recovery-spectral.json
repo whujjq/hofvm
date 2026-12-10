@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "形式化 Assumption 3（一致稳定多项式恢复谱界 c0·I ≤ MᵀWM ≤ C0·I）。新建 HOFVM/RecoverySpectral.lean（不 import 现有 HOFVM 文件，独立 Mathlib 矩阵层）。结论：(a) 下界⇒正定+可逆；(b) 恢复稳定性 c0²‖d‖²≤‖Nd‖² 经 1/c0；(c) 条件矩余项桥（Bramble–Hilbert/缩放置 binder）。",
+    "next": "写文件并 lake env lean 验证 0 sorry，末尾 #print axioms 仅三公理。"
+  },
+  "title": "Assumption 3：恢复谱界形式化（RecoverySpectral.lean）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "algebra",
+      "name": "矩阵/谱界代数",
+      "rank": 2
+    },
+    {
+      "id": "posdef",
+      "name": "正定与可逆",
+      "rank": 3
+    },
+    {
+      "id": "stability",
+      "name": "恢复稳定性",
+      "rank": 4
+    },
+    {
+      "id": "bridge",
+      "name": "矩余项桥",
+      "rank": 5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "spectral-bound",
+      "label": "RecoverySpectralBound",
+      "layer": "algebra",
+      "status": "in-progress",
+      "detail": "结构：c0,C0>0 + c0‖d‖²≤(Nd)⬝d≤C0‖d‖²，N=AᵀWA"
+    },
+    {
+      "id": "posdef-invert",
+      "label": "normalMatrix_posDef/_isUnit",
+      "layer": "posdef",
+      "status": "planned",
+      "detail": "下界⇒正定⇒mulVec 单射⇒IsUnit"
+    },
+    {
+      "id": "stab-1c0",
+      "label": "recovery_stability_sq/lsRecoverW_stability",
+      "layer": "stability",
+      "status": "planned",
+      "detail": "c0²‖d‖²≤‖Nd‖²（Cauchy–Schwarz），lsRecoverW 受 1/c0 控"
+    },
+    {
+      "id": "moment-bridge",
+      "label": "moment_remainder_le",
+      "layer": "bridge",
+      "status": "planned",
+      "detail": "|μ(Rb)−μd_ref|≤s·E/c0，Bramble–Hilbert+缩放置 binder"
+    }
+  ],
+  "edges": []
+}

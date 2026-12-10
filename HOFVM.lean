@@ -49,3 +49,10 @@ import HOFVM.EndToEndHigh
 import HOFVM.JumpBounds
 import HOFVM.AssemblyHigh
 import HOFVM.HrowBridge
+import HOFVM.DualNormConsistency
+import HOFVM.EnergyInfSup
+import HOFVM.RecoverySpectral
+import HOFVM.ReconApprox
+import HOFVM.EnergyEndToEnd
+import HOFVM.CoerciveInfSup
+import HOFVM.BrambleHilbert

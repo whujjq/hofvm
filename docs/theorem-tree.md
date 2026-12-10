@@ -15,6 +15,31 @@
 
 ---
 
+## ★ 新证明路径（2026-12-10：inf–sup 框架，替代强制）
+
+> 依据 `paper/main.tex` §3 重写后的七假设框架（A1–A7）与 `docs/stability-diagnostic.md` 的
+> 稳定性判定。核心变化：**稳定性腿从「强制性」改为「离散 inf–sup」**（消元算子一般非对称），
+> 逼近腿从「逐点 Taylor」改为「Sobolev/Bramble–Hilbert 阶数计数」，一致性腿显式化为
+> **离散对偶范数**（逐面反对称望远镜）。
+
+| 模块（新文件，0 sorry、仅三公理） | 对应 | 核心定理 |
+|---|---|---|
+| `HOFVM/DualNormConsistency.lean` | 式 (26)/(31) | `directedDefectSum_pairing_jump`（反对称望远镜）、`residualMeans_pairing_jump`、`aH_eq_residual_pairing` |
+| `HOFVM/EnergyInfSup.lean` | 定理 8 抽象模板 | `energy_error_of_infsup`：A4+A5+A6 ⟹ ‖u−p_h‖≤(C_app+C_cons/β)h^k‖u‖ |
+| `HOFVM/RecoverySpectral.lean` | A3 谱界 | `RecoverySpectralBound`、`normalMatrix_isUnit`、`moment_remainder_le` |
+| `HOFVM/ReconApprox.lean` | Prop 6 / A4 | `reconApproxLocal_of_orders`、`reconApprox_local2/3/4`（矩余项→逼近，阶数计数） |
+| `HOFVM/EnergyEndToEnd.lean` | 定理 8 端到端 | `hofvm_energy_convergence`：A4+A5+A6+hrow/hmatch ⟹ 能量收敛 |
+
+**稳定性判定（数值，`experiments/results-l1/infsup_diagnostic.csv`）**：
+- P2 小罚（η₀=1,4）**均匀强制**（α_h 稳定 >0）→ 能量定理可走 Lax–Milgram（Mathlib `IsCoercive`）；
+- P3 在 tri 上 β_h 快速衰减（Case C，β≈0.003→0.00009）→ 能量范数下不稳定，需改稳定化或限 quad；
+- 罚项非 SIPG（大 η 反而破坏强制），与式 (26)/(27) 结构分析一致。
+
+**未闭合（显式 binder，诚实）**：A4/A6 的连续分析卸载（Bramble–Hilbert / 迹估计）、
+G2（hgradCtrl 离散 Poincaré）、对偶正则（A7）。这些是条件定理的输入，不作 sorry。
+
+---
+
 ## ★ 主干：收敛阶梯 8 站（2026-12-09 重组；导航以本节为准，登记表保留于后）
 
 > 每站：模块 → 核心定理 → 红灯断言。依赖锥核查（49 模块 import 图，无环）确认36 个在

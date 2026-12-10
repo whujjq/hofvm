@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "title": "P3-tri 稳定性诊断（β_h 衰减机制）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "infra",
+      "name": "数值基础设施",
+      "rank": 0
+    },
+    {
+      "id": "repro",
+      "name": "诊断复现",
+      "rank": 1
+    },
+    {
+      "id": "mode",
+      "name": "主导奇异模表征",
+      "rank": 2
+    },
+    {
+      "id": "causes",
+      "name": "候选成因测试",
+      "rank": 3
+    },
+    {
+      "id": "verdict",
+      "name": "结论与推荐",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "scheme-infra",
+      "label": "Scheme/build_gram/SVD",
+      "layer": "infra",
+      "status": "done",
+      "evidence": "existing code read; infsup_diagnostic.csv reproducible",
+      "detail": "复用 scripts/infsup_diagnostic.py 的 diagnose/build_gram 与 Scheme。"
+    },
+    {
+      "id": "repro-beta",
+      "label": "复现 P3 tri/quad β,α",
+      "layer": "repro",
+      "status": "planned",
+      "detail": "n=8,16,32,64；η0∈{1,4}；tri vs quad 对照。"
+    },
+    {
+      "id": "mode-extract",
+      "label": "提取主导奇异模",
+      "layer": "mode",
+      "status": "planned",
+      "detail": "S=G^-1/2 A G^-1/2 的 σmin 右奇异向量 → 物理胞平均模 y；能量分解(梯度/jump)与模式类型(棋盘格/边界/低阶)。"
+    },
+    {
+      "id": "recovery-cond",
+      "label": "恢复条件数诊断",
+      "layer": "causes",
+      "status": "planned",
+      "detail": "P3-tri 每胞设计矩阵 smin/扩圈；与 quad 对比；是否边缘 unisolvent。"
+    },
+    {
+      "id": "penalty-sweep",
+      "label": "罚参数与 hσ 扫描",
+      "layer": "causes",
+      "status": "planned",
+      "detail": "η0 细扫 + h_sigma min/max，看 β 能否被罚项控制。"
+    },
+    {
+      "id": "flux-variant",
+      "label": "P2 vs P3 对照",
+      "layer": "causes",
+      "status": "planned",
+      "detail": "P2-tri 稳定 vs P3-tri 不稳定，差异在哪（恢复阶/ndof）。"
+    },
+    {
+      "id": "verdict-write",
+      "label": "结论与推荐",
+      "layer": "verdict",
+      "status": "planned",
+      "detail": "判定：可修缺陷 vs 本质不稳定；写 docs/p3-tri-stability.md。"
+    }
+  ],
+  "edges": []
+}

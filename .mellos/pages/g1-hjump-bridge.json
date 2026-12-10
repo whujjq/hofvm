@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "G1 引理层已闭合并入库（HOFVM/JumpBounds.lean，namespace HOFVM.JumpBounds，提交 0c787d4）：具体 uJumpOf3/4 定义 + 跳桥（产生 EndToEndHigh 所假设的 hU）+ reconR3/4_geom_bound 例化 + 主定理 hjump3/4_of_component_bounds（Cj=2·(Cu+4Cm+6CH+8CT[+16CQ])）。14 定理 0 sorry，axioms 仅标准三公理，变异测试 8CT→7CT 可红。重要校正：EndToEndHigh §2b 早有抽象跳桥，真断点是具体定义层。",
+    "next": "剩余两步：① faces 携矩数据结构后把 uJump := uJumpOf3 例化进 fvm_end_to_end_energy_k3/k4（hQ 正性加强、面族常数一致）；② 分量界 δ/hstar 假设待 Recovery/LineRestriction 侧 discharge。G2/G3 探针代理并行进行中。"
+  },
+  "title": "G1：hjump 接线（恢复精度 ⇒ |uJump| ≤ Cj·h⁴）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "备料",
+      "rank": 0
+    },
+    {
+      "id": "probe",
+      "name": "探针证明",
+      "rank": 1
+    },
+    {
+      "id": "merge",
+      "name": "入库验证",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "recon-geom",
+      "label": "reconR3/4_geom_bound（分量界→点态误差）",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "已在库：EndToEndHigh §2b（行315/369）即此定理；探针 G1Probe.reconR3/4_geom_bound 一行例化 CellMomHigh 缝合定理，axioms 仅三公理",
+      "detail": "侦察校正：此层并非缺口，早已建出（= segment_recon_remainder3/4_le_of_geom 直接例化）。"
+    },
+    {
+      "id": "jump-bridge",
+      "label": "uJump3/4_le_two_bounds（三角跳桥）",
+      "layer": "probe",
+      "status": "done",
+      "evidence": "/tmp/g1_hjump.lean: uJump3/4_eq_recErr3_sub + uJump3/4_le_two_bounds（具体 uJumpOf3 定义层），0 error，#print axioms 仅三公理",
+      "detail": "G1 真断点：产生 uJump = RK − RL 等式（EndToEndHigh 版仅假设 hU）+ uJumpOf3 具体定义 + recErr3_eq_reconR3 残余分解（reconR3_cast + ring）。"
+    },
+    {
+      "id": "hjump-inst",
+      "label": "hjump3/4_of_component_bounds（binder 形状对齐）",
+      "layer": "probe",
+      "status": "done",
+      "evidence": "hjump3/4_of_component_bounds + _of_mom_residuals + _binder_of_component_bounds 全部编译绿、axioms 仅三公理；变异测试 8CT→7CT 报红（352/498 两处 type mismatch）",
+      "detail": "Cj3 = 2·(Cu+4Cm+6CH+8CT)·h⁴ / Cj4 = 2·(Cu+4Cm+6CH+8CT+16CQ)·h⁵，与设计注释逐字一致；binder 形状与 fvm_end_to_end_energy_k3 对齐。"
+    },
+    {
+      "id": "hjump-verify",
+      "label": "入库 + 红灯验证",
+      "layer": "merge",
+      "status": "done",
+      "evidence": "已入库 HOFVM/JumpBounds.lean + HOFVM.lean 注册；lake build 3664 jobs 绿（独立复编译验证）；check-drift 全绿；提交 0c787d4；定理树/README 已同步",
+      "detail": "lake build 0 错 + #print axioms 三公理 + 变异测试可红；进 HOFVM/ 并更新 theorem-tree S4/缺口登记"
+    }
+  ],
+  "edges": []
+}

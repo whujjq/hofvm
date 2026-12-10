@@ -1,0 +1,82 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "Scoping：discharge moment_remainder_le 的 hdata binder（= Bramble–Hilbert 多项式逼近）。已查：Mathlib v4.35.0 无 BrambleHilbert/Poincaré/域 Sobolev（仅 Bessel 势全空间 + Sobolev 嵌入 + StarConvex + Taylor/ContDiff）。EllipticPDE 同 v4.35.0（Wkp/Poincare 可移植）；PDEAtlas v4.36.0（PolynomialRemainder/LagrangeBounds 张量 Lagrange 余项）。产出 docs/bramble-hilbert-plan.md。",
+    "next": "首步：移植 PDEAtlas tensor Lagrange 余项 → HOFVM/BrambleHilbert.lean，证 moment_remainder_bh_le（Stage B 5-7）。"
+  },
+  "title": "Bramble–Hilbert / Sobolev 逼近 scoping（A4 binder）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "mathlib",
+      "name": "Mathlib v4.35.0 现状",
+      "rank": 0
+    },
+    {
+      "id": "external",
+      "name": "外部可移植源",
+      "rank": 1
+    },
+    {
+      "id": "gap",
+      "name": "hofvm 缺口",
+      "rank": 2
+    },
+    {
+      "id": "plan",
+      "name": "计划产出",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mathlib-calculus",
+      "label": "Taylor/ContDiff/StarConvex",
+      "layer": "mathlib",
+      "status": "done",
+      "evidence": "grep .lake/packages/mathlib/Mathlib：Analysis.Calculus.Taylor, Analysis.Convex.Star 存在"
+    },
+    {
+      "id": "mathlib-no-bh",
+      "label": "无 BrambleHilbert/Poincaré/域 Sobolev",
+      "layer": "mathlib",
+      "status": "done",
+      "evidence": "rg BrambleHilbert/Poincare 空；仅 Bessel 势全空间 Sobolev"
+    },
+    {
+      "id": "ext-elliptic",
+      "label": "EllipticPDE Wkp/Poincare (v4.35.0)",
+      "layer": "external",
+      "status": "done",
+      "evidence": "curl raw：Wkp.lean/Poincare/BoundedDomain.lean 存在，toolchain v4.35.0 同 hofvm"
+    },
+    {
+      "id": "ext-pdeatlas",
+      "label": "PDEAtlas tensor Lagrange 余项 (v4.36.0)",
+      "layer": "external",
+      "status": "done",
+      "evidence": "curl raw：PolynomialRemainder/LagrangeBounds abs_sub_tensorLagrange_le"
+    },
+    {
+      "id": "gap-hdata",
+      "label": "hdata binder = BH 多项式逼近",
+      "layer": "gap",
+      "status": "done",
+      "evidence": "读 RecoverySpectral.lean moment_remainder_le hdata 语义"
+    },
+    {
+      "id": "plan-doc",
+      "label": "docs/bramble-hilbert-plan.md",
+      "layer": "plan",
+      "status": "done",
+      "evidence": "已写入，含目标定理/复用 vs 移植/分步/可行性"
+    },
+    {
+      "id": "plan-first",
+      "label": "HOFVM/BrambleHilbert.lean 首步",
+      "layer": "plan",
+      "status": "planned"
+    }
+  ],
+  "edges": []
+}

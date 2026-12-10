@@ -1,0 +1,96 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "用户要求把 paper/main.tex 按计算数学口径重写：英文、完全删除 Lean 机器验证内容、把'诚实边界/条件阶梯/红灯断言'元叙述改写为标准 Theorem+假设。数值数据全部保留、只重新排版。",
+    "next": "生成标准收敛表 → 重写 main.tex → latexmk 编译验证 → 交付"
+  },
+  "title": "论文按计算数学口径重写（hofvm）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "tables",
+      "name": "数据表",
+      "rank": 0
+    },
+    {
+      "id": "scheme",
+      "name": "格式节",
+      "rank": 1
+    },
+    {
+      "id": "analysis",
+      "name": "误差分析",
+      "rank": 2
+    },
+    {
+      "id": "numerics",
+      "name": "数值实验",
+      "rank": 3
+    },
+    {
+      "id": "paper",
+      "name": "组装成稿",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gen-tables",
+      "label": "收敛表生成脚本",
+      "layer": "tables",
+      "status": "done",
+      "evidence": "scripts/gen_paper_tables.py 生成 table_conv_p2/high/families，数值与旧 table_m1 一致",
+      "detail": "从 m1..m7 CSV 生成标准 h/L2/H1/EOC 表到 paper/tables/"
+    },
+    {
+      "id": "scheme-section",
+      "label": "Intro+记号+格式",
+      "layer": "scheme",
+      "status": "done",
+      "evidence": "main.tex 引言/记号/格式节重写，已编译",
+      "detail": "引言、模型问题、重构、矩恢复、单值通量、高阶变体"
+    },
+    {
+      "id": "analysis-section",
+      "label": "先验误差分析",
+      "layer": "analysis",
+      "status": "done",
+      "evidence": "Lemma3-6 + Assumption1-6 + Theorem7/8（能量 O(h^k)+L2 O(h^{k+1})）",
+      "detail": "Lemma(复现/余项/面缺陷/胞残差) + 假设(A1-A7) + Theorem1 能量 + Theorem2 L2"
+    },
+    {
+      "id": "numerics-section",
+      "label": "数值实验节",
+      "layer": "numerics",
+      "status": "done",
+      "evidence": "数值实验节含标准 h/EOC 收敛表",
+      "detail": "收敛矩阵、高阶+面求积、基线对照、各向异性/罚、守恒/稀疏、SM-VFVM 交叉验证"
+    },
+    {
+      "id": "main-tex",
+      "label": "main.tex 成稿",
+      "layer": "paper",
+      "status": "done",
+      "evidence": "latexmk -xelatex 0 error 0 overfull 0 undefined，14 页 PDF",
+      "detail": "删除 Lean 与元叙述，重组为标准计算数学论文"
+    }
+  ],
+  "edges": [
+    {
+      "from": "main-tex",
+      "to": "numerics-section"
+    },
+    {
+      "from": "main-tex",
+      "to": "analysis-section"
+    },
+    {
+      "from": "main-tex",
+      "to": "scheme-section"
+    },
+    {
+      "from": "numerics-section",
+      "to": "gen-tables"
+    }
+  ]
+}

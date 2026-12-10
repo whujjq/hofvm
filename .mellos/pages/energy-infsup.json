@@ -1,0 +1,121 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "新证明框架（inf–sup，非 coercivity）的 Theorem 8 能量定理：把抽象 EnergyInfSup 模板实例化到具体 HOFVM 方案的 aH/truncationResidual，经 DualNormConsistency 的一致性恒等粘合。V=Fin C→ℚ（sup 范数）。",
+    "next": "写 HOFVM/EnergyEndToEnd.lean（0 sorry），lake env lean 验证 exit 0，axioms 三公理。"
+  },
+  "title": "Theorem 8 energy end-to-end（inf–sup 路线）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "abstract",
+      "name": "抽象模板+一致性恒等",
+      "rank": 0
+    },
+    {
+      "id": "concrete",
+      "name": "具体定义（a_h/R_h/castVec）",
+      "rank": 1
+    },
+    {
+      "id": "glue",
+      "name": "粘合引理",
+      "rank": 2
+    },
+    {
+      "id": "theorem",
+      "name": "端到端能量定理",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "energy-error-infsup",
+      "label": "energy_error_of_infsup（抽象 Strang 模板）",
+      "layer": "abstract",
+      "status": "done",
+      "evidence": "EnergyInfSup.lean 已入库，0 sorry 三公理",
+      "kind": "action"
+    },
+    {
+      "id": "ah-eq-residual",
+      "label": "aH_eq_residual_pairing（式26=31）",
+      "layer": "abstract",
+      "status": "done",
+      "evidence": "DualNormConsistency.lean 已入库",
+      "kind": "action"
+    },
+    {
+      "id": "residual-means-jump",
+      "label": "residualMeans_pairing_jump（面缺陷望远镜）",
+      "layer": "abstract",
+      "status": "done",
+      "evidence": "DualNormConsistency.lean 已入库",
+      "kind": "action"
+    },
+    {
+      "id": "concrete-defs",
+      "label": "a_h / R_h / castVec 定义",
+      "layer": "concrete",
+      "status": "done",
+      "evidence": "lake env lean exit 0，三公理",
+      "kind": "action"
+    },
+    {
+      "id": "glue-error-eq",
+      "label": "error_eq_residual_pairing（用 aH_eq_residual_pairing）",
+      "layer": "glue",
+      "status": "done",
+      "evidence": "用 aH_eq_residual_pairing，exit 0 三公理",
+      "kind": "action"
+    },
+    {
+      "id": "glue-defect-pairing",
+      "label": "R_h_eq_neg_defectPairing（用 residualMeans_pairing_jump）",
+      "layer": "glue",
+      "status": "done",
+      "evidence": "用 residualMeans_pairing_jump，exit 0 三公理",
+      "kind": "action"
+    },
+    {
+      "id": "hofvm-energy-conv",
+      "label": "hofvm_energy_convergence（实例化 energy_error_of_infsup）",
+      "layer": "theorem",
+      "status": "done",
+      "evidence": "实例化 energy_error_of_infsup，exit 0 三公理",
+      "kind": "action"
+    }
+  ],
+  "edges": [
+    {
+      "from": "hofvm-energy-conv",
+      "to": "energy-error-infsup",
+      "label": "实例化抽象模板"
+    },
+    {
+      "from": "hofvm-energy-conv",
+      "to": "glue-error-eq",
+      "label": "由 hrow+hmatch 推 herr"
+    },
+    {
+      "from": "glue-error-eq",
+      "to": "ah-eq-residual",
+      "label": "直接用"
+    },
+    {
+      "from": "glue-error-eq",
+      "to": "concrete-defs",
+      "label": "展开 a_h/R_h"
+    },
+    {
+      "from": "glue-defect-pairing",
+      "to": "residual-means-jump",
+      "label": "直接用"
+    },
+    {
+      "from": "glue-defect-pairing",
+      "to": "concrete-defs",
+      "label": "展开 R_h"
+    }
+  ]
+}
