@@ -58,3 +58,6 @@ import HOFVM.CoerciveInfSup
 import HOFVM.BrambleHilbert
 import HOFVM.MomentCancellation
 import HOFVM.EnergyGram
+import HOFVM.FourierSymbol
+import HOFVM.BoundaryFace
+import HOFVM.GlobalConsistency

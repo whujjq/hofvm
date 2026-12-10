@@ -33,6 +33,9 @@
 | `HOFVM/BrambleHilbert.lean` | A4 连续层（C^{k+1}） | `bh_taylor_remainder_le`、`cellAverage_remainder_le`、`moment_remainder_bh_le` |
 | `HOFVM/MomentCancellation.lean` | 多项位移恒等（结构） | `binomial_shift`、`shiftedMoment_monomial`、`shiftedMoment_no_first_order`（矩界 O(h^{\|α\|}) 是平凡界，见下方反例更正） |
 | `HOFVM/EnergyGram.lean` | A5 Gram 矩阵对称+正定 | `energyBilin_symm`、`gramMatrix_symm`、`energy_posDef`（零能量⇒零向量） |
+| `HOFVM/FourierSymbol.lean` | P2 周期 Fourier 稳定性 | `fourier_symbol_ge/pos/trig_pos`（λ≥(14/9)s>0，符号公式数值验证 1e-14） |
+| `HOFVM/BoundaryFace.lean` | 单侧边界面模型 | `FaceType`、`InteriorAntisym`、`conservation_telescoping`（含边界和） |
+| `HOFVM/GlobalConsistency.lean` | 全局一致性（含边界） | `residual_pairing_identity`（Σ_interior D(w̄_K−w̄_L)+Σ_boundary D·w̄_K）、`cell_average_difference_le` |
 
 **稳定性判定（数值，`experiments/results-l1/infsup_diagnostic.csv`）**：
 - P2 小罚（η₀=1,4）**均匀强制**（α_h 稳定 >0）→ 能量定理可走 Lax–Milgram（Mathlib `IsCoercive`）；

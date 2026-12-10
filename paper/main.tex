@@ -162,7 +162,9 @@ $H^2$ regularity, with full $H^2$ regularity for smooth $\Lambda$ \cite{gt}.
 
 Let $\{\T_h\}_{h>0}$ be a shape-regular, quasi-uniform family of conforming
 polygonal meshes of $\Omega$ (triangles or quadrilaterals). For a cell
-$K\in\T_h$ we write $\snorm{K}$ for its area, $h_K = \operatorname{diam}(K)$,
+$K\in\T_h$ we write $\snorm{K}$ for its area, $h_K = \sqrt{\snorm{K}}$ (the
+cell-size parameter used in the penalty and recovery; for a square cell this is
+the side length),
 $x_K$ for its centroid, and $\xi = x - x_K$. The set of faces is
 $\E_h = \E_h^i \cup \E_h^b$ (interior and boundary). An interior face
 $\sigma = K\cap L$ has length $\snorm{\sigma}$, midpoint
@@ -270,7 +272,11 @@ $\avg{\Lambda\nabla p_h}_\sigma = \tfrac12(\Lambda\nabla p_K + \Lambda\nabla
 p_L)$ is the average of the reconstructed gradients and
 $\jmp{p_h}_\sigma = p_K - p_L$ the interpolant jump, both evaluated on $\sigma$;
 $\eta_0 > 0$ is a penalty parameter and $\sigma_{\max}(\Lambda)$ the largest
-singular value of $\Lambda$ on $\sigma$. On a boundary face
+singular value of $\Lambda$ on $\sigma$. (For a \emph{constant} tensor this is
+exact; for variable $\Lambda(x)$ the implementation samples $\sigma_{\max}$ at
+cell centroids, which is not a certified upper bound on the face — a face
+supremum or a certified bound is required for the variable-coefficient theory,
+cf.\ Remark~\ref{rem:quadrature}.) On a boundary face
 $\sigma \subset \partial K$ we use the one-sided flux
 \begin{equation}
   \Fhat_{K,\sigma}(p_h)

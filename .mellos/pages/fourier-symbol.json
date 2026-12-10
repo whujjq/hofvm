@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "P2 内部矩格式 Fourier 符号验证 + Lean 形式化完成。数值：scripts/audit/fourier_symbol.py（内部单元 5×5 stencil，Fourier 求和取符号）与公式逐点对比，μ=1 max diff 1.776e-14、μ=4 max diff 4.974e-14（~1e-13 量级）；非常数模式 λ>0 全通过；λ≥(14/9)s 抽查全非负。Lean：HOFVM/FourierSymbol.lean（0 sorry，lake env lean exit 0，7 个 #print axioms 均仅 propext/Classical.choice/Quot.sound）：fourier_symbol_ge / _pos / _nonneg / _pos_of_pos / _gen_one / _gen_ge_one / _trig_pos + 一般 μ 下界断言 fourier_symbol_gen_ge_bound（待证命题）。docs/fourier-symbol.md 已写。",
+    "next": "全部完成。遗留：①一般 μ 的 λ≥(14/9)s 下界仅作为待证命题（fourier_symbol_gen_ge_bound），未对一般 μ 证明；②tmux 未运行致 mmap 侧栏无法打开（需用户在可见终端跑 watch.mjs）。"
+  },
+  "title": "P2 内矩格式 Fourier 符号验证 + Lean 不等式形式化",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "verify",
+      "name": "数值验证（脚本）",
+      "rank": 0
+    },
+    {
+      "id": "formalize",
+      "name": "Lean 形式化",
+      "rank": 1
+    },
+    {
+      "id": "report",
+      "name": "交付报告",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "py-symbol-audit",
+      "label": "符号数值验证脚本",
+      "layer": "verify",
+      "status": "done",
+      "evidence": "max|code−formula|=1.78e-14(μ=1)/4.97e-14(μ=4)，λ>0 全通过",
+      "detail": "scripts/audit/fourier_symbol.py：build P2 eliminated operator（Scheme+Recovery 在 interior cell），Fourier 求和取符号，与公式逐点对比，报告 max 差异"
+    },
+    {
+      "id": "lean-inequality",
+      "label": "Lean 不等式形式化",
+      "layer": "formalize",
+      "status": "done",
+      "evidence": "lake env lean exit 0，0 sorry，7 个 #print axioms 仅三公理",
+      "detail": "HOFVM/FourierSymbol.lean：fourier_symbol_ge / fourier_symbol_pos / general-mu 陈述，0 sorry，axioms 仅三公理"
+    },
+    {
+      "id": "report-md",
+      "label": "docs/fourier-symbol.md",
+      "layer": "report",
+      "status": "done",
+      "evidence": "docs/fourier-symbol.md 含 μ=1,4 表格与下界检查",
+      "detail": "表格：θ、code 符号、公式符号、|diff|、λ≥(14/9)s 检查；λ>0 抽查"
+    }
+  ],
+  "edges": [
+    {
+      "from": "report-md",
+      "to": "py-symbol-audit",
+      "label": "数值结果"
+    },
+    {
+      "from": "report-md",
+      "to": "lean-inequality",
+      "label": "形式化结论"
+    }
+  ]
+}

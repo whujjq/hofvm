@@ -1,0 +1,228 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "新子系统：为 FVM 全局一致性补上真实单侧边界面。BoundaryFace.lean（自包含，import Mathlib）定义 FaceType（interior/boundary）、cellBalance、boundaryFlux、InteriorAntisym、FaceSupport，证 conservation_telescoping。GlobalConsistency.lean（import BoundaryFace）证 residual_pairing_identity（含边界项）+ 单元平均差抽象估计（含边界类比）。0 sorry，axioms 仅标准三公理。",
+    "next": "写两文件 → lake env lean 验证 exit 0 → #print axioms 三公理 → 报告"
+  },
+  "title": "边界感知面模型 + 全局一致性（BoundaryFace + GlobalConsistency）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "face-kind",
+      "name": "面类型 FaceType",
+      "rank": 0
+    },
+    {
+      "id": "flux-model",
+      "name": "通量/缺陷模型",
+      "rank": 1
+    },
+    {
+      "id": "face-collapse",
+      "name": "逐面坍缩引理",
+      "rank": 2
+    },
+    {
+      "id": "telescoping",
+      "name": "望远镜恒等式",
+      "rank": 3
+    },
+    {
+      "id": "estimates",
+      "name": "单元平均差估计",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "face-type",
+      "label": "FaceType + incident",
+      "layer": "face-kind",
+      "status": "done",
+      "evidence": "lake env lean exit 0; axioms 三公理",
+      "detail": "inductive FaceType C：interior K L | boundary K；incident 定义面-单元邻接。"
+    },
+    {
+      "id": "cell-balance",
+      "label": "cellBalance",
+      "layer": "flux-model",
+      "status": "done",
+      "evidence": "lake env lean exit 0",
+      "detail": "单元平衡 = 逐面通量之和 ∑_σ F_σK。"
+    },
+    {
+      "id": "boundary-flux",
+      "label": "boundaryFlux",
+      "layer": "flux-model",
+      "status": "done",
+      "evidence": "lake env lean exit 0",
+      "detail": "单侧边界通量：boundary K ↦ F_σK，interior ↦ 0。"
+    },
+    {
+      "id": "interior-antisym",
+      "label": "InteriorAntisym",
+      "layer": "flux-model",
+      "status": "done",
+      "evidence": "lake env lean exit 0",
+      "detail": "内面反对称 F_{L,σ} = -F_{K,σ}（显式 Prop 假设）。"
+    },
+    {
+      "id": "face-support",
+      "label": "FaceSupport",
+      "layer": "flux-model",
+      "status": "done",
+      "evidence": "lake env lean exit 0",
+      "detail": "面-单元邻接支撑：非邻接单元通量为 0。"
+    },
+    {
+      "id": "face-defect-contrib",
+      "label": "faceDefectContrib",
+      "layer": "flux-model",
+      "status": "done",
+      "evidence": "lake env lean exit 0; axioms 三公理",
+      "detail": "面缺陷 D_σ 对单元 J 的有号贡献（内面 ±D、边界面 +D）。"
+    },
+    {
+      "id": "cell-residual",
+      "label": "residual",
+      "layer": "face-collapse",
+      "status": "done",
+      "evidence": "lake env lean exit 0",
+      "detail": "单元残差 = 逐面缺陷贡献之和。"
+    },
+    {
+      "id": "sum-flux-eq-boundary",
+      "label": "sum_flux_eq_boundaryFlux",
+      "layer": "face-collapse",
+      "status": "done",
+      "evidence": "axioms 三公理",
+      "detail": "逐面：∑_J F_σJ = boundaryFlux（内面消、边界面剩）。"
+    },
+    {
+      "id": "sum-defect-mul",
+      "label": "sum_faceDefectContrib_mul",
+      "layer": "face-collapse",
+      "status": "done",
+      "evidence": "axioms 三公理",
+      "detail": "逐面配对：∑_J contrib·w̄ = D_σ(w̄_K-w̄_L) 或 D_σ·w̄_K。"
+    },
+    {
+      "id": "avg-diff-decomp",
+      "label": "avg 差分解恒等式",
+      "layer": "face-collapse",
+      "status": "done",
+      "evidence": "axioms 三公理",
+      "detail": "w̄_K-w̄_L = (w̄_K-⨍_σw_K)+(⨍_σw_K-⨍_σw_L)+(⨍_σw_L-w̄_L)。"
+    },
+    {
+      "id": "avg-decomp",
+      "label": "avg 分解恒等式",
+      "layer": "face-collapse",
+      "status": "done",
+      "evidence": "axioms 三公理",
+      "detail": "w̄_K = (w̄_K-⨍_σw_K)+⨍_σw_K（边界）。"
+    },
+    {
+      "id": "conservation-telescoping",
+      "label": "conservation_telescoping",
+      "layer": "telescoping",
+      "status": "done",
+      "evidence": "axioms 三公理",
+      "detail": "∑_K cellBalance = ∑_σ boundaryFlux（内面全消，剩边界和）。"
+    },
+    {
+      "id": "residual-pairing-identity",
+      "label": "residual_pairing_identity",
+      "layer": "telescoping",
+      "status": "done",
+      "evidence": "axioms 三公理",
+      "detail": "∑_K residual_K·w̄_K = Σ_interior D_σ(w̄_K-w̄_L) + Σ_boundary D_σ·w̄_K。"
+    },
+    {
+      "id": "avg-diff-le",
+      "label": "cell_average_difference_le",
+      "layer": "estimates",
+      "status": "done",
+      "evidence": "axioms 三公理",
+      "detail": "内面 |w̄_K-w̄_L| ≤ C(‖∇w‖_K+‖∇w‖_L+h⁻¹ᐟ²‖[w]‖_σ)。"
+    },
+    {
+      "id": "avg-le-boundary",
+      "label": "cell_average_le_boundary",
+      "layer": "estimates",
+      "status": "done",
+      "evidence": "axioms 三公理",
+      "detail": "边界面 |w̄_K| ≤ C(‖∇w‖_K+h⁻¹ᐟ²‖[w]‖_σ)。"
+    }
+  ],
+  "edges": [
+    {
+      "from": "boundary-flux",
+      "to": "face-type"
+    },
+    {
+      "from": "interior-antisym",
+      "to": "face-type"
+    },
+    {
+      "from": "face-support",
+      "to": "face-type"
+    },
+    {
+      "from": "face-defect-contrib",
+      "to": "face-type"
+    },
+    {
+      "from": "cell-residual",
+      "to": "face-defect-contrib"
+    },
+    {
+      "from": "sum-flux-eq-boundary",
+      "to": "boundary-flux"
+    },
+    {
+      "from": "sum-flux-eq-boundary",
+      "to": "interior-antisym"
+    },
+    {
+      "from": "sum-flux-eq-boundary",
+      "to": "face-support"
+    },
+    {
+      "from": "sum-defect-mul",
+      "to": "face-defect-contrib"
+    },
+    {
+      "from": "conservation-telescoping",
+      "to": "cell-balance"
+    },
+    {
+      "from": "conservation-telescoping",
+      "to": "sum-flux-eq-boundary"
+    },
+    {
+      "from": "residual-pairing-identity",
+      "to": "cell-residual"
+    },
+    {
+      "from": "residual-pairing-identity",
+      "to": "sum-defect-mul"
+    },
+    {
+      "from": "avg-diff-le",
+      "to": "avg-diff-decomp"
+    },
+    {
+      "from": "avg-le-boundary",
+      "to": "avg-decomp"
+    },
+    {
+      "from": "avg-diff-le",
+      "to": "face-type"
+    },
+    {
+      "from": "avg-le-boundary",
+      "to": "face-type"
+    }
+  ]
+}
