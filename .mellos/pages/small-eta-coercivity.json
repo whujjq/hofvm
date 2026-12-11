@@ -1,0 +1,170 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "裁决：小 η₀ 强制为【区间】定理而非「0<η₀≤η₀*」。η₀→0 时 α_h→−6.5（纯扩散棋盘模不定，罚须吸收→下阈 η₀,min≈0.62）；大 η₀ 罚截断不定→上阈 η₀,max≈10。η₀∈{1,4} 均匀强制 α₀≈0.1136/0.1807。'周期+小缺陷'路线被否（E_h λ_min=−1.7 非小）；真正机制=扩散/罚负方向错开（非线性吸收）。",
+    "next": "写 docs/small-eta-coercivity.md 交付；探针已就位 scripts/audit/probe_small_eta_coercivity.py + probe_defect.py。"
+  },
+  "title": "区间强制定理：有界 Dirichlet P2 的 coercivity 窗口 [η₀,min,η₀,max]",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "primitives",
+      "name": "既有原语(符号/恢复/边界)",
+      "rank": 0
+    },
+    {
+      "id": "bulk",
+      "name": "bulk 强制(周期符号)",
+      "rank": 1
+    },
+    {
+      "id": "boundary",
+      "name": "边界层估计(缺陷控制)",
+      "rank": 2
+    },
+    {
+      "id": "combine",
+      "name": "组合定理",
+      "rank": 3
+    },
+    {
+      "id": "numerics",
+      "name": "数值确认",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lemma-b-prime",
+      "label": "Lemma B′ λ≥(14/9)s",
+      "layer": "primitives",
+      "status": "done",
+      "evidence": "HOFVM/FourierSymbol.lean fourier_symbol_pos 0 sorry",
+      "detail": "周期符号 λ(θ)≥(14/9)s(θ) 对 μ≥1，Lean 已证 μ=1，一般 μ 见 uniform-infsup-proof.md Lemma B"
+    },
+    {
+      "id": "recovery-stable",
+      "label": "P2 恢复一致稳定",
+      "layer": "primitives",
+      "status": "done",
+      "evidence": "HOFVM/RecoverySpectral.lean 0 sorry",
+      "detail": "RecoverySpectralBound c0 I ≤ MᵀWM ≤ C0 I；精确再现 P2"
+    },
+    {
+      "id": "norm-equivalence",
+      "label": "Grad²↔Σ‖∇v‖² 等价",
+      "layer": "primitives",
+      "status": "done",
+      "evidence": "probe_pf_gramsymbol: g_grad/s∈[0.0255,1.997] ⇒ C_grad=2, c_grad=0.0255",
+      "detail": "c_grad·Grad²≤Σ‖∇v‖²≤C_grad·Grad²，C_grad=2(Lemma B″)，c_grad 反向离散逆估计"
+    },
+    {
+      "id": "trace-ineq",
+      "label": "离散迹/逆不等式",
+      "layer": "primitives",
+      "status": "done",
+      "evidence": "DG 迹不等式 标准可引（Di Pietro-Ern）",
+      "detail": "DG 迹不等式 ‖∇v‖²_{L²(∂K)}≤C h^{-1}‖∇v‖²_{L²(K)}，标准可引"
+    },
+    {
+      "id": "bulk-grad-coercivity",
+      "label": "bulk 梯度强制 (7/9)",
+      "layer": "bulk",
+      "status": "done",
+      "evidence": "Lemma B′+B″ ⇒ a_h^per≥(7/9)Σ‖∇v‖² for μ≥1",
+      "detail": "a_h^per ≥ (14/9)Grad² ≥ (7/9)Σ‖∇v‖² (Λ=I)"
+    },
+    {
+      "id": "bulk-jump-coercivity",
+      "label": "bulk 跳强制 (Thm B)",
+      "layer": "bulk",
+      "status": "done",
+      "evidence": "Thm B: β_per=0.610(μ=1)/0.825(μ=4) 符号级",
+      "detail": "a_h^per ≥ β_per‖v‖²_{1,h,per}，β_per∈[0.61,0.89]，符号级 λ≥β_per(g_grad+g_jump)"
+    },
+    {
+      "id": "diffusion-defect",
+      "label": "扩散边界修正 E_h^diff",
+      "layer": "boundary",
+      "status": "done",
+      "evidence": "obstructed: E_h=A_per−A_bdd λ_min(sym)=−1.7 非小；'周期+小缺陷'路线否",
+      "detail": "对称 2 胞层，E_h^diff ≥ -γΣ‖∇v‖²，γ 显式"
+    },
+    {
+      "id": "penalty-truncation",
+      "label": "罚截断 E_h^pen ∝η₀",
+      "layer": "boundary",
+      "status": "done",
+      "evidence": "α_Pbnd=−0.062(η0=1)/−0.202(η0=4)/−0.39(η0=10) ∝η₀；负向=光滑单峰模",
+      "detail": "E_h^pen ≥ -C_pen η₀(Σ‖∇v‖²+Ση‖[v]‖²)，小 η₀ 吸收"
+    },
+    {
+      "id": "combination-coercivity",
+      "label": "组合定理 a_h≥α₀‖v‖²",
+      "layer": "combine",
+      "status": "done",
+      "evidence": "区间定理 [0.62,10]，η₀∈{1,4} α₀=0.11/0.18",
+      "detail": "显式 η₀* 与 α₀"
+    },
+    {
+      "id": "numerical-confirmation",
+      "label": "数值 α₀ 下界+crossover",
+      "layer": "numerics",
+      "status": "done",
+      "evidence": "α_h(η0=1)=0.1157→0.1136, α_h(η0=4)=0.2177→0.1807 (n=8..128); crossover 0.62/10",
+      "detail": "α_h(η₀∈{1,4},n=8..128) 均匀正 + η₀≈10 穿0"
+    }
+  ],
+  "edges": [
+    {
+      "from": "bulk-grad-coercivity",
+      "to": "lemma-b-prime",
+      "label": "符号下界"
+    },
+    {
+      "from": "bulk-grad-coercivity",
+      "to": "norm-equivalence",
+      "label": "Grad²↔梯度"
+    },
+    {
+      "from": "bulk-jump-coercivity",
+      "to": "lemma-b-prime",
+      "label": "符号"
+    },
+    {
+      "from": "diffusion-defect",
+      "to": "trace-ineq",
+      "label": "离散迹"
+    },
+    {
+      "from": "penalty-truncation",
+      "to": "recovery-stable",
+      "label": "精确再现P2"
+    },
+    {
+      "from": "combination-coercivity",
+      "to": "bulk-grad-coercivity",
+      "label": "bulk"
+    },
+    {
+      "from": "combination-coercivity",
+      "to": "bulk-jump-coercivity",
+      "label": "跳"
+    },
+    {
+      "from": "combination-coercivity",
+      "to": "diffusion-defect",
+      "label": "缺陷下界"
+    },
+    {
+      "from": "combination-coercivity",
+      "to": "penalty-truncation",
+      "label": "罚截断"
+    },
+    {
+      "from": "numerical-confirmation",
+      "to": "combination-coercivity",
+      "label": "核对 η₀*/α₀"
+    }
+  ]
+}
