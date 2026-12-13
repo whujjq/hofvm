@@ -1,7 +1,7 @@
 # HOFVM 定理树 —— 诚实的高阶紧致有限体积格式（Lean 4）
 
 > 目标：构造**任意高阶**的紧致 FVM 格式，用 Lean 4 机器验证。
-> **路线与阶段目标见 `ROADMAP.md`**（权威）；本文档是定理现状；失败见 `FAILURES-hofvm.md`。
+> **当前主线与剩余工作见 `../README.md`**（L0–L3 分层 + 缺口 G1–G4）；本文档是定理现状；失败见 `FAILURES-hofvm.md`。
 > 本文档是定理树（设计规范 + 完成判据）。每个节点：定义有编号、性质有编号、判据可红灯。
 >
 > **诚实基线（2026-12-02 审计结论）**：先前两版尝试（`CMath/HighOrder/` 与 `CMath/CIMFVM/`）
@@ -373,5 +373,5 @@ grep -rnE 'sorry|admit' HOFVM/          # 空
 
 ## 五、失败账本
 
-沿用 `docs/FAILURES.md` 的纪律：一次尝试一行、不删不覆盖、`WRONG` 反例必须写进 Lean。
+沿用 `docs/archive/FAILURES.md` 的纪律：一次尝试一行、不删不覆盖、`WRONG` 反例必须写进 Lean。
 本工作区新建 `docs/FAILURES-hofvm.md` 记新格式的失败（不混入二阶的旧账本）。

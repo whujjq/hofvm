@@ -1,7 +1,7 @@
 # 路线 A 数值格式规格（内部矩 FVM · 与 Lean HOFVM 同型）
 
 > 状态：**S1 规格定稿（2026-12-04）**。本文是数值求解器与论文的唯一格式口径来源。
-> 与 `cim-fvm-design.md` 的差异见 §2（该文档 §1.2 的单侧紧致通量**不满足**界面反对称，
+> 与 `archive/cim-fvm-design.md` 的差异见 §2（该文档 §1.2 的单侧紧致通量**不满足**界面反对称，
 > 其 §3.3 自己已标注；路线 A 采用 Lean 已形式化的**单值 SIPG 通量**变体）。
 > 数值结果可以合法称为「Lean HOFVM 格式的同型数值验证」，仅当求解器逐项实现本规格。
 > **零基础读者**：先读 `scheme-primer.md`（每个概念与符号都解释的入门导读），再回本文。
@@ -160,7 +160,7 @@ $$\hat F_{K,\sigma}=-\|\sigma\|\,(\Lambda\nabla p_K(\mathrm{mid}_\sigma)\cdot n_
 矩恢复对 $\{u_L\}$ **线性**，通量对 $(u,m,H)$ 线性 ⇒ 稳态方程组对 $\{u_K\}$ 是**线性**系统
 $A u=b$，逐行 stencil $=\mathcal N(K)$（1 圈）。直接法（SciPy `splu`）解。
 
-## 2. 与 `cim-fvm-design.md` 的差异（口径决议）
+## 2. 与 `archive/cim-fvm-design.md` 的差异（口径决议）
 
 | 项 | 设计文档 §1.2 | 本规格（路线 A） | 依据 |
 |---|---|---|---|
@@ -170,7 +170,7 @@ $A u=b$，逐行 stencil $=\mathcal N(K)$（1 圈）。直接法（SciPy `splu`�
 | 矩恢复 | 最小二乘（单元平均） | 同 | 引理 R2 |
 | 紧致性 | 单侧 stencil $\{K,\sigma\}$ | 1 圈 stencil | 仍紧致（`cellFlux_compact` 同级） |
 
-**论文口径**：`cim-fvm-design.md` §6 的旧双轨数据（单侧通量，tri 1.928/quad 2.029）
+**论文口径**：`archive/cim-fvm-design.md` §6 的旧双轨数据（单侧通量，tri 1.928/quad 2.029）
 只作历史参考，**不得**直接充当本规格格式的收敛证据；一切数字以本轮账本为准。
 
 ## 3. 误差度量（论文报告的三个范数）
