@@ -62,3 +62,7 @@ import HOFVM.FourierSymbol
 import HOFVM.BoundaryFace
 import HOFVM.GlobalConsistency
 import HOFVM.P2Energy
+import HOFVM.DualCalMatch
+import HOFVM.GaussQuadrature
+import HOFVM.RowFaceIdentification
+import HOFVM.G1Wire

@@ -175,6 +175,78 @@ theorem fourier_symbol_gen_ge_one (s p : ℝ)
 def fourier_symbol_gen_ge_bound (mu s p : ℝ) : Prop :=
   (14 / 9 : ℝ) * s ≤ fourierSymbolGen mu s p
 
+/-! ## 4b. 一般 μ 的精确下界（2026-12-13 闭合：精确区间 [1, +∞)） -/
+
+/-- **μ-项非负**：约束区域上 `0 ≤ 3s² + 6p − 2ps`。 -/
+theorem fourier_symbol_gen_mu_term_nonneg (s p : ℝ)
+    (hs0 : 0 ≤ s) (hs4 : s ≤ 4) (hp0 : 0 ≤ p) (hps : p ≤ s ^ 2 / 4) :
+    0 ≤ 3 * s ^ 2 + 6 * p - 2 * p * s := by
+  have h2s : 0 ≤ 2 * s := by nlinarith [hs0]
+  have hps2 : p * (2 * s) ≤ (s ^ 2 / 4) * (2 * s) :=
+    mul_le_mul_of_nonneg_right hps h2s
+  have hs24 : s - 4 ≤ 0 := by nlinarith [hs4]
+  have hs2nonneg : 0 ≤ s ^ 2 := sq_nonneg s
+  have hprod : s ^ 2 * (s - 4) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos hs2nonneg hs24
+  have h_s3 : (s ^ 2 / 4) * (2 * s) ≤ 2 * s ^ 2 := by
+    have hdiff : (s ^ 2 / 4) * (2 * s) - 2 * s ^ 2
+        = (1 / 2 : ℝ) * (s ^ 2 * (s - 4)) := by ring
+    nlinarith [hprod, hdiff]
+  have h2ps : 2 * p * s ≤ 2 * s ^ 2 := by
+    nlinarith [hps2, h_s3]
+  have htarget : 2 * s ^ 2 ≤ 3 * s ^ 2 + 6 * p := by
+    nlinarith [sq_nonneg s, hp0]
+  nlinarith [h2ps, htarget]
+
+/-- **一般-μ 下界（充分方向）**：`1 ≤ μ` 时，`fourier_symbol_gen_ge_bound mu s p`
+    （即 `λ(μ;s,p) ≥ (14/9)s`）对整个约束区域成立。`F(μ) = F(1) + (μ−1)·T`，
+    `F(1) ≥ 7s` 由 `fourier_symbol_ge` 给出，`T ≥ 0` 单调提升。 -/
+theorem fourier_symbol_gen_ge_bound_of_ge_one (mu s p : ℝ)
+    (hmu : 1 ≤ mu)
+    (hs0 : 0 ≤ s) (hs4 : s ≤ 4) (hp0 : 0 ≤ p) (hps : p ≤ s ^ 2 / 4) :
+    fourier_symbol_gen_ge_bound mu s p := by
+  unfold fourier_symbol_gen_ge_bound fourierSymbolGen
+  have hge := fourier_symbol_ge s p hs0 hs4 hp0 hps
+  have hT : 0 ≤ 3 * s ^ 2 + 6 * p - 2 * p * s :=
+    fourier_symbol_gen_mu_term_nonneg s p hs0 hs4 hp0 hps
+  have hmu1 : 0 ≤ mu - 1 := by nlinarith [hmu]
+  have hmul : 0 ≤ (mu - 1) * (3 * s ^ 2 + 6 * p - 2 * p * s) :=
+    mul_nonneg hmu1 hT
+  have hF : 9 * s + 3 * s ^ 2 - (6 + 2 * s) * p
+        + (mu - 1) * (3 * s ^ 2 + 6 * p - 2 * p * s)
+        = 9 * s - 12 * p + mu * (3 * s ^ 2 + 6 * p - 2 * p * s) := by ring
+  have hsum : 7 * s ≤ 9 * s - 12 * p + mu * (3 * s ^ 2 + 6 * p - 2 * p * s) := by
+    nlinarith [hge, hmul, hF]
+  have h2 : 0 ≤ (2 / 9 : ℝ) := by norm_num
+  have hmul2 := mul_le_mul_of_nonneg_left hsum h2
+  have h14 : (2 / 9 : ℝ) * (7 * s) = (14 / 9 : ℝ) * s := by norm_num; ring
+  nlinarith [hmul2, h14]
+
+/-- **棋盘格紧**：`λ(μ;4,4) ≥ (14/9)·4 ⟺ 1 ≤ μ`。 -/
+theorem fourier_symbol_gen_checkerboard_iff (mu : ℝ) :
+    fourier_symbol_gen_ge_bound mu 4 4 ↔ 1 ≤ mu := by
+  unfold fourier_symbol_gen_ge_bound fourierSymbolGen
+  constructor
+  · intro h
+    norm_num at h
+    nlinarith
+  · intro hmu
+    norm_num
+    nlinarith
+
+/-- **精确区间**：下界对所有约束区域内的 (s,p) 成立，当且仅当 `1 ≤ μ`。
+    即精确 μ 区间为 `[1, +∞)`：`μ_min = 1`，无上界。 -/
+theorem fourier_symbol_gen_ge_bound_uniform_iff (mu : ℝ) :
+    (∀ s p, 0 ≤ s → s ≤ 4 → 0 ≤ p → p ≤ s ^ 2 / 4 →
+      fourier_symbol_gen_ge_bound mu s p) ↔ 1 ≤ mu := by
+  constructor
+  · intro h
+    have hc : fourier_symbol_gen_ge_bound mu 4 4 :=
+      h 4 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    exact (fourier_symbol_gen_checkerboard_iff mu).1 hc
+  · intro hmu s p hs0 hs4 hp0 hps
+    exact fourier_symbol_gen_ge_bound_of_ge_one mu s p hmu hs0 hs4 hp0 hps
+
 /-! ## 5. 端到端：非恒定模式的符号严格正（连接三角层与多项式层） -/
 
 /-- 端到端：对任意 Fourier 模式，只要 `s > 0`（非恒定），符号 `λ = fourierSymbol s p`
