@@ -99,3 +99,28 @@
 `node scripts/workflows/energy-format.test.mjs`（15/15，输出已存）。
 **未运行（如实）**：live 冒烟工作流（活跃车道未收尾，W7 禁新波）；`lake build` 全量（本审计只改 JS/文档，未触 Lean 源）；
 2D rank-1 能量精确复算；边界/荷载验证（= 下一步）。
+
+---
+
+## 8. 【事后补正，2026-12-14 晚】§0「波丢失」判定被推翻 —— 以本节为准
+
+`wf_9d3cab7e7e5f` 的终态通知与运行 journal（8 条记录）证明：
+
+1. **波一直活着**（4.27M tokens / 581 工具调用 / 71 分钟），`bg_status` 不跟踪 SubagentWorkflow
+   ——**我据 bg_status unknown + 10 目录零产物判"丢失"是错误结论**；10 目录零产物的真实原因是
+   **它根本没跑那 10 个候选**。
+2. **根因**：journal[0]=Construct 输出 divmatch-rt/hdg-schur/wg-stab 三候选——我传的 10 候选 args
+   载荷（10×14 字段长文本）**超出工具 16 KiB args 上限被静默丢弃**，脚本 `argsIn.candidates` 为空 →
+   回落自由构造。构造者按 round-1 教训产出了三条 salvage 线候选（即此前"未归属活跃车道"）。
+3. **终态**：9 agents 计划、7 完成、被 kill。journal：construct + 3×(num+lean) + refute(wg-stab) = 8 条，
+   `lean:wg-stab` gate 超时（ok=false，旧脚本无条件 gate），**Judge 从未运行** ⇒ 裁决未统一收口。
+4. **磁盘上的预裁决**（judge 缺位，仅供参考，未经机械验收）：
+   - **divmatch-rt：num pass + lean proved**（P1 能量梯度=单值面通量+反对称等，0 sorry）→ 待 Judge 验收；
+   - **hdg-schur：partial**（lean：p1_expansion_general 显式 M2 缺陷项，binder 在）；
+   - **wg-stab：refuted**（refute.lean：P1 恒等式级反号为假，k=0 两胞最小反例；num 的 pass 与 refute 冲突，
+     以反例为准、待 Judge 复核）。
+5. 连带更正：README §5 / agent-handoff §2 的"波丢失/在途"两处表述均失实，改口为
+   「波以 7/9 终止，跑的是自构造修复件三候选，Judge 缺位」。O-1 从"波丢失"改判为"args 超限 + Judge 缺位"。
+6. **教训（进战役日志）**：①`bg_status` 不可见 SubagentWorkflow，判活性必须看 journal/产物；
+   ②传候选必须走**精简 args**（id+scope+falsifiable，详情留 spec.md 在盘上）；③长跑波被 kill 时
+   Judge 缺位 ⇒ 需要补一个独立 Judge 收口。

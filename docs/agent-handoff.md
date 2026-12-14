@@ -23,8 +23,8 @@
 |---|---|
 | round 1 战役（`wf_c1d6b666f566`） | **已完成**：3/3 证伪（ring-hi1/aug-cond/mimetic-flux），各固化 Lean 反例定理；账本与 README §6 日志已入库（`e3614b4`/`a5a44aa`） |
 | 能量格式堆 | **21 点位**：首批 10（hke/fe/aug/mim/seed 各 2）+ 第二批 8（mix/dual/lsf/cart 各 2）+ 反例修复 3（divmatch-rt/hdg-schur/wg-stab）；登记 `research/energy/candidates/REGISTRY.md` |
-| 统一验证波（`wf_9d3cab7e7e5f`） | **在途未收口**：首批 10 候选 ×（数值 ∥ Lean）验证中；完成后按固定仪式收口 |
-| 修复件验证产物 | **部分落盘未收口**：divmatch-rt（Lean 26 条全绿）/hdg-schur/wg-stab（变异全红+refute.lean）在 `probe/energy/` 有完整产物，裁决未统一收口，以磁盘为准 |
+| 统一验证波（`wf_9d3cab7e7e5f`） | **丢失（从未产出）**：首批 10 候选目录仅 spec.md，零验证产物；判丢失不重跑（审计 W7 禁新波） |
+| 修复件车道 | **已收口**：divmatch-rt **proved**（26 定理 0 sorry）；wg-stab **P1 证伪**（恒等式级反号反例 7/2、115/16）；hdg-schur **字面 P1 证伪**（包络恒等式反例，refute.lean 已修复编译通过） |
 | 喂料车道 | 已全部入库（`ace7906`）：OP-1 证伪（反例可复跑）/ SM-VFVM 配方 / MFD 调研 |
 | 判前结论 | 残差能量与「F=∂E/∂u」结构性互斥（常数盲性）；矩全局=DG（构造级证明）；cart-1 为最强候选（符号闭式 ρ>0+自校验） |
 
