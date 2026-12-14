@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "候选 fe-1 Lean 形式化验证波。契约：z=G_h u、φ=∂E/∂z、r=G_hᵀφ；P1=r=D_hᵀF̂（显式 F̂、两端反号、边界单侧）；P2=ker A_h=ker G_h=常数（binder hGK/hW）；P3=1D 锚逐胞/全局复现；P4=γ=1/12 唯一。fe-1 实际方程已形式化：局部 Gram 块 GK c（Fin 4×Comp，12×12 局部空间）+ ξ_{K,σ}=(ε_{Kσ}j_σ,m_σ) 签名结构 + E=½Σ_K Σ_{στ}ξᵀGξ。",
+    "next": "probe.lean 编译迭代至 exit 0 → axiom 审计 → 变异测试（a1d 1/12→1/20）→ findings + proof_attempts.local.jsonl + StructuredOutput"
+  },
+  "title": "LEAN 验证 fe-1（面矩 enrichment 能量，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "数学论证",
+      "rank": 0
+    },
+    {
+      "id": "formal",
+      "name": "P1-P4 形式化",
+      "rank": 1
+    },
+    {
+      "id": "verify",
+      "name": "验证（axiom/变异）",
+      "rank": 2
+    },
+    {
+      "id": "deliver",
+      "name": "交付",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "proof-sketch",
+      "label": "mathSketch 数学论证（proof-sketch.md）",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "probe/energy/fe-1/proof-sketch.md 已落盘（规则1：先数学后形式化）"
+    },
+    {
+      "id": "p1-incidence",
+      "label": "P1 r=D_h^T F̂ incidence 分解",
+      "layer": "formal",
+      "status": "in-progress",
+      "detail": "z=G_h u、F̂=−φ|跳跃、r=D_h^T F̂ + 两端反号 + FV 逐胞 + 1ᵀr=0 + 边界单侧 + 面矩驻值"
+    },
+    {
+      "id": "p2-kernel",
+      "label": "P2 ker A_h=ker G_h=常数（binder）",
+      "layer": "formal",
+      "status": "planned",
+      "detail": "hGK（unisolvency）⇒ E=0↔u常数∧m=0；hW:W_h.PosDef ⇒ ker A_h=ker G_h；零均值 SPD；Loewner→广义 Rayleigh"
+    },
+    {
+      "id": "p3-repro",
+      "label": "P3 复现定理（1D 锚交叉项+逐胞精确）",
+      "layer": "formal",
+      "status": "planned",
+      "detail": "交叉项 −1/(12h) 显式展开 + ∫_胞 p'q' 锚点恒等 + 全局 Σ=∫"
+    },
+    {
+      "id": "p4-unique",
+      "label": "P4 γ=1/12 唯一（零自由参数）",
+      "layer": "formal",
+      "status": "planned"
+    },
+    {
+      "id": "axiom-audit",
+      "label": "axiom 审计 + 占位符 grep",
+      "layer": "verify",
+      "status": "planned"
+    },
+    {
+      "id": "mutation",
+      "label": "变异测试 a1d 1/12→1/20 可红",
+      "layer": "verify",
+      "status": "planned"
+    },
+    {
+      "id": "findings",
+      "label": "findings + local jsonl + StructuredOutput",
+      "layer": "deliver",
+      "status": "planned"
+    }
+  ],
+  "edges": []
+}

@@ -1,0 +1,97 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "候选 hke-1 数值验证（漏斗 G1→G4）。数学契约：z=G_h u，φ=∂E/∂z，r=∇_uE=D_h^T F̂（面局部单值+两端反号+边界面单侧）。域=一般形状正则多边形，k≥3。",
+    "next": "先 G1 sympy 精确分解 + 变异见红"
+  },
+  "title": "NUM 验证 hke-1（环三角形能量·VEM 矩匹配，P1-P4 红灯断言）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "g1",
+      "name": "G1 P1 面局部分解",
+      "rank": 0
+    },
+    {
+      "id": "g2",
+      "name": "G2 P2 核/谱",
+      "rank": 1
+    },
+    {
+      "id": "g3",
+      "name": "G3 P3/P4 逐项",
+      "rank": 2
+    },
+    {
+      "id": "g4",
+      "name": "G4 变异收口",
+      "rank": 3
+    },
+    {
+      "id": "deliver",
+      "name": "落盘交付",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "g1-p1-decomp",
+      "label": "G1 P1 面局部分解（sympy 精确）",
+      "layer": "g1",
+      "status": "done",
+      "evidence": "probe.py g1：clean 系数全 0+面局部+边界单侧；M1/M2 变异见红（findings.csv 4 行）",
+      "detail": "r=∇E 找 r=D^T F̂ 分解；单值/两端反号/边界单侧；变异先行（δ 反号、泡矩绝对化）"
+    },
+    {
+      "id": "g2-p2-kernel-spectrum",
+      "label": "G2 P2 核/谱（精确秩+广义特征值）",
+      "layer": "g2",
+      "status": "regressed",
+      "evidence": "probe.py g2：quad1-k3 nullity=3（最小反例）、pent1-k3=6；tri 全 1；U-det |det|=1.204e-4·area^14",
+      "detail": "核维数已测（tri=1 绿；quad1=3/quad2=2/pent=6 红，F3 声明域内死；U-det 绿）；谱/均匀稳定未跑"
+    },
+    {
+      "id": "g3-p3p4-items",
+      "label": "G3 P3/P4 逐项+制造解",
+      "layer": "g3",
+      "status": "planned",
+      "detail": "复现/能量/通量/残差/荷载闭合/求积变异；制造解最后；L2/能量H1/通量三范数，跑前写预测阶"
+    },
+    {
+      "id": "g4-mutations",
+      "label": "G4 变异收口",
+      "layer": "g4",
+      "status": "planned",
+      "detail": "每条断言在改坏变体上见红并落日志"
+    },
+    {
+      "id": "verdict-files",
+      "label": "verdict-num.json + findings + 日志",
+      "layer": "deliver",
+      "status": "planned",
+      "detail": "只写 probe/energy/hke-1/ 本地文件，不碰共享账本"
+    }
+  ],
+  "edges": [
+    {
+      "from": "g2-p2-kernel-spectrum",
+      "to": "g1-p1-decomp",
+      "label": "G1 不死才继续"
+    },
+    {
+      "from": "g3-p3p4-items",
+      "to": "g2-p2-kernel-spectrum",
+      "label": "核结论界定可解域"
+    },
+    {
+      "from": "g4-mutations",
+      "to": "g3-p3p4-items",
+      "label": "断言先行见红"
+    },
+    {
+      "from": "verdict-files",
+      "to": "g4-mutations",
+      "label": "账本收口"
+    }
+  ]
+}

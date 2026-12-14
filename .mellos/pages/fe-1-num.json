@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "G1 面局部分解全绿（构造性）。G2 K1 精确 nullity：主读法全红（过度参数化 3 槽/面 > dim P₂=6：m-gauge 自由度使小网格 A 奇异/核非常数）；2-slot 读法 unisolvency 又奇异——spec 自相矛盾已被机器钉死。",
+    "next": "G3 逐项已出（复现/能量/通量/残差红，telescoping 恒等绿）；G4 变异 M1/M2/M3/M3b/M4 已杀、M5 待定；后台跑 K2 谱+制造解（旁记）；然后 findings + verdict-num.json"
+  },
+  "title": "NUM 验证 fe-1（面矩 enrichment P2-exact Gram 能量，P1-P4 红灯断言）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "funnel",
+      "name": "验证漏斗 G1-G4",
+      "rank": 1
+    },
+    {
+      "id": "evidence",
+      "name": "证据落盘",
+      "rank": 0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "g1-face-local-decomp",
+      "label": "G1 P1 面局部分解（sympy 精确）",
+      "layer": "funnel",
+      "status": "done",
+      "evidence": "probe.log：G1a 泄漏=0 / G1b max|r−D_h^TF̂|=0（双路径精确 ℚ）/ G1c ε 反号=0 / G1d ∂E/∂m=0，tri2+quad2x2+house",
+      "detail": "泄漏检查 ∂E_K/∂u_M=0（M 非邻接）+ r=D_h^T F̂ 显式分解（单值/两端反号/边界面单侧）+ m 驻值"
+    },
+    {
+      "id": "g2-kernel-spectrum",
+      "label": "G2 P2 核/谱（K1 精确 nullity）",
+      "layer": "funnel",
+      "status": "in-progress",
+      "detail": "K1 精确 nullity 已出：主读法（ξ∈R^{1+k}=3 槽/面）处处红——tri1/tri2/pent1 A 奇异（nullity=1 含常数）、quad2x2 nullity(A)=3 非常数核、peri2x2=2 非常数核；仅 peri3x3 健康。2-slot 旁记：tri/quad unisolvency 奇异（LSQ 法方程退化）。计数强制下界 ≥2F−4C。"
+    },
+    {
+      "id": "g3-consistency",
+      "label": "G3 P3/P4 逐项一致性",
+      "layer": "funnel",
+      "status": "planned",
+      "detail": "复现（P₂ 全单项式基）/双线性能量精确/通量精确/残差精确/荷载边界闭合/求积扰动；制造解最后（视可达）"
+    },
+    {
+      "id": "g4-mutation",
+      "label": "G4 变异 M1-M5 先见红",
+      "layer": "funnel",
+      "status": "planned",
+      "detail": "M1 交叉系数→0（(h³/6)(p″)² 闭式）/M2 删矩分量/M3 ε 翻错或 m 不共享/M4 单点采样 Λ/M5 均匀权重"
+    },
+    {
+      "id": "verdict-files",
+      "label": "verdict-num.json + findings 落盘",
+      "layer": "evidence",
+      "status": "planned",
+      "detail": "probe/energy/fe-1/ 本地：probe.py/probe.log/findings.csv/findings.md/verdict-num.json；禁止写共享账本"
+    }
+  ],
+  "edges": []
+}

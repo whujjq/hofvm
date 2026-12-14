@@ -73,7 +73,8 @@
         "P1-P4_in_domain_green": false,
         "mutations_killed": false,
         "evidence_files_present": true,
-        "lean_rerun_clean": "见 rerunLogs",
+        "lean_rerun_clean": true,
+        "lean_rerun_detail": "probe.lean exit 0、21/21 公理仅标准三项、零 sorry；refute.lean exit 0、9/9 公理仅标准三项（binder 为定理内假设而非占位符）",
         "no_undischarged_binder": false
       },
       "binders": ["hDT（离散散度定理口径）", "hstab（稳定项对消）", "CellKernelConst（单胞核）", "hexact（次数包含+求积精确）"],
@@ -116,12 +117,13 @@
         "P1-P4_in_domain_green": false,
         "mutations_killed": false,
         "evidence_files_present": true,
-        "lean_rerun_clean": "见 rerunLogs",
+        "lean_rerun_clean": false,
+        "lean_rerun_detail": "probe.lean 红：两次独立重跑确定性失败（55 error：def eK/E 缺 noncomputable、bform 未标型 binder、*ᵥ token elaboration 错，error-recovery 生 sorryAx；历史 lake-lean-output.txt EXIT=1 同款）；refute.lean exit 0 干净（4/4 公理标准三项）——主证明件红、证反件绿",
         "no_undischarged_binder": false
       },
       "mutationsDetail": "13 盏 mut：12 红；M6a-underint-1pt 未杀红（Gauss 带宽掩盖，report 诚实标注；断言应锚 2k 阶）",
       "binders": ["hPD（胞块 PosDef）", "hrigid（算子刚性）", "hconst（常数复现）"],
-      "historicalNote": "wave 留下 lake-lean-output.txt 为红：EXIT=1、22/25 #print axioms 带 sorryAx（旧草稿/坏环境快照）；以 Judge 复跑为准，历史如实记",
+      "historicalNote": "wave 留下 lake-lean-output.txt（EXIT=1、22/25 #print axioms 带 sorryAx）被本人复跑证实为确定性失败的忠实记录：同一源两次独立运行同款错误，wave 遗留的是未修完的红稿（lean:wg-stab gate 超时时从未绿过），非环境偶发/陈旧快照",
       "rerunLogs": [
         "probe/energy/_aggregate/logs/wg-stab-probe.lean.rerun.log",
         "probe/energy/_aggregate/logs/wg-stab-refute.lean.rerun.log"

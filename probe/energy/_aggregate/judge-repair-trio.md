@@ -113,7 +113,7 @@ CellKernelConst（单胞核）、hexact（次数包含+求积）——verdict-le
 | P1–P4 声明域内全绿 | ❌ | P1 恒等式级两胞反号为假（refute.lean `wg-stab_p1_false`；k=1 见证 115/16 也在 findings.csv 报红） |
 | 变异实际运行且杀红 | 部分 | 13 盏 mut：12 红（ρ=0 核膨胀 ×4、ρ→−ρ 负定 ×4、面 DOF 两套 575/504、删边界项 6.2e-1、M6b Gram 奇异、可调倍数）；**M6a-underint-1pt 未杀红**（Gauss 带宽掩盖，report 已诚实标注；断言应锚 2k 阶） |
 | 证据文件全部存在 | ✅ | spec.md、probe.py、probe.log、findings.csv、report.md、probe.lean、lake-lean-output.txt、refute.lean、make_report.py |
-| lake env lean probe.lean + refute.lean + 公理审计 | 见 §5 复跑表 | 注意 wave 留下的 lake-lean-output.txt 是**红的**：EXIT=1、22/25 条 #print axioms 带 sorryAx（旧草稿/坏环境快照）——历史如实记，以本人复跑为准 |
+| lake env lean probe.lean + refute.lean + 公理审计 | ❌ | probe.lean **红**：本人两次独立重跑均确定性失败（55 error + sorryAx，历史 lake-lean-output.txt EXIT=1 同款）；refute.lean exit 0 干净 |
 | 无未 discharge binder | ❌ | hPD（胞块 PosDef）、hrigid（算子刚性）、hconst（常数复现）——hibrid/hconst 是离散算子层缺件性质（探针.lean 以 `Rigid`/`ConstReproduced` 假设形态入定理） |
 
 ### 3.2 证据文件清单 + 复跑日志
@@ -166,11 +166,17 @@ CellKernelConst（单胞核）、hexact（次数包含+求积）——verdict-le
 | hdg-schur/refute.lean | lake env lean | **0** | 9/9 仅标准三项 | 无 | `_aggregate/logs/hdg-schur-refute.lean.rerun.log` |
 | wg-stab/refute.lean | lake env lean | **0** | 4/4 仅标准三项 | 无 | `_aggregate/logs/wg-stab-refute.lean.rerun.log` |
 | hdg-schur/probe.lean | lake env lean | **0** | 21/21 仅标准三项 | 无 | `_aggregate/logs/hdg-schur-probe.lean.rerun.log` |
-| wg-stab/probe.lean | lake env lean | （复跑中） |  |  | `_aggregate/logs/wg-stab-probe.lean.rerun.log` |
+| wg-stab/probe.lean | lake env lean | **非 0（红）** | 无有效审计输出 | error-recovery 生 sorry（历史全量跑 22/25 带 sorryAx、EXIT=1） | `_aggregate/logs/wg-stab-probe.lean.rerun.log` |
 
 汇总：`_aggregate/logs/rerun-summary.txt`。注：单文件 elaboration 重（Mathlib 导入 + 重证明，约 30–40 分钟/文件），
 第一轮顺序批次 2400s 超时（与原波 lake gate 超时同款根因：**旧脚本对重文件用无条件 gate 且超时预算过小**），
 改为分文件大预算复跑。
+
+**wg-stab/probe.lean 复跑定案**：确定性失败（历史 `lake-lean-output.txt` 与本次独立重跑同款错误）：
+55 error（`def eK`/`E` 缺 `noncomputable`（依赖 Real.instInv）、`bform` 的 u w v z 未标型 binder、
+70:9 等处 `*ᵥ` token elaboration 报 `subscriptTerm` 未实现、后续级联 Invalid field/unsolved goals），
+error-recovery 产生 sorry ⇒ 公理审计带 sorryAx。wave 遗留的是**未修完的红稿**（lean:wg-stab gate 超时时
+从未绿过），非环境偶发。refute.lean 却 exit 0 干净——证反件完整，主证明件红。
 
 ## 6. 账本行（供主代理合并入 docs/numerical-experiments.md；格式：实验|配方|关键指标|与断言比较|红/绿|排除什么）
 

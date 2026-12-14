@@ -1,0 +1,79 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "候选 hke-1 Lean 形式化验证波。契约：z=G_h u（有向面变量）、φ=∂E/∂z（面共轭）、r=∇_uE=G_hᵀφ。P1=r=D_hᵀF̂ incidence 分解（F̂ 显式构造、面局部单值、两端反号、边界面单侧）；P2=ker A_h=ker G_h=常数（binder 显式）；P3=复现（unisolvency⇒R(D(u))=u⇒能量匹配）；P4=参数空。mathSketch 已写 proof-sketch.md。",
+    "next": "probe.lean 编译迭代至 exit 0 → axiom 审计 → 变异测试 → findings + StructuredOutput"
+  },
+  "title": "LEAN 验证 hke-1（环三角形能量·VEM 矩匹配，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "spec",
+      "name": "契约与数学论证",
+      "rank": 0
+    },
+    {
+      "id": "formal",
+      "name": "P1-P4 定理形式化",
+      "rank": 1
+    },
+    {
+      "id": "verify",
+      "name": "编译/审计/变异",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "proof-sketch",
+      "label": "mathSketch 数学论证（规则 1）",
+      "layer": "spec",
+      "status": "done",
+      "evidence": "probe/energy/hke-1/proof-sketch.md：P1 分解/P2 核链/P3 复现链/P4 全部脱 Lean 写出"
+    },
+    {
+      "id": "spec-contract",
+      "label": "契约口径 z/G_h/φ/r/D_h 接线",
+      "layer": "spec",
+      "status": "done",
+      "evidence": "probe.lean 头注释 + 定理命名全用契约口径，禁用 F=∂E/∂u"
+    },
+    {
+      "id": "p1-incidence",
+      "label": "P1 r=D_hᵀF̂ incidence 分解",
+      "layer": "formal",
+      "status": "in-progress"
+    },
+    {
+      "id": "p2-kernel",
+      "label": "P2 ker A_h=ker G_h=常数",
+      "layer": "formal",
+      "status": "planned"
+    },
+    {
+      "id": "p3-reproduction",
+      "label": "P3 复现定理",
+      "layer": "formal",
+      "status": "planned"
+    },
+    {
+      "id": "p4-params",
+      "label": "P4 参数空",
+      "layer": "formal",
+      "status": "planned"
+    },
+    {
+      "id": "build-gate",
+      "label": "lake env lean exit 0 + axiom 审计",
+      "layer": "verify",
+      "status": "planned"
+    },
+    {
+      "id": "mutation",
+      "label": "变异测试（常数变异见红）",
+      "layer": "verify",
+      "status": "planned"
+    }
+  ],
+  "edges": []
+}
