@@ -4,8 +4,10 @@ checks,P1-face-locality,sympy 精确：凝聚矩阵 A=A^T,True,True,green
 checks,P1-face-locality,sympy 精确：∂E/∂u 系数矩阵支撑 = 14 面变量,14,14,green
 checks,P1-face-locality,sympy 精确：解上面方程残差（∂E/∂u_interior）,0,0,green
 checks,P1-face-locality,"sympy 精确：解上 F̂(K,σ)+F̂(L,σ) = 0（2/2 分量）","(0, 0)","(0, 0)",green
-checks,P1-face-locality,恒等式级反号（非解点见证）：F̂_K+F̂_L,115/16,（非 0 ⇒ 仅解上反号，恒等式级不成立——候选第一死穴）,n.a.
+checks,P1-face-locality,恒等式级反号断言（k=1 非解点见证 u_i=(7i mod 5)−2）：F̂_K+F̂_L,115/16,恒等于 0（恒等式级反号）,red
 mut,M4-face-two-sets,"P1 反号断言（L 侧面值漂移 δ=(1/7,1/9)）：F̂_K+F̂_L",575/504,≠0（红）,red
+checks,P1-identity-k0,k=0 最小反例（u=e₃，refute.lean 孪生）：F̂_K+F̂_L,7/2,恒等于 0（恒等式级反号）,red
+checks,P1-identity-k0,绿灯正对照（解上 uSol）：F̂_K+F̂_L,0,0（解上反号成立）,green
 checks,P1-face-locality,quad k=1 n=4 解上 max‖F̂_K+F̂_L‖_∞（显式公式）,4.441e-15,<1e-12,green
 checks,P1-face-locality,quad k=1 n=4：显式通量 vs 矩阵路线 max 差（交叉验证）,1.554e-15,<1e-12,green
 checks,P1-face-locality,quad k=1 n=4：凝聚后非面局部项 max|∂E/∂c|,1.610e-15,<1e-12,green

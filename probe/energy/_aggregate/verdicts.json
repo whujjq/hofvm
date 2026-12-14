@@ -1,0 +1,150 @@
+{
+  "ts": "2026-12-15",
+  "judge": "judge-repair-trio（裁决者/聚合者，机械验收收口）",
+  "wave": "wf_9d3cab7e7e5f（7/9 kill，Judge 缺位，round-2 修复件三候选）",
+  "contract": [
+    "docs/energy-format-workflow.md §6-7",
+    "reports/energy-workflow-audit-2026-12-14.md 数学契约：z=G_h u, φ=∂E/∂z, r=∇_uE; P1 义务=r=D_h^T F̂ 分解（链式法则不自动给出面通量分解）"
+  ],
+  "hardChecklist": [
+    "P1-P4 在声明适用域内全绿",
+    "变异实际运行且杀红（日志在）",
+    "证据文件全部存在",
+    "lake env lean probe.lean（及 refute.lean）exit 0 + #print axioms 仅 [propext, Classical.choice, Quot.sound] + 无 sorry/admit（Judge 本人复跑存日志）",
+    "无未 discharge 的 binder（有 binder ⇒ 至多 partial）"
+  ],
+  "candidates": [
+    {
+      "id": "divmatch-rt",
+      "verdict": "pass",
+      "evidenceLevel": "E2",
+      "declaredDomain": "抽象代数内核 r=1 规范形（面矩跳跃行+气泡行；W SPD/连通网格/常数 Λ/精确积分为模型输入）",
+      "uncoveredObligations": [
+        "d 维 RT 单元理论（div RT_r=P_r、∇P_{r+1}⊂RT_r）— D 类，域外",
+        "M2 h 一致 λ₂ 界（λ2 均匀下界）— 域外，入假设账本，禁 h 依赖常数洗白",
+        "M1 多边形 / M3 变系数 Λ / M4 求积阶 / M5 边界"
+      ],
+      "checklist": {
+        "P1-P4_in_domain_green": true,
+        "mutations_killed": true,
+        "evidence_files_present": true,
+        "lean_rerun_clean": true,
+        "no_undischarged_binder": true
+      },
+      "mutationDetail": {
+        "lean": ["mutation1-sign.txt: Topo.sign 常数 -1→-2 KILLED @sign_right+sum_sign_mul", "mutation2-constant.txt: 1/12→1/13 KILLED @p3_death_defect"],
+        "numerical": "findings.csv 16 条 mutation 全 red（M1 乘子降 P₀ 回 1/12、M2 非对称、M3 丢面、M4 双面 DOF、M5 删基函数、M6a/b 核、M7 隐藏参数）"
+      },
+      "binderAssessment": "定理假设仅 hW:W.PosDef（数据输入，构造可 discharge）、t.Connected、[Inhabited Cell]——模型输入，非缺件 binder",
+      "rerunLogs": [
+        "probe/energy/_aggregate/logs/divmatch-rt-probe.lean.rerun.log",
+        "probe/energy/_aggregate/logs/rerun-summary.txt"
+      ],
+      "evidenceFiles": [
+        "probe/energy/divmatch-rt/spec.md",
+        "probe/energy/divmatch-rt/probe.py",
+        "probe/energy/divmatch-rt/probe.log",
+        "probe/energy/divmatch-rt/findings.csv",
+        "probe/energy/divmatch-rt/findings.md",
+        "probe/energy/divmatch-rt/probe.lean",
+        "probe/energy/divmatch-rt/lean-output.txt",
+        "probe/energy/divmatch-rt/mutation1-sign.txt",
+        "probe/energy/divmatch-rt/mutation2-constant.txt"
+      ],
+      "downgradeTrigger": "若裁决口径把「常数对 h 一致」计入 P2 义务域（spec kernel 节自标 M2 binder），降 partial；本裁决按探针声明域（M2 明示不在探针内）判 pass",
+      "nextStep": "收编入 HOFVM/ 主线候选池前，把 M2 与 d 维 RT 理论登记入 docs/assumption-ledger.md（主代理执行）"
+    },
+    {
+      "id": "hdg-schur",
+      "verdict": "refuted",
+      "evidenceLevel": "E0+E1（反例与数值红灯）",
+      "declaredDomain": "HDG 面迹能量 + 精确 Schur 凝聚，(P_k)^d×P_k 局部块（雾区 M1），τ=(n̂·Λn̂)/|σ|，quad/tri n=8..64",
+      "falsifiedClaims": [
+        "falsifiable #2 制造解 L² ≥ k+1：实测末段斜率 quad/k1≈0、k2=2.00、k3=2.00（τ=|σ| 对照恢复 3.99 ⇒ 死因=τ 几何定标损阶）；probe.py 自判 p3rates ok=False",
+        "spec fluxRule 字面包络恒等式 ∂Ê/∂λ=∑τ(w−λ)：refute.lean «hdg-schur_p1_false»/«hdg-schur_p1_false_2x2» Lean ¬P（A 类；块解非 E 驻值点，真梯度 −1/2 vs 字面 1/12）；spec 雾区 M2 预案「链条断」已触发",
+        "P2「对称/半正定白送」：方案装配矩阵反对称残差 5.32e-3/5.34e-3（quad/tri）",
+        "变异 τ=0 预测红未兑现（核维数仍 1；probe 自记「预测被实测修正」）"
+      ],
+      "aliveParts": [
+        "核心修复成立：死因判决回归 tri k=2 p=x² recon=3.304e-13（aug-cond 曾 9.5e-4，≥1e-6 判死）",
+        "P2 核=常数（τ 无关，三档 τ 核维数 1）；P4 参数空 + 变异可红；P3 复现全族 ≤1e-9"
+      ],
+      "checklist": {
+        "P1-P4_in_domain_green": false,
+        "mutations_killed": false,
+        "evidence_files_present": true,
+        "lean_rerun_clean": "见 rerunLogs",
+        "no_undischarged_binder": false
+      },
+      "binders": ["hDT（离散散度定理口径）", "hstab（稳定项对消）", "CellKernelConst（单胞核）", "hexact（次数包含+求积精确）"],
+      "rerunLogs": [
+        "probe/energy/_aggregate/logs/hdg-schur-probe.lean.rerun.log",
+        "probe/energy/_aggregate/logs/hdg-schur-refute.lean.rerun.log",
+        "probe/energy/_aggregate/logs/hdg-schur-rerun/hdg-schur-probe-all.log",
+        "probe/energy/_aggregate/logs/hdg-schur-rerun/results.csv"
+      ],
+      "evidenceFiles": [
+        "probe/energy/hdg-schur/spec.md",
+        "probe/energy/hdg-schur/probe.py",
+        "probe/energy/hdg-schur/results.csv",
+        "probe/energy/hdg-schur/findings.md",
+        "probe/energy/hdg-schur/probe.lean",
+        "probe/energy/hdg-schur/lean-build.log",
+        "probe/energy/hdg-schur/verdict-lean.json",
+        "probe/energy/hdg-schur/mutation1-schur-sign.txt",
+        "probe/energy/hdg-schur/mutation2-antisym-const.txt",
+        "probe/energy/hdg-schur/refute.lean"
+      ],
+      "evidenceGap": "wave 落盘 results.csv 仅 p3r 一节（P1/P2/P4/p3rates 数值行缺）；本人复跑补齐事实但不计为 wave 证据",
+      "nextStep": "构造者升 spec 版本：①块=增广能量驻值系统（补 ⟨τ(w−λ),v⟩ 面项）②τ 定标从一致性重推（罚权不得随 h 发散）③「对称白送」限定到能量 Hessian；改定义/算子 ⇒ 数学规格审查（上抛主代理）"
+    },
+    {
+      "id": "wg-stab",
+      "verdict": "refuted",
+      "evidenceLevel": "E0（最小反例）+ E1",
+      "declaredDomain": "WG 弱梯度能量（P_k 胞/P_k 面矩，含 k=0）+ 几何定标凸稳定项 ρ|σ|=n̂·Λn̂；m=p=1 抽象影子层（mathSketch 补全自声明）",
+      "conflictRuling": {
+        "conflict": "数值裁决 pass vs refute.lean「P1 恒等式级反号为假」k=0 两胞最小反例",
+        "counterexampleInDomain": true,
+        "counterexampleValid": true,
+        "independentDerivation": "手工复核 fluxSum_eq：F̂_K0+F̂_K1=4u₃−u₂−u₄−c*₀−c*₁；u*=e₃ ⇒ 4−1/4−1/4=7/2 ≠ 0；正对照 uSol（x+y 面均值，u₃=3/2 面方程解）⇒ 6−3−1−2=0 且非常数——反号确在解上而非恒等式级；refute.lean 复跑 exit 0 仅标准三公理",
+        "ruling": "以反例为准：refuted（P1 判死，按 spec 自带 falsifiable 3 / M1「要求恒等式 ⇒ 如实降级 P1」）",
+        "whyNumericsMisreportedGreen": "断言口径降格（写错），非域外：数值 P1 红灯只写「解上反号」（绿），恒等式级见证 115/16 在 wave 落盘版记为 n.a. 旁记而非红灯断言（git diff 可证），阶段聚合绿 ⇒ 自报 pass；k=0 孪生行 7/2 为反例后补（未提交修改）",
+        "W4RegressionCase": "W4「pass 可自报」完整活标本：修复后 Judge 硬清单在「断言口径 vs 合同口径」一格当场拦截；回归夹具=findings.csv（含 7/2 red 行）+refute.lean；W2 四态路由验证（refuted 仅凭实测红灯+Lean 反例）"
+      },
+      "checklist": {
+        "P1-P4_in_domain_green": false,
+        "mutations_killed": false,
+        "evidence_files_present": true,
+        "lean_rerun_clean": "见 rerunLogs",
+        "no_undischarged_binder": false
+      },
+      "mutationsDetail": "13 盏 mut：12 红；M6a-underint-1pt 未杀红（Gauss 带宽掩盖，report 诚实标注；断言应锚 2k 阶）",
+      "binders": ["hPD（胞块 PosDef）", "hrigid（算子刚性）", "hconst（常数复现）"],
+      "historicalNote": "wave 留下 lake-lean-output.txt 为红：EXIT=1、22/25 #print axioms 带 sorryAx（旧草稿/坏环境快照）；以 Judge 复跑为准，历史如实记",
+      "rerunLogs": [
+        "probe/energy/_aggregate/logs/wg-stab-probe.lean.rerun.log",
+        "probe/energy/_aggregate/logs/wg-stab-refute.lean.rerun.log"
+      ],
+      "evidenceFiles": [
+        "probe/energy/wg-stab/spec.md",
+        "probe/energy/wg-stab/probe.py",
+        "probe/energy/wg-stab/probe.log",
+        "probe/energy/wg-stab/findings.csv",
+        "probe/energy/wg-stab/report.md",
+        "probe/energy/wg-stab/make_report.py",
+        "probe/energy/wg-stab/probe.lean",
+        "probe/energy/wg-stab/lake-lean-output.txt",
+        "probe/energy/wg-stab/refute.lean"
+      ],
+      "nextStep": "P1 口径二选一：换 δ 链式法则型单值面通量（SM-VFVM 型，恒等式级）重造，或把守恒声明降为「解上面方程守恒」并退出 P1 门竞争；填核机制（P2）可迁移给下一轮"
+    }
+  ],
+  "sharedFailureRootCause": "两死候选同点死：把「F=∂E/∂u 自动整理成单值面通量、两胞反号」当免费（包络定理/凝聚结构），而合同 P1 是独立义务 r=D_h^T F̂（恒等式级单值分解）；数值断言又按自选弱口径（解上/字面）书写报绿，Judge 缺位使自报 pass 未被拦截",
+  "waveKillRootCause": "（审计 §8）args 载荷超 16KiB 静默丢弃→自由构造；旧脚本无条件 lake gate 超时（实为 EXIT=1+sorryAx）；Judge 从未运行",
+  "ledgerRows": [
+    "修复件收口-2026-12-15 | divmatch-rt（div 匹配 RT 互补能量，乘子 P_r + 硬约束 (div q,χ)=(f,χ)）| 死因回归缺陷=0（mimetic-flux=1/12）；P2 ker=1；复现 r=1/r=2 末段斜率 2.000/3.000；Lean 26 定理三公理 | 与 P1–P4 断言比较全绿（域=抽象代数内核 r=1） | 绿 | 排除「乘子坍塌不可修」：div 匹配使 1/12 缺陷精确归零；排除 W 非对称/丢面/双面 DOF/删基函数等 16 条变异",
+    "修复件收口-2026-12-15 | hdg-schur（HDG 面迹能量 + 精确 Schur 凝聚，τ=(n̂·Λn̂)/|σ|）| 死因回归 recon=3.3e-13（绿）；L² 斜率 k1≈0/k2=2.00/k3=2.00（名义 k+1）；Schur 反对称残差 5.3e-3；包络恒等式 Lean ¬P | falsifiable #2 阈值 L²≥k+1 | 红 | 排除「投影死因未修」（凝聚修复成立）；但排除「精确凝聚即可活」：τ 几何定标损阶 + 字面包络配对错是独立死因；τ=|σ| 对照恢复 3.99 定位死因为 τ 尺度",
+    "修复件收口-2026-12-15 | wg-stab（WG 弱梯度能量 + 几何定标凸稳定项填核）| 恒等式级反号 k=0 反例 F̂_K+F̂_L=7/2（u=e₃）；解上反号=0（uSol）；k=1 见证 115/16；填核 ρ>0 核=1 / ρ=0 核膨胀 41–97 | P1 恒等式级断言「≡0」 | 红 | 排除「稳定项填核机制」（P2 填核判决全绿、变异可红）；排除「解上反号=守恒恒等式」——两胞反号恒等式级为假，P1 按 M1/falsifiable 3 降级判死"
+  ]
+}

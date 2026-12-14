@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "验证波开工：候选 wex-1（probe/energy/wex-1/spec.md），契约 z=G_h u、φ=∂E/∂z、r=∇_uE=G_h^Tφ、P1: r=D_h^T F̂。漏斗 G1(P1 分解)→G2(核/谱)→G3(一致性分层+制造解)→G4(变异)。发现预记：spec 边界面公式 F̂=−ε_{Kσ}φ_σ 与 z=ū_K−ĝ_σ、r=D_h^T F̂ 三者不同号（疑似符号滑移），G1 将同时测字面与修正版。",
+    "next": "写 probe/energy/wex-1/probe.py 并按 g1→g2→g3→g4 跑；预测阶先落盘（L2=2/能量=2/通量=2，1D 锚修正方程 R=−h³u''''/4）；只写本地文件，禁写共享账本。"
+  },
+  "title": "NUM 验证 wex-1（面跳跃 W 空间 SDP 能量，P1-P4 红灯断言）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "g1-p1",
+      "name": "G1 P1 面局部分解",
+      "rank": 0
+    },
+    {
+      "id": "g2-p2",
+      "name": "G2 核/谱/均匀稳定",
+      "rank": 1
+    },
+    {
+      "id": "g3-consistency",
+      "name": "G3 一致性分层",
+      "rank": 2
+    },
+    {
+      "id": "g4-mutation",
+      "name": "G4 变异见红",
+      "rank": 3
+    },
+    {
+      "id": "verdict",
+      "name": "裁决与落盘",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "g1-decomposition",
+      "label": "r=D^T F̂ 恒等式（sympy 精确）",
+      "layer": "g1-p1",
+      "status": "in-progress",
+      "detail": "1D 链+2D patch；G=−D 逐字、面局部单值、两端反号、边界单侧项；字面边界公式 vs 修正版双测"
+    },
+    {
+      "id": "g2-kernel-spectrum",
+      "label": "核维数+广义谱均匀稳定",
+      "layer": "g2-p2",
+      "status": "planned",
+      "detail": "精确 nullity（ker A=ker G=常数）；(A_h,A_ref) 广义特征值下界 h 无关；裸 λ_min 只作对照；PSD/SPD 分报"
+    },
+    {
+      "id": "g3-rows",
+      "label": "能量/通量/残差行精确",
+      "layer": "g3-consistency",
+      "status": "planned",
+      "detail": "1D 锚 ℚ 精确 + 2D 设计程序（cvxpy）；分层：平衡类通量级 P₂、不对称类退 P₁ + D₁ 回归"
+    },
+    {
+      "id": "g3-f4-d1",
+      "label": "F4 D₁ 缺口回归",
+      "layer": "g3-consistency",
+      "status": "planned",
+      "detail": "3 胞不对称补丁逐面 P₂ 通量缺口复现 D₁=2(h₃²−h₁²)/[(h₁+h₂)(h₂+h₃)(Σh)]"
+    },
+    {
+      "id": "g3-repro-rates",
+      "label": "复现+制造解三范数",
+      "layer": "g3-consistency",
+      "status": "planned",
+      "detail": "完整单项式基复现 <1e-12；L2/能量H1/通量分开报，预测阶 2/2/2（跑前已写）"
+    },
+    {
+      "id": "g3-boundary-load",
+      "label": "荷载/边界闭合",
+      "layer": "g3-consistency",
+      "status": "planned",
+      "detail": "Dirichlet 单侧 ĝ、边界反应通量可读、求积扰动变异红"
+    },
+    {
+      "id": "g4-mutations",
+      "label": "M1-M6 变异矩阵",
+      "layer": "g4-mutation",
+      "status": "planned",
+      "detail": "M1 对角化/M2 1/12→1/4/M3 ε翻号/M4 W_ref 均匀/M5 边界双侧/M6 去 max c*"
+    },
+    {
+      "id": "verdict-num",
+      "label": "verdict-num.json + findings",
+      "layer": "verdict",
+      "status": "planned",
+      "detail": "红灯可复现命令+实测值；只写 probe/energy/wex-1/ 本地"
+    }
+  ],
+  "edges": []
+}

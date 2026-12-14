@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "本轮 round=1 构造者交付：2 个候选。wex-1=面跳跃交叉能量·W 空间两阶段 SDP 设计（A=D_h^T W_h D_h 作 ansatz，对称/核/恒等反号构造免费，均匀稳定=W⪰cW_ref 证书，分层精确性+Farkas 边界红灯）；anq-1=全张量 Λ Q_k 张量能量·混合块（统一 Gauss-梯度构造，cart-1 a3 留白的旋转各向异性独立候选，稳定常数 [λ_min,λ_max] 闭式）。spec 落盘 probe/energy/<id>/spec.md + research/energy/candidates/<id>/spec.md，REGISTRY 第三批两行已登记。",
+    "next": "待验证波：SubagentWorkflow energy-format 对 wex-1/anq-1 跑 P1-P4 双通道（先变异见红）；wex-1 的 F7 可解性引理与 anq-1 的 F2 通量精确是首批靶点。"
+  },
+  "title": "构造者批次 wex-1 / anq-1（energy-format round=1，W 空间 SDP + 各向异性张量）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "evidence",
+      "name": "证据基线（op1-hunt/REGISTRY/FAILURES）",
+      "rank": 0
+    },
+    {
+      "id": "construction",
+      "name": "候选构造（数学论证 + spec）",
+      "rank": 1
+    },
+    {
+      "id": "registration",
+      "name": "登记与去重声明",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dedup-audit",
+      "label": "去重审计：REGISTRY+probe+FAILURES 逐项比较",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "grep+通读 fe-1/fe-2/seed-1/seed-2/dual-2/cart-1 spec 与 op1-hunt 结果 1-8；差异表写入两 spec 的 novelty 节"
+    },
+    {
+      "id": "op1-hunt-baseline",
+      "label": "op1-hunt 边界事实：结果4a/5 Farkas 不可行、结果7 缺口 (h³/6)",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "report.md §4a/§5/§6a 逐字引用；D₁ 缺口公式进 wex-1 F4 负对照"
+    },
+    {
+      "id": "wex-1-spec",
+      "label": "wex-1：W 空间 SDP 设计 spec（P1-P4 全推导）",
+      "layer": "construction",
+      "status": "done",
+      "evidence": "probe/energy/wex-1/spec.md 落盘（sha256 43111741…）；1D 锚 W=(1/6h)tridiag(1,4,1) 推导 + r=D_h^T F̂ 显式分解 + 两阶段 SDP 系数定义"
+    },
+    {
+      "id": "anq-1-spec",
+      "label": "anq-1：全张量 Λ Q_k 混合块 spec（P1-P4 全推导）",
+      "layer": "construction",
+      "status": "done",
+      "evidence": "probe/energy/anq-1/spec.md 落盘（sha256 3520d30e…）；Gauss-梯度统一构造 + 核链条 + [λ_min,λ_max] 闭式稳定常数 + 混合块自动产生"
+    },
+    {
+      "id": "registry-rows",
+      "label": "REGISTRY 第三批登记 + 去重声明",
+      "layer": "registration",
+      "status": "done",
+      "evidence": "REGISTRY.md 追加两行（wex-1/anq-1，状态待验证）+ 第三批去重声明段"
+    }
+  ],
+  "edges": []
+}

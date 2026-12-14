@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "证反 wg-stab 完成：P1 恒等式级面通量反号为假。k=0 最小反例（u=e₃ ⇒ 7/2）+ k=1 见证 115/16；refute.lean「wg-stab_p1_false」0 sorry、仅标准三公理；probe.py 双红灯回归保持报红；FAILURES-hofvm.md 已记 WRONG 行。",
+    "next": "裁决已回 StructuredOutput（refuted/counterexample）。待 Judge 并账本；构造者可救方向 = δ 链式法则通量或退出守恒门类（P2/P3/P4 均绿）。"
+  },
+  "title": "证反 wg-stab：P1 恒等式级面通量反号为假（机器可查反例）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "refute",
+      "name": "证反（反例 → Lean → 红灯回归 → 账本）",
+      "rank": 0
+    }
+  ],
+  "nodes": [
+    {
+      "id": "k0-minimal-counterexample",
+      "label": "k=0 最小反例（2胞正方形 patch，ℚ）",
+      "layer": "refute",
+      "status": "done",
+      "evidence": "probe.py check_p1_identity_k0 Fraction 精算 7/2 / fluxSum(e3)=7/2、fluxSum(uSol)=0（Python Fraction 复核）",
+      "detail": "K0=[0,1]²、K1=[1,2]×[0,1]、共享面 f3、k=0。弱梯度 |K|g=Σ(u_σ−c)N_σ、凝聚 c*=面均值（精确最小）、通量 F̂=g·N+ρ|σ|(u−c)。闭式 F̂_K0+F̂_K1=4u₃−u₂−u₄−c*₀−c*₁；反点 u=e₃ ⇒ 7/2≠0（单侧各 7/4）。"
+    },
+    {
+      "id": "refute-lean",
+      "label": "refute.lean（¬P 定理，0 sorry）",
+      "layer": "refute",
+      "status": "done",
+      "evidence": "lake env lean exit 0、0 warning、#print axioms 仅 [propext, Classical.choice, Quot.sound]；lean_verify.py check PASS（0 placeholders/axioms）",
+      "detail": "probe/energy/wg-stab/refute.lean：«wg-stab_p1_false» : ¬(∀u, fluxSum u=0)；含 gK/cStar/fhat 闭式、eK0_eq_min（凝聚=精确变分最小）、绿灯正对照 fluxSum_uSol=0 + uSol_nonconstant。"
+    },
+    {
+      "id": "probe-red-regression",
+      "label": "probe.py 红灯回归（k=0 + k=1 双见证）",
+      "layer": "refute",
+      "status": "done",
+      "evidence": "全量复跑（bg be624ea79，97.6s，exit 0）：findings.csv 76 行，k=1 115/16 与 k=0 7/2 两行均 red、绿灯 uSol 行 green；report.md 已再生成（REFUTE 裁决已写入）",
+      "detail": "P1-identity-k0 行：u=e₃ ⇒ 7/2 报红（绿灯正对照 uSol 报绿）；P1-face-locality 恒等式级反号行由 n.a. 改判 red（k=1 见证 115/16）。复跑 python3 probe.py --phase all 保持报红。"
+    },
+    {
+      "id": "ledger-entry",
+      "label": "FAILURES-hofvm.md 反例行",
+      "layer": "refute",
+      "status": "done",
+      "evidence": "docs/FAILURES-hofvm.md 顶部新增 wg-stab 行（倒序）",
+      "detail": "wg-stab 候选证反行（WRONG）：排除『交换只经面变量 ⇒ 守恒恒等式』；下一步=改 δ 链式法则通量或退出守恒门类；P2/P3/P4 绿、填核机制可救。"
+    },
+    {
+      "id": "verdict",
+      "label": "StructuredOutput 裁决",
+      "layer": "refute",
+      "status": "done",
+      "evidence": "StructuredOutput：refuted=true、counterexample、leanFile=probe/energy/wg-stab/refute.lean、含 salvageable",
+      "detail": "refuted=true、classification=counterexample（A 数学障碍）、leanFile=probe/energy/wg-stab/refute.lean、salvageable=填核机制 + P2/P3/P4 可救方向。"
+    }
+  ],
+  "edges": []
+}

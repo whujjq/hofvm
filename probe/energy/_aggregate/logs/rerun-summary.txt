@@ -1,0 +1,4 @@
+probe/energy/divmatch-rt/probe.lean EXIT=0 log=probe/energy/_aggregate/logs/divmatch-rt-probe.lean.rerun.log
+probe/energy/hdg-schur/refute.lean EXIT=0
+probe/energy/wg-stab/refute.lean EXIT=0
+probe/energy/hdg-schur/probe.lean EXIT=0

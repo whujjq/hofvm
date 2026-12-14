@@ -1,0 +1,93 @@
+check,experiment,metric,value,threshold,red_green
+P3-reproduction,sympy-patch-death-x2,"共享面迹 λ_h−λ_exact 系数（迹=x², tri, k=2）","[0, 0, 0]",精确 0（<1e-9 绿；≥1e-6 判死）,green
+P3-reproduction,sympy-patch-death-x2,"局部重构 ∫|q−q*|², ∫|w−p|²（A,B）","A=(0, 0), B=(0, 0)",精确 0（死因判决回归）,green
+P1-face-locality,sympy-patch-neq-area,F̂_K+F̂_L（F̂=∫(q·n+τ(w−λ))，/|σ| 口径）,0,精确 0,green
+P1-face-locality,MUT-flux-scale-/|K|,F̂_K/|K_A|+F̂_L/|K_B|（变异：/|K| 定标）,1/2,必须 ≠0（见红）,red
+P1-face-locality,sympy-patch-neq-area,"面方程残差 Σ⟨q̂·n, t^β⟩（β=0..2，解上）","[0, 0, 0]",精确 0,green
+P1-face-locality,sympy-patch-neq-area,"细胞衡 A：Σ∫q·n−(f,1) / Σ∫q̂·n−(f,1)",0 / 0,局部通量恒等=精确 0；数值通量口径如实记,green
+P1-face-locality,sympy-patch-neq-area,"细胞衡 B：Σ∫q·n−(f,1) / Σ∫q̂·n−(f,1)",0 / 0,局部通量恒等=精确 0；数值通量口径如实记,green
+P1-face-locality,sympy-patch-neq-area,∂E_A/∂λ_far（非面局部项）,0,精确 0,green
+P1-face-locality,sympy-patch-neq-area,∂E_B/∂λ_far（B 自己的面，应非零）,-10487567216680471*c0/12107819840863740 - 435868898640466003*c1/7264691904518244,非面局部项=0；面内项允许非零,green
+P1-face-locality,MUT-far-coupling,∂E_A'/∂λ_far（变异：远端耦合项）,c0,必须 ≠0（见红）,red
+P1-face-locality,M2-sympy-identity,"∂Ê/∂c vs 包络形式 −Στ⟨w−λ,t^β⟩（±两向差）","−: ['18124385864360023884304*c0/1849011199710959592441 ', '251104364081522282891648*c0/4622527999277398981102', '919285731061554867219212*c0/2311263999638699490551'] / +: ['19940730405690649285504*c0/1849011199710959592441 ', '274889160633829785946648*c0/4622527999277398981102', '1011286158024825812219212*c0/231126399963869949055']",一方向精确 0 ⇒ 包络链成立,red
+P1-face-locality,M2-sympy-identity,∂Ê/∂c vs [q̂]_flux-jump（HDG 数值通量，±两向差）,"−: ['38063432182808525137124*c0/1849011199710959592441 ', '528076936761212453211398*c0/4622527999277398981102', '646818676375740427017404*c0/7704213332128998301837'] / +: ['561362414049344228*c0/616337066570319864147 - 1463', '-2083412045860384373102*c0/46225279992773989811025', '-1098237782315622401532*c0/25680711107096661006125']",一方向精确 0 ⇒ F=∂E/∂u 链成立,red
+P1-face-locality,M2-sympy-identity,∂Ê/∂c vs [q̂]_spec-literal（Λ∇w·n+τ(w−λ)，±两向差）,"−: ['9322676969375615641184*c0/1849011199710959592441 +', '128851068799338012328898*c0/4622527999277398981102', '1506915436326790435161386*c0/693379199891609847165'] / +: ['3193604366741673058736*c0/205445688856773288049 + ', '397142455916014056509398*c0/4622527999277398981102', '4284800230932351603153886*c0/693379199891609847165']",一方向精确 0 ⇒ 规格字面通量链成立,red
+P1-face-locality,M2-sympy-identity,包络形式 vs [q̂]_flux-jump,"['1391092041740*c0/129000390687 + 19237069003454*c1/', '12268958310*c0/2047625249 + 9660060272363*c1/21500', '81421969864*c0/18428627241 + 7829626521659*c1/2150']",精确 0 ⇒ 两形式等价,red
+P1-face-locality,MUT-dup-trace-eps=1/10,F̂_K+F̂_L（独立面迹允许不同值）,-236138792/639248715,必须 ≠0（见红）,red
+P2-lambda-min,eig-quad-geom-n3,核维数（SVD，|sv|<1e-9·sv_max）/（对称部分 eig）,1/0,==1（全局常数）,green
+P2-lambda-min,eig-quad-geom-n3,"‖S·v_const‖（常数模残差，v_const=每面(1,0,..)）",8.879e-15,<=1e-12,green
+P2-lambda-min,eig-quad-geom-n3,s2/s_max（第二小奇异值/最大奇异值）,5.419049e-04,>0,green
+P2-lambda-min,eig-quad-geom-n3,棋盘/随机探针 Rayleigh 商最小值（对称部分，如实记账）,-1.335287e+01,如实记账（矩阵非 PSD，Rayleigh 符号不作红绿判据）,n.a.
+P2-lambda-min,eig-quad-geom-n3,装配矩阵反对称残差 max|S−Sᵀ|/max|S|,5.322e-03,如实记账（Schur 对称白送的实测）,red
+P2-lambda-min,eig-quad-const1-n3,核维数（SVD，|sv|<1e-9·sv_max）/（对称部分 eig）,1/0,==1（全局常数）,green
+P2-lambda-min,eig-quad-const1-n3,"‖S·v_const‖（常数模残差，v_const=每面(1,0,..)）",8.715e-15,<=1e-12,green
+P2-lambda-min,eig-quad-const1-n3,s2/s_max（第二小奇异值/最大奇异值）,5.442921e-04,>0,green
+P2-lambda-min,eig-quad-const1-n3,棋盘/随机探针 Rayleigh 商最小值（对称部分，如实记账）,-1.299017e+01,如实记账（矩阵非 PSD，Rayleigh 符号不作红绿判据）,n.a.
+P2-lambda-min,eig-quad-const1-n3,装配矩阵反对称残差 max|S−Sᵀ|/max|S|,1.821e-03,如实记账（Schur 对称白送的实测）,red
+P2-lambda-min,eig-quad-huge-n3,核维数（SVD，|sv|<1e-9·sv_max）/（对称部分 eig）,7/0,==1（全局常数）,red
+P2-lambda-min,eig-quad-huge-n3,"‖S·v_const‖（常数模残差，v_const=每面(1,0,..)）",2.841e-14,<=1e-12,green
+P2-lambda-min,eig-quad-huge-n3,s2/s_max（第二小奇异值/最大奇异值）,6.386697e-13,>0,green
+P2-lambda-min,eig-quad-huge-n3,棋盘/随机探针 Rayleigh 商最小值（对称部分，如实记账）,-5.440588e+05,如实记账（矩阵非 PSD，Rayleigh 符号不作红绿判据）,n.a.
+P2-lambda-min,eig-quad-huge-n3,装配矩阵反对称残差 max|S−Sᵀ|/max|S|,1.380e-01,如实记账（Schur 对称白送的实测）,red
+P2-lambda-min,eig-tri-geom-n3,核维数（SVD，|sv|<1e-9·sv_max）/（对称部分 eig）,1/0,==1（全局常数）,green
+P2-lambda-min,eig-tri-geom-n3,"‖S·v_const‖（常数模残差，v_const=每面(1,0,..)）",1.403e-15,<=1e-12,green
+P2-lambda-min,eig-tri-geom-n3,s2/s_max（第二小奇异值/最大奇异值）,3.049074e-04,>0,green
+P2-lambda-min,eig-tri-geom-n3,棋盘/随机探针 Rayleigh 商最小值（对称部分，如实记账）,-2.281115e+01,如实记账（矩阵非 PSD，Rayleigh 符号不作红绿判据）,n.a.
+P2-lambda-min,eig-tri-geom-n3,装配矩阵反对称残差 max|S−Sᵀ|/max|S|,5.338e-03,如实记账（Schur 对称白送的实测）,red
+P2-lambda-min,eig-tri-const1-n3,核维数（SVD，|sv|<1e-9·sv_max）/（对称部分 eig）,1/0,==1（全局常数）,green
+P2-lambda-min,eig-tri-const1-n3,"‖S·v_const‖（常数模残差，v_const=每面(1,0,..)）",1.206e-15,<=1e-12,green
+P2-lambda-min,eig-tri-const1-n3,s2/s_max（第二小奇异值/最大奇异值）,2.786084e-04,>0,green
+P2-lambda-min,eig-tri-const1-n3,棋盘/随机探针 Rayleigh 商最小值（对称部分，如实记账）,-2.254939e+01,如实记账（矩阵非 PSD，Rayleigh 符号不作红绿判据）,n.a.
+P2-lambda-min,eig-tri-const1-n3,装配矩阵反对称残差 max|S−Sᵀ|/max|S|,1.696e-03,如实记账（Schur 对称白送的实测）,red
+P2-lambda-min,eig-tri-huge-n3,核维数（SVD，|sv|<1e-9·sv_max）/（对称部分 eig）,1/0,==1（全局常数）,green
+P2-lambda-min,eig-tri-huge-n3,"‖S·v_const‖（常数模残差，v_const=每面(1,0,..)）",2.520e-14,<=1e-12,green
+P2-lambda-min,eig-tri-huge-n3,s2/s_max（第二小奇异值/最大奇异值）,2.279438e-09,>0,green
+P2-lambda-min,eig-tri-huge-n3,棋盘/随机探针 Rayleigh 商最小值（对称部分，如实记账）,-4.071319e+05,如实记账（矩阵非 PSD，Rayleigh 符号不作红绿判据）,n.a.
+P2-lambda-min,eig-tri-huge-n3,装配矩阵反对称残差 max|S−Sᵀ|/max|S|,3.871e-01,如实记账（Schur 对称白送的实测）,red
+P2-lambda-min,tau-indep-repro-geom,复现最大残差（tri k=2 n=3 全族）,9.314e-13,<=1e-9 且三档一致,green
+P2-lambda-min,tau-indep-repro-const1,复现最大残差（tri k=2 n=3 全族）,9.258e-13,<=1e-9 且三档一致,green
+P2-lambda-min,tau-indep-repro-huge,复现最大残差（tri k=2 n=3 全族）,5.873e-08,<=1e-9 且三档一致,red
+P2-lambda-min,lambda2-slope-quad,"s2(S) 对 h 各段斜率（log2, n=2→4→8，奇异值口径）","0.043,0.021",如实记账（禁止预写 h 依赖常数）,green
+P2-lambda-min,lambda2-slope-tri,"s2(S) 对 h 各段斜率（log2, n=2→4→8，奇异值口径）","0.031,0.031",如实记账（禁止预写 h 依赖常数）,green
+P2-lambda-min,MUT-tau0-quad,核维数（τ=0 丢稳定项）,1,>1 才算见红（预测：核膨胀/Schur 奇异）,green
+P2-lambda-min,MUT-tau0-tri,核维数（τ=0 丢稳定项）,1,>1 才算见红（预测：核膨胀/Schur 奇异）,green
+P2-lambda-min,MUT-dup-trace-quad,核维数（两胞独立面迹，方程缺半）,73,>=1+#faces 才算见红,red
+P2-lambda-min,MUT-dup-trace-tri,核维数（两胞独立面迹，方程缺半）,100,>=1+#faces 才算见红,red
+P3-reproduction,death-regression-tri-k2-x2,aug-cond 反例配置复现残差 recon / global,3.304068e-13 / 9.313800e-13,<1e-9 绿（aug-cond 实测 9.5e-4/3.1e-2；≥1e-6 判死）,green
+P3-reproduction,death-regression-tri-k2-x2-n2,复现残差 recon / global,5.940859e-15 / 1.795786e-14,<1e-9,green
+P3-reproduction,death-regression-tri-k2-x2-n4,复现残差 recon / global,1.017921e-14 / 4.796163e-14,<1e-9,green
+P3-reproduction,death-regression-tri-k2-x2-n5,复现残差 recon / global,9.673707e-15 / 4.868328e-14,<1e-9,green
+P3-reproduction,family-tri-k1,全族复现最大残差（最坏场 x1y0）,6.062928e-13,<=1e-9,green
+P3-reproduction,family-tri-k2,全族复现最大残差（最坏场 x2y0）,9.313800e-13,<=1e-9,green
+P3-reproduction,family-tri-k3,全族复现最大残差（最坏场 x0y1）,3.915847e-12,<=1e-9,green
+P3-reproduction,family-quad-k1,全族复现最大残差（最坏场 x1y0）,6.022405e-13,<=1e-9,green
+P3-reproduction,family-quad-k2,全族复现最大残差（最坏场 x1y0）,9.106049e-13,<=1e-9,green
+P3-reproduction,family-quad-k3,全族复现最大残差（最坏场 x0y0）,9.194862e-11,<=1e-9,green
+P3-reproduction,MUT-drop-order,复现最大残差（变异）,4.870367e-01,>1e-9 才算见红,red
+P3-reproduction,MUT-div-mismatch,复现最大残差（变异）,1.042017e-01,>1e-9 才算见红,red
+P3-reproduction,MUT-proj-trace,复现最大残差（变异）,3.342785e+00,>1e-9 才算见红,red
+P3-reproduction,M1-literal-Pk-divspace,字面 (P_k)^d×P_k + div 测试 P_k：KKT 秩 / 维数,15/18,满秩才良定；秩亏 ⇒ div 像 P_(k−1)⊊P_k 不相容,red
+P3-rates,rates-quad-k1,L²(w_h) 各段斜率 n=8..64（τ=1/|σ|）,"-0.018,-0.005,-0.001",末段>=1.85（名义阶 2−0.15）,red
+P3-rates,rates-quad-k1,能量范数各段斜率（∇ + τ jump，τ=1/|σ|）,"-0.887,-0.978,-0.995",末段>=0.85（名义阶 1−0.15）,red
+P3-rates,rates-quad-k2,L²(w_h) 各段斜率 n=8..64（τ=1/|σ|）,"2.023,2.006,2.001",末段>=2.85（名义阶 3−0.15）,red
+P3-rates,rates-quad-k2,能量范数各段斜率（∇ + τ jump，τ=1/|σ|）,"1.739,1.429,1.164",末段>=1.85（名义阶 2−0.15）,red
+P3-rates,rates-quad-k3,L²(w_h) 各段斜率 n=8..64（τ=1/|σ|）,"1.981,1.995,1.999",末段>=3.85（名义阶 4−0.15）,red
+P3-rates,rates-quad-k3,能量范数各段斜率（∇ + τ jump，τ=1/|σ|）,"1.197,1.029,1.005",末段>=2.85（名义阶 3−0.15）,red
+P3-rates,rates-tri-k1,L²(w_h) 各段斜率 n=8..64（τ=1/|σ|）,"-0.036,-0.010,-0.002",末段>=1.85（名义阶 2−0.15）,red
+P3-rates,rates-tri-k1,能量范数各段斜率（∇ + τ jump，τ=1/|σ|）,"-0.927,-0.990,-0.998",末段>=0.85（名义阶 1−0.15）,red
+P3-rates,rates-tri-k2,L²(w_h) 各段斜率 n=8..64（τ=1/|σ|）,"2.007,2.002,2.001",末段>=2.85（名义阶 3−0.15）,red
+P3-rates,rates-tri-k2,能量范数各段斜率（∇ + τ jump，τ=1/|σ|）,"1.607,1.293,1.097",末段>=1.85（名义阶 2−0.15）,red
+P3-rates,rates-tri-k3,L²(w_h) 各段斜率 n=8..64（τ=1/|σ|）,"1.949,1.987,1.997",末段>=3.85（名义阶 4−0.15）,red
+P3-rates,rates-tri-k3,能量范数各段斜率（∇ + τ jump，τ=1/|σ|）,"1.276,1.025,1.003",末段>=2.85（名义阶 3−0.15）,red
+P3-rates,rates-rescue-quad-k1,L² 各段斜率（τ=|σ|，补充对照）,"1.995,1.999",名义阶 2（参考，不进判定）,n.a.
+P3-rates,rates-rescue-quad-k2,L² 各段斜率（τ=|σ|，补充对照）,"3.000,3.000",名义阶 3（参考，不进判定）,n.a.
+P3-rates,rates-rescue-quad-k3,L² 各段斜率（τ=|σ|，补充对照）,"3.996,3.998",名义阶 4（参考，不进判定）,n.a.
+P3-rates,rates-rescue-tri-k1,L² 各段斜率（τ=|σ|，补充对照）,"1.991,1.998",名义阶 2（参考，不进判定）,n.a.
+P3-rates,rates-rescue-tri-k2,L² 各段斜率（τ=|σ|，补充对照）,"2.997,2.999",名义阶 3（参考，不进判定）,n.a.
+P3-rates,rates-rescue-tri-k3,L² 各段斜率（τ=|σ|，补充对照）,"3.992,3.998",名义阶 4（参考，不进判定）,n.a.
+P3-rates,MUT-drop-order-quad,L² 末段斜率（变异降阶 k=2→1）,"-0.018,-0.005",<2.85 才算见红,red
+P3-rates,MUT-drop-order-tri,L² 末段斜率（变异降阶 k=2→1）,"-0.036,-0.010",<2.85 才算见红,red
+P4-params,param-list,自由手调参数清单,{},空（仅 τ 几何定标）,green
+P4-params,tau-geometric-scaling,max|τ_σ|σ|/(n̂·Λn̂) − 1|,0.000e+00,=0（无自由倍数）,green
+P4-params,MUT-tau-mult-2.0,max|τ·|σ|/(n̂·Λn̂) − 1|（变异可调倍数）,1.000e+00,必须 >0（见红）,red
+P4-params,MUT-free-param,参数清单（变异：注入 tau_mult）,{'tau_mult': 2.0},非空即红,red

@@ -2,7 +2,7 @@
 
 候选：弱 Galerkin 弱梯度能量 + 几何定标凸稳定项（核被稳定项填掉）。
 
-机器可读证据：`findings.csv`（74 行：green 57 / red 12 / n.a. 5）、`probe.log`。
+机器可读证据：`findings.csv`（76 行：green 58 / red 14 / n.a. 4）、`probe.log`。
 
 复跑：`python3 probe.py --phase all`（纯 NumPy/SciPy/sympy，Mac 可跑，n≤64）。
 
@@ -34,7 +34,9 @@
 | P1-face-locality | sympy 精确：∂E/∂u 系数矩阵支撑 = 14 面变量 | 14 | 14 | green |
 | P1-face-locality | sympy 精确：解上面方程残差（∂E/∂u_interior） | 0 | 0 | green |
 | P1-face-locality | sympy 精确：解上 F̂(K,σ)+F̂(L,σ) = 0（2/2 分量） | (0, 0) | (0, 0) | green |
-| P1-face-locality | 恒等式级反号（非解点见证）：F̂_K+F̂_L | 115/16 | （非 0 ⇒ 仅解上反号，恒等式级不成立——候选第一死穴） | n.a. |
+| P1-face-locality | 恒等式级反号断言（k=1 非解点见证 u_i=(7i mod 5)−2）：F̂_K+F̂_L | 115/16 | 恒等于 0（恒等式级反号） | red |
+| P1-identity-k0 | k=0 最小反例（u=e₃，refute.lean 孪生）：F̂_K+F̂_L | 7/2 | 恒等于 0（恒等式级反号） | red |
+| P1-identity-k0 | 绿灯正对照（解上 uSol）：F̂_K+F̂_L | 0 | 0（解上反号成立） | green |
 | P1-face-locality | quad k=1 n=4 解上 max‖F̂_K+F̂_L‖_∞（显式公式） | 4.441e-15 | <1e-12 | green |
 | P1-face-locality | quad k=1 n=4：显式通量 vs 矩阵路线 max 差（交叉验证） | 1.554e-15 | <1e-12 | green |
 | P1-face-locality | quad k=1 n=4：凝聚后非面局部项 max|∂E/∂c| | 1.610e-15 | <1e-12 | green |
@@ -93,7 +95,7 @@
 
 ## 诚实标注
 
-- P1 反号是**解上**口径（=面方程）；恒等式级反号不成立（见证：非解点 F̂_K+F̂_L=115/16）——候选 spec 已自标第一死穴，若裁决者要求恒等式级反号则 P1 降级。
+- **REFUTE 裁决（2026-12）**：P1 恒等式级反号**为假，P1 判死**。机器可查反例：`refute.lean`（k=0 最小反例 u=e₃ ⇒ F̂_K+F̂_L=7/2，`lake env lean` 0 sorry、仅标准三公理）+ 本报告 k=1 见证 115/16（恒等式级反号行保持报红）。按候选 spec falsifiable 3 / M1「若判定解上反号不足（要求恒等式）⇒ 如实降级 P1」降级，不改口径。解上反号（=面方程）仍绿，但那不是恒等式级守恒。
 
 - M6a（求积降 1 个 Gauss 点）**不红**：Gauss 带宽掩盖（基线富余 1 阶）；真正欠积分（<2k 阶）才红（M6b：Gram 奇异）。求积雾区 M3 的断言应锚定 2k 阶而非默认阶。
 

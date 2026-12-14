@@ -153,6 +153,11 @@ const JUDGE_SCHEMA = {
 }
 
 // ---- prompts ----
+// 精简 args 兼容：候选详情可只写在盘上 spec.md（防 args 超 16KiB 被丢弃——2026-12-14 事故教训）
+function fld(c, k) {
+  return (c && c[k]) ? c[k] : '（详见 ' + PROBE + '/' + (c ? c.id : '?') + '/spec.md）'
+}
+
 function constructPrompt(round) {
   return [
     '你是 HOFVM 项目的【能量格式构造者】。工作目录 ' + REPO + '。本轮 round=' + round + '。',
@@ -180,8 +185,8 @@ function numPrompt(c) {
   return [
     '你是 HOFVM 项目的【数值验证者】。工作目录 ' + REPO + '。候选 ' + c.id + '（' + c.name + '）。',
     CONTRACT,
-    '候选规格：' + PROBE + '/' + c.id + '/spec.md（先读）。能量：' + c.energy + '；通量规则：' + c.fluxRule,
-    '声明适用域（scope）：' + c.scope + '——【测试矩阵严格按声明域生成】：Cartesian-only 候选不测三角形/畸变网格，',
+    '候选规格：' + PROBE + '/' + c.id + '/spec.md（先读）。能量：' + fld(c, 'energy') + '；通量规则：' + fld(c, 'fluxRule'),
+    '声明适用域（scope）：' + fld(c, 'scope') + '——【测试矩阵严格按声明域生成】：Cartesian-only 候选不测三角形/畸变网格，',
     '声明什么测什么，域外测试只能作为旁记、不得计入红绿。',
     '',
     '漏斗顺序（便宜的先，P1 死了就停贵的）：',
@@ -204,7 +209,7 @@ function leanPrompt(c) {
   return [
     '你是 HOFVM 项目的【Lean 形式化验证者】。工作目录 ' + REPO + '。候选 ' + c.id + '（' + c.name + '）。',
     CONTRACT,
-    '候选规格：' + PROBE + '/' + c.id + '/spec.md（先读）。能量：' + c.energy + '；通量规则：' + c.fluxRule,
+    '候选规格：' + PROBE + '/' + c.id + '/spec.md（先读）。能量：' + fld(c, 'energy') + '；通量规则：' + fld(c, 'fluxRule'),
     '',
     '任务：把候选实际方程（不是简化替身）的 P1-P4 写成 Lean 定理。目标 ' + PROBE + '/' + c.id + '/probe.lean。硬性要求：',
     '1. 开跑前 grep research/lean/proof_attempts.jsonl 与 agent_handoffs/ 同类 goal/策略。',
@@ -231,7 +236,7 @@ function refutePrompt(r) {
   return [
     '你是 HOFVM 项目的【证反者】。工作目录 ' + REPO + '。候选 ' + c.id + '（' + c.name + '）出现【具体可复现红灯/反例】。',
     CONTRACT,
-    '候选规格：' + PROBE + '/' + c.id + '/spec.md。可证伪陈述：' + c.falsifiable,
+    '候选规格：' + PROBE + '/' + c.id + '/spec.md。可证伪陈述：' + fld(c, 'falsifiable'),
     '失败证据 —— ' + numStr + '；' + leanStr,
     '',
     '任务：把失败升格为机器可查的反例。先例：HOFVM/NstarCounterexample.lean、hrow_general_form_false、',
