@@ -1,0 +1,108 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "交付物已完成（设计文档 + 可复用 SubagentWorkflow 脚本，未实跑）：五角色（构造/数值/Lean/证反/裁决）四阶段流水线（Construct→Verify 双通道并行→Refute→Judge），验证门 P1 面局部守恒/P2 核与严格凸/P3 高阶一致/P4 无手调参数，失败 A-E 分类路由到 Lean 证反（¬P 反例定理）。",
+    "next": "开跑一轮：SubagentWorkflow({name:'energy-format', args:{round:1, timestamp:'…'}})；主代理审 verdict 落盘证据后并入 docs 账本。"
+  },
+  "title": "能量格式多子代理验证工作流（energy-format）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "discipline",
+      "name": "纪律层",
+      "rank": 0
+    },
+    {
+      "id": "contracts",
+      "name": "契约层",
+      "rank": 1
+    },
+    {
+      "id": "orchestration",
+      "name": "编排层",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "research-gate",
+      "label": "门禁八步 + 证明记忆衔接",
+      "layer": "discipline",
+      "status": "done",
+      "evidence": "AGENTS.md §0/§1 现行纪律，已内嵌进 5 个子代理 prompt",
+      "detail": "反停滞 3/5/10 阈值、失败分类 A-E、proof_attempts.jsonl 开跑前 grep、快照模板。"
+    },
+    {
+      "id": "p1-p4-gates",
+      "label": "P1–P4 四义务验证门",
+      "layer": "contracts",
+      "status": "done",
+      "evidence": "docs/energy-format-workflow.md §2 表：每门有可变红断言",
+      "detail": "P1 面局部守恒（∂E/∂u 面局部+反号）；P2 核=常数/凸稳定项；P3 复现+收敛阶；P4 无手调参数。"
+    },
+    {
+      "id": "evidence-contract",
+      "label": "probe/energy/<id>/ 文件契约",
+      "layer": "contracts",
+      "status": "done",
+      "evidence": "docs/energy-format-workflow.md §5：spec/probe.py/probe.lean/refute.lean/verdict-*.json",
+      "detail": "verdict JSON 是唯一机器可读裁决通道；Judge 只认磁盘证据，不信 harness 返回值。"
+    },
+    {
+      "id": "failure-routing",
+      "label": "A–E 分类 + Lean 证反路由",
+      "layer": "contracts",
+      "status": "done",
+      "evidence": "docs/energy-format-workflow.md §7：A=造反例证 ¬P，B/C/D/E=blocker 快照",
+      "detail": "反例入库先例：NstarCounterexample、hrow_general_form_false、no_l2_energyNorm_equivalence。"
+    },
+    {
+      "id": "workflow-script",
+      "label": "energy-format.js 四阶段编排",
+      "layer": "orchestration",
+      "status": "done",
+      "evidence": ".pi/workflows/energy-format.js，node --check 语法通过（未实跑）",
+      "detail": "Construct→Verify（数值∥Lean，Lean 带 lake gate）→Refute（失败触发，带 gate）→Judge（末端屏障）。支持 args.candidates 跳过构造、resumeFromRunId 续跑。"
+    },
+    {
+      "id": "design-doc",
+      "label": "docs/energy-format-workflow.md",
+      "layer": "orchestration",
+      "status": "done",
+      "evidence": "落盘：9 节（角色/流水线/契约/红灯/失败路由/反停滞/调用）",
+      "detail": "含调用示例与主代理审后职责；SM-VFVM 四门全过为对照组。"
+    }
+  ],
+  "edges": [
+    {
+      "from": "workflow-script",
+      "to": "p1-p4-gates",
+      "label": "验证门"
+    },
+    {
+      "from": "workflow-script",
+      "to": "evidence-contract",
+      "label": "落盘契约"
+    },
+    {
+      "from": "workflow-script",
+      "to": "failure-routing",
+      "label": "失败路由"
+    },
+    {
+      "from": "failure-routing",
+      "to": "research-gate",
+      "label": "分类/记账纪律"
+    },
+    {
+      "from": "design-doc",
+      "to": "p1-p4-gates",
+      "label": "规格来源"
+    },
+    {
+      "from": "design-doc",
+      "to": "research-gate",
+      "label": "纪律引用"
+    }
+  ]
+}

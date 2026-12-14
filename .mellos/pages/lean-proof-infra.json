@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "为 HOFVM 的 AI 辅助 Lean 证明建立策略管理基础设施：装 leanprover/skills + AI4Math-Lean-Agents 技能（全局软链 + 项目拷贝，11+7 项验证通过），写 hofvm-lean-proof 协议技能（规则1-9/反停滞/快照/交接）+ 项目 AGENTS.md 自动加载版，research/lean 证明记忆（proof_attempts.jsonl + agent_handoffs/）并入 docs/ 账本体系。2026-12-14 回填 13 条种子记录（从 FAILURES-hofvm.md 提取 Lean/设计类失败，JSONL 校验通过）。",
+    "next": "基础设施全部完成。下一个证明代理开跑前先 grep research/lean/proof_attempts.jsonl；剩余可选：从 poincare-friedrichs/uniform-infsup 页把 A5 三条死路也回填为失败记录。"
+  },
+  "title": "HOFVM Lean 证明工程基础设施（技能+协议+证明记忆）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "sources",
+      "name": "源码仓层",
+      "rank": 0
+    },
+    {
+      "id": "skills",
+      "name": "技能安装层",
+      "rank": 1
+    },
+    {
+      "id": "protocol",
+      "name": "协议层",
+      "rank": 2
+    },
+    {
+      "id": "binding",
+      "name": "项目绑定层",
+      "rank": 3
+    },
+    {
+      "id": "memory",
+      "name": "证明记忆层",
+      "rank": 4
+    },
+    {
+      "id": "seed",
+      "name": "种子数据层",
+      "rank": 5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "clone-verify-repos",
+      "label": "克隆并核实两个技能仓",
+      "layer": "sources",
+      "status": "done",
+      "evidence": "两仓 clone 成功；leanprover/skills 实有 9 技能；AI4Math 实有 lean-setup/lean-formalization/lean-runtime 三件套"
+    },
+    {
+      "id": "install-global",
+      "label": "全局安装 ~/.pi/agent/skills（软链）",
+      "layer": "skills",
+      "status": "done",
+      "evidence": "11 条软链落地且 SKILL.md 可发现；AI4Math 相对路径 ../lean-runtime 与 ../../scripts 解析成功；lean-setup 同名取 AI4Math 版"
+    },
+    {
+      "id": "install-project",
+      "label": "项目拷贝 ~/AI/hofvm/.agents/skills",
+      "layer": "skills",
+      "status": "done",
+      "evidence": "7 个技能目录真实拷贝，6 个 SKILL.md + lean-runtime 支撑层完整"
+    },
+    {
+      "id": "protocol-skill",
+      "label": "hofvm-lean-proof 技能（规则1-9）",
+      "layer": "protocol",
+      "status": "done",
+      "evidence": "A-E 失败分类、反停滞阈值表、保全定理禁令、逻辑陷阱表、快照模板、交接九项、定理搜索入口均入 SKILL.md"
+    },
+    {
+      "id": "project-agents-md",
+      "label": "~/AI/hofvm/AGENTS.md 自动加载协议",
+      "layer": "binding",
+      "status": "done",
+      "evidence": "进门顺序、规则1-9、证明记忆文件表、快照模板、lean_verify 工具索引；与技能文件标注同步义务"
+    },
+    {
+      "id": "proof-memory",
+      "label": "research/lean 证明记忆并入 docs/",
+      "layer": "memory",
+      "status": "done",
+      "evidence": "proof_attempts.jsonl（schema 入 README）+ agent_handoffs/ 落地；FAILURES-hofvm.md 增 A-E 映射；README 增指针"
+    },
+    {
+      "id": "global-pointer",
+      "label": "全局 AGENTS.md 指针 + 更新日志",
+      "layer": "memory",
+      "status": "done",
+      "evidence": "全局只留指针（vapor-ice 模式）；Updates 行 2026-12-14"
+    },
+    {
+      "id": "seed-backfill",
+      "label": "回填 13 条种子失败记录",
+      "layer": "seed",
+      "status": "done",
+      "evidence": "从 FAILURES-hofvm.md 提取 Lean/设计类失败（含 nstar 反例、hcoer 洗白、Neumann 死路、G4 求积等），python json.loads 全量校验 13 条合法，README 补 source 字段与种子约定"
+    }
+  ],
+  "edges": [
+    {
+      "from": "install-global",
+      "to": "clone-verify-repos",
+      "label": "源码仓软链"
+    },
+    {
+      "from": "install-project",
+      "to": "clone-verify-repos",
+      "label": "源码拷贝"
+    },
+    {
+      "from": "project-agents-md",
+      "to": "protocol-skill",
+      "label": "协议文本同步"
+    },
+    {
+      "from": "proof-memory",
+      "to": "protocol-skill",
+      "label": "规则3/4/7 落盘格式"
+    },
+    {
+      "from": "global-pointer",
+      "to": "project-agents-md",
+      "label": "指针指向"
+    },
+    {
+      "from": "seed-backfill",
+      "to": "proof-memory",
+      "label": "种子源自账本"
+    }
+  ]
+}

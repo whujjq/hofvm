@@ -10,6 +10,12 @@
 ## 失败类型
 `COMPILE`（编译错）/ `WRONG`（命题假，需 Lean 反例）/ `AXIOM`（公理泄漏）/ `DESIGN`（设计矛盾）/ `IMPL`（数值实现 bug）/ `CHECK`（检查代码 bug，非格式问题）
 
+**证明工程分类（2026-12-14 增，与上表并行使用）：** 阻碍归类 `A` 数学障碍（命题假/假设不足，对应
+`WRONG`/`DESIGN`）· `B` 形式化障碍（数学对但接口难表达）· `C` 证明工程障碍（定理在，策略无效，对应
+`COMPILE`/`IMPL`）· `D` 缺库引理 · `E` elaboration/计算极限。硬证明/阻塞还须附 §5.2 快照（模板见
+`AGENTS.md` §3）；逐次尝试记录进 `research/lean/proof_attempts.jsonl`，结构化交接进
+`research/lean/agent_handoffs/`。协议全文见 `AGENTS.md` §1（与 `~/.pi/agent/skills/hofvm-lean-proof/SKILL.md` 同步）。
+
 ---
 
 ## 账本（倒序）

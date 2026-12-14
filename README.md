@@ -5,7 +5,8 @@
 证明闭合 = 缺口 G1–G4 全绿。**
 
 > 定理现状详见 `docs/theorem-tree.md`；假设/binder 账本详见 `docs/assumption-ledger.md`；
-> 失败账本见 `docs/FAILURES-hofvm.md`；格式规格见 `docs/numerical-scheme-spec.md`。
+> 失败账本见 `docs/FAILURES-hofvm.md`；格式规格见 `docs/numerical-scheme-spec.md`；
+> **证明工程协议见 `AGENTS.md`（反停滞/定理完整性/交接九项），尝试与交接记录见 `research/lean/`。**
 
 ## 1. 目标与分层定位
 

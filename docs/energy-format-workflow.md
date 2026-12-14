@@ -1,0 +1,129 @@
+# 能量格式多子代理验证工作流（energy-format）
+
+> **定位**：把「构造高阶 SPD 能量格式 → 数值验证 ∥ Lean 形式化验证 → 失败则 Lean 证反 → 裁决迭代」
+> 做成**可复用的多子代理流水线**。工作流脚本：`.pi/workflows/energy-format.js`（SubagentWorkflow）。
+> **纪律来源**：`AGENTS.md` §0 门禁八步 + §1 Lean 证明工程协议（规则 1–9）+ `research/lean/` 证明记忆。
+> 本文件只描述编排；数学目标背景见本文 §2 引用的规格文档。
+
+---
+
+## 1. 什么时候用
+
+- 新一轮「能量格式构造」战役开跑（一个 round = 一批候选 × 双通道验证）；
+- 手上有 1–3 个能量形式候选，想并行拿到「数值阶 + Lean 证明/反例」双裁决；
+- 某候选被证伪后需要把反例固化为 Lean 回归件。
+
+**不用于**：主线 G1–G4 收敛阶梯的既有证明（那是单代理门禁工作）；纯文档/纯数值小探针。
+
+## 2. 验证门：四义务（P1–P4，每个候选都必须过）
+
+| 门 | 内容 | 红灯断言（可变红的形态） | 验证通道 |
+|---|---|---|---|
+| **P1 面局部守恒** | $F=\partial E/\partial u$ 恰好整理成单值面通量、两胞反号 | sympy 对 $E$ 求 $\partial E/\partial u$，系数中「跨面的非面局部项」= 0；$\hat F_{K,\sigma}+\hat F_{L,\sigma}=0$ 机器精度 | 数值符号 + Lean 恒等式 |
+| **P2 核/严格凸** | $E$ 凸 + $\ker$ 恰为常数（或稳定项填核后）；常数对 $h$ 一致 | 最小特征值 $\lambda_{\min}>0$（除常数模）；核模搜索（棋盘模）必须报红或被稳定项填掉 | 数值谱 + Lean 条件正定 |
+| **P3 高阶一致** | 多项式复现（二次/任意阶）⇒ 一致性阶 $k$ | 复现误差 $<10^{-9}$（A1 同型）；制造解收敛阶 $\ge$ 名义阶（红灯阈值） | 数值收敛 + Lean reproduction |
+| **P4 无手调参数** | 能量里没有 η 之类旋钮；定标只来自几何与 $\Lambda$ | `grep` 候选 spec 中的手调参数清单为空，或全部有几何定标依据 | 构造者自检 + 裁决复核 |
+
+SM-VFVM 基线（`~/AI/SM-VFVM-cm`）四门全过，是候选的对照组；HOFVM 现状（LS 闭合 + 罚 SIPG）P1/P2 不过，是反面对照。
+
+## 3. 角色（5 个子代理，各管一个证据面）
+
+| 角色 | 职责 | 产出（落盘，不信 harness 返回值） | 关键纪律 |
+|---|---|---|---|
+| **Constructor 构造者** | 产出 2–4 个**可证伪**候选能量形式，角度互异（如：环三角形高阶梯度能量 / 增广能量+静态凝聚 / mimetic 基能量） | `probe/energy/<id>/spec.md`（含脱离 Lean 的数学论证、预期失败模式、变异点） | 规则 1：先写数学论证再写形式化；每候选给可证伪陈述 |
+| **NumericalVerifier 数值验证** | 实现 `probe.py`，跑 P1–P4 红灯断言 + 收敛阶（光滑制造解，quad/tri 两族 n=8..64） | `probe/energy/<id>/probe.py` + `verdict-num.json` + CSV/日志 | 先在**故意改坏的变体**上见红（变异测试）；一次只动一个变量；账本行格式 |
+| **LeanVerifier 形式化验证** | 把 P1–P4 写成 Lean 定理并证明（可带显式 binder），跑 `lake env lean` + 变异 + 公理审计 | `probe/energy/<id>/probe.lean` + `verdict-lean.json`（含 A–E 失败分类） | 规则 2 先搜索（`exact?`/Loogle）；规则 4 反停滞；规则 5 不洗白假设 |
+| **Refuter 证反者** | 验证失败后：构造最小反例并**在 Lean 证否**（`¬P` 定理），或固化最小数值反例回归 | `probe/energy/<id>/refute.lean` + `verdict-refute.json` | 反例必须机器可查（仓库先例：`NstarCounterexample`、`hrow_general_form_false`、`no_l2_energyNorm_equivalence`） |
+| **Judge 裁决者** | 从磁盘读全部 verdict JSON，逐候选裁决 pass/refuted/open/iterate，产出账本行与下一轮建议 | `probe/energy/<id>/report.md` + 账本行（主代理审后并入 docs） | 只读磁盘证据；每候选给「唯一下一步」；不直接改 docs 正文 |
+
+## 4. 流水线（per-candidate pipeline + 末端裁决）
+
+```
+Construct ──► 候选 c₁…cₙ ──► ┌────────────── per candidate ──────────────┐
+                             │ Verify: NumericalVerifier ∥ LeanVerifier   │
+                             │        （两通道并行，互不阻塞）              │
+                             │        └─ 双绿 ─► 通过                      │
+                             │        └─ 任一失败 ─► Refuter（Lean 证反）   │
+                             └────────────────────────────────────────────┘
+                                              │
+                                       Judge（跨候选合并裁决）
+```
+
+- **双通道并行**是本工作流的核心加速：数值阶结论与形式化结论互不等待；
+- pipeline 不设阶段屏障（候选 A 在证反时候选 B 可能还在跑 Lean）；
+- 仅 Judge 处设屏障——它需要**全部候选**的裁决做横向比较与账本收口。
+
+## 5. 文件契约（一切证据落盘）
+
+```
+probe/energy/<id>/
+  spec.md          # 构造者：能量公式、面基变量、四义务论证、可证伪陈述、变异点
+  probe.py         # 数值验证：红灯断言 + 变异先行 + 收敛阶
+  probe.lean       # Lean 验证：P1–P4 定理（binder 显式，禁 sorry），必须编译通过
+  refute.lean      # 证反者：¬P 反例定理（若有）
+  verdict-num.json # 数值裁决（checks[]：name/redLight/result/value）
+  verdict-lean.json# Lean 裁决（theorems[]：statement/status/failureClass A–E）
+  verdict-refute.json
+  report.md        # Judge：裁决表 + 账本行 + 唯一下一步
+```
+
+**verdict JSON 是唯一机器可读裁决通道**（教训：harness 返回值可能丢，findings 必须落盘）；
+Judge 只认文件，不认转述。
+
+## 6. 红灯断言与变异纪律
+
+1. 每条断言必须**一条命令可跑、能变红**；新断言先在故意改坏的变体上确认见红（如把守恒通量改单侧、把稳定项系数改 0）。
+2. Lean 定理完成后 `#print axioms` 仅 `[propext, Classical.choice, Quot.sound]`；新定理做变异测试（改坏一个常数确认报红且指对位置）。
+3. 数值收敛阶阈值**记账不裁剪**（如实记 1.85 就写 1.85）。
+4. **失败也记账**：命题假/断言红 ⇒ 记 `docs/FAILURES-hofvm.md` 对应行 + `research/lean/proof_attempts.jsonl` 一行。
+
+## 7. 失败路由：A–E 分类 → 证反
+
+| 分类 | 含义 | 路由 |
+|---|---|---|
+| **A 数学障碍**（命题假/假设不足） | 候选性质不成立 | **Refuter 造反例**：最小 patch + 显式数据；Lean 证 `¬P` 入 `refute.lean`；变异回归固化 |
+| **B 形式化障碍** | 数学对接口难表达 | 换表述/换基再试一次，仍败 → blocker 快照 |
+| **C 证明工程障碍** | 定理在、策略无效 | 规则 4 反停滞阈值（同错 3 次停、2 次同论证换策略、5 次出快照、10 次停） |
+| **D 缺库引理** | Mathlib 缺件 | 记最小缺失引理，找替代路线或外置 |
+| **E elaboration/计算极限** | 算不动 | 缩小实例/换 ℚ-ℝ 层，如实记 |
+
+**证反也是成果**：`¬P` 定理 + 反例回归件直接入库（仓库文化：「WRONG 反例必须写进 Lean」），
+并给构造者提供「候选为什么死」的精确信息，避免下一轮重复。
+
+## 8. 反停滞与证明记忆衔接
+
+- 开跑前 LeanVerifier 必须 `grep research/lean/proof_attempts.jsonl` 同类 goal/策略；
+- 失败一次追加一行（schema 见 `research/lean/README.md`）；blocker 交接落 `research/lean/agent_handoffs/`（规则 7 九项）；
+- 快照模板（硬证明必填）：THEOREM / CURRENT GOAL / LOCAL CONTEXT / MATHEMATICAL MEANING /
+  PREVIOUS ATTEMPTS / CURRENT BLOCKER(A–E) / NEXT ATTEMPT / SUCCESS CRITERION；
+- **触发数学规格审查**的两类事件上抛主代理：①为简化证明想改能量定义；②引入的新假设可能等价于结论。
+
+## 9. 调用方式与主代理职责
+
+```js
+// 一轮新战役（构造者生成候选）：
+SubagentWorkflow({ name: 'energy-format', args: { round: 1, timestamp: '2026-12-15' } })
+
+// 已有候选直接验证（跳过构造）：
+SubagentWorkflow({ name: 'energy-format', args: {
+  round: 2, timestamp: '2026-12-16',
+  candidates: [{ id: 'ring-hi1', name: '环三角形高阶梯度能量', energy: 'E=½∑S GᵀΛG, G=m 阶恢复梯度',
+                 variables: '边差分 δ=D u', fluxRule: 'F=∂E/∂δ',
+                 conservation: 'Dᵀ 散射两端反号', kernel: '待查（期望常数）',
+                 consistency: 'LP + 多项式复现', parameters: '无',
+                 mathSketch: '……' }]
+} })
+
+// 中断后续跑（缓存已跑前缀）：
+SubagentWorkflow({ scriptPath: '.pi/workflows/energy-format.js', resumeFromRunId: 'wf_…' })
+```
+
+**主代理（人审）职责**——工作流产出后必须做：
+1. 抽查 verdict 与落盘证据是否一致（信任但要验证）；
+2. 把账本行并入 `docs/numerical-experiments.md`、失败并入 `docs/FAILURES-hofvm.md`、
+   定理状态并入 `docs/theorem-tree.md`（Judge 只产出行，不改正文）；
+3. 触发 §8 上抛事件的裁决（改定义 = 数学规格审查）；
+4. 决定下一轮：迭代候选 / 收编通过者入 `HOFVM/` / 停止。
+
+**运行前置**：`lake build` 基线全绿；数值用 `~/miniconda3/envs/py312/bin/python`；
+探针必须轻量（Mac 可跑的 2D 诊断级），重算力走 `ssh win`（AGENTS.md Tailscale 节）。

@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "P2 内部矩格式 Fourier 符号验证 + Lean 形式化完成。数值：scripts/audit/fourier_symbol.py（内部单元 5×5 stencil，Fourier 求和取符号）与公式逐点对比，μ=1 max diff 1.776e-14、μ=4 max diff 4.974e-14（~1e-13 量级）；非常数模式 λ>0 全通过；λ≥(14/9)s 抽查全非负。Lean：HOFVM/FourierSymbol.lean（0 sorry，lake env lean exit 0，7 个 #print axioms 均仅 propext/Classical.choice/Quot.sound）：fourier_symbol_ge / _pos / _nonneg / _pos_of_pos / _gen_one / _gen_ge_one / _trig_pos + 一般 μ 下界断言 fourier_symbol_gen_ge_bound（待证命题）。docs/fourier-symbol.md 已写。",
-    "next": "全部完成。遗留：①一般 μ 的 λ≥(14/9)s 下界仅作为待证命题（fourier_symbol_gen_ge_bound），未对一般 μ 证明；②tmux 未运行致 mmap 侧栏无法打开（需用户在可见终端跑 watch.mjs）。"
+    "summary": "一般μ下界已闭合：/tmp/g2_symbol.lean 证明 λ(μ;s,p)≥(14/9)s 的精确区间为 μ∈[1,+∞)（μ_min=1，无上界，棋盘格(4,4)紧）。4 定理 axioms 仅 propext/Classical.choice/Quot.sound，exit 0。核心：F(μ)=F(1)+(μ−1)T，T=3s²+6p−2ps≥0，μ≥1 单调提升 F(1)≥7s。",
+    "next": "遗留：①(14/9)s 是梯度-only bulk 界，比满能量范数强制更强（下阈 1>0.62），周期符号不感知有界域边界罚项（故无上阈 10）——满范数 bulk 界（Lemma 2，β_per 闭式 Gram 符号 g_grad+g_jump）仍开放；②tmux 未运行，mmap 侧栏无法打开。"
   },
   "title": "P2 内矩格式 Fourier 符号验证 + Lean 不等式形式化",
   "kind": "dev",
@@ -47,6 +47,14 @@
       "status": "done",
       "evidence": "docs/fourier-symbol.md 含 μ=1,4 表格与下界检查",
       "detail": "表格：θ、code 符号、公式符号、|diff|、λ≥(14/9)s 检查；λ>0 抽查"
+    },
+    {
+      "id": "gen-mu-bound",
+      "label": "一般μ下界 λ≥(14/9)s",
+      "layer": "formalize",
+      "status": "done",
+      "evidence": "/tmp/g2_symbol.lean exit 0, 4定理 axioms 仅三公理",
+      "detail": "精确区间 μ∈[1,+∞)：fourier_symbol_gen_ge_bound_of_ge_one（充分）+ checkerboard_iff（紧）+ uniform_iff（充要）。μ-项 T=3s²+6p−2ps≥0；F(μ)=F(1)+(μ−1)T。"
     }
   ],
   "edges": [
