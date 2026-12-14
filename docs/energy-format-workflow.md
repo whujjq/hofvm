@@ -88,12 +88,16 @@ Construct ──► P0 spec lock ──► cheap exact checks / equivalence scre
 - **规格锁后双通道并行**是本工作流的核心加速：数值阶结论与形式化结论互不等待；
 - pipeline 不设阶段屏障（候选 A 在证反时候选 B 可能还在跑 Lean）；
 - 仅 Judge 处设屏障——它需要**全部候选**的裁决做横向比较与账本收口。
+- **并发预算（W5）**：候选按批 2–3 个进 pipeline（`argsIn.batchSize`）；批内双通道并行，不洪泛工作区。
+- **共享写序列化（W6）**：各代理只写 `probe/energy/<id>/` 本地文件（含 `proof_attempts.local.jsonl`）；
+  Judge 聚合输出 `proofAttemptsRows`/账本行，**主代理单点合并**——禁止并行追加共享账本。
 
 ## 5. 文件契约（一切证据落盘）
 
 ```
 probe/energy/<id>/
   spec.md          # 构造者：能量公式、面基变量、四义务论证、可证伪陈述、变异点
+                   # （格式堆约定：构造期写 research/energy/candidates/<id>/spec.md，验证波拷入本路径）
   probe.py         # 数值验证：红灯断言 + 变异先行 + 收敛阶
   probe.lean       # Lean 验证：核心方法性质与锁定的精度主张；binder 显式，禁 sorry
   refute.lean      # 证反者：¬P 反例定理（若有）
@@ -136,26 +140,24 @@ Judge 只认文件，不认转述。每个裁决同时填 `schemeStatus` 与 `ta
 
 ## 9. 调用方式与主代理职责
 
-```js
-// 一轮新战役（构造者生成候选）：
-SubagentWorkflow({ name: 'energy-format', args: { round: 1, timestamp: '2026-12-14' } })
+> ⚠️ **W-11 教训（2026-12-14，两度实证）**：`name:` 调用的 `args` 会被静默丢弃（与载荷大小无关，
+> 16KiB 与 2.5KB 都丢）。**传候选一律不用 args**，改用 `scriptPath` 调用内嵌候选常量的生成脚本。
 
-// 已有候选直接验证（跳过构造）：
-SubagentWorkflow({ name: 'energy-format', args: {
-  round: 2, timestamp: '2026-12-16',
-  candidates: [{ id: 'ring-hi1', name: '环三角形高阶梯度能量', energy: 'E=½∑S GᵀΛG, G=m 阶恢复梯度',
-                 variables: '边差分 δ=D u', fluxRule: 'F=∂E/∂δ',
-                 conservation: 'Dᵀ 散射两端反号', kernel: '待查（期望常数）',
-                 consistency: 'LP + 多项式复现', parameters: '无',
-                 mathSketch: '……' }]
-} })
+```js
+// 一轮新战役（构造者生成候选）：args 只传标量也可能丢，round/timestamp 写进生成脚本更稳：
+SubagentWorkflow({ scriptPath: 'scripts/workflows/energy-wave-<name>.js' })
+
+// 生成脚本（单源，不复制逻辑）：从 scripts/workflows/energy-format.js sed 替换 argsIn 行为字面量：
+//   const argsIn = { round: 3, timestamp: '2026-12-14', batchSize: 2, candidates: [ {id, name, scope, falsifiable}, … ] }
+//   生成后 `node --check` 过检，并拷贝到 .pi/workflows/。
+// 候选详情（energy/fluxRule/mathSketch…）留在盘上 probe/energy/<id>/spec.md，args/内嵌只带 id/name/scope/falsifiable。
 
 // 中断后续跑（缓存已跑前缀）：
 SubagentWorkflow({ scriptPath: '.pi/workflows/energy-format.js', resumeFromRunId: 'wf_…' })
 ```
 
 **主代理（人审）职责**——工作流产出后必须做：
-0. **固定动作（用户指令 2026-12-14）**：每波验证完成后更新 `README.md` §6 战役日志（失败经验总结）
+0. **固定动作（用户指令 2026-12-14）**：每波验证完成后更新 `README.md` §8 战役日志（失败经验总结）
    并 commit；后续波次照此循环；
 1. 抽查 verdict 与落盘证据是否一致（信任但要验证）；
 2. 把账本行并入 `docs/numerical-experiments.md`、失败并入 `docs/FAILURES-hofvm.md`、
