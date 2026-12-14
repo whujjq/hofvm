@@ -1,0 +1,41 @@
+check,experiment,metric,value,threshold,rg,scope
+M3-mutation,1D 3胞 边界符号翻转,r−D^T F̂（边界胞）,胞 [0]: ['-2*g0*w_0_0 + 2*mm0*w_0_4 + 2*mm1*w_0_5 + 2*u0*w_0_0 - 2*u0*w_0_1 + 2*u1*w_0_1'],≠0（必须红）,red,declared-scope
+P1-repro-baseline,1D 3胞 p=x²（ℚ）,强制行组可行（M4/M5 基线）,不可行（Farkas）,可行,red,declared-scope
+M4-mutation,1D 3胞 ĝ 双计,max|x−x_p|,blocked（基线不可行）,≠0（必须红）,n.a.,declared-scope
+M5-mutation,1D 3胞 丢 ĝ,max|x−x_p|,blocked（基线不可行）,≠0（必须红）,n.a.,declared-scope
+P1-chain-rule,1D Dirichlet 3胞 符号W,r = D^T F̂（逐字）,0,0（sympy 精确）,green,declared-scope
+P1-face-local,1D 3胞 F̂ 面局部单值,Jacobian 非零支撑 ⊆ patch(σ),0,0（sympy 精确）,green,declared-scope
+P1-antisym,1D 内部面两端反号,"D 行系数 (−1,+1)",0,0,green,declared-scope
+P1-boundary-one-sided,1D 边界面单侧,D 边界行只进 K 行，R_σ=−F̂_σ,0,0,green,declared-scope
+P1-global-balance,1D 3胞 Dirichlet,1^T r − Σ_∂ R_σ,0,0（sympy 精确）,green,declared-scope
+P1-decomposition,2D 2×2 周期 ℚW trial0,max|r−D^T F̂|,0,0（ℚ 精确）,green,declared-scope
+P1-conservation,2D 2×2 周期 ℚW trial0,Σ_K r_K（周期恒等）,0,0（ℚ 精确）,green,declared-scope
+P1-decomposition,2D 2×2 周期 ℚW trial1,max|r−D^T F̂|,0,0（ℚ 精确）,green,declared-scope
+P1-conservation,2D 2×2 周期 ℚW trial1,Σ_K r_K（周期恒等）,0,0（ℚ 精确）,green,declared-scope
+P1-decomposition,2D 2×2 单Dirichlet边 ℚW trial2,max|r−D^T F̂|,0,0（ℚ 精确）,green,declared-scope
+P1-global-balance,2D 2×2 单Dirichlet边 ℚW trial2,1^T r − Σ_{∂} R_σ,0,0（ℚ 精确）,green,declared-scope
+P1-boundary-one-sided,2D 2×2 单Dirichlet边 ℚW trial2,边界 D 行单侧（只进 K）,0,0,green,declared-scope
+F8-anchor,1D 等距链 n=6（ℚ）,强制行组可行,不可行,可行,red,declared-scope
+F1-incompatibility,"1D 周期 n=3 defect(x,x)","a(p,q) − load(p)ᵀx_q（必要条件，W 无关）",1 = +1.000000,=0（行组可行必要条件）,red,declared-scope
+F1-incompatibility,"1D 周期 n=3 defect(x,x²)","a(p,q) − load(p)ᵀx_q（必要条件，W 无关）",1 = +1.000000,=0（行组可行必要条件）,red,declared-scope
+F1-incompatibility,"1D 周期 n=3 defect(x²,1)","a(p,q) − load(p)ᵀx_q（必要条件，W 无关）",145/72 = +2.013889,=0（行组可行必要条件）,red,declared-scope
+F1-incompatibility,"1D 周期 n=3 defect(x²,x)","a(p,q) − load(p)ᵀx_q（必要条件，W 无关）",289/144 = +2.006944,=0（行组可行必要条件）,red,declared-scope
+F1-incompatibility,"1D 周期 n=3 defect(x²,x²)","a(p,q) − load(p)ᵀx_q（必要条件，W 无关）",9743/4860 = +2.004733,=0（行组可行必要条件）,red,declared-scope
+F1-minimal-counterexample,"1D 周期任意 n≥1（本例 n=3）(p,q)=(x,x)","a(x,x)−load(x)ᵀx_x","1（a=1, load=0 ⇒ 1=0 矛盾）",≠0 即证 R_a+R_b 无解（任何 W）,red,declared-scope
+F1-farkas,1D n=1 Dirichlet（ℚ）w^T b = -1/6,精确左零向量 × b（冲突行组合）,"非零行 [('(0, 2)', '-12'), ('(0, 1, 2)', '1')]",w^TA=0 且 w^Tb≠0 ⇒ Farkas 证书,red,declared-scope
+F1-repair-targeting,1D Dirichlet n=1,行残差 spec 荷载 → 对偶荷载,5.521e-02 → 1.332e-15,对偶荷载应显著变小/归零（红灯定位）,n.a.,declared-scope
+F1-repair-targeting,1D Dirichlet n=3,行残差 spec 荷载 → 对偶荷载,2.412e-02 → 1.478e-15,对偶荷载应显著变小/归零（红灯定位）,n.a.,declared-scope
+F1-repair-targeting,1D Dirichlet n=4,行残差 spec 荷载 → 对偶荷载,2.430e-02 → 1.290e-14,对偶荷载应显著变小/归零（红灯定位）,n.a.,declared-scope
+F1-repair-targeting,1D 周期 n=1,行残差 spec 荷载 → 对偶荷载,1.983e+00 → 1.970e+00,对偶荷载应显著变小/归零（红灯定位）,n.a.,declared-scope
+F1-repair-targeting,1D 周期 n=3,行残差 spec 荷载 → 对偶荷载,1.122e+00 → 1.119e+00,对偶荷载应显著变小/归零（红灯定位）,n.a.,declared-scope
+F1-repair-targeting,1D 周期 n=4,行残差 spec 荷载 → 对偶荷载,9.852e-01 → 9.827e-01,对偶荷载应显著变小/归零（红灯定位）,n.a.,declared-scope
+P2-topology,1D 周期 n=3,nullity(G)（ℚ 精确）,1,=1（周期：常数模）/ =0（Dirichlet）,green,declared-scope
+P2-topology,1D 周期 n=3,nullity(A_ref=GᵀW_0G)（ℚ 精确）,1,=1（周期）/ =0（Dirichlet）,green,declared-scope
+P2-topology,1D Dirichlet n=3,nullity(G)（ℚ 精确）,0,=1（周期：常数模）/ =0（Dirichlet）,green,declared-scope
+P2-topology,1D Dirichlet n=3,nullity(A_ref=GᵀW_0G)（ℚ 精确）,0,=1（周期）/ =0（Dirichlet）,green,declared-scope
+M1-mutation,1D 等距链 逐胞（op1-hunt §5 闭式对账）,纯两点 w=1/h 逐胞缺口 vs (h³/6)(p'')²,1/324 vs 1/324（逐位 True）,逐位相等（必须红：缺口≠0）,red,declared-scope
+M2-mutation,1D 等距链 逐胞（闭式对账）,1/12→1/4 逐胞缺口 vs (h³/6)(p'')²,1/324 vs 1/324（逐位 True）,逐位相等（必须红：缺口≠0）,red,declared-scope
+M2-mutation,M1/M2 符号关系（spec 按『反号』预期）,gap(M1) 与 gap(M2) 符号,"M1=1/324, M2=1/324（同号 +）",如实记账（spec『反号』与实测口径不符，雾区）,n.a.,declared-scope
+F8-anchor-salvage,1D Dirichlet n=4（对偶荷载，旁记）,M 块可逆（凝聚前提）,奇异,可逆,n.a.,salvage（旁记）
+P2-W-positive-salvage,1D Dirichlet n=4（对偶荷载+最小距离，旁记）,W_h ≻ 0（Sylvester）,False,True（须阶段一 SDP 保证）,red,salvage（旁记）
+F3-salvage-SDP,1D Dirichlet n=4（对偶荷载，旁记）,两阶段 SDP 数值解,CLARABEL SolverError / SCS optimal_inaccurate（工具层失败，未取信）,可解,n.a.,salvage（工具失败，如实记）

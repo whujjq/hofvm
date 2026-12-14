@@ -1,0 +1,37 @@
+{
+  "candidateId": "r3g-1",
+  "channel": "NUM",
+  "status": "fail",
+  "verdictReason": "F1 红：强制行组 R_a+R_b 不可行（周期侧 W 无关代数矛盾 + Dirichlet 侧荷载对偶缺陷，精确 Farkas 证书 w^Tb=-1/6）。spec 自条款『行组不可行 ⇒ 格式死（Farkas）』。",
+  "minimalCounterexample": {
+    "periodic": "任意周期 patch，p=x（调和）：load(x)=0 ⇒ z_x^T W z_x = x_x^T G^T W z_x = 0，但 R_a 要求 a(x,x)=1。1D n=3 精确缺陷 defect(x,x)=1。",
+    "dirichlet": "1D n=1 精确 Farkas：w^T A=0（w=−12·energy(1,x²)+1·moment(K0,α2,x²)），w^T b=−1/6≠0。"
+  },
+  "repairTargeting": {
+    "dualLoadDirichlet": "行残差 5.5e-2/2.4e-2/2.4e-2 → 1.3e-15/1.5e-15/1.3e-14（翻绿）⇒ 死因=ℓ 定义（raw moments 非对偶）",
+    "dualLoadPeriodic": "1.98→1.97（不救）⇒ 周期侧主张结构性矛盾独立存在"
+  },
+  "gates": {
+    "G1_P1": "green（r=D^TF̂ 逐字/面局部/反号/单侧/全局平衡，1D 符号 + 2D 2×2 ℚ 全 0）",
+    "G2_P2": "n.a.-blocked（无 W_h；拓扑部分 green：ker G/A_ref=常数 ℚ 精确）",
+    "G3_P3P4": "blocked（核心死点后按漏斗停止昂贵测试；预测阶 L2=2/H1=2/flux=2 未消费）",
+    "G4_mutations": "M1/M2/M3 红（闭式 1/324 逐位）；M4-M10 blocked；F1 红灯有翻绿对照"
+  },
+  "mutationsTested": ["M1", "M2", "M3", "F1-repair-targeting"],
+  "mutationsBlocked": ["M4", "M5", "M6", "M7", "M8", "M9", "M10"],
+  "predictedOrders": "L2=2, energyH1=2, flux=2（未测）",
+  "fog": [
+    "spec ℓ 荷载公式与 m 不对偶（勘误级）",
+    "spec『ĝ=面心值精确』2D 为假（应删括注）",
+    "F8 括注 −1/(12h)/1/(4h) 与 tridiag(1,4,1)/(6h) 不一致（前者为逐胞分项系数）",
+    "M1/M2『反号』预期与实测同号不符",
+    "h_K 定义未钉死（取 |K|^{1/d}）"
+  ],
+  "artifacts": {
+    "findings": "probe/energy/r3g-1/findings.md",
+    "results": "probe/energy/r3g-1/results.csv",
+    "probe": "probe/energy/r3g-1/probe.py",
+    "postmortem": "probe/energy/r3g-1/postmortem.py",
+    "predictions": "probe/energy/r3g-1/PREDICTED_ORDERS.md"
+  }
+}

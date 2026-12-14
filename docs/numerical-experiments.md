@@ -235,3 +235,36 @@ mim-2 R2-uniform-spectral-bound | probe.py g2，Suite 302 胞精确 LDL | 562 �
 seed-1 G3b-residual-2D | probe.py g3b + refute.lean，均匀张量 k=2 p=x²y² ℚ | 深胞残差 2/3；通量缺陷 x/3；机理 (Mḡ)−hḡ=−h³g″/12 | =0 | 红（Lean «seed-1_p3_false»） | 排除边界雾区（深内区）；排除实现 bug（能量层 256 对全精确）；质量精确与逐点算子精确互斥被钉死
 seed-2 G2-ker-A-flux | probe.py g2 + refute.lean，3×3 warp patch ℚ | kerdim=3（1,x̄,ȳ 全在核，max|w|=0） | ker=1 | 红（Lean affine_in_ker） | 排除 c 修正/对称化/加权选解（CN=0、对 t 全称）；排除边界截断口径（两通皆杀仿射）
 seed-2 G3-flux-Q2-exact | probe.py g3，六矩 ℚ | max|Ct−d|=0（t^ex 与 t^ex+Nc 均精确） | =0 | 绿 | 排除数据侧缺陷；确认『数据精确不救 scheme 级义务』（与 mim-2 同型教训）
+
+
+## round-3 波（2026-12-14，wf_9a83c8a96c6e，双轴裁决首跑）：r3g-1/r3g-2 invalid、r3t-1 conditional
+
+> schemeStatus×targetStatus×evidenceLevel 首次执行。P0 specHash 均 UNLOCKED（构造先于规格锁补丁，如实记）。
+
+r3g-1 | 1D 3胞 Dirichlet 符号 W + 2D 2×2 ℚ patch，P1 构造恒等断言 | max|r−D^TF̂|=0 共 12 项（sympy/ℚ 精确） | =0（P1 恒等断言） | 绿 | 排除『incidence-coupled 分解本身有错』——P1 面局部分解是构造级免费
+r3g-1 | M3 变异：边界符号 z_∂=ū_K−ĝ 翻转 | r−D^TF̂ 于胞 0 非零多项式 | ≠0（必须红） | 红 | 排除『断言永真』（变异有效，指对边界行）
+r3g-1 | 1D 周期 n=3 调和 p=x（ℚ 精确） | defect(x,x)=a−load=1 | =0（行组可行必要条件） | 红 | 排除『荷载修正可救周期域』——任何对称 W（乃至任何 W）均死
+r3g-1 | 1D n=1 Dirichlet 精确 Farkas（能量行(1,x²)×−12 + 矩行(K0,α2,x²)×1） | w^TA=0、w^Tb=−1/6 | w^Tb=0 才可行 | 红 | 排除『求解器/支撑/浮点』问题——恒等式级矛盾
+r3g-1 | 红灯指对性：对偶荷载 ℓ*=T^{-T}(∫f·t^γ) 修复 | Dirichlet 行残差 5.5e-2→1.3e-15；周期 1.98→1.97 | 修复后应翻绿 | 绿(诊断) | 定位死因=ℓ 非对偶（可修）+周期结构性矛盾（不可修）
+r3g-1 | 1D 周期 n=3 / Dirichlet ℚ 秩（G、GᵀW_0G） | nullity=1（周期）/0（Dirichlet） | ker=常数（周期）/0（Dir） | 绿 | 排除『拓扑核刻画错』（不依赖行组）
+r3g-1 | M1/M2 变异闭式对账（纯两点 w=1/h；1/12→1/4） | 逐胞缺口=1/324=(h³/6)(p'')² 逐位 | 须≠0 且逐位相合 | 红 | 校准变异断言（『反号』预期不符记雾区）；排除『锚闭式错』
+r3g-1 | F2/F3/F8/M4-M10/制造解 | n.a.（两阶段规划可行集空） | — | n.a. | 核心死点后按漏斗停止昂贵测试（防伪测试）
+
+r3g-2 | 3 patch（1D 3胞 Dir/2×2 周期/2×2 全 Dir）ℚ 装配 P1 | r−G_f^TF̂=0、反号/单侧/平衡精确 | =0 | 绿 | 排除『边界能量项改动破坏 P1 恒等』
+r3g-2 | 1D 1 胞 R_b 九行对对称 W（ℚ 线性组 + 4 行 Farkas 证书） | rank 8/9、y^Tb=−1/6（逐系数手验） | 可行（defect=0） | 红 | 排除『支撑不足/符号/求解器』——全支撑对称仍死、破对称即活 ⇒ 死因=对称 W vs 非自伴荷载
+r3g-2 | 解析必要条件（独立代码路径）：周期 Skew(x²,x)、Dirichlet 联立 gap | 145/36…145/9；1/144…1/9 | =0（必要条件） | 红 | 独立复证 R_b 判死（与 Farkas 双验证）；排除单代码路径伪 bug
+r3g-2 | S_a/S_c/S_ac 子系统 ℚ 秩（grid2x2-dir 等） | rank 21/21、48/48、69/69 一致 | 一致=可行 | 绿 | 排除『边界行组 R_c^∂ 本身死』——死源唯 R_b（5/3 分账）
+r3g-2 | M11：W_∂=0（删边界能量项） | S_c/S_ac 仍精确一致 | 仍一致⇒承重主张假 | 红(证伪) | 排除『W_∂ 承重』叙事；W_∂ 与 W_int 同支撑不可识别
+r3g-2 | P2 精确秩（W=I 与随机对角占优） | nullity(A)=nullity(G)=1/0 | 相等 | 绿 | 排除『核刻画依赖 W 选取』
+r3g-2 | 降级 t* 旁记（S_a/S_ac 解集、30k 样本） | sup t=0；max min-eig=−0.78 | >0.05 才稳 | n.a.旁记 | 提示『能量行+S_min 解集无 PD 成员』（不入红绿）
+r3g-2 | 复现构造性演示（降级 W，1d3-dir） | err=2.5（p=x）/6.55（p=x²） | =0 才是复现 | 红 | 排除『降级 W 可凑合复现』
+r3g-2 | MMS/求积扰动/F8 | not-run（无格式可解） | — | n.a. | 防伪测试（基线死不做假收敛）
+
+r3t-1 | F9 锚链（ℚ，k=2,h=1）：Xinv/Q1/W^1D/M̂ | maxdiff=0 全部 | =0 | 绿 | 排除『继承 anq-1 锚数字漂移』
+r3t-1 | ½ 口径链 p=x² 五面 + M7 变异（E 全量） | F̂=−p' 逐位；变异后 ratio=2 | 精确=−p'；变异须红 | 绿+红 | 钉死 ½ 是口径非参数（anq-1 factor-2 教训闭环）
+r3t-1 | G1 P1 分解（周期 3×3 + Dirichlet 3×3 ℚ 符号） | r=D_h^TF̂ maxdiff=0；单侧 12 槽、角槽 G 行零 | =0 | 绿 | 排除『分离数据装配丢角槽/边界面非单侧』
+r3t-1 | M4 变异（胞侧分算） | 18 面反号破 | >0 必须红 | 红 | 变异有效
+r3t-1 | B2 定标 ℚ 线性组（1D 三窗 S_min/S_patch） | S_min Farkas y^Tb=1/2；S_patch nullity=5 显式双解 | 唯一解（P4） | 红 | 排除『B2 唯一解来源』——最小支撑空解集、扩支撑欠定；B1 降级路线存活
+r3t-1 | probe.lean 编译+公理审计 | EXIT=0、43 定理仅三标准公理、0 sorry | exit 0 + 三公理 | 绿 | 排除『P1/核链条/1D 锚复现有形式化漏洞』（binder 显式不洗白）
+r3t-1 | M-D2 Lean 变异（h²/3→h²/4） | 变异后编译失败、残余 goal 180↔192 指对 1/3 定标 | 必须 KILLED | 红 | 变异有效（断言非永真）
+r3t-1 | G2 谱/G3/制造解/F7/其余变异 | not-run（probe.log 止于 PART 2c） | — | n.a. | 数值通道中断如实记（不做假阶）

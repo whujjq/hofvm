@@ -1,0 +1,108 @@
+check,experiment,metric,value,threshold,red_green
+P1-assembly,1D 3胞 Dirichlet 双端,独立装配 r − G_f^T F̂（精确）,0,0（Fraction 精确）,green
+P1-antisym,1D 3胞 Dirichlet 双端,"内部面 D 行 (−1,+1) 两端反号",0,0,green
+P1-onesided,1D 3胞 Dirichlet 双端,边界面 D 行单侧（仅 −1 进 K）,0,0,green
+P1-global-balance,1D 3胞 Dirichlet 双端,1^T r − Σ_∂ R_σ（精确）,0,0（Fraction 精确）,green
+P1-face-local,1D 3胞 Dirichlet 双端,F̂_σ 单值、支撑=S_min（构造级）,1 面 1 值,面局部,green
+P1-assembly,2D 2×2 周期,独立装配 r − G_f^T F̂（精确）,0,0（Fraction 精确）,green
+P1-antisym,2D 2×2 周期,"内部面 D 行 (−1,+1) 两端反号",0,0,green
+P1-onesided,2D 2×2 周期,边界面 D 行单侧（仅 −1 进 K）,0,0,green
+P1-global-balance,2D 2×2 周期,1^T r − Σ_∂ R_σ（精确）,0,0（Fraction 精确）,green
+P1-face-local,2D 2×2 周期,F̂_σ 单值、支撑=S_min（构造级）,1 面 1 值,面局部,green
+P1-assembly,2D 2×2 全 Dirichlet,独立装配 r − G_f^T F̂（精确）,0,0（Fraction 精确）,green
+P1-antisym,2D 2×2 全 Dirichlet,"内部面 D 行 (−1,+1) 两端反号",0,0,green
+P1-onesided,2D 2×2 全 Dirichlet,边界面 D 行单侧（仅 −1 进 K）,0,0,green
+P1-global-balance,2D 2×2 全 Dirichlet,1^T r − Σ_∂ R_σ（精确）,0,0（Fraction 精确）,green
+P1-face-local,2D 2×2 全 Dirichlet,F̂_σ 单值、支撑=S_min（构造级）,1 面 1 值,面局部,green
+M3-mutation,R_σ=+F̂_（边界符号翻转）,1^T r − Σ_∂(+F̂_σ)（精确）,-1207/12,≠0（必须红）,red
+M3-mutation,z_∂=ū_K−ĝ（M3b）,标记（红灯在 G3 复现）,见 G3-mut-M3b,必须红,n.a.
+P1-chain-rule,sympy 符号（1D 3胞，含 ĝ/矩）,∂E/∂ū = D^T φ 逐字,0,0（sympy 精确）,green
+P1-chain-rule,sympy 符号：∂E/∂m = ψ,逐字,0,0（sympy 精确）,green
+P1-ghat-channel,∂E/∂ĝ_σ = φ_σ（ĝ 只经 z）,逐字,0,0（sympy 精确）,green
+analytic-Skew-periodic-必要,"1D n=2 周期读法 (ĝ=0)，(p,q)=(x²,x)",Skew = x_p^T load(q) − x_q^T load(p),145/36,=0（必要条件）,red
+analytic-Skew-periodic-必要,"1D n=3 周期读法 (ĝ=0)，(p,q)=(x²,x)",Skew = x_p^T load(q) − x_q^T load(p),145/16,=0（必要条件）,red
+analytic-Skew-periodic-必要,"1D n=4 周期读法 (ĝ=0)，(p,q)=(x²,x)",Skew = x_p^T load(q) − x_q^T load(p),145/9,=0（必要条件）,red
+analytic-joint-gap,"1D n=1 Dirichlet，(p,q)=(x^2,x^1)",Skew − ĝ·flux 交叉（R_b+R_c^∂ 联合必要条件）,1/144,=0（联合必要）,red
+analytic-joint-gap,"1D n=2 Dirichlet，(p,q)=(x^2,x^1)",Skew − ĝ·flux 交叉（R_b+R_c^∂ 联合必要条件）,1/36,=0（联合必要）,red
+analytic-joint-gap,"1D n=3 Dirichlet，(p,q)=(x^2,x^1)",Skew − ĝ·flux 交叉（R_b+R_c^∂ 联合必要条件）,1/16,=0（联合必要）,red
+analytic-joint-gap,"1D n=4 Dirichlet，(p,q)=(x^2,x^1)",Skew − ĝ·flux 交叉（R_b+R_c^∂ 联合必要条件）,1/9,=0（联合必要）,red
+design-S_a,1d3-dir,行组可行性（精确 ℚ）,consistent rank 6/6 nw=28,consistent=绿,green
+design-S_b,1d3-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 25>24,consistent=绿,red
+design-S_c,1d3-dir,行组可行性（精确 ℚ）,consistent rank 6/6 nw=28,consistent=绿,green
+design-S_ab,1d3-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 26>25,consistent=绿,red
+design-S_ac,1d3-dir,行组可行性（精确 ℚ）,consistent rank 12/12 nw=28,consistent=绿,green
+design-S_bc,1d3-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 26>25,consistent=绿,red
+design-S_abc,1d3-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 26>25,consistent=绿,red
+design-S_a,1d4-per,行组可行性（精确 ℚ）,consistent rank 6/6 nw=36,consistent=绿,green
+design-S_b,1d4-per,行组可行性（精确 ℚ）,INFEASIBLE rank 30>29,consistent=绿,red
+design-S_c,1d4-per,行组可行性（精确 ℚ）,consistent rank 0/0 nw=36,consistent=绿,green
+design-S_ab,1d4-per,行组可行性（精确 ℚ）,INFEASIBLE rank 30>29,consistent=绿,red
+design-S_ac,1d4-per,行组可行性（精确 ℚ）,consistent rank 6/6 nw=36,consistent=绿,green
+design-S_bc,1d4-per,行组可行性（精确 ℚ）,INFEASIBLE rank 30>29,consistent=绿,red
+design-S_abc,1d4-per,行组可行性（精确 ℚ）,INFEASIBLE rank 30>29,consistent=绿,red
+design-S_a,grid2x2-per,行组可行性（精确 ℚ）,consistent rank 21/21 nw=168,consistent=绿,green
+design-S_b,grid2x2-per,行组可行性（精确 ℚ）,INFEASIBLE rank 103>102,consistent=绿,red
+design-S_c,grid2x2-per,行组可行性（精确 ℚ）,consistent rank 0/0 nw=168,consistent=绿,green
+design-S_ab,grid2x2-per,行组可行性（精确 ℚ）,INFEASIBLE rank 103>102,consistent=绿,red
+design-S_ac,grid2x2-per,行组可行性（精确 ℚ）,consistent rank 21/21 nw=168,consistent=绿,green
+design-S_bc,grid2x2-per,行组可行性（精确 ℚ）,INFEASIBLE rank 103>102,consistent=绿,red
+design-S_abc,grid2x2-per,行组可行性（精确 ℚ）,INFEASIBLE rank 103>102,consistent=绿,red
+design-S_a,grid2x2-dir,行组可行性（精确 ℚ）,consistent rank 21/21 nw=176,consistent=绿,green
+design-S_b,grid2x2-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 137>136,consistent=绿,red
+design-S_c,grid2x2-dir,行组可行性（精确 ℚ）,consistent rank 48/48 nw=176,consistent=绿,green
+design-S_ab,grid2x2-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 147>146,consistent=绿,red
+design-S_ac,grid2x2-dir,行组可行性（精确 ℚ）,consistent rank 69/69 nw=176,consistent=绿,green
+design-S_bc,grid2x2-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 151>150,consistent=绿,red
+design-S_abc,grid2x2-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 151>150,consistent=绿,red
+design-S_a,grid1x2-dir,行组可行性（精确 ℚ）,consistent rank 21/21 nw=89,consistent=绿,green
+design-S_b,grid1x2-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 69>68,consistent=绿,red
+design-S_c,grid1x2-dir,行组可行性（精确 ℚ）,consistent rank 36/36 nw=89,consistent=绿,green
+design-S_ab,grid1x2-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 76>75,consistent=绿,red
+design-S_ac,grid1x2-dir,行组可行性（精确 ℚ）,consistent rank 57/57 nw=89,consistent=绿,green
+design-S_bc,grid1x2-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 78>77,consistent=绿,red
+design-S_abc,grid1x2-dir,行组可行性（精确 ℚ）,INFEASIBLE rank 78>77,consistent=绿,red
+diag-minimal,1d1-dir,S_b 可行性（精确 ℚ）,INFEASIBLE rank 9>8,consistent=绿,red
+diag-minimal,1d2-dir,S_b 可行性（精确 ℚ）,INFEASIBLE rank 17>16,consistent=绿,red
+diag-minimal,1d3-dir,S_b 可行性（精确 ℚ）,INFEASIBLE rank 25>24,consistent=绿,red
+diag-minimal,grid1x1-dir,S_b 可行性（精确 ℚ）,INFEASIBLE rank 34>33,consistent=绿,red
+diag-minimal,grid1x2-dir,S_b 可行性（精确 ℚ）,INFEASIBLE rank 69>68,consistent=绿,red
+diag-robust,1d3-dir S_b·ℓ→−ℓ,可行性（精确 ℚ）,INFEASIBLE rank 25>24,记录,red
+diag-robust,1d3-dir S_b·b→−b,可行性（精确 ℚ）,INFEASIBLE rank 25>24,记录,red
+diag-robust,1d3-dir S_b·全支撑对称,可行性（精确 ℚ）,INFEASIBLE rank 25>24,记录,red
+diag-robust,1d3-dir S_b·破对称（W 非对称）,可行性（精确 ℚ）,consistent,记录,green
+P2-kernel,grid2x2-per·W=I（纯对角）,nullity(A) vs nullity(G)（精确）,1 vs 1,相等（ker A=ker G）,green
+P2-kernel,grid2x2-per·W=随机对角占优,nullity(A) vs nullity(G)（精确）,1 vs 1,相等（ker A=ker G）,green
+P2-kernel,grid2x2-per,ker G 口径（周期=1 常数/Dirichlet=0）,1,per=1 / dir=0,green
+P2-kernel,grid2x2-dir·W=I（纯对角）,nullity(A) vs nullity(G)（精确）,0 vs 0,相等（ker A=ker G）,green
+P2-kernel,grid2x2-dir·W=随机对角占优,nullity(A) vs nullity(G)（精确）,0 vs 0,相等（ker A=ker G）,green
+P2-kernel,grid2x2-dir,ker G 口径（周期=1 常数/Dirichlet=0）,0,per=1 / dir=0,green
+P3-stab-degraded,1d2-per S_a 解集,max t: W⪰tW_0（旁记）,0.000000,>0 且 h 无关（旁记）,n.a.
+P3-stab-degraded,1d3-per S_a 解集,max t: W⪰tW_0（旁记）,0.000000,>0 且 h 无关（旁记）,n.a.
+P3-stab-degraded,1d4-per S_a 解集,max t: W⪰tW_0（旁记）,-0.000000,>0 且 h 无关（旁记）,n.a.
+P3-stab-degraded,1d5-per S_a 解集,max t: W⪰tW_0（旁记）,0.000000,>0 且 h 无关（旁记）,n.a.
+P3-stab-degraded,1d6-per S_a 解集,max t: W⪰tW_0（旁记）,0.000000,>0 且 h 无关（旁记）,n.a.
+P3-stab-degraded,1D 周期族 t*(n) log-log 斜率,|slope|,n.a.（全族 sup t≈0，无正下界可谈斜率）,≤0.10（旁记阈值）,n.a.
+P3-stab-degraded,grid2x2-dir S_ac 解集,max t: W⪰tW_0（旁记）,0.000000,>0（旁记）,n.a.
+P3a-energy-rows,grid2x2-dir S_a 解,max 行残差（精确）,0,0（Fraction 精确）,green
+P3c-b-boundary-flux,grid2x2-dir S_ac 解（逐面×6 单项式）,max |F̂_σ(z_p) − ∫λ∇p·n|（精确）,0,0（Fraction 精确）,green
+P3c-b-joint,R_b+R_c^∂ 联立（解析必要条件，1D n=1）,joint gap = Skew − ĝ·flux,1/144（见 analytic-joint-gap 行）,=0（联合必要）,red
+P3c-i-interior-flux,grid2x2-dir S_ac 解（内部面）,缺口单项式集（诚实报层级）,"缺口中单项式 5/6: ['(1, 0)', '(0, 1)', '(2, 0)', '(1, 1)', '(0, 2)']",层级如实报告,n.a.
+P3b-residual-rows,S_b=R_b1+R_b2（最小反例 1d1-dir）,Farkas y^Tb（精确）,−1/6（4 行证书，见 diag-summary.json）,=0 才可行,red
+P3b-farkas-handcheck,"1d1-dir 4 行证书：2·Rb1(p0)+1/10·Rb2(m1,p0)−Rb2(m1,p1)+Rb2(m1,p2)","LHS 系数全消（W[m0,m1] 等 4 个元系数）/ RHS 组合","LHS=0（−1/6+1/2−1/3, −1/6−1/2+2/3, −1/12+1/12, 1/120−5/120+4/120 全=0）/ RHS=−1/6≠0",恒等式级矛盾,red
+P3-reproduction-demo,1d3-dir 降级 W（S_ac 解），p=x^1,max |x_h − x_p|（构造性演示）,2.500000e+00,=0 才是复现,red
+P1-solution-balance,1d3-dir 降级解 p=x^1,|1^T r − Σ_∂ R|（解上）,0.0,≈0（恒等）,green
+P3-reproduction-demo,1d3-dir 降级 W（S_ac 解），p=x^2,max |x_h − x_p|（构造性演示）,6.550271e+00,=0 才是复现,red
+P1-solution-balance,1d3-dir 降级解 p=x^2,|1^T r − Σ_∂ R|（解上）,0.0,≈0（恒等）,green
+P4-params,行组/凸规划零手调参数,构造中出现的自由常数,无（定义级）,∅；但主构造死 ⇒ F7 挂起,n.a.
+M1-mutation,1d4-per S_a 解，H 非对角→0,max 能量行残差（精确）,256/3,>0（必须红）,red
+M11-mutation,W_∂=0（无边界能量项分期）,S_c / S_ac 行组可行性,S_c consistent、S_ac consistent（design-summary.json）,若仍绿 ⇒ F10 承重被证伪,red
+M6-mutation,1D Dirichlet 族 h=1/n，W_0 边界 d=2·dist,t*(h) log-log 斜率（变体 vs 基准）,mut=-25.0376 vs base=-7.4988,基准≈0；变异偏离 ⇒ 红,red
+M7-mutation,去 max-t*（纯 min-距离，1D Dirichlet 族）,广义下界 t（min-距离 vs 两阶段）,"min-dist={2: -85.036065, 3: -1.526236, 4: -1.527516, 5: -1.532558} vs staged={2: 0.001094, 3: 0.39727, 4: 0.982741, 5: 0.997307}；4/4 配置更差（多为负 ⇒ 不稳定）",min-距离 应更差/不可行,red
+mutation-escape,M2（1/12→1/4 锚系数）,记账,F8 锚回归依赖凝聚 W（S_ab 不可行 ⇒ 无凝聚物）——moot/escaped,escaped/not-run 如实记,n.a.
+mutation-escape,M4（ĝ 双计）,记账,复现基线已红（构造性演示 err>0）——escaped（无额外信号）,escaped/not-run 如实记,n.a.
+mutation-escape,M5（丢 ĝ）,记账,同上——escaped；G1 已证 ĝ 只经 z（P1-ghat-channel 绿）,escaped/not-run 如实记,n.a.
+mutation-escape,M8（求积扰动 2%）,记账,制造解通道未跑（无格式可解）——not-run,escaped/not-run 如实记,n.a.
+mutation-escape,M9（ℓ=0 仍主张复现）,记账,复现基线已红——escaped,escaped/not-run 如实记,n.a.
+mutation-escape,M10（矩归一化 h^{−|α|}→1）,记账,F3 证书通道主构造死；降级通道仅旁记——not-run,escaped/not-run 如实记,n.a.
+mutation-escape,M12（W_∂ 去 PSD）,记账,W_∂ 支撑不可识别（与 W_int 同 S_min）——moot,escaped/not-run 如实记,n.a.
+MMS-not-run,制造解收敛（L2/能量H1/通量）,记账,not-run：强制行组 R_b Farkas 不可行 ⇒ 无离散格式可解；降级 W 复现误差见 P3-reproduction-demo,"预测阶（预注册）：L2=3, energyH1=2, flux=2（P2-exact 名义阶 k=2：L2=k+1、H1=k、通量=k）",n.a.

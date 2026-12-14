@@ -1,0 +1,10 @@
+{
+  "candidateId": "r3g-2",
+  "stage": "NUM",
+  "status": "fail",
+  "predictedOrders": "L2=3、能量H1=2、通量=2（P2-exact 名义阶 k=2：L2=k+1、H1=k、通量=k；预注册于 PREDICTED_ORDERS.md，因 R_b 判死无格式可解，未跑）",
+  "rates": "制造解收敛 not-run：强制行组 R_b Farkas 不可行 ⇒ 无离散格式可解；降级 W（S_ac 解）复现构造性演示 err=2.500e+0（p=x）/6.550e+0（p=x²）非零 ⇒ 复现红",
+  "mutationTested": true,
+  "findingsFile": "probe/energy/r3g-2/{probe.py,probe.log,results.csv,findings.md,mutation-log.txt,design-summary.json,diag-summary.json,design-sol-*.json,PREDICTED_ORDERS.md,verdict-num.json}",
+  "notes": "裁决 fail。G1 全绿（P1 恒等/反号/单侧/全局平衡精确 ℚ + sympy 链式法则逐字；M3 变异见红 −1207/12）。死因单一且结构性：强制残差行组 R_b（均值行+矩行）对对称 W 在 S_min 上 Farkas 不可行——最小反例 1D 1 胞（单区间 k=2 Dirichlet 双端）4 行证书 y^Tb=−1/6，逐系数手验消去；稳健性：ℓ→−ℓ、b→−b、全支撑对称均死，破对称（W 非对称）即活 ⇒ 死因=对称 Gram 能量 vs 非自伴荷载配对（5/3 反例荷载版），矩块不能吸收（r3g-1 mathSketch §3 赌注被证伪，r3g-1 同死）。解析必要条件独立代码路径双验证：周期 Skew(x²,x)=145/16、Dirichlet 联立 gap=1/144(n=1)..1/9(n=4)≠0。P3c-b 边界押注行级成立（S_c/S_ac 一致，逐面×6 单项式 gap=0）但与 R_b 联立红——REGISTRY 自报死穴『R_c^∂+对称 W_∂ 联立不可行』确发生，耦合点是 R_b；M11⇒F10 承重被证伪（W_∂=0 时边界行仍可行，W_∂ 与 W_int 同支撑不可识别）。P2 结构恒等绿（ker A=ker G，周期=1/Dir=0 精确秩）；t* 主构造 not-run，降级旁记 sup t≈0（S_a/S_ac 解集无 PD 成员，30k 随机样本印证）。P3c-i 实测层级 P₀（如实）。变异 M1 256/3、M6 斜率对比（基准非平台已注）、M7 min-距离负 t 均见红；M2/M4/M5/M8/M9/M10/M12 escaped/not-run 如实记。修复方向：放弃 W=Wᵀ（契约塌）或改矩行/荷载配对口径（自伴化/降主张）；补 W_∂ 无用（全支撑对称仍死）。测试矩阵严格按声明域（Cartesian/1D 链/2×2 patch；h_K=|K|^{1/d} 雾区已声明）。mellos: http://127.0.0.1:52867/1acea938fae14517a667d0e9e62c9c7d5d591af970997a51/?page=r3g-2-num"
+}

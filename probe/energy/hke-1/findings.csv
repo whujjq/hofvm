@@ -17,3 +17,10 @@ check,P2-kernel,quad2-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=20, rank(A)=18, nu
 check,P2-kernel,pent1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=15, rank(A)=9, nullity(A)=6",red
 check,P2-kernel,tri1-k4,nullity(A)≠1 ⇒ 红（F3）,"ndof=15, rank(A)=14, nullity(A)=1",green
 check,U-det,clean,min |det|/area^p < 1e-6 或 形状间相对散布 > 1e-9 ⇒ 红（F1）,拟合面积幂 p=14.000；|det|/area^p 恒定值=1.203998e-04（7 形状/尺寸，相对散布=0.00e+00）,green
+check,P2-kernel,tri1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=10, rank(A)=9, nullity(A)=1",green
+check,P2-kernel,tri2-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=16, rank(A)=15, nullity(A)=1",green
+check,P2-kernel,quad1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=12, rank(A)=9, nullity(A)=3",red
+check,P2-kernel,quad2-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=20, rank(A)=18, nullity(A)=2",red
+check,P2-kernel,pent1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=15, rank(A)=9, nullity(A)=6",red
+check,P2-kernel,tri1-k4,nullity(A)≠1 ⇒ 红（F3）,"ndof=15, rank(A)=14, nullity(A)=1",green
+check,U-det,clean,min |det|/area^p < 1e-6 或 形状间相对散布 > 1e-9 ⇒ 红（F1）,拟合面积幂 p=14.000；|det|/area^p 恒定值=1.203998e-04（7 形状/尺寸，相对散布=0.00e+00）,green

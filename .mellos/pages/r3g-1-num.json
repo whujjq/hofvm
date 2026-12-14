@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "NUM 裁决已交付：fail。G1 P1 分解全绿（r=D^TF̂ 恒等/面局部/反号/单侧/平衡，1D 符号+2D ℚ）；决定性红灯 F1：强制行组 R_a+R_b 不可行——周期侧 W 无关代数矛盾（调和 p：a(x,x)=1 vs load=0），Dirichlet 侧荷载对偶缺陷（精确 Farkas w^Tb=−1/6）。修复定位：对偶荷载 ℓ* 使 Dirichlet 行残差 →1e-15（翻绿），周期不救（主张结构性矛盾）。M1/M2/M3 见红（闭式 1/324 逐位）；M4-M10 blocked。probe/energy/r3g-1/{verdict-num.json,findings.md,results.csv,probe.py,postmortem.py}。",
+    "next": "已完。待 Judge 并账本；构造者修复方向=①矩荷载改对偶 ℓ*=T^{-T}(∫f t^γ) ②裁周期/Neumann 上非周期 p 的复现主张 ③修复后重验 W_h≻0（阶段一 SDP 承重）+锚 F8+稳定 t*(h)。LEAN 通道并行，未动其文件。"
+  },
+  "title": "NUM 验证 r3g-1（incidence-coupled Gram 能量，P1-P4 红灯断言）",
+  "kind": "dev",
+  "layers": [],
+  "nodes": [],
+  "edges": []
+}

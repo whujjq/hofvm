@@ -1,0 +1,14 @@
+{
+ "rows": [
+  {
+   "check": "F8-anchor",
+   "experiment": "1D 等距链 n=6（ℚ）",
+   "metric": "强制行组可行",
+   "value": "不可行",
+   "threshold": "可行",
+   "rg": "red",
+   "scope": "declared-scope"
+  }
+ ],
+ "mutations": []
+}

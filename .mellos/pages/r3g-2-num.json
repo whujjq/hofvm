@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "r3g-2 NUM 裁决已交付：fail。死因=对称 W vs 非自伴荷载配对（R_b 强制行组 Farkas 不可行，最小反例 1D 1 胞 4 行证书 y^Tb=−1/6，手验）；P3c-b 行级绿但与 R_b 联立 gap=1/144；G1 全绿、ker A=ker G 绿、M1/M3/M6/M7/M11 见红，M2/M4/M5/M8/M9/M10/M12 escaped/not-run。",
+    "next": "已完。待 Judge 并账本（共享账本未动）；构造者修复方向=自伴化荷载/矩行口径或降主张（W_∂ 无用，全支撑对称仍死）。LEAN 通道文件（probe.lean 等）由其代理自理。"
+  },
+  "title": "NUM 验证 r3g-2（边界完备 Gram 能量，G1-G4 漏斗）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "准备",
+      "rank": 0
+    },
+    {
+      "id": "funnel",
+      "name": "验证漏斗 G1-G4",
+      "rank": 1
+    },
+    {
+      "id": "deliver",
+      "name": "交付",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "spec-ingest",
+      "label": "spec/契约口径读入",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "r3g-2 spec + r3g-1 继承节 + mathSketch 读毕；h_K 雾区已声明"
+    },
+    {
+      "id": "g1-p1",
+      "label": "G1 P1 面局部分解（精确 ℚ）",
+      "layer": "funnel",
+      "status": "done",
+      "evidence": "3 patch 独立装配/反号/单侧/全局平衡全绿；sympy 链式法则逐字；M3 见红 −1207/12"
+    },
+    {
+      "id": "row-feasibility",
+      "label": "强制行组可行性（Farkas）",
+      "layer": "funnel",
+      "status": "done",
+      "evidence": "R_b 对对称 W 不可行（任何支撑/符号翻转；破对称活）；最小反例 1D 1 胞 y^Tb=−1/6 手验"
+    },
+    {
+      "id": "analytic-necessity",
+      "label": "解析必要条件（W 免费）",
+      "layer": "funnel",
+      "status": "done",
+      "evidence": "周期 Skew=145/16 红；Dirichlet 联立 gap=1/144..1/9 红；独立代码路径"
+    },
+    {
+      "id": "g2-kernel-spec",
+      "label": "G2 核/谱+稳定证书",
+      "layer": "funnel",
+      "status": "done",
+      "evidence": "ker A=ker G 精确秩绿（per=1/dir=0）；t* 主构造 not-run；降级旁记 sup t≈0"
+    },
+    {
+      "id": "g3-consistency",
+      "label": "G3 P3/P4 逐项+复现",
+      "layer": "funnel",
+      "status": "done",
+      "evidence": "P3a/P3c-b 行级绿；P3b 红；P3c-i=P₀；复现演示 err 2.5/6.55 红；MMS not-run"
+    },
+    {
+      "id": "g4-mutations",
+      "label": "G4 变异测试",
+      "layer": "funnel",
+      "status": "done",
+      "evidence": "M1 256/3、M3 −1207/12、M11 F10 证伪、M6/M7 红；7 项 escaped/not-run 如实记"
+    },
+    {
+      "id": "verdict-delivery",
+      "label": "findings + verdict-num.json + StructuredOutput",
+      "layer": "deliver",
+      "status": "done",
+      "evidence": "verdict-num.json + findings.md + results.csv 108 行 + mutation-log + design/diag-summary + probe.log 已落盘；StructuredOutput 已交"
+    }
+  ],
+  "edges": []
+}

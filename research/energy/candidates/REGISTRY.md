@@ -68,6 +68,7 @@
 
 | id | 族 | 一句话定位 | 自报死穴（验证波靶点） | 状态 |
 |---|---|---|---|---|
-| r3g-1 | incidence-coupled Gram·基线 | z=[Dū;m] 全局 Gram，r=D^TF̂ 构造恒等；z=Dū 逐字约定（边界行 ĝ−ū_K）消灭 wex-1 符号滑移类；两阶段凸规划补全+广义谱证书强制 | 强制行组（能量+残差+矩行）在最小稀疏/畸变 patch Farkas 不可行 | 待验证 |
-| r3g-2 | incidence-coupled Gram·边界能量项 | W=W_int+W_∂，W_∂⪰0 单侧先行；边界通量 P3c-b 升强制死线（anq-1「补边界能量项再战」正统化） | R_c^∂ 边界通量行+对称 W_∂ 联立不可行 | 待验证 |
-| r3t-1 | Cartesian 全张量 Λ 张量积 | anq-1 正统接班：能量级 Q₂ 含混合块（已证部分继承）+ 主张三分立（通量 P2⁺=7/9）+ 边界缺陷三分解修复（B2 补 E_∂ 主线/B1 非对称定标备线）+ 求积 deg≥2k | B2 边界能量项可行性（Farkas 或证死） | 待验证 |
+| r3g-1′ | （salvage）对偶荷载版 | 矩荷载改对偶 ℓ\*=T^{-T}(∫f·t^γ)（1e-15 翻绿已实测）+ scope 裁剪 | W_h≻0 阶段一 SDP 承重（min-distance 解 M 块奇异） | 待构造 |
+| r3g-1 | incidence-coupled Gram·基线 | z=[Dū;m] 全局 Gram，r=D^TF̂ 构造恒等；z=Dū 逐字约定（边界行 ĝ−ū_K）消灭 wex-1 符号滑移类；两阶段凸规划补全+广义谱证书强制 | 强制行组（能量+残差+矩行）在最小稀疏/畸变 patch Farkas 不可行 | refuted**（invalid/E0：荷载非对偶，W 无关矛盾） |
+| r3g-2 | incidence-coupled Gram·边界能量项 | W=W_int+W_∂ | — | **refuted**（invalid/E0：对称 W×非自伴荷载不相容；W_∂ 被 F10 证无用）→ salvage r3g-3=自伴化配对 |
+| r3t-1 | Cartesian 全张量 Λ 张量积 | anq-1 正统接班（主张三分立+边界三分解+deg≥2k） | — | **partial**（conditional/E2：P1 全链恒等式级 43 定理；B2 唯一性死→预授权降级 B1；数值 G2/G3/MMS 中断待补） |
