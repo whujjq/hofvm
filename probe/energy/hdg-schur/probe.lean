@@ -519,7 +519,7 @@ theorem p1_twoCellAntisym {m : ℕ}
             + t * t * ((2 : ℝ)⁻¹ * (esingle sK ⬝ᵥ (schurS HK BK TK *ᵥ esingle sK))
                 + (2 : ℝ)⁻¹ * (esingle sL ⬝ᵥ (schurS HL BL TL *ᵥ esingle sL)))) :
     -(faceFlux HK BK TK gK cK baseK sK x)
-      + -(faceFlux HL BL TL gL cL baseL sL x) = 1 := by
+      + -(faceFlux HL BL TL gL cL baseL sL x) = 0 := by
   have hi : ∀ t : ℝ,
       twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL (x + t)
         = twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL x

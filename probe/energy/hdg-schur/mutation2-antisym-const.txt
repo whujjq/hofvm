@@ -1,0 +1,86 @@
+probe/energy/hdg-schur/probe.lean:542:2: error: linarith failed to find a contradiction
+case h1
+m : ℕ
+HK BK TK : Matrix (Fin m) (Fin m) ℝ
+gK cK : Fin m → ℝ
+hHK : HK.PosDef
+hTK : TKᵀ = TK
+baseK : Fin m → ℝ
+sK : Fin m
+HL BL TL : Matrix (Fin m) (Fin m) ℝ
+gL cL : Fin m → ℝ
+hHL : HL.PosDef
+hTL : TLᵀ = TL
+baseL : Fin m → ℝ
+sL : Fin m
+x : ℝ
+hstat :
+  ∀ (t : ℝ),
+    twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL (x + t) =
+      twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL x +
+        t * t * (2⁻¹ * esingle sK ⬝ᵥ schurS HK BK TK *ᵥ esingle sK + 2⁻¹ * esingle sL ⬝ᵥ schurS HL BL TL *ᵥ esingle sL)
+hi :
+  ∀ (t : ℝ),
+    twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL (x + t) =
+      twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL x +
+          t * (faceFlux HK BK TK gK cK baseK sK x + faceFlux HL BL TL gL cL baseL sL x) +
+        t * t * (2⁻¹ * esingle sK ⬝ᵥ schurS HK BK TK *ᵥ esingle sK + 2⁻¹ * esingle sL ⬝ᵥ schurS HL BL TL *ᵥ esingle sL)
+h1 :
+  twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL (x + 1) =
+    twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL x +
+        1 * (faceFlux HK BK TK gK cK baseK sK x + faceFlux HL BL TL gL cL baseL sL x) +
+      1 * 1 * (2⁻¹ * esingle sK ⬝ᵥ schurS HK BK TK *ᵥ esingle sK + 2⁻¹ * esingle sL ⬝ᵥ schurS HL BL TL *ᵥ esingle sL)
+h2 :
+  twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL (x + 1) =
+    twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL x +
+      1 * 1 * (2⁻¹ * esingle sK ⬝ᵥ schurS HK BK TK *ᵥ esingle sK + 2⁻¹ * esingle sL ⬝ᵥ schurS HL BL TL *ᵥ esingle sL)
+hsum : faceFlux HK BK TK gK cK baseK sK x + faceFlux HL BL TL gL cL baseL sL x = 0
+a✝ : -faceFlux HK BK TK gK cK baseK sK x + -faceFlux HL BL TL gL cL baseL sL x < 1
+⊢ False
+failed
+probe/energy/hdg-schur/probe.lean:563:2: error: linarith failed to find a contradiction
+case h1
+m : ℕ
+HK BK TK : Matrix (Fin m) (Fin m) ℝ
+gK cK : Fin m → ℝ
+hHK : HK.PosDef
+hTK : TKᵀ = TK
+baseK : Fin m → ℝ
+sK : Fin m
+HL BL TL : Matrix (Fin m) (Fin m) ℝ
+gL cL : Fin m → ℝ
+hHL : HL.PosDef
+hTL : TLᵀ = TL
+baseL : Fin m → ℝ
+sL : Fin m
+x : ℝ
+hstat :
+  ∀ (t : ℝ),
+    twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL (x + t) =
+      twoCellRed HK BK TK gK cK baseK sK HL BL TL gL cL baseL sL x +
+        t * t * (2⁻¹ * esingle sK ⬝ᵥ schurS HK BK TK *ᵥ esingle sK + 2⁻¹ * esingle sL ⬝ᵥ schurS HL BL TL *ᵥ esingle sL)
+h : -faceFlux HK BK TK gK cK baseK sK x + -faceFlux HL BL TL gL cL baseL sL x = 1
+a✝ : faceFlux HK BK TK gK cK baseK sK x + faceFlux HL BL TL gL cL baseL sL x < 0
+⊢ False
+failed
+'ProbeHdgSchur.xloc_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.augE_at_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_expansion_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_envelope_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_grad_is_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_schur_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_jointQ_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_schur_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_sharedFlux_antisym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.cellRed_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_twoCellAntisym' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_fluxAntisym' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_cell_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_cell_balance_qhat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p2_zero_energy_decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p2_kernel_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p2_strictPositivity_mod_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p3_local_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p3_condensation_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p3_grad_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p3_div_degree' depends on axioms: [propext, Classical.choice, Quot.sound]

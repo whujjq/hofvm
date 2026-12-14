@@ -9,7 +9,8 @@ probe.py — NUM 验证候选 wg-stab（弱 Galerkin 弱梯度能量 + 几何定
   弱梯度：(∇_w v|_K, φ)_K = −(v_K, div φ)_K + ⟨v_b, φ·n_K⟩_∂K  ∀φ ∈ (P_k(K))^2。
   能量：E = Σ_K ½∫_K Λ∇_w v·∇_w v + Σ_{K,σ} ½ρ_σ∫_σ(v_K|_σ−v_b)²，ρ_σ=(n̂·Λn̂)/|σ|。
   通量：F̂_{K,σ}=⟨Λ∇_w v_K·n_K,μ⟩_σ+ρ_σ(v_b−v_K|_σ,μ)_σ；面方程 Σ_{K∋σ}F̂=0（解上）⇒ F̂_K=−F̂_L。
-  诚实标注（候选第一死穴）：反号只在解上成立（=面方程）；恒等式级反号弱于 SM-VFVM，如实记账。
+  诚实标注（候选第一死穴，已裁决为死）：反号只在解上成立（=面方程）；恒等式级反号为假，
+  REFUTE 裁决：refute.lean k=0 最小反例 F̂_K+F̂_L=7/2、本文件 k=1 见证 115/16，两行均保持报红。
 
 检查（先变异后断言；每条断言先在故意改坏的变体上见红，红绿都记录）：
   M1 ρ=0（丢稳定项）          → P2 核维数 1 → >1 红（填核判决回归，第一优先）
@@ -19,7 +20,10 @@ probe.py — NUM 验证候选 wg-stab（弱 Galerkin 弱梯度能量 + 几何定
   M5 弱梯度删边界项⟨v_b,φ·n⟩  → P3 复现红
   M6 求积欠积分（降阶）       → P3 复现红
   P1-face-locality : sympy 精确（2 胞有理网格 k=1）E 求 ∂E/∂c 代入凝聚点恒等于 0、A=A^T、
-                     F̂(K,σ)+F̂(L,σ)=0 精确=0（解上）；浮点 n=4 复核 <1e-12；恒等式级反号如实记账
+                     F̂(K,σ)+F̂(L,σ)=0 精确=0（解上）；浮点 n=4 复核 <1e-12；
+                     恒等式级反号 = 红灯断言（非解点见证 115/16，必须恒 0）
+  P1-identity-k0   : k=0 最小反例（2 胞单位正方形，refute.lean 孪生，Fraction 精确）：
+                     u=e₃ ⇒ F̂_K+F̂_L=7/2（红）；解上 uSol ⇒ 0（绿灯正对照）
   P2-lambda-min    : 纯 Neumann 全 Hessian 核维数=1（ρ>0）；搜核模/棋盘模；畸变胞族核不涨；λ₂ 斜率记账
   P3-reproduction  : P_k 全族（k=0..3 全单项式，quad/tri）复现残差 <1e-9
   P3-rates         : u1=sin(πx)sin(πy)，quad/tri n=8..64，k=1..3，L² 末段斜率 ≥ k−0.15（能量范数同记账）
@@ -694,15 +698,16 @@ def check_p1_exact():
            'sympy 精确：解上 F̂(K,σ)+F̂(L,σ) = 0（2/2 分量）', str((s0, s1)), '(0, 0)',
            'green' if ok_flux else 'red')
 
-    # 恒等式级反号（候选第一死穴）：一般 u 下 F̂_K+F̂_L 是否恒 0？
+    # 恒等式级反号（候选第一死穴，红灯断言）：一般 u 下 F̂_K+F̂_L 是否恒 0？
+    # REFUTE 裁决：恒等式级反号为假（非解点见证），此行保持报红。
     ufree = {us[i]: sp.Rational((i * 7) % 5 - 2) for i in range(len(us))}
     g0 = flux_exact(0, 1, 0, ufree)
     g1 = flux_exact(1, 3, 0, ufree)
     ident = sp.simplify(g0 + g1)
     record('checks', 'P1-face-locality',
-           '恒等式级反号（非解点见证）：F̂_K+F̂_L', str(ident),
-           '（非 0 ⇒ 仅解上反号，恒等式级不成立——候选第一死穴）',
-           'n.a.' if ident != 0 else 'green')
+           '恒等式级反号断言（k=1 非解点见证 u_i=(7i mod 5)−2）：F̂_K+F̂_L', str(ident),
+           '恒等于 0（恒等式级反号）',
+           'green' if ident == 0 else 'red')
 
     # M4 变异：面值两胞各一套（L 侧面值漂移 δ=(1/7,1/9)）
     uv_shift = dict(uvals)
@@ -716,6 +721,50 @@ def check_p1_exact():
            'P1 反号断言（L 侧面值漂移 δ=(1/7,1/9)）：F̂_K+F̂_L', str(mut4), '≠0（红）',
            'red' if m4_red else 'green')
     return {'ident_level': ident, 'mut4': mut4}
+
+
+# ============================================================================
+# P1 恒等式级反号：k=0 最小反例（refute.lean 的机器可读孪生，ℚ 精确）
+# ============================================================================
+
+def check_p1_identity_k0():
+    """2 胞单位正方形 patch、k=0：与 refute.lean 同一构造的 Fraction 精确复算。
+    红灯断言：共享面 f3 的两胞通量和恒等式级恒 0（REFUTE：为假，u=e₃ ⇒ 7/2）。"""
+    from fractions import Fraction as Q
+    # 局部面→全局面（f0=K0底,f1=K1底,f2=K0左,f3=共享,f4=K1右,f5=K0顶,f6=K1顶）
+    fg = ({0: 0, 1: 3, 2: 5, 3: 2}, {0: 1, 1: 4, 2: 6, 3: 3})
+    # 积分外法向 N=n̂|σ|（|σ|=1；ρ_σ|σ|=n̂·Λn̂=1，Λ=I，几何定标，无旋钮）
+    nout = ({0: (0, -1), 1: (1, 0), 2: (0, 1), 3: (-1, 0)},
+            {0: (0, -1), 1: (1, 0), 2: (0, 1), 3: (-1, 0)})
+
+    def gK(ci, u, c):  # k=0 弱梯度：|K| g = Σ_σ (u_σ − c) N_σ（area=1）
+        gx = sum((u[fg[ci][s]] - c) * nout[ci][s][0] for s in range(4))
+        gy = sum((u[fg[ci][s]] - c) * nout[ci][s][1] for s in range(4))
+        return (gx, gy)
+
+    def cStar(ci, u):  # 逐胞精确最小凝聚（FOC）：c* = 面矩均值
+        return sum(u[fg[ci][s]] for s in range(4)) / 4
+
+    def fhat(ci, s, u):  # spec fluxRule（μ=1）：⟨Λg·n̂,1⟩ + ρ(u_σ − c*)|σ|
+        g = gK(ci, u, cStar(ci, u))
+        return (g[0] * nout[ci][s][0] + g[1] * nout[ci][s][1]
+                + (u[fg[ci][s]] - cStar(ci, u)))
+
+    def fluxSum(u):  # 共享面 f3：K0 局部面 1、K1 局部面 3
+        return fhat(0, 1, u) + fhat(1, 3, u)
+
+    e3 = [Q(0)] * 7
+    e3[3] = Q(1)
+    s = fluxSum(e3)
+    record('checks', 'P1-identity-k0',
+           'k=0 最小反例（u=e₃，refute.lean 孪生）：F̂_K+F̂_L', str(s),
+           '恒等于 0（恒等式级反号）', 'green' if s == 0 else 'red')
+    # 绿灯正对照：解上反号（uSol = x+y 面均值，u₃ 取面方程解 3/2）
+    uSol = [Q(1, 2), Q(3, 2), Q(1, 2), Q(3, 2), Q(5, 2), Q(3, 2), Q(5, 2)]
+    s2 = fluxSum(uSol)
+    record('checks', 'P1-identity-k0',
+           '绿灯正对照（解上 uSol）：F̂_K+F̂_L', str(s2),
+           '0（解上反号成立）', 'green' if s2 == 0 else 'red')
 
 
 
@@ -1034,6 +1083,7 @@ def main():
     if ph in ('mut', 'p1', 'all'):
         log('==== P1（sympy 精确 + M4 变异） ====')
         check_p1_exact()
+        check_p1_identity_k0()
     if ph in ('p1', 'all'):
         log('==== P1 浮点复核 ====')
         check_p1_numeric()

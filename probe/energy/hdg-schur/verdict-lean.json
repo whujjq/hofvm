@@ -1,0 +1,115 @@
+{
+  "candidate": "hdg-schur",
+  "round": 1,
+  "role": "LeanVerifier",
+  "ts": "2026-12-15",
+  "verdict": "partial",
+  "verdictScope": "P1-P4 结构义务已证（P1 全证；P2 带显式 binder；P3 复现/凝聚等价已证、P_k 全族含求积 binder；P4 构造属性）。唯一缺口 = spec fluxRule 雾区 M2 的字面包络恒等式：在 spec 字面（混 saddle 块 + 凸能量 E_K）配对下 ∂Ê/∂λ 带缺陷项 ∇ₓEᵀδ（反例方向 A，留给证反代理）；一致读法 = 局部块取增广能量的驻值系统（div 匹配方程补 ⟨τ(w−λ),v⟩ 面项，精确对 w*−λ=0 使该项消失、复现不受影响）——该读法下 P1 全部成立",
+  "probeFile": "probe/energy/hdg-schur/probe.lean",
+  "buildLog": "probe/energy/hdg-schur/lean-build.log",
+  "build": {
+    "command": "lake env lean probe/energy/hdg-schur/probe.lean",
+    "exit": 0,
+    "errors": 0,
+    "warnings": 0,
+    "sorry": 0,
+    "axiomsAudit": "21/21 定理 #print axioms 仅 [propext, Classical.choice, Quot.sound]"
+  },
+  "mutationTested": true,
+  "mutations": [
+    {
+      "target": "schurS 定义常数 T − BᵀH⁻¹B → T + BᵀH⁻¹B（破坏 Schur 补）",
+      "result": "KILLED",
+      "redAt": "probe.lean:364/387（p1_envelope_exact 主组装/hschur）+ 418（p1_jointQ_min）——正指 Schur 消费点",
+      "reverted": true
+    },
+    {
+      "target": "p1_twoCellAntisym 结论常数 0→1",
+      "result": "KILLED",
+      "redAt": "probe.lean:542（主定理尾部 linarith）+ 563（p1_fluxAntisym 传播报红）",
+      "reverted": true
+    }
+  ],
+  "theorems": [
+    {
+      "name": "p1_expansion_general（M2 缺陷项显式）",
+      "statement": "一般精确展开 E(x+δ;λ+d)−E(x;λ) = (∇ₓE)ᵀδ + (∂E/∂λ)ᵀd + ½δᵀHδ + δᵀBc d + ½dᵀTd；第一项即包络缺陷项——包络恒等式 ⟺ x 是 E 的驻值点（min≠投影的解析核心）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p1_envelope_exact + p1_grad_is_flux",
+      "statement": "精确凝聚（闭式最小）下 Ê(λ+d) = Ê(λ) + (∇Ê(λ))ᵀd + ½dᵀS d，S = T−BᵀH⁻¹B；∇Ê(λ) = ∂E/∂λ(x*(λ),λ)——能量梯度 = 单值面通量矩（F := ∂E/∂u）。投影凝聚（aug-cond）在此处留缺陷项 ∇ₓEᵀδ",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p1_schur_symm + p1_jointQ_min + p1_schur_psd",
+      "statement": "Schur 对称白送 Sᵀ=S（H⁻¹ 对称）；½dᵀSd = min_x jointQ(x,d)（精确最小值）；E 关于 (x,λ) 联合凸（hjoint，spec 显示式 ½qQq+½τ(w−λ)² 的 Hessian PSD 结构保证）⇒ Ê 凸 ⇒ dᵀSd ≥ 0",
+      "status": "proved",
+      "failureClass": "",
+      "note": "hjoint 为结构输入（spec 显示式结构上即联合凸，非自由假设）"
+    },
+    {
+      "name": "p1_sharedFlux_antisym + p1_twoCellAntisym + p1_fluxAntisym",
+      "statement": "单值 λ 两胞共享 + n_K=−n_L ⇒ 共享数值通量 q̂ 两胞反号（结构恒等式）；面方程（总约简能量无一次项）⇒ F̂_K+F̂_L = 0（一次项系数 = 能量梯度 = 通量矩，由包络给出）",
+      "status": "proved",
+      "failureClass": "",
+      "note": "定标红线：F̂ 按 |σ| 积分归一；/|K| 变异破坏反号（aug-cond 已实测 −2/3 红）"
+    },
+    {
+      "name": "p1_cell_balance + p1_cell_balance_qhat（M2 通量口径）",
+      "statement": "div 匹配 v=1（hdivmatch）+ 离散散度定理（hDT，divmatch-rt 族口径作输入恒等式）⇒ ∑_σ ε F̂_σ = (f,1)_K；q̂ 版补稳定项对消 ∑ ε τ(w−λ)=0（解上 w=λ 时成立）",
+      "status": "binder",
+      "failureClass": "",
+      "note": "binder：hDT（离散散度定理口径）+ hstab（稳定项对消）；能量梯度通量与显示式 q̂=Λ∇w·n+τ(w−λ) 的逐项对应即 M2 接缝"
+    },
+    {
+      "name": "p1_envelope_literal_pairing（spec fluxRule M2 字面读法）",
+      "statement": "反例方向（留给证反代理正式造 ¬P）：spec 字面「min s.t. 局部块」配对（混 saddle 型块 eq1-eq2 + 凸能量 E_K）下块解非 E_K 的驻值点，∇ₓE≠0 ⇒ ∂Ê/∂λ 带缺陷项 ∇ₓEᵀδ，字面「包络定理给 ∂Ê/∂λ=∑τ(w−λ)」不成立。最小反例形态：n=m=1 显式 2×2。一致修法：块 = 增广能量驻值系统（div 匹配方程补 ⟨τ(w−λ),v⟩ 面项；精确对 w*−λ=0 使该项消失，P3 不受影响）",
+      "status": "counterexample",
+      "failureClass": "A"
+    },
+    {
+      "name": "p2_zero_energy_decompose（τ 无关）",
+      "statement": "齐次源胞能量 ½qQq + ½∑τ_σ(u_σ−λ_σ)² = 0 ⇒ q_K = 0 ∧ u = λ；只用 τ_σ>0 逐点正性，无任何阈值（τ 无关性 = 对任意正 τ 全称量化）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p2_kernel_constants（核 = 常数，无棋盘模）",
+      "statement": "逐胞零能量 + 单胞核（binder CellKernelConst：块解 + q=0 ⇒ 面矩=c·z，Poincaré/局部块输入）+ 单值面迹共享 + 网格连通（ReflTransGen）⇒ ∃c, ∀i, u_i = c·z；τ 只进正性假设（无阈值，与 SIPG 窗口 [0.62,10] 对照）",
+      "status": "binder",
+      "failureClass": "",
+      "note": "binder：CellKernelConst（单胞核=Poincaré 输入，与结论不同层，非假设洗白）；λ₂(S) 的 h 一致常数 = 雾区 M3（禁 h 依赖常数）"
+    },
+    {
+      "name": "p2_strictPositivity_mod_constants",
+      "statement": "PSD + 单胞核 = span{z} ⇒ 非常数方向 0 < pᵀAp；h 一致显式 κ（胞 Poincaré–Friedrichs，M3）以 binder 记账",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p3_local_reproduction + p3_condensation_equivalence（aug-cond 死因修复位）",
+      "statement": "局部块线性、唯一解 ⇒ 精确对满足块即被闭式局部解精确复现（x*(λ_ex)=x_ex，残差=0，无投影缺陷可进）；全系统驻值 ⇔ x=x*(λ) ∧ ∇Ê(λ)=0——凝聚不损失（驻点方程=原系统精确等价）。对照 aug-cond：投影凝聚在此留 9.5e-4 残差，精确最小没有",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p3_grad_degree + p3_div_degree + P_k 复现主陈述",
+      "statement": "1D 影子：u∈P_k ⇒ q*=Λ∇u ∈ P_{k-1} ⊂ P_k（导数降阶）、div q*=ΛΔu ∈ P_{k-2} ⊂ P_k；P_k 全族复现主陈述的 PDE 内容（binder hexact：包含关系 + 求积精确性 M4 + 稳定项 jump=0）⇒ 复现残差=0。判决回归（数值侧）：tri k=2 Λ=I p=x² <1e-9",
+      "status": "binder",
+      "failureClass": "",
+      "note": "binder：hexact（M4 求积精确性 + 多项式包含）；与 spec §6 一致，判活（与 aug-cond 的 EL 兼容性死因不同：此处块线性唯一解，无最小元兼容性问题）"
+    },
+    {
+      "name": "p4_noParameters（构造属性）",
+      "statement": "无罚参数、无稳定化常数；τ_σ=(n̂·Λn̂)/|σ| 为量纲强制几何定标；P1/P3 定理陈述不含任何 τ 或可调常数，P2 只用 0<τ_σ（无阈值，全称量化）——P4 的形式化影子",
+      "status": "proved",
+      "failureClass": "",
+      "note": "非定理，构造层属性；数值侧 PARAMS 检查留给 probe.py 通道"
+    }
+  ],
+  "nextForRefuter": "refute.lean：证 ¬(spec 字面包络恒等式)——最小实例 n=m=1、块取 eq1-eq2 字面（saddle 型）、E_K 取显示式（凸型），显式算 x*(λ)、∇ₓE(x*)≠0、∂Ê/∂λ−∑τ(w−λ) 缺陷项（有理系数可 decide/norm_num）；并提示构造者订正 spec：块=增广能量驻值系统（div 匹配方程补 ⟨τ(w−λ),v⟩ 面项）",
+  "nextForConstructor": "spec 订正两处：①fluxRule M2 段把「包络定理给 ∂Ê/∂λ=∑τ(w−λ)」的前提写清（要求块=增广能量驻值系统；或补 eq2 的 ⟨τ(w−λ),v⟩ 面项）；②mathSketch §1『min s.t. 局部块』注明凸二次闭式最小的精确含义（值函数 = 驻值系统的精确解）"
+}

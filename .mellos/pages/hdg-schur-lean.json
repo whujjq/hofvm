@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "probe.lean 编译 exit 0：21 定理，0 sorry/axiom，#print axioms 21/21 仅 [propext, Classical.choice, Quot.sound]。P1 包络/Schur/两胞反号、P2 τ 无关核、P3 复现/凝聚等价、P4 空参数均已形化。",
-    "next": "变异测试（2 处）→ lean-build.log + verdict-lean.json + proof_attempts 记录 → StructuredOutput"
+    "summary": "hdg-schur LEAN 裁决 partial：21 定理 exit 0 / 0 sorry / 仅标准三公理，变异 2/2 KILLED 指对位置。P1 包络精确+Schur 对称半正定+两胞反号全证；P2 τ 无关核（binder CellKernelConst）；P3 复现+凝聚等价已证（修 aug-cond 死因）；M2 字面包络恒等式带缺陷项 ∇ₓEᵀδ（反例方向 A）",
+    "next": "已交付：verdict-lean.json（partial）+ StructuredOutput；证反代理接 ¬P（M2 字面包络）、构造者订正 spec M2 段"
   },
   "title": "LEAN 验证 hdg-schur（HDG 面迹能量 + 精确 Schur 凝聚，P1-P4 形式化）",
   "kind": "dev",
@@ -47,13 +47,15 @@
       "id": "axioms-mutation",
       "label": "公理审计 + 变异测试",
       "layer": "audit",
-      "status": "in-progress"
+      "status": "done",
+      "evidence": "21/21 axioms 仅三公理；变异 M1（schurS 符号）+ M2（反号常数）均 KILLED 且指对位置，已改回（diff 干净）"
     },
     {
       "id": "verdict",
       "label": "findings/verdict/账本落盘",
       "layer": "report",
-      "status": "planned"
+      "status": "done",
+      "evidence": "verdict-lean.json + lean-build.log + mutation1/2 log + proof_attempts 3 行已落盘"
     }
   ],
   "edges": [

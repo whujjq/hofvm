@@ -143,7 +143,7 @@ def gK (v : Fin 4 → Pt) (fg : Fin 4 → Fin 7) (u : Fin 7 → ℚ) (c : ℚ) :
   fun i => (∑ σ : Fin 4, (u (fg σ) - c) * nOut v σ i) / area v
 
 /-- 逐胞精确变分最小凝聚点：FOC `∑_σ (c − u_σ) = 0` ⇒ `c* = 面矩均值` -/
-def cStar (v : Fin 4 → Pt) (fg : Fin 4 → Fin 7) (u : Fin 7 → ℚ) : ℚ :=
+def cStar (_v : Fin 4 → Pt) (fg : Fin 4 → Fin 7) (u : Fin 7 → ℚ) : ℚ :=
   (∑ σ : Fin 4, u (fg σ)) / 4
 
 /-- 胞能量 `E_K = ½∫_K Λ∇_w v·∇_w v + ∑_σ ½ρ_σ∫_σ(v_K|_σ − v_b)²`
@@ -166,17 +166,17 @@ def fluxSum (u : Fin 7 → ℚ) : ℚ := fhat K0 fg0 1 u + fhat K1 fg1 3 u
 
 /-- 弱梯度闭式（K0）：`g = (u₃ − u₂, u₅ − u₀)`——与 `c` 无关（`∑ N = 0`） -/
 theorem gK0_eq (u : Fin 7 → ℚ) (c : ℚ) : gK K0 fg0 u c = ![u 3 - u 2, u 5 - u 0] := by
-  funext i
-  fin_cases i <;> simp only [gK, Fin.sum_univ_four, fg0_0, fg0_1, fg0_2, fg0_3,
-    area_K0, nOut_K0_0, nOut_K0_1, nOut_K0_2, nOut_K0_3,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Pi.sub_apply, Pi.neg_apply, Pi.mul_apply] <;> ring
+  apply Pt.ext_iff.2; constructor <;>
+    simp only [gK, Fin.sum_univ_four, fg0_0, fg0_1, fg0_2, fg0_3, area_K0,
+      nOut_K0_0, nOut_K0_1, nOut_K0_2, nOut_K0_3,
+      Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring
 
 /-- 弱梯度闭式（K1）：`g = (u₄ − u₃, u₆ − u₁)` -/
 theorem gK1_eq (u : Fin 7 → ℚ) (c : ℚ) : gK K1 fg1 u c = ![u 4 - u 3, u 6 - u 1] := by
-  funext i
-  fin_cases i <;> simp only [gK, Fin.sum_univ_four, fg1_0, fg1_1, fg1_2, fg1_3,
-    area_K1, nOut_K1_0, nOut_K1_1, nOut_K1_2, nOut_K1_3,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Pi.sub_apply, Pi.neg_apply, Pi.mul_apply] <;> ring
+  apply Pt.ext_iff.2; constructor <;>
+    simp only [gK, Fin.sum_univ_four, fg1_0, fg1_1, fg1_2, fg1_3, area_K1,
+      nOut_K1_0, nOut_K1_1, nOut_K1_2, nOut_K1_3,
+      Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring
 
 /-- 凝聚点闭式（K0）：`c* = (u₀ + u₂ + u₃ + u₅)/4` -/
 theorem cStar0_eq (u : Fin 7 → ℚ) : cStar K0 fg0 u = (u 0 + u 2 + u 3 + u 5) / 4 := by
@@ -192,19 +192,15 @@ theorem cStar1_eq (u : Fin 7 → ℚ) : cStar K1 fg1 u = (u 1 + u 3 + u 4 + u 6)
 `E_K(u,c) = E_K(u,c*) + 2(c − c*)²`，等号仅当 `c = c*`（平方项系数 2 > 0） -/
 theorem eK0_eq_min (u : Fin 7 → ℚ) (c : ℚ) :
     eK K0 fg0 u c = eK K0 fg0 u (cStar K0 fg0 u) + 2 * (c - cStar K0 fg0 u) ^ 2 := by
-  simp only [eK, gK0_eq, cStar0_eq, rhoLen_K0, Fin.sum_univ_four,
-    fg0_0, fg0_1, fg0_2, fg0_3, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Pi.sub_apply, Pi.mul_apply, pow_two]
-  field_simp
+  simp only [eK, dot, lamv, lam, gK0_eq, cStar0_eq, rhoLen_K0, Fin.sum_univ_four,
+    fg0_0, fg0_1, fg0_2, fg0_3, Matrix.cons_val_zero, Matrix.cons_val_one, pow_two]
   ring
 
 /-- **凝聚 = 精确变分最小（K1）** -/
 theorem eK1_eq_min (u : Fin 7 → ℚ) (c : ℚ) :
     eK K1 fg1 u c = eK K1 fg1 u (cStar K1 fg1 u) + 2 * (c - cStar K1 fg1 u) ^ 2 := by
-  simp only [eK, gK1_eq, cStar1_eq, rhoLen_K1, Fin.sum_univ_four,
-    fg1_0, fg1_1, fg1_2, fg1_3, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Pi.sub_apply, Pi.mul_apply, pow_two]
-  field_simp
+  simp only [eK, dot, lamv, lam, gK1_eq, cStar1_eq, rhoLen_K1, Fin.sum_univ_four,
+    fg1_0, fg1_1, fg1_2, fg1_3, Matrix.cons_val_zero, Matrix.cons_val_one, pow_two]
   ring
 
 /-- **通量和闭式（判决主引擎）**：
@@ -212,11 +208,9 @@ theorem eK1_eq_min (u : Fin 7 → ℚ) (c : ℚ) :
 theorem fluxSum_eq (u : Fin 7 → ℚ) :
     fluxSum u = 4 * u 3 - u 2 - u 4
       - (u 0 + u 2 + u 3 + u 5) / 4 - (u 1 + u 3 + u 4 + u 6) / 4 := by
-  simp only [fluxSum, fhat, gK0_eq, gK1_eq, cStar0_eq, cStar1_eq,
+  simp only [fluxSum, fhat, dot, lamv, lam, gK0_eq, gK1_eq, cStar0_eq, cStar1_eq,
     rhoLen_K0, rhoLen_K1, nOut_K0_1, nOut_K1_3,
-    fg0_1, fg1_3, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Pi.sub_apply, Pi.mul_apply, Pi.add_apply]
-  field_simp
+    fg0_1, fg1_3, Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
 
 /-! ## 4. 红灯：恒等式级反号为假（P1 死穴） -/
