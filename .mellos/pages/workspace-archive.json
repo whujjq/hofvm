@@ -1,0 +1,69 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "工作区清理与存档完成（三 commit：4ada448 收尾提交 / e026da2 彻底封存 / 链接修复）。旧方向（LS+SIPG G1-G4 主线 + hofvm2 三方向 + 双审计 + paper 草稿）全部移入 docs/archive/（superseded 标注 + README 一句话结论）；/tmp 66 件探针：6 件 G1-G4 原件收进 research/lean/probes-archive/，其余删除；README/agent-handoff/AGENTS.md 已重写为能量格式新主线；代码与账本原地保留。",
+    "next": "定第一轮 energy-format 战役的种子候选（自由发散或指定 SM-VFVM 路线具体能量设想），然后 SubagentWorkflow({name:'energy-format'}) 开跑。"
+  },
+  "title": "工作区清理与旧方向存档（2026-12-15）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "收尾层",
+      "rank": 0
+    },
+    {
+      "id": "seal",
+      "name": "封存层",
+      "rank": 1
+    },
+    {
+      "id": "renew",
+      "name": "换新层",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "closeout-commit",
+      "label": "收尾 commit（未提交工作入库）",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "git log 4ada448（12 文件）",
+      "detail": "README/FAILURES 小改 + AGENTS.md + research/lean 证明记忆 + energy-format 工作流文档/脚本副本。"
+    },
+    {
+      "id": "tmp-probes",
+      "label": "/tmp 探针收编与清理",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "research/lean/probes-archive/ 7 文件；/tmp 66 件清零",
+      "detail": "g1_wire/g2_symbol/g3_dualcalmatch/g3b_rowface/g4_gauss/g4b_transport + README 索引（一句话结论 + 入库去向）。"
+    },
+    {
+      "id": "docs-seal",
+      "label": "旧方向彻底封存入 docs/archive/",
+      "layer": "seal",
+      "status": "done",
+      "evidence": "git log e026da2（68 文件，rename 链）；docs/ 只余 11 项",
+      "detail": "21 项 docs + paper/ 入 docs/archive/；SUPERSEDED 横幅 + 目录标记；账本与代码原地保留。"
+    },
+    {
+      "id": "renew-docs",
+      "label": "README/交接/AGENTS 换新主线",
+      "layer": "renew",
+      "status": "done",
+      "evidence": "README.md + docs/agent-handoff.md 重写；AGENTS.md §0/进门顺序更新",
+      "detail": "决策链、悬而未决（OP-1/二阶天花板/保正）、唯一下一步。"
+    },
+    {
+      "id": "link-audit",
+      "label": "死链审计与修复",
+      "layer": "renew",
+      "status": "done",
+      "evidence": "grep 留存文档无指向旧路径死链；链接修复 commit",
+      "detail": "theorem-tree 标注资产台账角色；fvm-literature-comparison/numerical-experiments 指向 archive 路径。"
+    }
+  ],
+  "edges": []
+}

@@ -1,5 +1,8 @@
 # HOFVM 定理树 —— 诚实的高阶紧致有限体积格式（Lean 4）
 
+> **角色更新（2026-12-15）**：本树是已封存 LS+SIPG 主线的**资产台账**（63 模块状态），
+> **不再推进 G1–G4**。新主线（高阶 SPD 能量格式）见仓库根 `README.md`。
+
 > 目标：构造**任意高阶**的紧致 FVM 格式，用 Lean 4 机器验证。
 > **当前主线与剩余工作见 `../README.md`**（L0–L3 分层 + 缺口 G1–G4）；本文档是定理现状；失败见 `FAILURES-hofvm.md`。
 > 本文档是定理树（设计规范 + 完成判据）。每个节点：定义有编号、性质有编号、判据可红灯。
@@ -17,7 +20,7 @@
 
 ## ★ 新证明路径（2026-12-10：inf–sup 框架，替代强制）
 
-> 依据 `paper/main.tex` §3 重写后的七假设框架（A1–A7）与 `docs/stability-diagnostic.md` 的
+> 依据 `paper/main.tex` §3 重写后的七假设框架（A1–A7）与 `docs/archive/stability-diagnostic.md` 的
 > 稳定性判定。核心变化：**稳定性腿从「强制性」改为「离散 inf–sup」**（消元算子一般非对称），
 > 逼近腿从「逐点 Taylor」改为「Sobolev/Bramble–Hilbert 阶数计数」，一致性腿显式化为
 > **离散对偶范数**（逐面反对称望远镜）。
@@ -42,7 +45,7 @@
 - P3 在 tri 上 β_h 快速衰减（Case C）→ 根因是 **1 圈恢复补丁**（`p3tri_rings.csv`：2/3 圈修复 β 且保 ~4 阶收敛）；
 - 罚项非 SIPG（大 η 反而破坏强制），与式 (26)/(27) 结构分析一致。
 
-**审计结论（`docs/deepseek-audit/`、`docs/forensic-audit/`，2026-12-10）**：
+**审计结论（`docs/archive/deepseek-audit/`、`docs/archive/forensic-audit/`，2026-12-10）**：
 - **数学审计**：Prop 6 的 O(h^{k+1}) 正确（矩抵消 + 投影参考）；但一致性（A6）与 L² 阶**正则受限**——
   局部残差 O(h^k)（H） / O(h^{k+1}）（W^{k+1,∞}）；全局一致性 O(h^{k-1})（H） / O(h^k)（W）；
   **L² 定理是 O(h^k) 而非 O(h^{k+1})**（对偶加权一致性被单元平均测试空间阻断），已落论文。

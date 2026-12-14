@@ -1,7 +1,7 @@
 # FVM 文献比较（已核实）
 
 > 8 篇起始文献的逐条核实结果（2026-12-13，联网核实：SIAM epubs / ScienceDirect / Wiley / dblp /
-> Crossref / zbMATH）。用途：`docs/hofvm2-design-study.md` §2 对标表的文献依据。
+> Crossref / zbMATH）。用途：`docs/archive/hofvm2-design-study.md` §2 对标表的文献依据。
 > 每篇给出：完整标题 / 作者 / 卷期页年 / DOI / 方法与主要定理 / 状态。
 
 | # | 文献（完整题录） | 方法 | 状态 |
@@ -21,7 +21,7 @@
 （PII S0021999126003621），是 JCP vol. 562、article 115009（2026）的合法文章。之前「2026 DOI
 可疑」的顾虑不成立；仅需把题录补全为完整标题 + 卷页。
 
-## 对 hofvm2-design-study.md 的修正项
+## 对 hofvm2-design-study.md 的修正项（该文已归档至 docs/archive/）
 
 - #6、#7 原为转述短标题，已换为完整标题；#7 的范围是「2D 椭圆」、作者姓 Patela（非 Patel）。
 - 三处缺卷页已补：Chen 47(6):4021–4043；Di Pietro–Ern 353(1):31–34；Sevilla et al. 115(8):986–1014。

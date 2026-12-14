@@ -62,7 +62,7 @@
 
 ---
 
-## 路线 A 同型实验（2026-12-05，py/cim_fvm/，规格 docs/numerical-scheme-spec.md）
+## 路线 A 同型实验（2026-12-05，py/cim_fvm/，规格 docs/archive/numerical-scheme-spec.md）
 
 | 实验 | 配方 | 关键指标 | 与断言比较 | 红/绿 | 排除了什么 |
 |---|---|---|---|---|---|
