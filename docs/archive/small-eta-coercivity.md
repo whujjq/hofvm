@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # Small-η₀ coercivity for the bounded Dirichlet P2 operator — interval theorem and the two obstructions
 
 > **Scope.** This file settles the *coercivity route* for the bounded-domain Dirichlet P2

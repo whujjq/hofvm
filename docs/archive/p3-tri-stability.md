@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # P3-tri 稳定性诊断：恢复补丁尺寸是根因（可修复）
 
 > 数据源：`experiments/results-l1/p3tri_rings.csv`（脚本 `scripts/p3tri_diagnosis.py`）。

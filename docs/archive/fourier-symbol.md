@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # P2 内部矩格式 Fourier 符号验证
 
 合作者独立推导的 Fourier 符号（周期 uniform Cartesian 网格，P2 恢复 = 3×3 九胞

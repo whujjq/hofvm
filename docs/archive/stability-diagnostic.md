@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # 稳定性诊断（inf-sup / coercivity）—— 决定性结果
 
 > 数据源：`experiments/results-l1/infsup_diagnostic.csv`（脚本 `scripts/infsup_diagnostic.py`）。

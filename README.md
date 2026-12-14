@@ -1,109 +1,61 @@
-# HOFVM：内部矩有限体积格式与收敛阶证明
+# HOFVM：高阶 SPD 能量格式（SM-VFVM 路线）+ Lean 4 机器验证
 
-研究高阶、紧致、守恒的内部矩有限体积格式（P_k 重构 + 单值 SIPG 面通量），并用 Lean 4
-机器验证其数学性质。**当前唯一主线：把 P2/P3/P4 三范数条件收敛阶梯的 binder 卸掉——收敛阶
-证明闭合 = 缺口 G1–G4 全绿。**
+**当前唯一主线**：构造并验证「**高阶 + SPD**」的能量格式——设计第一原理取自 SM-VFVM
+（能量建在面基变量上，通量 := ∂E/∂u，矩阵 := Hessian ⇒ 对称白送；凸 + 核=常数 ⇒ 正定），
+以多子代理工作流 `energy-format` 驱动「构造 →（数值 ∥ Lean）双通道验证 → 失败 Lean 证反 → 裁决」。
 
-> 定理现状详见 `docs/theorem-tree.md`；假设/binder 账本详见 `docs/assumption-ledger.md`；
-> 失败账本见 `docs/FAILURES-hofvm.md`；格式规格见 `docs/numerical-scheme-spec.md`；
-> **证明工程协议见 `AGENTS.md`（反停滞/定理完整性/交接九项），尝试与交接记录见 `research/lean/`。**
+> **方向切换（2026-12-15）**：前一主线（内部矩 FVM + LS 恢复 + 罚 SIPG，G1–G4 卸 binder）
+> 已**彻底封存**进 `docs/archive/`（含论文草稿、HOFVM-2 三方向研究、双审计），
+> 每份的一句话结论见 `docs/archive/README.md`。**代码与账本全部保留**作资产与对照。
 
-## 1. 目标与分层定位
+## 1. 目标与四义务（P1–P4，每个候选的能量格式都必须过）
 
-| 层 | 目标 | 当前定位 |
+| 门 | 内容 | 红灯形态 |
 |---|---|---|
-| **L0 证据可信** | 修数值诊断与规格不一致 | ✅ 已完成 |
-| **L1 P2 闭环** | 平均保持重构、recovery、消元装配、守恒、稳定性 | L1.1–L1.4 ✅；**L1.5 稳定性+一致性腿 = 主线** |
-| **L2 P3 判定** | 高阶求积/秩/收敛阶是否支持推广 | ⚠️ 门控已越并追认；P3/P4 **条件机器**已建成 |
-| **L3 任意阶** | 一般 P_k 构造与误差理论 | 条件性长期；一维任意阶对偶基已证，多元 unisolvency 未做 |
+| **P1 面局部守恒** | $F=\partial E/\partial u$ 整理成单值面通量、两胞反号 | ∂E/∂u 非面局部项=0；$\hat F_{K,\sigma}+\hat F_{L,\sigma}=0$ 机器精度 |
+| **P2 核/严格凸** | 核恰为常数（或凸稳定项填掉），常数对 h 一致 | $\lambda_{\min}>0$（除常数模）；棋盘核模搜索报红或被填 |
+| **P3 高阶一致** | 多项式复现 ⇒ 一致性阶 k | 复现 <1e-9；制造解收敛阶 ≥ 名义阶 |
+| **P4 无手调参数** | 能量只由几何与 Λ 定标 | 参数清单空/有定标依据 |
 
-## 2. 当前状态（已证 = 绿）
+**核心难题**（构造者主战场）：P1 的「能量梯度 = 单值守恒面通量」与 P2 的「核的均匀凸化」；
+SPD 本身反而是最便宜的一关。参考实现 `~/AI/SM-VFVM-cm/`（二阶、四门全过）是对照组。
 
-### 2.1 Lean 侧
+## 2. 资产（原地保留，新方向直接复用）
 
-- **63 个 `HOFVM/*.lean` 模块，`lake build` 全绿，0 `sorry`/`admit`/自定义 `axiom`**；
-  所有主定理 `#print axioms` 仅 `[propext, Classical.choice, Quot.sound]`。
-- 主干 = 收敛阶梯 8 站（S0–S8）：S0–S5 无条件代数件已闭合，**S6/S7/S8 是条件定理**（P2/P3/P4
-  端到端收敛，以显式 binder 呈现，无 sorry）。完整 49 模块依赖图无环，已核查。
+- **Lean**：`HOFVM/` 63 模块 `lake build` 全绿、0 `sorry`/`admit`/自定义 `axiom`；
+  平均保持重构、单值守恒通量、`sipgA_symm`、强制性区间、`EnergyGram` 等是能量路线的直接素材。
+- **数值**：`py/cim_fvm/`（LS+SIPG 旧格式求解器，作反面对照）；重算力 `ssh win`。
+- **参考**：`~/AI/SM-VFVM-cm/`（能量格式范例）；文献对比 `docs/fvm-literature-comparison.md`
+  （MFD/mimetic = 高阶 SPD 族的既有领地）。
+- **证明记忆**：`research/lean/`（`proof_attempts.jsonl` 开跑前必 grep；`probes-archive/` G1–G4 探针原件）。
 
-### 2.2 稳定性腿（2026-12-10/11 最新）
+## 3. 工作流（多子代理战役入口）
 
-- **强制（coercivity）**：有界 Dirichlet P2 在 `η₀∈{1,4}` 下**无条件强制**——区间定理
-  `η₀∈[0.62,10]`，`α₀≈0.114`(η₀=1)/`0.181`(η₀=4) 对 h 一致 ⇒ 能量收敛可用 Lax–Milgram
-  **直接闭合，替代 A5 假设**。原「∃η₀\*: ∀0<η₀≤η₀\*」**为假**（η₀↓0 棋盘模不定）。
-  见 `docs/small-eta-coercivity.md`（分析+数值；Lean 侧 `CoerciveInfSup.infSup_of_coercive`
-  模板已就绪，α₀ 常数与区间推广待形式化）。
-- **A5 均匀 inf–sup**：数值为真（`β_h→0.106>0`，n≤256），但**解析开放**——PF 精确归约到
-  边界层不等式，用强制/最大值原理/Aubin–Nitsche 三条路都被证死。见 `docs/poincare-friedrichs.md`、
-  `docs/uniform-infsup-proof.md`。
+```js
+SubagentWorkflow({ name: 'energy-format', args: { round: 1, timestamp: '…' } })
+// 或携带种子候选：args.candidates = [{id, energy, fluxRule, mathSketch, falsifiable, …}]
+```
 
-### 2.3 数值侧（交叉验证，非 Lean 判据）
+角色：构造者 ∥（数值验证 ∥ Lean 验证）→ 失败则证反者（Lean 证 ¬P）→ 裁决者。
+设计与文件契约：`docs/energy-format-workflow.md`；脚本：`scripts/workflows/energy-format.js`
+（运行时副本 `.pi/workflows/energy-format.js`）。
 
-P2/P3/P4 收敛阶实证：结构网格 P3≈4.1（奇次提升），P4 于 η₀=1 达 4.3–4.7；P2 实测 ~2 阶。
-见 `docs/numerical-experiments.md`。已知异常（扰动族非嵌套、sine n=32 等）已如实披露。
+## 4. 统一验收纪律（沿用）
 
-## 3. 剩余工作：缺口登记 G1–G4（收敛阶证明闭合 = 全绿）
-
-| # | 缺口 | 现状 | 下一步 |
-|---|---|---|---|
-| **G1** | hjump 接线 | 引理层已闭合（`HOFVM/JumpBounds.lean`，`hjump3/4_of_component_bounds`，0 sorry 三公理、变异可红） | ① faces 携矩后把 `uJumpOf3/4` 例化进 `fvm_end_to_end_energy_k3/k4`；② 分量界 δ/hstar 假设待 Recovery 侧 discharge |
-| **G2** | H6 hgradCtrl（离散 Poincaré） | statement 已形式化（`DiscretePoincare.lean`）+ 归约已证（`hbridge`）；证明本身仍是 binder | 证出即得完整强制；**或绕过**：η₀∈{1,4} 区间强制已闭合（§2.2） |
-| **G3** | F1 DualCalMatch | 最小缺口已定位（`HrowBridge.lean`）：矩阵口径有向缺陷 = 能量口径误差面通量的反对称化 | 证 `D(l_f,r_f)=F̂_f ∧ D(r_f,l_f)=−F̂_f`（hrow/hDface 族 binder 最后闭合点） |
-| **G4** | T4 求积 + halign/hrhs | binder（Mathlib 无 Gauss 误差公式） | P3/P4 源项/面求积误差界、面-邻对齐、精确平衡 |
-
-### 按优先序的「唯一下一步」
-
-**P1 · 一致性腿（论文强度收益最大）**
-1. ★ **G1 hjump 接线**（见上，收敛阶的「阶」已有机器证明来源，只差接线）；
-2. 面型残差一致性界：从 `quadratic_fluxDefect_zero` → Taylor 余项 → `DualConsistencyBound`；
-3. **G3 / F1 DualCalMatch**。
-
-**P2 · 稳定性腿**
-4. G2 / H6 hgradCtrl，或 inf-sup witness 真实化（`infSupModel_of_inverse_bound` 接到
-   `assembledMatrix` 的实际 `IsUnit` 与范数界）。
-
-**P3 · 口径裁决（论文自洽的前提）**
-5. **hbig vs η₀=1 张力**：经验最优 η₀=1 与理论下界 `4·C_grad<η_σ` 矛盾（spec §1.2.1 列了三种
-   可能），需裁决或明示适用域。
-
-**次级（并行低成本，防审稿人戳洞）**
-6. P2 实测 ~2 阶 vs 条件 L² 预测 3 阶的解释；7. sine 网格族异常可复现性；
-8. 两处不可核实引文（paper 内 TODO 已标）；9. Lean 侧 `reconstruct` 平均口径统一。
-
-**纪律**：G1–G4 落地前不宣称收敛主定理闭合；不再扩建条件机器；1/256 数值战役（基建已就绪）
-只在需要渐近区证据时启动。
-
-## 4. 统一验收纪律
-
-每个节点同时回答：① 编译/实验通过？② 定理/指标真表达了目标？③ 引用的是实际格式而非
-抽象同名外壳？④ 被下游根定理/论文结论实际使用？⑤ 有能变红的反例或变异测试？
-
-- **Lean 判据**：`lake build` 退出 0 ∧ `#print axioms` ⊆ 标准三项 ∧ 无 `sorry`/`admit`。
-- **数值判据**：账本记「实验/配方/指标/与断言比较/红绿/排除了什么」；一次只变一个变量；
+- **Lean 判据**：`lake build` 退出 0 ∧ `#print axioms` ⊆ 标准三项 ∧ 无 `sorry`/`admit`；
+  新定理必跑变异测试（改坏一个参数确认报红）。
+- **数值判据**：账本行「实验|配方|关键指标|与断言比较|红/绿|排除了什么」；一次只动一个变量；
   数值只作交叉验证，Lean 是形式化判据。
-- **失败必记账**：命题/规格错误写 `docs/FAILURES-hofvm.md`，不靠额外假设或静默调参掩盖。
-- **远程作业**：逐点落盘 + 断点续跑（`scripts/win_run.sh`/`win_status.sh`/`win_watch.sh`），
-  长任务托管，不裸进程交班。
-- **文档对账**：定期 `bash scripts/check-drift.sh`；编号/状态/计数过期视同 bug。
+- **失败必记账**：`docs/FAILURES-hofvm.md` + `research/lean/proof_attempts.jsonl`；反例必须写进 Lean。
+- **证明工程协议**：`AGENTS.md` §1（规则 1–9：先理解再证明 / 失败 A–E 分类 / 反停滞 3-5-10 / 交接九项）。
 
 ## 5. 文档索引
 
-**现行（主线）**
-
 | 文档 | 内容 |
 |---|---|
-| `docs/theorem-tree.md` | 定理现状：主干 8 站 + 缺口登记 G1–G4（权威） |
-| `docs/assumption-ledger.md` | binder/假设账本（H1–H13 ↔ A/B/C/D/E 编号对照） |
-| `docs/FAILURES-hofvm.md` | 新格式失败账本 |
-| `docs/numerical-scheme-spec.md` | 路线 A 格式规格（数值求解器与论文唯一口径） |
-| `docs/scheme-primer.md` | 零基础导读（先读它再看 spec） |
-| `docs/numerical-experiments.md` | 数值实验账本与红灯断言 |
-| `docs/small-eta-coercivity.md` / `docs/poincare-friedrichs.md` / `docs/uniform-infsup-proof.md` | 稳定性腿分析（区间强制 / PF / 归约） |
-| `docs/boundary-stability.md` / `docs/fourier-symbol.md` / `docs/p2-energy-theorem.md` / `docs/face-defect-consistency.md` / `docs/p3-tri-stability.md` | 稳定性/一致性分项技术记录 |
-| `docs/bramble-hilbert-plan.md` | Bramble–Hilbert / Sobolev 逼近 scoping |
-| `docs/deepseek-audit/` / `docs/forensic-audit/` | 数学审计 / 法证审计 |
-| `docs/AGENT_COORDINATION.md` | 多会话协作看板（作业/文件所有权） |
-| `docs/pi-lean-workflow.md` / `docs/win-remote-runs.md` | Lean 工具链 / 远程算力 |
-
-**历史归档**：`docs/archive/`（`ROADMAP.md`、旧 `FAILURES.md`、`LEGACY-CMath.md`、
-`cim-fvm-design.md`；每份的一句话结论见 `docs/archive/README.md`）。
+| `docs/agent-handoff.md` | 交接：方向切换决策链 + 当前状态 + 下一步 |
+| `docs/energy-format-workflow.md` | 多子代理工作流设计（角色/契约/失败路由/调用） |
+| `docs/theorem-tree.md` | Lean 模块资产状态（旧主线定理树，作资产台账用） |
+| `docs/assumption-ledger.md` / `docs/FAILURES-hofvm.md` / `docs/numerical-experiments.md` | 账本（保留） |
+| `docs/fvm-literature-comparison.md` / `docs/pi-lean-workflow.md` / `docs/win-remote-runs.md` | 知识/工具链/远程算力 |
+| `docs/archive/README.md` | 归档索引（旧主线全部文档 + 一句话结论；**OP-1/Direction-A 在 `hofvm2-design-study`，与新方向相关**） |

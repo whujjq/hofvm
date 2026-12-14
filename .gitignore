@@ -33,3 +33,4 @@ py/win_exp_run.log
 .mellos/.write-lock
 .mellos/web/
 paper/*.xdv
+docs/archive/paper/*.xdv

@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # 缺失证明义务（missing proof obligations）
 
 > 收敛主定理闭合 = 缺口 **G1–G4 全绿**。本文对每个缺口给出：是什么 / 为什么需要 / 拟议证明 /

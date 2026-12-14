@@ -1,45 +1,41 @@
-# 代理交接（agent handoff）
+# 代理交接（energy-format 新主线，2026-12-15）
 
-> 供下一代理继续。审计时间 2026-12-13，commit `bfe4f72`（main，工作树含本文新建的 5 份 docs）。
+> 进门顺序：`AGENTS.md` → 本文 → `docs/energy-format-workflow.md` → `README.md` §1。
+> 旧主线交接见 `docs/archive/agent-handoff-2026-12-14.md`（G1–G4，已封存）。
 
-## 当前状态一句话
+## 1. 方向切换的决策链（本次会话，按序）
 
-基线（Phase 0）完成：`lake build` 9117 jobs 全绿、0 sorry/admit、主定理仅三公理；
-算子等价审计完成（发现 paper/Python/Lean 求积口径分歧 = G4）；最小完整收敛定理已陈述；
-主线 = 闭合 **G1–G4**。
+1. 旧主线（内部矩 FVM + LS 恢复 + 罚 SIPG）结构性弱点确认：W1 恢复依赖、W3 非对称、
+   W4 罚脆弱、W7 对偶被阻断（`docs/archive/hofvm2-design-study.md` §1）。
+2. 用户要求 **SPD 或保正**；裁决：SPD 可走（DG/矩全局）或能量路线；**保正**与高阶原理性冲突
+   （Godunov 障碍：线性+单调 ⟹ ≤1 阶），SPD ≠ 保正。
+3. 用户选「矩全局未知换 SPD」→ 但随后要求**不走弱形式**，参考 `~/AI/SM-VFVM-cm/`
+   （顶点型 FV，能量→通量=能量梯度→矩阵=Hessian，SPD+守恒+无参数，二阶）。
+4. 裁决：**高阶 + SPD + 不走弱形式 = 构造合理的能量**；真正卡人的是
+   **P1 能量梯度=单值守恒面通量**（面基变量设计）与 **P2 核的均匀凸化**（谱界/OP-1 重影），
+   SPD 本身最便宜。
+5. 用户要求设计**多子代理可复用工作流**（构造 ∥ 数值验证 ∥ Lean 验证，失败 Lean 证反）——
+   已交付 `docs/energy-format-workflow.md` + `scripts/workflows/energy-format.js`（语法通过，**未实跑**）。
 
-## 本轮产出（新建，未提交）
+## 2. 当前状态
 
-| 文件 | 内容 |
-|---|---|
-| `docs/operator-equivalence-audit.md` | 规范算子 + paper/spec/Python/Lean 对照 + 求积分歧裁决（G4 形态） |
-| `docs/convergence-theorem.md` | 最小完整定理（P2 能量 $O(h^2)$，条件于 G2/G3/G4）+ 状态总账 |
-| `docs/missing-proof-obligations.md` | G1–G4 逐项：是什么/为何/拟证/依赖/接受判据/依赖顺序 |
-| `docs/hofvm2-design-study.md` | 弱点 W1–W10 + A/B/C 方向评分 + 可证伪新颖性 + 文献核实清单 |
-| `docs/reproducibility.md` | 环境/命令/构建结果（9117 jobs 绿） |
+- 工作区已清理：旧方向彻底封存入 `docs/archive/`（含 paper 草稿、hofvm2 三方向、双审计）；
+  /tmp 旧探针收编 `research/lean/probes-archive/`（6 件 G1–G4 原件）其余删除。
+- 代码与账本原地保留：`HOFVM/` 63 模块（0 sorry）是能量路线素材；`py/cim_fvm` 作反面对照。
+- 工作流就绪待跑：`SubagentWorkflow({name: 'energy-format', args: {round: 1, timestamp: '…'}})`。
 
-## 已知阻塞与下一步
+## 3. 已知的坑与悬而未决
 
-**主线（研究，按此顺序）**：
+- **OP-1 三分定理**（`docs/archive/hofvm2-research/open-problems.md`）：「线性+SPD+严格守恒+
+  仅单元平均+h 无关 stencil ⟹ 不能精确 P2」——能量路线若还想省 DOF 会撞它；先花一周找反例
+  （1D/2D，便宜且决定性）再定候选路线。
+- **SM-VFVM 是二阶**：高阶化是本战役的真增量；mimetic/MFD（`docs/fvm-literature-comparison.md`
+  #4）是高阶 SPD 既有领地，新颖性必须在「认证/Lean 形式化」层辩护。
+- **保正没做**：SPD ≠ M-矩阵；哪天需要非负性，叠非线性限制层（Blanc 2024 机制），与能量路线兼容。
+- Lean 侧素材复用点：`EnergyGram.lean`（对称+正定模板）、`sipgA_symm`、平均保持重构、
+  强制性区间结论；`theorem-tree.md` 当**资产台账**读，不再推进 G1–G4。
 
-1. **G3 / F1 DualCalMatch**（最小、纯代数、无前件）——证 `D(l_f,r_f)=F̂_f ∧ D(r_f,l_f)=−F̂_f`
-   逐面反对称化恒等（`HrowBridge` 已把缺口收窄到此；手法同 `sipgFlux_conservation` 的 `ring_nf`）。
-2. **G4 / T4 求积**——形式化「3 点 Gauss 对次数 ≤ 5 多项式精确」恒等，把 `sipgFlux` 升级为
-   积分口径（或证明 Gauss ≡ 精确积分）；变系数另需面 sup σmax 认证界。
-3. **G1 接线**——`JumpBounds` 引理层已闭合，剩 faces 携矩数据结构后例化进 `EndToEndHigh`。
-4. **G2 区间强制**——数值 α₀≈0.114/0.181 已得，解析形式化待做（`CoerciveInfSup` 模板就绪）。
+## 4. 下一步（唯一下一步）
 
-**文档对账**：`docs/numerical-scheme-spec.md` §1.2 文字仍是「中点 × |σ|」，与代码 3 点 Gauss 不符，
-需按 operator-equivalence-audit §6 改为「精确面积分（实现用 3 点 Gauss）」。
-
-**待办环境**：`pytest` 未装（`py/tests/` 需 `pip install pytest` 后跑）；远程数值在 `ssh win`。
-
-**HOFVM-2**（Part IV，独立分支）：`hofvm2-design-study.md` §3–§5 已给方向评分与可证伪新颖性；
-**文献 8 篇未联网核实**（#8「Wu–Xu–Pan 2026」可疑，需查最终出版记录），是下一代理的独立任务。
-
-## 权威文件索引（继续前必读）
-
-- 现状/主线：`README.md` §2–§3；定理树：`docs/theorem-tree.md`；binder 账本：`docs/assumption-ledger.md`
-- 格式口径：`docs/numerical-scheme-spec.md`；失败账本：`docs/FAILURES-hofvm.md`
-- 稳定性分析：`docs/small-eta-coercivity.md`、`docs/uniform-infsup-proof.md`、`docs/poincare-friedrichs.md`
-- 一致性分析：`docs/face-defect-consistency.md`、`docs/deepseek-audit/`、`docs/forensic-audit/`
+定第一轮 `energy-format` 战役的种子候选：用户自由发散（默认 2–4 候选），或指定
+SM-VFVM 路线的具体能量设想（如环三角形高阶梯度能量）作种子围绕变异。

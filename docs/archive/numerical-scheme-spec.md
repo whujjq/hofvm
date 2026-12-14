@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # 路线 A 数值格式规格（内部矩 FVM · 与 Lean HOFVM 同型）
 
 > 状态：**S1 规格定稿（2026-12-04）**。本文是数值求解器与论文的唯一格式口径来源。

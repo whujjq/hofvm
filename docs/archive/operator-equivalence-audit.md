@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # 算子等价审计（operator-equivalence audit）
 
 > 目标：回答一个问题——「收敛定理证的是不是代码实现的算子」。这是**阻塞性**任务：证一个不同

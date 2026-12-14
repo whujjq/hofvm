@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # Uniform inf–sup for the bounded-domain Dirichlet P2 operator: analytic proof attempt
 
 > **Scope.** This is the proof attempt for the one remaining assumption (A5) in the P2

@@ -1,13 +1,15 @@
 # HOFVM 项目代理纪律（AGENTS.md）
 
-> 进门顺序：本文件 → `docs/agent-handoff.md`（上一代理交接）→ `docs/theorem-tree.md`（定理现状）
-> → `docs/assumption-ledger.md`（假设/binder 账本）→ `docs/FAILURES-hofvm.md`（失败账本）。
-> 格式规格见 `docs/numerical-scheme-spec.md`，验证工具链见 `docs/pi-lean-workflow.md`。
+> 进门顺序：本文件 → `docs/agent-handoff.md`（上一代理交接）→ `docs/energy-format-workflow.md`（新主线工作流）
+> → `docs/theorem-tree.md`（Lean 资产台账）→ `docs/assumption-ledger.md`（假设/binder 账本）→ `docs/FAILURES-hofvm.md`（失败账本）。
+> 验证工具链见 `docs/pi-lean-workflow.md`。旧方向文档一律在 `docs/archive/`（索引：`docs/archive/README.md`）。
 
 ## 0. 一句话主线
 
-把 P2/P3/P4 三范数条件收敛阶梯的 binder 卸掉：收敛阶证明闭合 = 缺口 G1–G4 全绿
-（见 `docs/missing-proof-obligations.md`，优先序见 `README.md` §3）。
+**高阶 SPD 能量格式战役**：按 SM-VFVM 路线构造能量（能量→通量=能量梯度→矩阵=Hessian），
+过 P1–P4 四义务（面局部守恒/核与严格凸/高阶一致/无手调参数），以 `energy-format` 多子代理工作流
+驱动「构造 →（数值 ∥ Lean）验证 → 失败证反 → 裁决」（见 `docs/energy-format-workflow.md`）。
+前一主线（LS 恢复 + 罚 SIPG 的 G1–G4 卸 binder）**已彻底封存** `docs/archive/`，不再推进。
 
 ## 1. Lean 证明工程协议（核心，与 `~/.pi/agent/skills/hofvm-lean-proof/SKILL.md` 同步）
 

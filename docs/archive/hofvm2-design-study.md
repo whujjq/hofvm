@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # HOFVM-2 设计研究（successor scheme 三方向）
 
 > 目标：找出当前 HOFVM 的**真实弱点**，对标最近邻方法，评估三个后继方向并给出可证伪的

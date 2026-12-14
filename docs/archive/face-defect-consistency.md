@@ -1,3 +1,6 @@
+> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
+
 # P2 Face-Defect and Global Residual Consistency (Gate-2 CONSISTENCY half)
 
 This document derives, with correct $h$-powers and an explicit trace/duality
