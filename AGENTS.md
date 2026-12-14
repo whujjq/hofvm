@@ -10,6 +10,7 @@
 过 P1–P4 四义务（面局部守恒/核与严格凸/高阶一致/无手调参数），以 `energy-format` 多子代理工作流
 驱动「构造 →（数值 ∥ Lean）验证 → 失败证反 → 裁决」（见 `docs/energy-format-workflow.md`）。
 前一主线（LS 恢复 + 罚 SIPG 的 G1–G4 卸 binder）**已彻底封存** `docs/archive/`，不再推进。
+**每波验证完成后固定动作（用户指令 2026-12-14）**：README §6 战役日志补失败经验 → 账本入库 → commit。
 
 ## 1. Lean 证明工程协议（核心，与 `~/.pi/agent/skills/hofvm-lean-proof/SKILL.md` 同步）
 

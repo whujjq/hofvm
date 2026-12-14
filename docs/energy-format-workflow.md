@@ -119,6 +119,8 @@ SubagentWorkflow({ scriptPath: '.pi/workflows/energy-format.js', resumeFromRunId
 ```
 
 **主代理（人审）职责**——工作流产出后必须做：
+0. **固定动作（用户指令 2026-12-14）**：每波验证完成后更新 `README.md` §6 战役日志（失败经验总结）
+   并 commit；后续波次照此循环；
 1. 抽查 verdict 与落盘证据是否一致（信任但要验证）；
 2. 把账本行并入 `docs/numerical-experiments.md`、失败并入 `docs/FAILURES-hofvm.md`、
    定理状态并入 `docs/theorem-tree.md`（Judge 只产出行，不改正文）；

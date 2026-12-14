@@ -42,6 +42,8 @@ SubagentWorkflow({ name: 'energy-format', args: { round: 1, timestamp: '…' } }
 
 ## 4. 统一验收纪律（沿用）
 
+- **每波验证完成后（固定动作，用户指令 2026-12-14）**：①`README.md` §6 战役日志补一行
+  失败经验总结；②账本入库（numerical-experiments / FAILURES / proof_attempts）；③commit。
 - **Lean 判据**：`lake build` 退出 0 ∧ `#print axioms` ⊆ 标准三项 ∧ 无 `sorry`/`admit`；
   新定理必跑变异测试（改坏一个参数确认报红）。
 - **数值判据**：账本行「实验|配方|关键指标|与断言比较|红/绿|排除了什么」；一次只动一个变量；
@@ -59,3 +61,17 @@ SubagentWorkflow({ name: 'energy-format', args: { round: 1, timestamp: '…' } }
 | `docs/assumption-ledger.md` / `docs/FAILURES-hofvm.md` / `docs/numerical-experiments.md` | 账本（保留） |
 | `docs/fvm-literature-comparison.md` / `docs/pi-lean-workflow.md` / `docs/win-remote-runs.md` | 知识/工具链/远程算力 |
 | `docs/archive/README.md` | 归档索引（旧主线全部文档 + 一句话结论；**OP-1/Direction-A 在 `hofvm2-design-study`，与新方向相关**） |
+
+## 6. 战役日志（每波验证后更新：失败经验）
+
+### round 1（2026-12-14，`wf_c1d6b666f566`）：3/3 证伪，P3 复现桥统一断裂
+
+| 候选 | 死因 | 固化的 Lean 反例 | 教训（以后不再踩） |
+|---|---|---|---|
+| ring-hi1 | 均值反解退化：$\int_T N_{\rm corner}\equiv0$ | `ring_hi1_p3_mean_backsolve_false` | **均值数据看不见角自由度**——环劈分胞族的均值反解是死路；λ_min 归一化口径别写反（h^{-2} 只在 λ_max 端） |
+| aug-cond | KKT 最小元 ≠ 多项式复现（E(q\*)=5/36<1/6） | `aug_cond_p3_reproduction_false` | 「来自全局 p ⟹ 最小元 ⟹ 复现」类**跳步必须逐字推导**；通量定标分母（\|σ\| vs \|K\|）是易错点 |
+| mimetic-flux | 乘子 P₀⊊div RT₁ 一致性坍塌（残差=1/12） | `mimetic-flux_p3_false` | 乘子空间必须与 div RT_r **对齐**；OP-1 预言方向得旁证 |
+
+**跨候选共性**：P1（守恒）/P4（零参数）基本全绿，死的都是「低维胞/面数据 → P₂ 复现」这座桥——
+第 2 波候选的 P3 论证必须带显式反例检查。salvage：aug-cond 定标修复+诚实 2 阶/EL 子空间；mimetic RT_r-P_r 升阶。
+**纪律验证**：变异先红 + 磁盘为准 + 裁决复跑全部兑现（抓出 3 处摘要/磁盘不一致并如实记红）。
