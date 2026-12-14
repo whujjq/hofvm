@@ -157,3 +157,51 @@ $\ge \dim\mathcal P_k + (k+1)\#\sigma - 2\dim\mathcal P_k$，$k=1$ 三角形 $\g
   但 unisolvency/核维数计算须逐网格类核验；退化胞的面矩冗余未分析。
 - **M6 新颖性（诚实）**：= Weak Galerkin / DDR 家族（Mu–Wang–Ye 起）；
   无方法族新颖性主张，卖点 = 填核机制的可检验化 + P4 定标纪律 + 一般 k。
+
+---
+
+## mathSketch 补全（验证者，2026-12-15：规则 1——脱离 Lean 的完整数学论证，动手前定稿）
+
+**形式化层选择（诚实标注）**：P1/P2/P4 在**抽象二次型层**证（胞 DOF $w_K\in\mathbb R^m$、
+面 DOF $u_\sigma\in\mathbb R$、弱梯度矩 $g_K\in\mathbb R^p$ 为线性映射数据 $A_K,b_{K,\sigma},c_{K,\sigma}$
+——$m,p=1$ 只是影子，代数结构与多矩一致）；P3 走 1D 分部积分影子。全量 $P_k$/单纯形几何不在
+探针内（M5 如实标注）。
+
+**1. 双线性骨架（P1/P2 的共同底座）。** 状态 $x=(u,w)$；$g_K=A_Kw_K+B_Ku$（$B_Ku=\sum_{\sigma\in\partial K}u_\sigma b_{K,\sigma}$，
+对应 $-(v_K,\mathrm{div}\,\phi)+\langle v_b,\phi\cdot n\rangle$ 的矩形式）、$j_{K,\sigma}=c_{K,\sigma}\!\cdot\! w_K-u_\sigma$（jump）。
+$E=\sum_K\big[\tfrac12\|g_K\|^2+\sum_\sigma\tfrac12\rho_\sigma j_{K,\sigma}^2\big]=\tfrac12 B(x,x)$，
+$B(x,y)=\sum_K[g_K(x)\!\cdot\! g_K(y)+\sum_\sigma\rho_\sigma j(x)j(y)]$ 对称双线性
+⇒ **$E(x+y)=E(x)+B(x,y)+E(y)$**（恒等式，证 P1 的唯一引擎）。
+
+**2. 凝聚 = 精确最小（同 hdg-schur 纪律）。** $H^K_{ww}=A_K^\top A_K+\sum_\sigma\rho_\sigma c^\top c$（binder `hPD`：PosDef）。
+FOC：$H^K_{ww}w^*_K(u)=\mathrm{rhs}_K(u)$，$w^*$ 对 $u$ **线性**。展开恒等式
+$E_K(u,w)=E_K(u,w^*_K(u))+\tfrac12(w-w^*)^\top H^K_{ww}(w-w^*)$ ⇒ $w^*$ 是**精确变分最小（等号仅当 $w=w^*$），
+不是投影**——aug-cond 死因在此被结构性排除。
+
+**3. P1 引擎（一阶变分 = 面通量分解）。** 通量 $F̂_{K,\sigma}=b_{K,\sigma}\!\cdot\! g^*_K+\rho_\sigma(u_\sigma-c_{K,\sigma}\!\cdot\! w^*_K)$
+（$g^*_K=g_K(w^*_K,u)$）——即 spec fluxRule 的矩形式。关键计算：
+$B((u,w^*_u),(v,w^*_v))=\underbrace{\sum_\sigma v_\sigma F̂_{K,\sigma}(u)}_{\text{面项}}+\underbrace{w^*_v\!\cdot\![\partial_wE_K(u,w^*_u)]}_{=0\ \text{（FOC）}}$。
+求和得 **$\widehat E(u+v)=\widehat E(u)+\sum_\sigma\big(\sum_{K\ni\sigma}F̂_{K,\sigma}\big)v_\sigma+\widehat E(v)$**：
+能量梯度**逐面分解、无非面局部项**（falsifiable 3 后半）；FOC 恰是"胞项不漏进梯度"的原因。
+**反对称（诚实版）**：两胞面 $F̂_K+F̂_L=(\nabla\widehat E)_\sigma$（恒等式）⇒ 解上（面方程）反号；
+恒等式级反号 ⟺ 在解上——**弱于 SM-VFVM 的 δ 链式法则，按 M1 如实降级标注，不狡辩**。
+
+**4. P2 两步填核。** $E=0\iff\forall K\,g_K=0\wedge\forall(K,\sigma)\,\rho_\sigma j^2=0$（平方和，$\rho>0$ ⇒ $j=0$）。
+ρ=0 变异：$E=\tfrac12\sum\|g_K\|^2$ ⇒ **所有零弱梯度态（含非恒定隐藏模）进核，核膨胀**——
+最小实例：2 胞 3 面、$m=p=1$、$g_K=w_K-\frac{u_a+u_b}{2}$、$j=w_K-u_\sigma$、$A=1,b=-\tfrac12,c=1$：
+ρ>0 时 $\exists w,E=0\iff u_0=u_1=u_2$（核=常数，维 1）；ρ=0 时 $\forall u\,\exists w,E=0$（核=全空间，维 3>1）+
+显式隐藏模 $(u,w)$。核=常数的一般形态：$\Rightarrow$ 由 binder `hrigid`（算子刚性：$g=0\wedge j=0\Rightarrow$ 常数，
+patch-test 性质、ρ 无关），$\Leftarrow$ 由 binder `hconst`（常数复现：常数面场有零能量胞扩张）。
+两者都是**离散化算子层性质**，合成后才等价于"能量核=常数"，单个严格弱于结论；λ₂ 的 h 一致界（M2）不证。
+
+**5. P3 复现（1D 影子）。** 弱梯度系统 $\int g\varphi=-\int v\varphi'+v_b\varphi|_{\partial}$。conforming 场
+（$v_b=v|_\partial$）：FTC 给 $\int v'\varphi=-\int v\varphi'+v_b\varphi|_\partial$ ⇒ $g=v'$ **精确解系统**（残差 0）；
+$v'\in P_{k-1}\subset P_k$ ⇒ $g=v'\in P_k$（次数闭包）；jump=0 ⇒ 稳定项恰 0 ⇒ 能量 $=\int\Lambda(u')^2$；
+方程层 = conforming $P_k$ FEM ⇒ $P_k$ 复现残差 $=0$。Gram 唯一性（$\int(g-v')^2=0\Rightarrow g=v'$）取测度论
+a.e. 口径，如实记账。
+
+**6. P4。** $\rho_\sigma=(\hat n\cdot\Lambda\hat n)/|\sigma|$ 为定义级定标：恒等式 $\rho_\sigma|\sigma|=\hat n\cdot\Lambda\hat n$；
+全部结构定理对**任意** $\rho>0$ 一致成立（无 [0.62,10] 窗）；陈述中无任何自由倍数。
+
+**7. binder 账本（规则 5 核查）**：`hPD`（胞块 PosDef=凝聚良定）、`hrigid`（算子刚性）、`hconst`（常数复现）。
+均为 ρ 无关的算子/离散化性质；`hrigid ∧ hconst` 合成 ⇒ "E 核=常数"，单条严格弱于结论；无结论洗白。

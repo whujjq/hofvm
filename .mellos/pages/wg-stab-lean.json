@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "mathSketch 补全已定稿（spec.md 末节 + probe 头部）。probe.lean 已写全：双线性骨架 eK_add、凝聚精确最小 eK_eq_min_add、P1 一阶变分+两胞反号（诚实降级）、P2 平方和分解+ρ=0 胖核实例（2胞3面）+hidden mode、P3 1D 分部积分复现、P4 定标。API 名已逐个 grep Mathlib v4.35.0 核对。",
+    "next": "lake env lean 编译修错循环（bg task b71f618ba build 1 在跑）→ 变异测试 → axiom 审计 → 记账 → StructuredOutput"
+  },
+  "title": "LEAN 验证 wg-stab（弱梯度能量+凸稳定项填核，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "spec",
+      "name": "规格与数学论证",
+      "rank": 0
+    },
+    {
+      "id": "lean",
+      "name": "Lean 形式化（probe.lean）",
+      "rank": 1
+    },
+    {
+      "id": "verify",
+      "name": "验证与记账",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mathsketch",
+      "label": "mathSketch 补全（规则1）",
+      "layer": "spec",
+      "status": "in-progress",
+      "detail": "脱离 Lean 写全 P1-P4 数学论证：二次型 E(x+y)=E(x)+B(x,y)+E(y)、FOC 使梯度面分解、ρ=0 胖核、1D 分部积分复现"
+    },
+    {
+      "id": "p1-flux",
+      "label": "P1 能量梯度=单值面通量+反对称",
+      "layer": "lean",
+      "status": "planned",
+      "detail": "凝聚精确最小（二次展开）+ 一阶变分 Ê(u+v)=Ê(u)+Σσ(ΣK F̂)vσ+Ê(v) + 解上两胞反号；恒等层面 F̂K+F̂L=(∇Ê)σ 如实标注"
+    },
+    {
+      "id": "p2-kernel",
+      "label": "P2 核刻画/条件正定",
+      "layer": "lean",
+      "status": "planned",
+      "detail": "平方和分解 E=0↔g=0∧jump=0；ρ=0 胖核实例（2胞3面）证核>1；核=常数走 binder hrigid/hconst（算子层刚性，严格弱于结论）"
+    },
+    {
+      "id": "p3-p4",
+      "label": "P3 复现 1D 影子 + P4 定标",
+      "layer": "lean",
+      "status": "planned",
+      "detail": "FTC 分部积分：conforming 多项式⇒弱梯度=经典导数⇒残差 0；ρ|σ|=n̂·Λn̂ 几何定标恒等式，无自由倍数"
+    },
+    {
+      "id": "mutation-audit",
+      "label": "变异测试 + axiom 审计",
+      "layer": "verify",
+      "status": "planned",
+      "detail": "改坏常数见红指对位置再改回；#print axioms 仅三公理；lake 输出落盘 findings"
+    },
+    {
+      "id": "ledger",
+      "label": "proof_attempts 记账 + verdict",
+      "layer": "verify",
+      "status": "planned",
+      "detail": "失败行追加 research/lean/proof_attempts.jsonl；StructuredOutput LEAN 裁决"
+    }
+  ],
+  "edges": []
+}

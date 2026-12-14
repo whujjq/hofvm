@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "divmatch-rt LEAN 裁决：proved（代数内核层）。probe.lean 26 定理 exit 0、0 sorry/admit/axiom、#print axioms 26/26 仅标准三公理；变异 2/2 KILLED 指对位置（sign −1→−2 变红 sign_right；1/12→1/13 变红 p3_death_defect）。r=1 规范形模型（面矩跳跃行+气泡行 vs 对照 mimetic-flux χ=1 行集）；死因回归精确 ℚ 恒等式：缺陷 P₀=1/12、P₁=0（修复验证）；核刻画 ker B=常数模（连通+纯 Neumann 读法，Dirichlet 行⇒SPD）；对照定理证 χ=1 行集留 e₁ 非常数核模。spec mathSketch 补全节已写入（含 ker 读法修正）。d 维 RT 理论 = D 类缺口如实标注。",
+    "next": "待 Judge 并账本：FAILURES/REGISTRY 更新 + 与 mimetic-flux 反例对照归档；probe/energy/divmatch-rt/{probe.lean,lean-output.txt,findings.md,mutation1-sign.txt,mutation2-constant.txt} 已落盘；proof_attempts.jsonl 已记 C 类工程行。"
+  },
+  "title": "LEAN 验证 divmatch-rt（div 匹配 RT 互补能量，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "verify",
+      "name": "P1-P4 形式化验证",
+      "rank": 0
+    },
+    {
+      "id": "evidence",
+      "name": "证据与审计",
+      "rank": 1
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lean-p1-gradient-flux",
+      "label": "P1 能量梯度=单值面通量 + 两胞反对称",
+      "layer": "verify",
+      "status": "done",
+      "evidence": "probe.lean p1_* 10 定理 exit 0，axioms 仅三公理；sign 变异 KILLED at sign_right",
+      "detail": "F̂_K+F̂_L=0 恒等（共享面自由度+n_K=−n_L）；A=BᵀW⁻¹B 对称；Au−f 面分解；一阶变分；χ=1 行=守恒、j=1 行=div 匹配新增行；KKT 等价刻画"
+    },
+    {
+      "id": "lean-p2-kernel",
+      "label": "P2 核刻画/条件正定（binder 化）",
+      "layer": "verify",
+      "status": "done",
+      "evidence": "p2_* 6 定理 exit 0 仅三公理；binder=W.PosDef+连通+非空，无结论当假设",
+      "detail": "ker A=ker B；ker B=常数模（面行分离+气泡行）；0<uᵀAu↔非常数模；Dirichlet 边界行⇒ker=0；对照：χ=1 行集留 e₁ 非常数核模（核侧死因）"
+    },
+    {
+      "id": "lean-p3-reproduction",
+      "label": "P3 多项式复现 + 1/12 死因回归",
+      "layer": "verify",
+      "status": "done",
+      "evidence": "p3_* 9 定理 exit 0 仅三公理；1/12→1/13 变异 KILLED at p3_death_defect",
+      "detail": "正交投影矩复现 (Πu,χ)=(u,χ)、缺陷正交归零；精确 ℚ 回归：P₀ 缺陷=1/12（恰死因值）、P₁ 缺陷=0（修复验证）；缺陷=精确−P₀ 双路核对；∇P_{r+1}⊂RT_r 1D 影子（d 维 D 类缺口）"
+    },
+    {
+      "id": "lean-p4-params",
+      "label": "P4 无手调参数（确定性）",
+      "layer": "verify",
+      "status": "done",
+      "evidence": "p4_* 2 定理 exit 0 仅三公理",
+      "detail": "守恒恒等式零可调常数；KKT 解由 (W,B,f) 唯一决定（通量唯一、压强模常数模唯一）"
+    },
+    {
+      "id": "lean-mutation-audit",
+      "label": "变异测试 + 公理审计",
+      "layer": "verify",
+      "status": "done",
+      "evidence": "mutation1-sign.txt / mutation2-constant.txt 均 KILLED 指对位置；lean-output.txt exit 0 零 sorry",
+      "detail": "2 变异 KILLED（sign 常数、死因回归常数）；26 条 #print axioms 仅 [propext, Classical.choice, Quot.sound]；C 类工程失败已记 proof_attempts.jsonl"
+    }
+  ],
+  "edges": []
+}

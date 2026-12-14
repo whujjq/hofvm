@@ -17,7 +17,20 @@
 5. 用户要求设计**多子代理可复用工作流**（构造 ∥ 数值验证 ∥ Lean 验证，失败 Lean 证反）——
    已交付 `docs/energy-format-workflow.md` + `scripts/workflows/energy-format.js`（语法通过，**未实跑**）。
 
-## 2. 当前状态
+## 2. 当前状态（进度快照 2026-12-14，如实）
+
+| 线 | 状态 |
+|---|---|
+| round 1 战役（`wf_c1d6b666f566`） | **已完成**：3/3 证伪（ring-hi1/aug-cond/mimetic-flux），各固化 Lean 反例定理；账本与 README §6 日志已入库（`e3614b4`/`a5a44aa`） |
+| 能量格式堆 | **21 点位**：首批 10（hke/fe/aug/mim/seed 各 2）+ 第二批 8（mix/dual/lsf/cart 各 2）+ 反例修复 3（divmatch-rt/hdg-schur/wg-stab）；登记 `research/energy/candidates/REGISTRY.md` |
+| 统一验证波（`wf_9d3cab7e7e5f`） | **在途未收口**：首批 10 候选 ×（数值 ∥ Lean）验证中；完成后按固定仪式收口 |
+| 修复件验证产物 | **部分落盘未收口**：divmatch-rt（Lean 26 条全绿）/hdg-schur/wg-stab（变异全红+refute.lean）在 `probe/energy/` 有完整产物，裁决未统一收口，以磁盘为准 |
+| 喂料车道 | 已全部入库（`ace7906`）：OP-1 证伪（反例可复跑）/ SM-VFVM 配方 / MFD 调研 |
+| 判前结论 | 残差能量与「F=∂E/∂u」结构性互斥（常数盲性）；矩全局=DG（构造级证明）；cart-1 为最强候选（符号闭式 ρ>0+自校验） |
+
+**固定仪式（每波验证完成后）**：README §6 战役日志补失败经验 → 账本入库 → commit。
+
+## 2.1 工作区与历史
 
 - 工作区已清理：旧方向彻底封存入 `docs/archive/`（含 paper 草稿、hofvm2 三方向、双审计）；
   /tmp 旧探针收编 `research/lean/probes-archive/`（6 件 G1–G4 原件）其余删除。

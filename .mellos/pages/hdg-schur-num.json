@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "NUM 裁决 fail（已 StructuredOutput）。P1 绿、P3-repro 绿、P4 绿；P2 红（非对称 5.3e-3、不定）、P3-rates 红（spec τ=1/|σ| 六配置全红）。关键发现：τ=|σ| 或 τ=0 恢复名义阶 2/3/4；M2 三链断裂（B 类）；τ=0 核不变（spec 变异预测被实测修正）；(P_k)^d 字面 KKT 秩 15/18 不相容（M1 取 RT_k）。证据：probe/energy/hdg-schur/{probe.py,results.csv,findings.md}。",
+    "next": "NUM 裁决已交付。待 Judge 并账本；构造者可救方向=τ 定标反转 τ=(n̂·Λn̂)·|σ|（已验证恢复名义阶）"
+  },
+  "title": "NUM 验证 hdg-schur（HDG 面迹能量 + 精确 Schur 凝聚，P1-P4 红灯断言）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "spec",
+      "name": "规格与构造决策",
+      "rank": 0
+    },
+    {
+      "id": "core",
+      "name": "probe 核心（空间/局部块/装配）",
+      "rank": 1
+    },
+    {
+      "id": "checks",
+      "name": "P1-P4 检查与变异",
+      "rank": 2
+    },
+    {
+      "id": "verdict",
+      "name": "记账与裁决",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "spec-parse",
+      "label": "spec 解析 + 构造决策（RT_k、面方程口径、M2 核对计划）",
+      "layer": "spec",
+      "status": "done",
+      "evidence": "spec.md 通读；aug-cond probe.py/recipe.md 对照；(P_k)^d div 不相容代数论证"
+    },
+    {
+      "id": "core-spaces",
+      "label": "probe 核心：空间/局部块/全局装配",
+      "layer": "core",
+      "status": "done",
+      "evidence": "P_k 复现 1e-13 死因回归绿；局部解超收敛；朝向不变性 1:1e-6；解残差 1e-15"
+    },
+    {
+      "id": "check-p1",
+      "label": "P1 sympy 两胞片（局部性/反号/|K| 变异红）",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "反号/|σ|=0 精确；/|K|=1/2 与 dup-trace 均见红；M2 三口径不等价（B 类）",
+      "detail": "两胞片（|K_A|=6,|K_B|=24）已实现；M2 符号核对含包络/通量/规格字面三口径"
+    },
+    {
+      "id": "check-p2",
+      "label": "P2 核维数=1 + τ 无关 + λ2 斜率",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "核=1 三档τ×双族；常数模 2.5e-14；矩阵非对称 5.3e-3 且不定，“对称/半正定白送”字面红；τ=0 变异灯失效",
+      "detail": "τ 三档 + λ2 斜率 + τ=0/丢共享变异已实现"
+    },
+    {
+      "id": "check-p3",
+      "label": "P3 死因回归 + 全族复现 + 收敛阶",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "死因回归 3.3e-13/9.3e-13 绿；复现 ≤9.2e-11 绿；rates 六配置红（τ=1/|σ| 掉阶）；τ=|σ| 恢复名义 2/3/4",
+      "detail": "重大发现：spec τ=1/|σ| 掉阶（k=1:0, k=2:2, k=3:2）；τ≤O(h) 或 0 恢复名义阶 (2,3,4)；面方程变体 b/c/d 排除"
+    },
+    {
+      "id": "check-p4",
+      "label": "P4 参数清单扫描 + 可调倍数变异红",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "参数=[]；tau_mult=2 与参数表注入均见红"
+    },
+    {
+      "id": "verdict-out",
+      "label": "findings.md/results.csv + NUM 裁决",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "StructuredOutput 已提交 fail（P2/P3-rates 红）；results.csv + findings.md 落盘"
+    }
+  ],
+  "edges": [
+    {
+      "from": "core-spaces",
+      "to": "spec-parse",
+      "label": "构造决策"
+    },
+    {
+      "from": "check-p1",
+      "to": "core-spaces",
+      "label": "两胞片精确解"
+    },
+    {
+      "from": "check-p2",
+      "to": "core-spaces",
+      "label": "S 装配"
+    },
+    {
+      "from": "check-p3",
+      "to": "core-spaces",
+      "label": "复现/收敛解算"
+    },
+    {
+      "from": "check-p4",
+      "to": "spec-parse",
+      "label": "参数清单"
+    },
+    {
+      "from": "verdict-out",
+      "to": "check-p1",
+      "label": "P1 行"
+    },
+    {
+      "from": "verdict-out",
+      "to": "check-p2",
+      "label": "P2 行"
+    },
+    {
+      "from": "verdict-out",
+      "to": "check-p3",
+      "label": "P3 行"
+    },
+    {
+      "from": "verdict-out",
+      "to": "check-p4",
+      "label": "P4 行"
+    }
+  ]
+}

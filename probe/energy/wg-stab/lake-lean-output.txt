@@ -1,0 +1,719 @@
+probe/energy/wg-stab/probe.lean:70:9: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:77:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instInv', which is 'noncomputable'
+probe/energy/wg-stab/probe.lean:82:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'eK', which is 'noncomputable'
+probe/energy/wg-stab/probe.lean:86:54: error(lean.inferBinderTypeFailed): Failed to infer type of binder `z`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+probe/energy/wg-stab/probe.lean:86:52: error(lean.inferBinderTypeFailed): Failed to infer type of binder `v`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+probe/energy/wg-stab/probe.lean:86:50: error(lean.inferBinderTypeFailed): Failed to infer type of binder `w`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+probe/energy/wg-stab/probe.lean:86:48: error(lean.inferBinderTypeFailed): Failed to infer type of binder `u`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+probe/energy/wg-stab/probe.lean:89:0: warning: automatically included section variable(s) unused in theorem `ProbeWgStab.WGSys.bsum_add`:
+  [Fintype Cell]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Cell] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wg-stab/probe.lean:94:0: warning: automatically included section variable(s) unused in theorem `ProbeWgStab.WGSys.bsum_zero`:
+  [Fintype Cell]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Cell] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Try this:
+  [apply] abel_nf
+probe/energy/wg-stab/probe.lean:98:56: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+K : Cell
+u v : Face → ℝ
+w z : Fin m → ℝ
+⊢ sorry S K (u + v) (w + z) = sorry S K u w + sorry S K v z
+probe/energy/wg-stab/probe.lean:99:13: warning: declaration uses `sorry`
+probe/energy/wg-stab/probe.lean:99:17: warning: This simp argument is unused:
+  bsum_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [gK, Matrix.mulVec_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:99:27: warning: This simp argument is unused:
+  Matrix.mulVec_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [gK, bsum_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:102:0: warning: automatically included section variable(s) unused in theorem `ProbeWgStab.WGSys.jump_add`:
+  [Fintype Cell]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Cell] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+probe/energy/wg-stab/probe.lean:111:76: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+K : Cell
+u v : Face → ℝ
+w z : Fin m → ℝ
+hg : S.gK K (u + v) (w + z) = S.gK K u w + S.gK K v z
+hj : ∀ (σ : Face), S.jump K σ (w + z) (u + v) = S.jump K σ w u + S.jump K σ z v
+hdot :
+  (S.gK K u w + S.gK K v z) ⬝ᵥ (S.gK K u w + S.gK K v z) =
+    S.gK K u w ⬝ᵥ S.gK K u w + 2 * S.gK K u w ⬝ᵥ S.gK K v z + S.gK K v z ⬝ᵥ S.gK K v z
+hpt :
+  ∀ σ ∈ S.facesOf K,
+    2⁻¹ * S.rho σ * (S.jump K σ w u + S.jump K σ z v) ^ 2 =
+      2⁻¹ * S.rho σ * S.jump K σ w u ^ 2 + S.rho σ * S.jump K σ w u * S.jump K σ z v +
+        2⁻¹ * S.rho σ * S.jump K σ z v ^ 2
+⊢ S.gK K u w ⬝ᵥ S.gK K u w * (1 / 2) + S.gK K u w ⬝ᵥ S.gK K v z + S.gK K v z ⬝ᵥ S.gK K v z * (1 / 2) +
+          ∑ x ∈ S.facesOf K, S.rho x * S.jump K x w u ^ 2 * (1 / 2) +
+        ∑ x ∈ S.facesOf K, S.rho x * S.jump K x w u * S.jump K x z v +
+      ∑ x ∈ S.facesOf K, S.rho x * S.jump K x z v ^ 2 * (1 / 2) =
+    S.gK K u w ⬝ᵥ S.gK K u w * (1 / 2) + S.gK K v z ⬝ᵥ S.gK K v z * (1 / 2) +
+          ∑ x ∈ S.facesOf K, S.rho x * S.jump K x w u ^ 2 * (1 / 2) +
+        ∑ x ∈ S.facesOf K, S.rho x * S.jump K x z v ^ 2 * (1 / 2) +
+      S.bform K u w v z
+probe/energy/wg-stab/probe.lean:141:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (∑ i ∈ ?s, ?f i) * ?a
+in the target expression
+  ∑ x, (∑ c ∈ s, f c x) * d x = ∑ i ∈ s, ∑ i_1, f i i_1 * d i_1
+
+n : ℕ
+ι : Type u_1
+s : Finset ι
+f : ι → Fin n → ℝ
+d : Fin n → ℝ
+⊢ ∑ x, (∑ c ∈ s, f c x) * d x = ∑ i ∈ s, ∑ i_1, f i i_1 * d i_1
+probe/energy/wg-stab/probe.lean:154:26: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:156:13: warning: This simp argument is unused:
+  Matrix.mulVec
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.vecMulVec_apply, dotProduct, Pi.smul_apply, smul_eq_mul, mul_assoc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:156:28: warning: This simp argument is unused:
+  Matrix.vecMulVec_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, mul_assoc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:157:17: warning: This simp argument is unused:
+  mul_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.mulVec, Matrix.vecMulVec_apply, dotProduct, Pi.smul_apply, smul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:175:2: error: Type mismatch
+  S.A K
+has type
+  Matrix (Fin p) (Fin m) ℝ
+but is expected to have type
+  Matrix (Fin m) (Fin m) ℝ
+probe/energy/wg-stab/probe.lean:175:9: error: unexpected token 'ᵀ'; expected command
+probe/energy/wg-stab/probe.lean:180:2: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HSub (Fin m → ℝ) (Matrix (Fin p) (Fin m) ℝ) ?m.32
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+probe/energy/wg-stab/probe.lean:180:58: error: unexpected token 'ᵀ'; expected command
+probe/energy/wg-stab/probe.lean:184:15: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:187:26: error: unexpected token 'ᵀ'; expected ':=', 'where' or '|'
+probe/energy/wg-stab/probe.lean:187:13: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:197:11: error: unexpected token 'ᵀ'; expected ':=', 'where' or '|'
+probe/energy/wg-stab/probe.lean:212:12: error: unexpected token 'ᵀ'; expected ')', ',' or ':'
+probe/energy/wg-stab/probe.lean:224:49: error: unexpected token 'ᵀ'; expected ')', ',' or ':'
+probe/energy/wg-stab/probe.lean:221:34: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:221:25: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HSub (Matrix (Fin m) (Fin m) ℝ) (Fin m → ℝ) (Fin m → ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+probe/energy/wg-stab/probe.lean:222:32: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:221:59: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+K : Cell
+u : Face → ℝ
+w d : Fin m → ℝ
+⊢ S.bform K u w 0 d = (S.hww K * sorry - S.rhs K u) ⬝ᵥ d
+probe/energy/wg-stab/probe.lean:237:25: error: unexpected token 'ᵀ'; expected ')', ',' or ':'
+probe/energy/wg-stab/probe.lean:233:19: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:234:16: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:234:32: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:236:8: error(lean.invalidField): Invalid field `hww_mulVec`: The environment does not contain `ProbeWgStab.WGSys.hww_mulVec`, so it is not possible to project the field `hww_mulVec` from an expression
+  S
+of type `WGSys Cell Face m p`
+probe/energy/wg-stab/probe.lean:235:74: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+K : Cell
+d : Fin m → ℝ
+⊢ d ⬝ᵥ (S.hww K * sorry) = (S.A K * sorry) ⬝ᵥ (S.A K * sorry) + ∑ σ ∈ S.facesOf K, S.rho σ * S.c K σ ⬝ᵥ d * S.c K σ ⬝ᵥ d
+probe/energy/wg-stab/probe.lean:248:43: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:249:32: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:248:52: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+K : Cell
+d : Fin m → ℝ
+⊢ S.eK K 0 d = 2⁻¹ * d ⬝ᵥ (S.hww K * sorry)
+probe/energy/wg-stab/probe.lean:262:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ x ∈ ?m.112, (?m.114 x + ?m.115 x)
+in the target expression
+  ∑ σ ∈ S.facesOf K, (S.rho σ * (u σ + v σ)) • S.c K σ =
+    ∑ σ ∈ S.facesOf K, (S.rho σ * u σ) • S.c K σ + ∑ σ ∈ S.facesOf K, (S.rho σ * v σ) • S.c K σ
+
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+K : Cell
+u v : Face → ℝ
+⊢ ∑ σ ∈ S.facesOf K, (S.rho σ * (u σ + v σ)) • S.c K σ =
+    ∑ σ ∈ S.facesOf K, (S.rho σ * u σ) • S.c K σ + ∑ σ ∈ S.facesOf K, (S.rho σ * v σ) • S.c K σ
+Try this:
+  [apply] abel_nf
+probe/energy/wg-stab/probe.lean:258:47: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+K : Cell
+u v : Face → ℝ
+hsum :
+  ∑ σ ∈ S.facesOf K, (S.rho σ * (u σ + v σ)) • S.c K σ =
+    ∑ σ ∈ S.facesOf K, (S.rho σ * u σ) • S.c K σ + ∑ σ ∈ S.facesOf K, (S.rho σ * v σ) • S.c K σ
+⊢ sorry = 2 • sorry
+probe/energy/wg-stab/probe.lean:265:13: warning: declaration uses `sorry`
+probe/energy/wg-stab/probe.lean:265:18: warning: This simp argument is unused:
+  bsum_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rhs, Matrix.mulVec_add, hsum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:265:28: warning: This simp argument is unused:
+  Matrix.mulVec_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rhs, bsum_add, hsum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:265:47: warning: This simp argument is unused:
+  hsum
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rhs, bsum_add, Matrix.mulVec_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:269:53: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+K : Cell
+u v : Face → ℝ
+⊢ sorry S K (u + v) = sorry S K u + sorry S K v
+probe/energy/wg-stab/probe.lean:270:13: warning: declaration uses `sorry`
+probe/energy/wg-stab/probe.lean:270:20: warning: This simp argument is unused:
+  rhs_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [wstar, Matrix.mulVec_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:270:29: warning: This simp argument is unused:
+  Matrix.mulVec_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [wstar, rhs_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:274:41: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:277:16: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:278:33: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:279:19: warning: declaration uses `sorry`
+probe/energy/wg-stab/probe.lean:286:50: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:339:44: error: unexpected token 'ᵀ'; expected ')', ',' or ':'
+probe/energy/wg-stab/probe.lean:328:33: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:384:34: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Fintype Face
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+probe/energy/wg-stab/probe.lean:386:48: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Fintype Face
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+probe/energy/wg-stab/probe.lean:394:10: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Fintype Face
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+probe/energy/wg-stab/probe.lean:408:34: warning: Variable name `hK` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hK
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+probe/energy/wg-stab/probe.lean:408:57: warning: Variable name `hL` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hL
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+probe/energy/wg-stab/probe.lean:461:0: warning: automatically included section variable(s) unused in theorem `ProbeWgStab.WGSys.eK_nonneg`:
+  [Fintype Cell]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Cell] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wg-stab/probe.lean:493:61: error: linarith failed to find a contradiction
+case h2
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+hρ : ∀ (σ : Face), 0 < S.rho σ
+K : Cell
+u : Face → ℝ
+w : Fin m → ℝ
+hsum : ∑ σ ∈ S.facesOf K, 2⁻¹ * S.rho σ * S.jump K σ w u ^ 2 = 0 ↔ ∀ σ ∈ S.facesOf K, S.jump K σ w u = 0
+hnn1 : 0 ≤ 2⁻¹ * S.gK K u w ⬝ᵥ S.gK K u w
+hnn2 : 0 ≤ ∑ σ ∈ S.facesOf K, 2⁻¹ * S.rho σ * S.jump K σ w u ^ 2
+h : S.eK K u w = 0
+a✝ : 0 < 2⁻¹ * S.gK K u w ⬝ᵥ S.gK K u w
+⊢ False
+failed
+probe/energy/wg-stab/probe.lean:494:84: error: linarith failed to find a contradiction
+case h2
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+hρ : ∀ (σ : Face), 0 < S.rho σ
+K : Cell
+u : Face → ℝ
+w : Fin m → ℝ
+hsum : ∑ σ ∈ S.facesOf K, 2⁻¹ * S.rho σ * S.jump K σ w u ^ 2 = 0 ↔ ∀ σ ∈ S.facesOf K, S.jump K σ w u = 0
+hnn1 : 0 ≤ 2⁻¹ * S.gK K u w ⬝ᵥ S.gK K u w
+hnn2 : 0 ≤ ∑ σ ∈ S.facesOf K, 2⁻¹ * S.rho σ * S.jump K σ w u ^ 2
+h : S.eK K u w = 0
+h1 : 2⁻¹ * S.gK K u w ⬝ᵥ S.gK K u w = 0
+a✝ : 0 < ∑ σ ∈ S.facesOf K, 2⁻¹ * S.rho σ * S.jump K σ w u ^ 2
+⊢ False
+failed
+probe/energy/wg-stab/probe.lean:498:12: error(lean.unknownIdentifier): Unknown constant `Matrix.dotProduct_self_eq_zero.mp`
+probe/energy/wg-stab/probe.lean:501:14: error(lean.unknownIdentifier): Unknown constant `Matrix.dotProduct_zero`
+probe/energy/wg-stab/probe.lean:503:4: error: linarith failed to find a contradiction
+case mpr.h1
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+hρ : ∀ (σ : Face), 0 < S.rho σ
+K : Cell
+u : Face → ℝ
+w : Fin m → ℝ
+hsum : ∑ σ ∈ S.facesOf K, 2⁻¹ * S.rho σ * S.jump K σ w u ^ 2 = 0 ↔ ∀ σ ∈ S.facesOf K, S.jump K σ w u = 0
+hnn1 : 0 ≤ 2⁻¹ * S.gK K u w ⬝ᵥ S.gK K u w
+hnn2 : 0 ≤ ∑ σ ∈ S.facesOf K, 2⁻¹ * S.rho σ * S.jump K σ w u ^ 2
+hg : S.gK K u w = 0
+hj : ∀ σ ∈ S.facesOf K, S.jump K σ w u = 0
+h1 : 2⁻¹ * S.gK K u w ⬝ᵥ S.gK K u w = 0
+h2 : ∑ σ ∈ S.facesOf K, 2⁻¹ * S.rho σ * S.jump K σ w u ^ 2 = 0
+a✝ : S.eK K u w < 0
+⊢ False
+failed
+probe/energy/wg-stab/probe.lean:511:25: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 ≤ S.rho σ
+of sort `Prop` in the application
+  eK_nonneg S S
+probe/energy/wg-stab/probe.lean:515:46: error: Application type mismatch: The argument
+  hnonneg
+has type
+  ∀ (K : Cell), 0 ≤ S.eK K u (w K)
+but is expected to have type
+  ∀ i ∈ Finset.univ, 0 ≤ S.eK i u (w i)
+in the application
+  Finset.sum_eq_zero_iff_of_nonneg hnonneg
+probe/energy/wg-stab/probe.lean:517:36: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 < S.rho σ
+of sort `Prop` in the application
+  eK_zero_iff S S
+probe/energy/wg-stab/probe.lean:519:25: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 < S.rho σ
+of sort `Prop` in the application
+  eK_zero_iff S S
+probe/energy/wg-stab/probe.lean:521:44: error: Application type mismatch: The argument
+  hnonneg
+has type
+  ∀ (K : Cell), 0 ≤ S.eK K u (w K)
+but is expected to have type
+  ∀ i ∈ Finset.univ, 0 ≤ S.eK i u (w i)
+in the application
+  Finset.sum_eq_zero_iff_of_nonneg hnonneg
+probe/energy/wg-stab/probe.lean:542:43: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 ≤ S.rho σ
+of sort `Prop` in the application
+  eK_nonneg S S
+probe/energy/wg-stab/probe.lean:555:35: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (K : Cell), (S.hww K).PosDef
+of sort `Prop` in the application
+  eK_eq_min_add S S
+probe/energy/wg-stab/probe.lean:562:30: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 ≤ S.rho σ
+of sort `Prop` in the application
+  eHat_nonneg S S
+probe/energy/wg-stab/probe.lean:562:42: error: Type mismatch
+  le_of_lt (hρ σ)
+has type
+  0 ≤ S.rho σ
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type`
+probe/energy/wg-stab/probe.lean:573:49: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 < S.rho σ
+of sort `Prop` in the application
+  eHat_eq_zero_iff_exists S S
+probe/energy/wg-stab/probe.lean:573:11: error: Tactic `rcases` failed: `x✝ : ?m.44` is not an inductive datatype
+probe/energy/wg-stab/probe.lean:578:54: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 < S.rho σ
+of sort `Prop` in the application
+  E_zero_iff S S
+probe/energy/wg-stab/probe.lean:578:69: error: Type mismatch
+  c
+has type
+  ℝ
+but is expected to have type
+  Fin m → ℝ
+probe/energy/wg-stab/probe.lean:580:37: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 < S.rho σ
+of sort `Prop` in the application
+  eHat_eq_zero_iff_exists S S
+probe/energy/wg-stab/probe.lean:589:57: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 < S.rho σ
+of sort `Prop` in the application
+  p2_kernel_eq_constants S S
+probe/energy/wg-stab/probe.lean:590:28: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 ≤ S.rho σ
+of sort `Prop` in the application
+  eHat_nonneg S S
+probe/energy/wg-stab/probe.lean:593:30: error: Application type mismatch: The last
+  S
+argument has type
+  WGSys Cell Face m p
+of sort `Type (max u_1 u_2)` but is expected to have type
+  ∀ (σ : Face), 0 ≤ S.rho σ
+of sort `Prop` in the application
+  eHat_nonneg S S
+probe/energy/wg-stab/probe.lean:593:42: error: Type mismatch
+  le_of_lt (hρ σ)
+has type
+  0 ≤ S.rho σ
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type`
+probe/energy/wg-stab/probe.lean:600:0: error: Not a definitional equality: the left-hand side
+  S.zeroRho.gK K u w
+is not definitionally equal to the right-hand side
+  S.gK K u w
+probe/energy/wg-stab/probe.lean:601:41: error: Type mismatch
+  rfl
+has type
+  ?m.15 = ?m.15
+but is expected to have type
+  S.zeroRho.gK K u w = S.gK K u w
+probe/energy/wg-stab/probe.lean:621:12: error(lean.unknownIdentifier): Unknown constant `Matrix.dotProduct_zero`
+probe/energy/wg-stab/probe.lean:617:29: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝² : Fintype Cell
+inst✝¹ : DecidableEq Cell
+inst✝ : DecidableEq Face
+m p : ℕ
+S : WGSys Cell Face m p
+u : Face → ℝ
+w : Cell → Fin m → ℝ
+hg : ∀ (K : Cell), S.gK K u (w K) = 0
+K : Cell
+⊢ K ∈ Finset.univ → 2⁻¹ * 0 ⬝ᵥ 0 = 0
+probe/energy/wg-stab/probe.lean:643:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instInv', which is 'noncomputable'
+probe/energy/wg-stab/probe.lean:661:26: error: elaboration function for `Mathlib.Tactic.subscriptTerm` has not been implemented
+  ᵥ
+probe/energy/wg-stab/probe.lean:668:71: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+probe/energy/wg-stab/probe.lean:673:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/wg-stab/probe.lean:675:13: warning: declaration uses `sorry`
+probe/energy/wg-stab/probe.lean:675:17: warning: This simp argument is unused:
+  Pi.add_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [gK, hm, hb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:675:31: warning: This simp argument is unused:
+  hm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [gK, Pi.add_apply, hb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:675:35: warning: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [gK, Pi.add_apply, hm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:680:40: error: unsolved goals
+r : ℝ
+K : Fin 2
+σ : Fin 3
+w : Fin 1 → ℝ
+u : Fin 3 → ℝ
+hd : (fun x => 1) ⬝ᵥ w = w 0
+⊢ (sys r).c K σ ⬝ᵥ w - u σ = w 0 - u σ
+probe/energy/wg-stab/probe.lean:687:19: warning: This simp argument is unused:
+  hd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [jump]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/wg-stab/probe.lean:692:55: error: Expected type must not contain free variables
+  0 ∈ (sys r).facesOf 0
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+probe/energy/wg-stab/probe.lean:693:55: error: Expected type must not contain free variables
+  1 ∈ (sys r).facesOf 0
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+probe/energy/wg-stab/probe.lean:694:55: error: Expected type must not contain free variables
+  1 ∈ (sys r).facesOf 1
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+probe/energy/wg-stab/probe.lean:695:55: error: Expected type must not contain free variables
+  2 ∈ (sys r).facesOf 1
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+probe/energy/wg-stab/probe.lean:721:45: error: Type mismatch
+  u 0
+has type
+  ℝ
+but is expected to have type
+  Fin 1 → ℝ
+probe/energy/wg-stab/probe.lean:736:2: error: 'show' tactic failed, pattern
+  2⁻¹ * ((sys 0).gK K u fun x => (if K = 0 then u 0 + u 1 else u 1 + u 2) / 2) ⬝ᵥ ?m.206 = 0
+is not definitionally equal to target
+  K ∈ Finset.univ →
+    (2⁻¹ *
+        ((sys 0).gK K u fun x => (if K = 0 then u 0 + u 1 else u 1 + u 2) / 2) ⬝ᵥ
+          (sys 0).gK K u fun x => (if K = 0 then u 0 + u 1 else u 1 + u 2) / 2) =
+      0
+probe/energy/wg-stab/probe.lean:750:6: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => (if _a then 1 else 0) = c
+Error: Application type mismatch: The argument
+  instDecidableEqFin 3 0 2
+has type
+  Decidable (0 = 2)
+but is expected to have type
+  Decidable _a
+in the application
+  @ite ℝ _a (instDecidableEqFin 3 0 2)
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+c : ℝ
+hc : (fun i => if i = 2 then 1 else 0) = fun x => c
+h0 : (if 0 = 2 then 1 else 0) = c
+h2 : (if 2 = 2 then 1 else 0) = c
+e0 : (0 = 2) = False
+e2 : (2 = 2) = True
+⊢ False
+probe/energy/wg-stab/probe.lean:765:63: error: Application type mismatch: The argument
+  hv'
+has type
+  IntervalIntegrable v' volume a b
+but is expected to have type
+  IntervalIntegrable v' MeasureTheory.volume a b
+in the application
+  intervalIntegral.integral_deriv_mul_eq_sub hdv hdφ hv'
+probe/energy/wg-stab/probe.lean:766:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ℝ) in a..b, v' x + φ' x ∂volume
+in the target expression
+  ∫ (x : ℝ) in a..b, v' x * φ x + v x * φ' x = v b * φ b - v a * φ a
+
+volume : MeasureTheory.Measure ℝ
+v v' φ φ' : ℝ → ℝ
+a b : ℝ
+hdv : ∀ x ∈ Set.uIcc a b, HasDerivAt v (v' x) x
+hdφ : ∀ x ∈ Set.uIcc a b, HasDerivAt φ (φ' x) x
+hv' : IntervalIntegrable v' volume a b
+hφ' : IntervalIntegrable φ' volume a b
+h : ∫ (x : ℝ) in a..b, v' x * φ x + v x * φ' x = v b * φ b - v a * φ a
+⊢ ∫ (x : ℝ) in a..b, v' x * φ x = -∫ (x : ℝ) in a..b, v x * φ' x + v b * φ b - v a * φ a
+probe/energy/wg-stab/probe.lean:798:25: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+probe/energy/wg-stab/probe.lean:811:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instDivInvMonoid', which is 'noncomputable'
+'ProbeWgStab.WGSys.eK_add' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+probe/energy/wg-stab/probe.lean:836:14: error(lean.unknownIdentifier): Unknown constant `ProbeWgStab.WGSys.hww_mulVec`
+probe/energy/wg-stab/probe.lean:837:14: error(lean.unknownIdentifier): Unknown constant `ProbeWgStab.WGSys.wderiv`
+probe/energy/wg-stab/probe.lean:838:14: error(lean.unknownIdentifier): Unknown constant `ProbeWgStab.WGSys.wderiv_dot`
+probe/energy/wg-stab/probe.lean:839:14: error(lean.unknownIdentifier): Unknown constant `ProbeWgStab.WGSys.wstar_foc`
+'ProbeWgStab.WGSys.eK_eq_min_add' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.bform_star' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.p1_first_variation_face_flux' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.p1_two_cell_sum_eq_grad' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.p1_two_cell_antisym' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.p1_antisym_iff_face_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.eK_zero_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.E_zero_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.eHat_eq_zero_iff_exists' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.p2_kernel_eq_constants' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.p2_conditional_posdef' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.p2_rho_zero_grad_kernel' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.WGSys.p2_hidden_mode_general' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.Inst.inst_kernel_iff_const' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.Inst.inst_rho0_all_in_kernel' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.Inst.inst_hidden_mode' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.p3_integration_by_parts' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.p3_reproduction' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.p3_flux_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWgStab.p3_stab_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.p3_flux_of_conforming' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeWgStab.p4_rho_scaling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWgStab.p4_rho_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWgStab.p4_kernel_any_positive_rho' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+EXIT=1

@@ -1,0 +1,83 @@
+probe/energy/hdg-schur/probe.lean:364:71: error: unsolved goals
+n m : ℕ
+H : Matrix (Fin n) (Fin n) ℝ
+Bc : Matrix (Fin n) (Fin m) ℝ
+T : Matrix (Fin m) (Fin m) ℝ
+g : Fin n → ℝ
+c : Fin m → ℝ
+hH : H.PosDef
+hT : Tᵀ = T
+lam d : Fin m → ℝ
+hHsymm : Hᵀ = H
+hunit : IsUnit H.det
+hv0 : redHat H Bc T g c lam = -2⁻¹ * xloc H Bc g lam ⬝ᵥ H *ᵥ xloc H Bc g lam + 2⁻¹ * lam ⬝ᵥ T *ᵥ lam + c ⬝ᵥ lam
+hv1 :
+  redHat H Bc T g c (lam + d) =
+    -2⁻¹ * xloc H Bc g (lam + d) ⬝ᵥ H *ᵥ xloc H Bc g (lam + d) + 2⁻¹ * (lam + d) ⬝ᵥ T *ᵥ (lam + d) + c ⬝ᵥ (lam + d)
+hdelta : xloc H Bc g (lam + d) - xloc H Bc g lam = -(H⁻¹ *ᵥ Bc *ᵥ d)
+hHd : H *ᵥ -(H⁻¹ *ᵥ Bc *ᵥ d) = -(Bc *ᵥ d)
+hX :
+  xloc H Bc g (lam + d) ⬝ᵥ H *ᵥ xloc H Bc g (lam + d) =
+    xloc H Bc g lam ⬝ᵥ H *ᵥ xloc H Bc g lam + 2 * xloc H Bc g lam ⬝ᵥ H *ᵥ (xloc H Bc g (lam + d) - xloc H Bc g lam) +
+      (xloc H Bc g (lam + d) - xloc H Bc g lam) ⬝ᵥ H *ᵥ (xloc H Bc g (lam + d) - xloc H Bc g lam)
+hL : (lam + d) ⬝ᵥ T *ᵥ (lam + d) = lam ⬝ᵥ T *ᵥ lam + 2 * lam ⬝ᵥ T *ᵥ d + d ⬝ᵥ T *ᵥ d
+hb : xloc H Bc g lam ⬝ᵥ H *ᵥ (xloc H Bc g (lam + d) - xloc H Bc g lam) = -(Bcᵀ *ᵥ xloc H Bc g lam ⬝ᵥ d)
+he :
+  (xloc H Bc g (lam + d) - xloc H Bc g lam) ⬝ᵥ H *ᵥ (xloc H Bc g (lam + d) - xloc H Bc g lam) =
+    d ⬝ᵥ (Bcᵀ * H⁻¹ * Bc) *ᵥ d
+hq : lam ⬝ᵥ T *ᵥ d = T *ᵥ lam ⬝ᵥ d
+hmain :
+  redHat H Bc T g c (lam + d) - redHat H Bc T g c lam =
+    Bcᵀ *ᵥ xloc H Bc g lam ⬝ᵥ d + T *ᵥ lam ⬝ᵥ d + c ⬝ᵥ d + 2⁻¹ * d ⬝ᵥ T *ᵥ d - 2⁻¹ * d ⬝ᵥ (Bcᵀ * H⁻¹ * Bc) *ᵥ d
+hgrad : Bcᵀ *ᵥ xloc H Bc g lam ⬝ᵥ d + T *ᵥ lam ⬝ᵥ d + c ⬝ᵥ d = gradHat H Bc T g c lam ⬝ᵥ d
+⊢ (T - Bcᵀ * H⁻¹ * Bc) *ᵥ d = (T + Bcᵀ * H⁻¹ * Bc) *ᵥ d
+probe/energy/hdg-schur/probe.lean:387:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?M - ?N)ᵀ
+in the target expression
+  (T + Bcᵀ * H⁻¹ * Bc)ᵀ = T + Bcᵀ * H⁻¹ * Bc
+
+n m : ℕ
+H : Matrix (Fin n) (Fin n) ℝ
+Bc : Matrix (Fin n) (Fin m) ℝ
+T : Matrix (Fin m) (Fin m) ℝ
+hH : H.PosDef
+hT : Tᵀ = T
+hHsymm : Hᵀ = H
+hinv : H⁻¹ᵀ = H⁻¹
+⊢ (T + Bcᵀ * H⁻¹ * Bc)ᵀ = T + Bcᵀ * H⁻¹ * Bc
+probe/energy/hdg-schur/probe.lean:418:67: error: unsolved goals
+n m : ℕ
+H : Matrix (Fin n) (Fin n) ℝ
+Bc : Matrix (Fin n) (Fin m) ℝ
+T : Matrix (Fin m) (Fin m) ℝ
+hH : H.PosDef
+_hT : Tᵀ = T
+d : Fin m → ℝ
+hunit : IsUnit H.det
+hx : xloc H Bc (fun x => 0) d = -(H⁻¹ *ᵥ Bc *ᵥ d)
+hHd : H *ᵥ -(H⁻¹ *ᵥ Bc *ᵥ d) = -(Bc *ᵥ d)
+h1 : -(H⁻¹ *ᵥ Bc *ᵥ d) ⬝ᵥ H *ᵥ -(H⁻¹ *ᵥ Bc *ᵥ d) = d ⬝ᵥ Bcᵀ *ᵥ H⁻¹ *ᵥ Bc *ᵥ d
+h2 : -(H⁻¹ *ᵥ Bc *ᵥ d) ⬝ᵥ Bc *ᵥ d = -(d ⬝ᵥ Bcᵀ *ᵥ H⁻¹ *ᵥ Bc *ᵥ d)
+h3 : Bcᵀ *ᵥ H⁻¹ *ᵥ Bc *ᵥ d = (Bcᵀ * H⁻¹ * Bc) *ᵥ d
+⊢ (T - Bcᵀ * H⁻¹ * Bc) *ᵥ d = (T + Bcᵀ * H⁻¹ * Bc) *ᵥ d
+'ProbeHdgSchur.xloc_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.augE_at_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_expansion_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_envelope_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_grad_is_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_schur_symm' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_jointQ_min' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_schur_psd' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_sharedFlux_antisym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.cellRed_increment' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_twoCellAntisym' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_fluxAntisym' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_cell_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p1_cell_balance_qhat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p2_zero_energy_decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p2_kernel_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p2_strictPositivity_mod_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p3_local_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p3_condensation_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p3_grad_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeHdgSchur.p3_div_degree' depends on axioms: [propext, Classical.choice, Quot.sound]

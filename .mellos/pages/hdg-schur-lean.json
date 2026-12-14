@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "probe.lean 编译 exit 0：21 定理，0 sorry/axiom，#print axioms 21/21 仅 [propext, Classical.choice, Quot.sound]。P1 包络/Schur/两胞反号、P2 τ 无关核、P3 复现/凝聚等价、P4 空参数均已形化。",
+    "next": "变异测试（2 处）→ lean-build.log + verdict-lean.json + proof_attempts 记录 → StructuredOutput"
+  },
+  "title": "LEAN 验证 hdg-schur（HDG 面迹能量 + 精确 Schur 凝聚，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "数学论证与设计",
+      "rank": 0
+    },
+    {
+      "id": "formal",
+      "name": "Lean 形式化与编译",
+      "rank": 1
+    },
+    {
+      "id": "audit",
+      "name": "审计与变异",
+      "rank": 2
+    },
+    {
+      "id": "report",
+      "name": "裁决与落盘",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "math-argument",
+      "label": "数学论证（规则1）+ 定理清单",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "包络展开推导 + M2 缺陷项分析完成（会话内推导）"
+    },
+    {
+      "id": "probe-lean",
+      "label": "probe.lean 编写与编译 exit 0",
+      "layer": "formal",
+      "status": "done",
+      "evidence": "lake env lean probe/energy/hdg-schur/probe.lean exit 0；21 定理 axioms 仅标准三公理"
+    },
+    {
+      "id": "axioms-mutation",
+      "label": "公理审计 + 变异测试",
+      "layer": "audit",
+      "status": "in-progress"
+    },
+    {
+      "id": "verdict",
+      "label": "findings/verdict/账本落盘",
+      "layer": "report",
+      "status": "planned"
+    }
+  ],
+  "edges": [
+    {
+      "from": "probe-lean",
+      "to": "math-argument"
+    },
+    {
+      "from": "axioms-mutation",
+      "to": "probe-lean"
+    },
+    {
+      "from": "verdict",
+      "to": "axioms-mutation"
+    }
+  ]
+}

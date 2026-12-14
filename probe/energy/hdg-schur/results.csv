@@ -1,0 +1,15 @@
+check,experiment,metric,value,threshold,red_green
+P3-reproduction,death-regression-tri-k2-x2,aug-cond 反例配置复现残差 recon / global,3.304068e-13 / 9.313800e-13,<1e-9 绿（aug-cond 实测 9.5e-4/3.1e-2；≥1e-6 判死）,green
+P3-reproduction,death-regression-tri-k2-x2-n2,复现残差 recon / global,5.940859e-15 / 1.795786e-14,<1e-9,green
+P3-reproduction,death-regression-tri-k2-x2-n4,复现残差 recon / global,1.017921e-14 / 4.796163e-14,<1e-9,green
+P3-reproduction,death-regression-tri-k2-x2-n5,复现残差 recon / global,9.673707e-15 / 4.868328e-14,<1e-9,green
+P3-reproduction,family-tri-k1,全族复现最大残差（最坏场 x1y0）,6.062928e-13,<=1e-9,green
+P3-reproduction,family-tri-k2,全族复现最大残差（最坏场 x2y0）,9.313800e-13,<=1e-9,green
+P3-reproduction,family-tri-k3,全族复现最大残差（最坏场 x0y1）,3.915847e-12,<=1e-9,green
+P3-reproduction,family-quad-k1,全族复现最大残差（最坏场 x1y0）,6.022405e-13,<=1e-9,green
+P3-reproduction,family-quad-k2,全族复现最大残差（最坏场 x1y0）,9.106049e-13,<=1e-9,green
+P3-reproduction,family-quad-k3,全族复现最大残差（最坏场 x0y0）,9.194862e-11,<=1e-9,green
+P3-reproduction,MUT-drop-order,复现最大残差（变异）,4.870367e-01,>1e-9 才算见红,red
+P3-reproduction,MUT-div-mismatch,复现最大残差（变异）,1.042017e-01,>1e-9 才算见红,red
+P3-reproduction,MUT-proj-trace,复现最大残差（变异）,3.342785e+00,>1e-9 才算见红,red
+P3-reproduction,M1-literal-Pk-divspace,字面 (P_k)^d×P_k + div 测试 P_k：KKT 秩 / 维数,15/18,满秩才良定；秩亏 ⇒ div 像 P_(k−1)⊊P_k 不相容,red

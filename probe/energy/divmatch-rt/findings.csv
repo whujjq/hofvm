@@ -1,0 +1,62 @@
+phase,name,metric,value,threshold,result
+mutation,M2-W-asym-perturb,M2 W 非对称扰动 1e-3：‖A−Aᵀ‖∞,8.167e-03,=0 才绿,red
+mutation,M3-drop-face-in-B,"M3 约束丢一面后 max|Σ±q−(f,χ)|（真 B 计）",1.219e-02,<1e-12 才绿,red
+mutation,M4-per-cell-face-dofs,M4 两套面 DOF：max|F̂_K+F̂_L|（随机驱动）,4.261e+00,<1e-12 才绿,red
+mutation,M5-drop-basis-fn,M5 删一基函数：矩残差 max|W_mut−W_exact|,7.200e+00,<1e-12 才绿,red
+mutation,M5-drop-basis-fn,"M5 删一基函数后 复现残差 max|式1|,|式2|（u_ex=x）",3.600e+00,<1e-9 才绿,red
+mutation,M6a-drop-chi1-row,M6a 删 χ=1 守恒行：ker(A) 维数,0,=1 才绿,red
+mutation,M6b-freeze-interior-line,M6b 冻结整条内部面线（4 面，断连成两块）：ker(A) 维数（应涨到 2）,2,=1 才绿,red
+notes,M6c-drop-chi-x,M6c 删 χ=x 行（备选变异）：ker(A) 维数,1,（实录：非恒定行删去不涨核，内部矩测试钉死逐胞常数）,n.a.
+checks,P3-reproduction,"死因回归 #1：复现缺陷 residual(q*,Π₁x;τ₀)（精确 ℚ，mimetic-flux=1/12）",0,<1e-12,green
+mutation,M1-multiplier-P0,"M1 乘子降 P₀：缺陷 residual(q*,Π₀x;τ₀)（精确 ℚ）",1/12,=0 才绿（实测应=1/12）,red
+checks,P3-reproduction,死因回归 #1（float）：制造对残差 max|式1|/|式2|（单胞 RT₁）,5.596e-15/2.220e-16,<1e-12,green
+checks,P3-reproduction,"死因回归 #1（float）：求解 vs 制造对 max|Δc|,|Δu|",4.017e-15,<1e-12,green
+mutation,M1-multiplier-P0,OP-1 判决：P₀ 乘子单胞制造对残差（复现 x∈P₂？）,1.000e+00,<1e-9 才算复现（预期崩回 1/12 型）,red
+mutation,M2-W-asym-perturb,M2 W 非对称扰动 1e-3：‖A−Aᵀ‖∞,8.167e-03,=0 才绿,red
+mutation,M3-drop-face-in-B,"M3 约束丢一面后 max|Σ±q−(f,χ)|（真 B 计）",1.219e-02,<1e-12 才绿,red
+mutation,M4-per-cell-face-dofs,M4 两套面 DOF：max|F̂_K+F̂_L|（随机驱动）,4.261e+00,<1e-12 才绿,red
+mutation,M5-drop-basis-fn,M5 删一基函数：矩残差 max|W_mut−W_exact|,7.200e+00,<1e-12 才绿,red
+mutation,M5-drop-basis-fn,"M5 删一基函数后 复现残差 max|式1|,|式2|（u_ex=x）",3.600e+00,<1e-9 才绿,red
+mutation,M7-hidden-beta,M7 隐藏参数 β=1e-3：复现残差 / 参数清单,1.501e+00/1 个,<1e-9 且 0 个才绿,red
+checks,P1-face-locality,sympy 精确（2×2 quad r=1 有理）：A=Aᵀ / 行=散度矩恒等 / 非面局部项=0 / 反号恒等 / χ=1纯面项,True/True/True/True/True,True/True/True/True/True,green
+checks,P1-face-locality,quad r=1 max|A−Aᵀ|,1.776e-15,<1e-12,green
+checks,P1-face-locality,quad max|约束残差(全部χ)/守恒行(χ=1)/F̂_K+F̂_L,2.540e-15/2.776e-16/0.000e+00,<1e-12,green
+checks,P1-face-locality,tri r=1 max|A−Aᵀ|,3.109e-15,<1e-12,green
+checks,P1-face-locality,tri max|约束残差(全部χ)/守恒行(χ=1)/F̂_K+F̂_L,1.027e-15/5.551e-17/0.000e+00,<1e-12,green
+checks,P2-lambda-min,纯Neumann quad r=1 n=2：ker/λ_min⁺/λ_max/常数corr/棋盘corr(max低4模),1/8.3662e-02/2.8059e+01/1.000/0.067,ker=1 且 λ_min⁺>0 且 常数corr>0.999,green
+checks,P2-lambda-min,纯Neumann quad r=1 n=4：ker/λ_min⁺/λ_max/常数corr/棋盘corr(max低4模),1/8.3674e-02/3.5998e+01/1.000/0.058,ker=1 且 λ_min⁺>0 且 常数corr>0.999,green
+checks,P2-lambda-min,纯Neumann quad r=1 n=8：ker/λ_min⁺/λ_max/常数corr/棋盘corr(max低4模),1/8.3638e-02/3.7862e+01/1.000/0.059,ker=1 且 λ_min⁺>0 且 常数corr>0.999,green
+checks,P2-lambda-min,纯Neumann quad r=1 n=16：ker/λ_min⁺/λ_max/常数corr/棋盘corr(max低4模),1/3.5895e-02/3.8318e+01/1.000/0.004,ker=1 且 λ_min⁺>0 且 常数corr>0.999,green
+checks,P2-lambda-min,quad λ_min⁺(h) 幂律：raw 指数 / 质量归一(M_Q)指数 / 归一值序列,"0.366/0.003/[9.944e+00,9.875e+00,9.870e+00,9.870e+00]",归一后无系统衰减（|p_gen|<0.5），raw 如实记账,green
+checks,P2-lambda-min,纯Neumann tri r=1 n=2：ker/λ_min⁺/λ_max/常数corr/棋盘corr(max低4模),1/1.2034e-01/2.2991e+01/1.000/0.104,ker=1 且 λ_min⁺>0 且 常数corr>0.999,green
+checks,P2-lambda-min,纯Neumann tri r=1 n=4：ker/λ_min⁺/λ_max/常数corr/棋盘corr(max低4模),1/9.3185e-02/2.4757e+01/1.000/0.050,ker=1 且 λ_min⁺>0 且 常数corr>0.999,green
+checks,P2-lambda-min,纯Neumann tri r=1 n=8：ker/λ_min⁺/λ_max/常数corr/棋盘corr(max低4模),1/5.0551e-02/2.5012e+01/1.000/0.026,ker=1 且 λ_min⁺>0 且 常数corr>0.999,green
+checks,P2-lambda-min,纯Neumann tri r=1 n=16：ker/λ_min⁺/λ_max/常数corr/棋盘corr(max低4模),1/1.7157e-02/2.5053e+01/1.000/0.036,ker=1 且 λ_min⁺>0 且 常数corr>0.999,green
+checks,P2-lambda-min,tri λ_min⁺(h) 幂律：raw 指数 / 质量归一(M_Q)指数 / 归一值序列,"0.931/-0.001/[9.846e+00,9.868e+00,9.870e+00,9.870e+00]",归一后无系统衰减（|p_gen|<0.5），raw 如实记账,green
+checks,P2-lambda-min,畸变族（剪切 0/0.5/0.9 × 纵横 1/3/7 × quad/tri）ker A 维数 max/明细,1/[s0.0a1.0quad:1; s0.0a1.0tri:1; s0.0a3.0quad:1; s0.0a3.0tri:1; s0.0a7.0quad:1; s0.0a7.0tri:1; s0.5a1.0quad:1; s0.5a1.0tri:1; s0.5a3.0quad:1; s0.5a3.0tri:1; s0.5a7.0quad:1; s0.5a7.0tri:1; s0.9a1.0quad:1; s0.9a1.0tri:1; s0.9a3.0quad:1; s0.9a3.0tri:1; s0.9a7.0quad:1; s0.9a7.0tri:1],全部=1（不涨）,green
+checks,P3-reproduction,div 匹配核验 quad r=1：rank(Cq)/dim Q/行数,4/4/4,rank=dim Q=4,green
+checks,P3-reproduction,div 匹配核验 quad r=2：rank(Cq)/dim Q/行数,9/9/9,rank=dim Q=9,green
+checks,P3-reproduction,div 匹配核验 tri r=1：rank(Cq)/dim Q/行数,3/3/3,rank=dim Q=3,green
+checks,P3-reproduction,div 匹配核验 tri r=2：rank(Cq)/dim Q/行数,6/6/6,rank=dim Q=6,green
+checks,P3-reproduction,W_K 求积构造 vs 精确有理真值 quad r=1,5.551e-17,<1e-12,green
+checks,P3-reproduction,W_K 求积构造 vs 精确有理真值 quad r=2,2.842e-14,<1e-12,green
+checks,P3-reproduction,W_K 求积构造 vs 精确有理真值 tri r=1,1.110e-16,<1e-12,green
+checks,P3-reproduction,W_K 求积构造 vs 精确有理真值 tri r=2,1.421e-14,<1e-12,green
+checks,P3-reproduction,quad r=1 复现 P2（7 场，u∈P_2）：max 复现残差（对/解）@最差场,6.684e-14 [combo],<1e-9,green
+checks,P3-reproduction,quad r=2 复现 P3（11 场，u∈P_3）：max 复现残差（对/解）@最差场,1.192e-10 [combo],<1e-9,green
+checks,P3-reproduction,tri r=1 复现 P2（7 场，u∈P_2）：max 复现残差（对/解）@最差场,3.375e-14 [combo],<1e-9,green
+checks,P3-reproduction,tri r=2 复现 P3（11 场，u∈P_3）：max 复现残差（对/解）@最差场,5.379e-12 [combo],<1e-9,green
+notes,quad-total-P_r-reading,补充：quad 严格总次数 P_1 乘子读法（非 div 匹配）单胞复现缺陷 max,1.000e+00,（读法缺陷实录，不入裁决）,n.a.
+notes,quad-total-P_r-reading,补充：quad 严格总次数 P_2 乘子读法（非 div 匹配）单胞复现缺陷 max,2.000e+00,（读法缺陷实录，不入裁决）,n.a.
+checks,P3-rates,quad r=1 L²(压强) err n=8..64,"4.0549e-03,1.0154e-03,2.5396e-04,6.3496e-05",末段斜率≥1.85（名义阶 2）,green
+checks,P3-rates,quad r=1 逐段斜率,"1.998,1.999,2.000",末段 2.000 vs 1.85,green
+checks,P3-rates,quad r=2 L²(压强) err n=8..64,"1.3463e-04,1.6852e-05,2.1072e-06,2.6332e-07",末段斜率≥2.85（名义阶 3）,green
+checks,P3-rates,quad r=2 逐段斜率,"2.998,3.000,3.000",末段 3.000 vs 2.85,green
+checks,P3-rates,tri r=1 L²(压强) err n=8..64,"4.9516e-03,1.2427e-03,3.1097e-04,7.7762e-05",末段斜率≥1.85（名义阶 2）,green
+checks,P3-rates,tri r=1 逐段斜率,"1.994,1.999,2.000",末段 2.000 vs 1.85,green
+checks,P3-rates,tri r=2 L²(压强) err n=8..64,"2.7470e-04,3.4469e-05,4.3127e-06,5.3918e-07",末段斜率≥2.85（名义阶 3）,green
+checks,P3-rates,tri r=2 逐段斜率,"2.995,2.999,3.000",末段 3.000 vs 2.85,green
+mutation,M1-multiplier-P0,M1 P₀ 乘子 rates：L² err n=8..32 / 末段斜率（名义 2，阈 1.85）,"4.148e-01,4.162e-01,4.165e-01/-0.001",末段≥1.85 才绿,red
+checks,P4-params,几何定标律残差 max|ΔW|（缩放不变 / Λ 齐次）,3.553e-15,<1e-12,green
+checks,P4-params,求积阶无关性 max|Δ解|（nq=7 vs 11）,2.331e-15,<1e-12,green
+checks,P4-params,自由参数清单,0 个,0（仅几何+Λ+求积阶）,green
