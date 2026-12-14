@@ -53,6 +53,12 @@
 
 ## 4. 下一步（唯一下一步，2026-12-14 审计后）
 
+**（更新 18:5x）** round-3 构造简报已定：`research/energy/possible-energy-definitions.md`（能量定义菜单，
+主推 incidence-coupled Gram 能量 z=[Dū;m]——r=D^TF̂ 为构造恒等）。开工前必须补两条：
+①边界闭合+荷载泛函列为 spec 一等公民章节（wex-1/anq-1/cart-1 三案死因）；
+②均匀稳定证书（广义特征值、h 一致）升为 P2 强制项；P3 拆三分（能量精确/残差平衡/通量精确-可选）。
+等波 3（wf_5543abb6ee6f）收口后按此简报开 round 3。
+
 **补齐 cart-1 的有限域闭合与荷载泛函**（`research/energy/candidates/cart-1/spec-canonical.md` §LOAD/§BOUNDARY）：
 显式 Dirichlet 闭合 + 荷载构造，精确有理算术验证对称/核=常数/边界单侧项/多项式精确平衡，
 变异可红。成功判据与细节见 `reports/energy-workflow-audit-2026-12-14.md` §6。
