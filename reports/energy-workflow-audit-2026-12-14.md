@@ -124,3 +124,12 @@
 6. **教训（进战役日志）**：①`bg_status` 不可见 SubagentWorkflow，判活性必须看 journal/产物；
    ②传候选必须走**精简 args**（id+scope+falsifiable，详情留 spec.md 在盘上）；③长跑波被 kill 时
    Judge 缺位 ⇒ 需要补一个独立 Judge 收口。
+
+## 9. 【补遗 W-11，2026-12-14 晚】SubagentWorkflow `args` 两度静默丢弃
+
+波 2（`wf_c3fa29e8330e`）journal[0] 再次是 Construct——我传的 {round:2, batchSize:2, candidates:[10 slim]}
+**完全没到脚本**（返回值 round 回落 1）。16KiB 假说**不成立**（本次载荷仅 ~2.5KB）。
+结论：本环境 `name:` 调用的 `args` 传递不可靠（大小无关）。构造者行为变成"回落 REGISTRY 优先项"
+（读到 wex-1/anq-1 待验证行就以它们为候选）——偶然有用但不可依赖。
+**处置**：后续波一律 `scriptPath` 调用**内嵌候选常量**的生成脚本（由 energy-format.js 单源 sed 生成）；
+波 2 的实际产出（wex-1/anq-1 双双域内证伪，Lean 反例 ×5）照常收口入账。

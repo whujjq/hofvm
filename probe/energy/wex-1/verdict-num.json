@@ -1,0 +1,153 @@
+{
+  "candidate": "wex-1",
+  "stage": "NUM",
+  "predicted_orders": "L2=2, energyH1=2, flux=2（1D 锚修正方程 R=−(1/4)h³u''''）；行/复现=机器零",
+  "n_green": 64,
+  "n_red": 24,
+  "reds": [
+    {
+      "check": "P1-decomposition",
+      "experiment": "1D 字面公式（spec 边界 F̂=−εφ）",
+      "metric": "r−D^T F̂（边界胞）",
+      "value": "r[{0}]-D^TF̂ = -2*g0*w0 + 2*u0*w0 - 2*u0*w4 + 2*u1*w4; r[{2}]-D^TF̂ = -2*g3*w3 - 2*u1*w6 + 2*u2*w3 + 2*u2*w6"
+    },
+    {
+      "check": "M3-mutation",
+      "experiment": "2D ε 翻号 面0",
+      "metric": "r−D^T F̂ ≠ 0 胞数",
+      "value": "2/4"
+    },
+    {
+      "check": "M4-mutation",
+      "experiment": "narrow-r2",
+      "metric": "W_ref 均匀化后下界 h-斜率",
+      "value": "+1.000（序列 ['2.3333', '4.6667', '9.3333', '18.6667']）"
+    },
+    {
+      "check": "M4-mutation",
+      "experiment": "narrow-r4",
+      "metric": "W_ref 均匀化后下界 h-斜率",
+      "value": "+1.000（序列 ['1.1667', '2.3333', '4.6667', '9.3333']）"
+    },
+    {
+      "check": "F4-no-go-wspace",
+      "experiment": "W 空间 no-go 复现（width-asymmetric 1D）",
+      "metric": "汇总判死条款",
+      "value": "温和不对称链缺口=0（可行）⇒ spec F4「测成 0 = 我读错 no-go 边界，scope 须改写」触发；seed-3 链缺口 0.026（≠D₁ 闭式）；γ 空间 D₁ 逐位复现 ✓（no-go 原生口径成立）"
+    },
+    {
+      "check": "F1-flux-conflict",
+      "experiment": "2D Cartesian 4×4",
+      "metric": "E_pinned(xy,xy)−∫|∇xy|² vs 闭式 −h²/6",
+      "value": "-0.010416667（−h²/6=-0.010416667）"
+    },
+    {
+      "check": "F1-flux-conflict",
+      "experiment": "2D Cartesian 8×8",
+      "metric": "E_pinned(xy,xy)−∫|∇xy|² vs 闭式 −h²/6",
+      "value": "-0.002604167（−h²/6=-0.002604167）"
+    },
+    {
+      "check": "F1-flux-conflict",
+      "experiment": "2D 通量级主张（P₂×宽度平衡类）",
+      "metric": "结构结论",
+      "value": "(xy,xy) 精确缺口 −h²/6 与宽度无关 ⇒ spec consistency-3『平衡类承载 P₂ 逐面通量精确』被证伪；设计程序按合同降级 P₁（能量 P₂ 强制优先）"
+    },
+    {
+      "check": "P3-reproduction",
+      "experiment": "1D 锚 n=4 p=[1, 0, 0]",
+      "metric": "max|ū_h − p̄|",
+      "value": "1.000e+00"
+    },
+    {
+      "check": "P3-reproduction",
+      "experiment": "1D 锚 n=4 p=[0, 1, 0]",
+      "metric": "max|ū_h − p̄|",
+      "value": "1.000e+00"
+    },
+    {
+      "check": "P3-reproduction",
+      "experiment": "1D 锚 n=4 p=[0, 0, 1]",
+      "metric": "max|ū_h − p̄|",
+      "value": "8.333e-01"
+    },
+    {
+      "check": "P3-reproduction",
+      "experiment": "1D 锚 n=8 p=[1, 0, 0]",
+      "metric": "max|ū_h − p̄|",
+      "value": "1.000e+00"
+    },
+    {
+      "check": "P3-reproduction",
+      "experiment": "1D 锚 n=8 p=[0, 1, 0]",
+      "metric": "max|ū_h − p̄|",
+      "value": "1.250e+00"
+    },
+    {
+      "check": "P3-reproduction",
+      "experiment": "1D 锚 n=8 p=[0, 0, 1]",
+      "metric": "max|ū_h − p̄|",
+      "value": "1.208e+00"
+    },
+    {
+      "check": "P3-rates",
+      "experiment": "1D 锚 收敛阶（L2）",
+      "metric": "log-log 斜率（预测 2）",
+      "value": "-1.0650"
+    },
+    {
+      "check": "P3-rates",
+      "experiment": "1D 锚 收敛阶（能量H1）",
+      "metric": "log-log 斜率（预测 2）",
+      "value": "-1.9924"
+    },
+    {
+      "check": "P3-rates",
+      "experiment": "1D 锚 收敛阶（通量）",
+      "metric": "log-log 斜率（预测 2）",
+      "value": "1.8218"
+    },
+    {
+      "check": "M-quad-mutation",
+      "experiment": "1D 锚 单点求积",
+      "metric": "L2 收敛阶",
+      "value": "-1.018"
+    },
+    {
+      "check": "M1-mutation",
+      "experiment": "1D n=8 p=x²（两点求积 c₂=0）",
+      "metric": "逐胞能量缺口 vs 闭式 h³(c₂−1/12)(p″)²·n",
+      "value": "1.838541667 vs -0.005208333"
+    },
+    {
+      "check": "M2-mutation",
+      "experiment": "1D n=8 p=x²（1/12→1/4）",
+      "metric": "逐胞能量缺口 vs 闭式 h³(c₂−1/12)(p″)²·n",
+      "value": "5.885416667 vs 0.010416667"
+    },
+    {
+      "check": "M1-mutation",
+      "experiment": "1D n=8 p=x²（anchor 对角化）",
+      "metric": "全局 z^T W_diag z − ∫p'²",
+      "value": "3.479166667"
+    },
+    {
+      "check": "M3-mutation",
+      "experiment": "1D n=8 ε翻号 面0",
+      "metric": "max|r − D^T F̂|",
+      "value": "8.667e+00"
+    },
+    {
+      "check": "M5-mutation",
+      "experiment": "1D Dirichlet n=4 ĝ 不入荷载",
+      "metric": "复现 max|ū−p̄|",
+      "value": "1.073e+00（正确闭合 4.789e-01）"
+    },
+    {
+      "check": "M6-mutation",
+      "experiment": "2D pert 4×4",
+      "metric": "c（min-norm）vs c*（两阶段）",
+      "value": "-1.1214 vs 0.9584；cond 2.10e+02 vs 3.52e+00"
+    }
+  ]
+}

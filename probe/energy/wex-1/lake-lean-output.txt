@@ -1,0 +1,227 @@
+probe/energy/wex-1/probe.lean:65:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.DT_dot_eq`:
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:74:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.dotProduct_add_left`:
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:88:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.dz_basis`:
+  [Fintype Face]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:142:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.zOf_add`:
+  [Fintype Face]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:179:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_grad_unique`:
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:210:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_chain_rule`:
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:216:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_fhat_single_value`:
+  [Fintype Face]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:221:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_fhat_local`:
+  [Fintype Face]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:231:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_resid_decompose`:
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:236:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_resid_erase`:
+  [DecidableEq Cell]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:254:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_two_end_sum_zero`:
+  [Fintype Face]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:261:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_boundary_single_sided`:
+  [Fintype Face]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:267:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_boundary_reaction`:
+  [Fintype Face]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:272:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_r_eq_Ah_plus_load`:
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:290:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p1_sum_resid`:
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:327:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.sum_two`:
+  [Fintype Face]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:345:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.sum_one`:
+  [Fintype Face]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:365:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p2_qA_nonneg`:
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:386:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p2_kerG_eq_kerD`:
+  [Fintype Face]
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Face] [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:410:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+probe/energy/wex-1/probe.lean:426:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+probe/energy/wex-1/probe.lean:523:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+probe/energy/wex-1/probe.lean:532:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.p2_stability_transfer`:
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:558:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.Ah_sub`:
+  [DecidableEq Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:604:53: warning: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/wex-1/probe.lean:630:6: warning: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/wex-1/probe.lean:658:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.adw_eq`:
+  [NeZero n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NeZero n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:663:0: warning: automatically included section variable(s) unused in theorem `ProbeWex1.ad2_eq`:
+  [NeZero n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NeZero n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/wex-1/probe.lean:789:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+probe/energy/wex-1/probe.lean:794:8: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+'ProbeWex1.DT_dot_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.dz_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p1_grad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p1_grad_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p1_r_eq_DT_fhat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p1_two_end_antisym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p1_boundary_single_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p1_r_eq_Ah_plus_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p1_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p2_kerA_eq_kerD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p2_kerD_eq_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p2_kerA_eq_kerG_eq_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p2_periodic_psd_const_ker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p2_zero_mean_spd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p2_dirichlet_spd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p2_stability_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p2_anchor_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p3_residual_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p3_solution_reproduces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p3_anchor_flux_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p4_gauss_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p4_anchor_form_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeWex1.p4_anchor_posdef' depends on axioms: [propext, Classical.choice, Quot.sound]

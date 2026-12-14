@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "验证波开工：候选 wex-1（probe/energy/wex-1/spec.md），契约 z=G_h u、φ=∂E/∂z、r=∇_uE=G_h^Tφ、P1: r=D_h^T F̂。漏斗 G1(P1 分解)→G2(核/谱)→G3(一致性分层+制造解)→G4(变异)。发现预记：spec 边界面公式 F̂=−ε_{Kσ}φ_σ 与 z=ū_K−ĝ_σ、r=D_h^T F̂ 三者不同号（疑似符号滑移），G1 将同时测字面与修正版。",
-    "next": "写 probe/energy/wex-1/probe.py 并按 g1→g2→g3→g4 跑；预测阶先落盘（L2=2/能量=2/通量=2，1D 锚修正方程 R=−h³u''''/4）；只写本地文件，禁写共享账本。"
+    "summary": "G1/G2 完成：分解恒等式修正版 sympy 精确 0、核 ℚ 精确、广义谱下界 h 无关、M3/M4/M5 变异红；G3 定位两大结构性发现（(xy,xy) −h²/6 冲突、W 空间 no-go 未复现）；边界闭合绿。后台全量跑 g1-g4 出账。",
+    "next": "全量干净跑 g1-g4 后台进行中；完成后汇总 findings+verdict-num.json，StructedOutput 返回。headline：①2D (xy,xy) 能量行×P₂ 通量行结构冲突闭式 −h²/6（consistency-3 被证伪，设计程序降级 P₁）；②W 空间未复现 γ 空间 D₁ no-go（F4 判死条款触发 scope 复审）；③spec 边界公式符号滑移（修正版 ℚ 精确）。"
   },
   "title": "NUM 验证 wex-1（面跳跃 W 空间 SDP 能量，P1-P4 红灯断言）",
   "kind": "dev",
@@ -38,42 +38,47 @@
       "id": "g1-decomposition",
       "label": "r=D^T F̂ 恒等式（sympy 精确）",
       "layer": "g1-p1",
-      "status": "in-progress",
+      "status": "done",
+      "evidence": "probe.py g1：修正版 r=D^T F̂ sympy 精确 0（1D 符号 W + 2D ℚW）；字面边界公式红（±2φ_boundary）；M3/M5 变异红",
       "detail": "1D 链+2D patch；G=−D 逐字、面局部单值、两端反号、边界单侧项；字面边界公式 vs 修正版双测"
     },
     {
       "id": "g2-kernel-spectrum",
       "label": "核维数+广义谱均匀稳定",
       "layer": "g2-p2",
-      "status": "planned",
+      "status": "done",
+      "evidence": "1D 周期 nullity=1 / Dirichlet=0（ℚ）；2D 环面锚 W nullity=1；广义谱下界 h 无关（1/3、0.29、0.15）；M4 变异红（斜率 +1）",
       "detail": "精确 nullity（ker A=ker G=常数）；(A_h,A_ref) 广义特征值下界 h 无关；裸 λ_min 只作对照；PSD/SPD 分报"
     },
     {
       "id": "g3-rows",
       "label": "能量/通量/残差行精确",
       "layer": "g3-consistency",
-      "status": "planned",
-      "detail": "1D 锚 ℚ 精确 + 2D 设计程序（cvxpy）；分层：平衡类通量级 P₂、不对称类退 P₁ + D₁ 回归"
+      "status": "done",
+      "evidence": "1D 锚三行 ℚ 精确 0；2D (xy,xy) 冲突闭式 −h²/6 逐位（n=4,8）；设计层级能量 P₂+残差 P₂+通量 P₁",
+      "detail": "已定位：2D P₂ 通量行×强制能量行不相容，(xy,xy) 精确缺口 −h²/6（与宽度无关）；设计程序降级 P₁，能量 P₂+残差 P₂ 可行"
     },
     {
       "id": "g3-f4-d1",
       "label": "F4 D₁ 缺口回归",
       "layer": "g3-consistency",
-      "status": "planned",
+      "status": "done",
+      "evidence": "γ 空间 D₁ 五例 ℚ 逐位复现；W 空间 no-go 未复现（温和不对称链缺口 0）→ F4 判死条款触发",
       "detail": "3 胞不对称补丁逐面 P₂ 通量缺口复现 D₁=2(h₃²−h₁²)/[(h₁+h₂)(h₂+h₃)(Σh)]"
     },
     {
       "id": "g3-repro-rates",
       "label": "复现+制造解三范数",
       "layer": "g3-consistency",
-      "status": "planned",
+      "status": "in-progress",
       "detail": "完整单项式基复现 <1e-12；L2/能量H1/通量分开报，预测阶 2/2/2（跑前已写）"
     },
     {
       "id": "g3-boundary-load",
       "label": "荷载/边界闭合",
       "layer": "g3-consistency",
-      "status": "planned",
+      "status": "done",
+      "evidence": "1D Dirichlet level=p2，复现 5e-16，边界通量可读，全局平衡 1e-15",
       "detail": "Dirichlet 单侧 ĝ、边界反应通量可读、求积扰动变异红"
     },
     {
