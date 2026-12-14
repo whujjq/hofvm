@@ -1,4 +1,4 @@
-> **SUPERSEDED（2026-12-15 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
+> **SUPERSEDED（2026-12-14 彻底封存）**：属已封存的 LS+SIPG 旧主线/旧方向，仅作历史参考。
 > 新主线（高阶 SPD 能量格式）见仓库根 `README.md` 与 `docs/energy-format-workflow.md`。
 
 # Gate-2 稳定性裁决：有界 Dirichlet P2 算子（α_h<0 的机制、模态与边界修复）

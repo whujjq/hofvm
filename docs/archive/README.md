@@ -12,7 +12,7 @@
 
 ---
 
-## 2026-12-15 彻底封存（LS+SIPG 主线 + HOFVM-2 + 审计 + paper）
+## 2026-12-14 彻底封存（LS+SIPG 主线 + HOFVM-2 + 审计 + paper）
 
 > 起因：主线切换为**高阶 SPD 能量格式**（SM-VFVM 路线，能量→通量=能量梯度→矩阵=Hessian）。
 > 本批全部**只移不删**；账本（FAILURES-hofvm / numerical-experiments / assumption-ledger /

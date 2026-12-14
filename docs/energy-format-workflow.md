@@ -102,7 +102,7 @@ Judge 只认文件，不认转述。
 
 ```js
 // 一轮新战役（构造者生成候选）：
-SubagentWorkflow({ name: 'energy-format', args: { round: 1, timestamp: '2026-12-15' } })
+SubagentWorkflow({ name: 'energy-format', args: { round: 1, timestamp: '2026-12-14' } })
 
 // 已有候选直接验证（跳过构造）：
 SubagentWorkflow({ name: 'energy-format', args: {

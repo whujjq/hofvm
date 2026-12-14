@@ -1,4 +1,4 @@
-# probes-archive — G1–G4 探针原件（2026-12-15 收编，历史证据）
+# probes-archive — G1–G4 探针原件（2026-12-14 收编，历史证据）
 
 > 来源：/tmp 探针系列（一次性脚本，答完即收纪律的例外：作为闭合子义务的审计证据收编）。
 > 内容均已入库 `HOFVM/`（commit `c5c4512` "Close G1-G4 sub-obligations" 等）；

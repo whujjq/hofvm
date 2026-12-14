@@ -1,4 +1,4 @@
-# 代理交接（energy-format 新主线，2026-12-15）
+# 代理交接（energy-format 新主线，2026-12-14）
 
 > 进门顺序：`AGENTS.md` → 本文 → `docs/energy-format-workflow.md` → `README.md` §1。
 > 旧主线交接见 `docs/archive/agent-handoff-2026-12-14.md`（G1–G4，已封存）。
