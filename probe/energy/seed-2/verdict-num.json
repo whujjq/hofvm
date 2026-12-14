@@ -1,0 +1,138 @@
+{
+  "candidateId": "seed-2",
+  "stage": "NUM",
+  "status": "fail",
+  "predictedOrders": "L2=2 / 能量H1=2 / 通量=2（预注册于任何测试运行前；制造解未跑——G1 红后按漏斗停止昂贵测试）",
+  "rates": "n.a.（制造解三范数与细化谱研究未跑：G1 面局部分解红 + P2 核红，漏斗『停止该候选的昂贵测试』；G3 廉价精确项全绿见 checks）",
+  "mutationTested": true,
+  "checks": [
+    {
+      "name": "P1-leak-E2-nonfacelocal（E2 面基能量链式项支撑）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g1 | grep P1-leak；阈值=0",
+      "result": "red",
+      "value": "max|∂e_σ/∂u_K|（K∉两端点）= 0.65405515…（精确非零有理，FULL|分子|分母行见 probe.log）；最小反例=单面声明 5×5 块",
+      "scope": "内（非正交 quad，5×5 块；E2『等价面基分解』读法）"
+    },
+    {
+      "name": "P1-far-entry-E2-no-local-Fhat（行支撑障碍）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g1 | grep P1-far；阈值=0",
+      "result": "red",
+      "value": "(A^E2)[K,L]=0.39337466…≠0，K/L 为块对角角点，单元指标距离 4 > 块局部面通量行支撑 3 ⇒ 任何块局部单值面通量分解都不存在",
+      "scope": "内（非正交 quad，5×5 块）"
+    },
+    {
+      "name": "P1-candidate-Fhat-row-mismatch（候选 F̂ 分解恒等式）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g1 | grep P1-candidate；阈值=0",
+      "result": "red",
+      "value": "max|r_E2(K0,:) − Σ_{σ⊂∂K0} ε t^ex_σ| = 15.986…≠0（精确有理）——fluxRule F̂ 不分解声明能量 E2 的 r",
+      "scope": "内（非正交 quad）"
+    },
+    {
+      "name": "G1-rank-C(F4 秩灯)",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g1 | grep G1-rank；阈值 rank=6",
+      "result": "green",
+      "value": "rank C_σ = 6/6（精确）",
+      "scope": "内（非正交 quad，5×5 块）"
+    },
+    {
+      "name": "G1-tex-moment-exactness（C t^ex=d）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g1 | grep G1-tex；阈值=0",
+      "result": "green",
+      "value": "C t^ex − d = 0（精确）",
+      "scope": "内"
+    },
+    {
+      "name": "G2-ker-A-flux（P2 核维数）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g2 | grep G2-ker-A-flux；阈值 kerdim=1",
+      "result": "red",
+      "value": "kerdim(A)=5≠1（精确秩 31/36，有界 6×6 闭合行+边界面单侧）；精确核见证 A·ū(1)=A·ū(x)=A·ū(y)=0（max|w|=0），仿射 3 维独立；CN=0 ⇒ 任意 c 修正救不了（Q₂ 精确通量的仿射精度）",
+      "scope": "内（非正交 quad，Dirichlet 闭合行口径）"
+    },
+    {
+      "name": "G2-zero-mean-lambda-min（F2/均匀稳定广义下界）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g2 | grep G2-zero-mean；阈值 >0",
+      "result": "red",
+      "value": "w=ū(x)−mean：⟨w,1⟩=0 且 |A w|_inf=0（精确）⇒ 均值零商空间广义特征值下界恰为 0",
+      "scope": "内（非正交 quad）"
+    },
+    {
+      "name": "G2-ker-AE2（等价声明另一半的核）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g2 | grep G2-ker-AE2；阈值 kerdim=1",
+      "result": "green",
+      "value": "kerdim(A^E2)=1（常数，块重叠+精确秩）；与 ker A(flux)=5 对照 ⇒ spec『等价』声明为假（核不同）",
+      "scope": "内（非正交 quad）"
+    },
+    {
+      "name": "G2-sym-defect-c0（M2 变异：冻结 c≡0）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g2 | grep G2-sym-defect；阈值=0",
+      "result": "red",
+      "value": "max|A(t^ex)−A(t^ex)ᵀ| = 2.70e13≠0（精确有理见 probe.log FULL 行）⇒ c=0 失配（D₁ 的 2D 类比），零空间修正确为对称性必需",
+      "scope": "变异（M2-proxy）"
+    },
+    {
+      "name": "G3-flux-Q2-exact（复现/通量精确，完整单项式基）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g3 | grep G3-flux；阈值=0",
+      "result": "green",
+      "value": "max|Ct−d|=0（t^ex 与 t^ex+Nc 均精确；1,x,y,x²,xy,y² 六矩全中）",
+      "scope": "内（非正交 quad）"
+    },
+    {
+      "name": "G3-residual-P2-exact（残差精确）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g3 | grep G3-residual；阈值=0",
+      "result": "green",
+      "value": "max|Aū(p)+|K|Δp|=0（p=x²+3xy−2y²，有界 6×6，Λ=I，精确）",
+      "scope": "内（非正交 quad）"
+    },
+    {
+      "name": "G3-E2-block-energy-exact（per-e_σ 能量精确）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g3 | grep G3-E2；阈值=0",
+      "result": "green",
+      "value": "e_σ(q)−∫_B|∇q|²=0（per-e_σ 声明成立；旁记：E2 总能量对全局 Q₂ 场按覆盖数过计数，非全局精确）",
+      "scope": "内（非正交 quad）"
+    },
+    {
+      "name": "F3-1D-D1-anchor-c0（1D 影子 D₁ 锚）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g3 | grep F3-1D-D1；阈值与闭式 D₁ 精确相等",
+      "result": "green",
+      "value": "A12−A21=1/56，闭式 D₁=−1/56（符号随通量约定）——精确匹配（h=(3,5,2)）",
+      "scope": "内（1D 影子）"
+    },
+    {
+      "name": "F3-1D-symmetry-compensation（D₁ 补偿归零）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g3 | grep F3-1D-sym；阈值缺陷=[0,0,0]",
+      "result": "green",
+      "value": "补偿后三对称缺陷=[0,0,0]（精确 0）；雾区：『−D₁/2 型唯一解』6 未知 3 方程欠定，唯一性不成立（存在性成立）",
+      "scope": "内（1D 影子）"
+    },
+    {
+      "name": "M-quad 变异-求积矩 +1%（复现断言见红）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g4 | grep M-quad；阈值>0（断言红=变异有效）",
+      "result": "red",
+      "value": "max|Ct'−d|=0.1052…≠0（变异有效：复现断言变红）",
+      "scope": "变异"
+    },
+    {
+      "name": "M-D1 变异-闭式系数 2→3（锚断言见红）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g4 | grep M-D1；阈值不等（断言红=变异有效）",
+      "result": "red",
+      "value": "defect=1/56 vs 变异式 −3/112 不等（变异有效：锚断言可红可绿）",
+      "scope": "变异"
+    },
+    {
+      "name": "M-leak 正对照-两端点能量（检测器非恒红）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g4 | grep M-leak；阈值=0",
+      "result": "green",
+      "value": "leak detector 对 e=(u_K−u_L)² 输出 0（正对照通过）",
+      "scope": "变异正对照"
+    },
+    {
+      "name": "P3-manufactured 三范数（预注册阶 2/2/2）",
+      "redLight": "cd probe/energy/seed-2 && python3 probe.py --phase g3 | grep manufactured；阈值 ≥2−ε",
+      "result": "n.a.",
+      "value": "未跑：G1 红后按漏斗停止昂贵测试；预注册阶 L2=2/能量H1=2/通量=2 未验证",
+      "scope": "旁记（漏斗停止）"
+    }
+  ],
+  "findingsFile": "probe/energy/seed-2/{probe.py,probe.log,findings.md,verdict-num.json}",
+  "notes": "契约口径：P1 义务=显式构造 F̂ 并证 r=D_h^T F̂（面局部单值、两端反号、边界面单侧项），链式法则不给出分解；均匀稳定=对参考离散 H1/Gram 的广义特征值下界（均值零商空间），未用裸欧氏 λ_min；测试矩阵严格按声明域生成（有理非正交 quad；Cartesian/三角形未测）。status=fail：spec 声明的两条『等价』能量在契约义务下不可兼得，各死于一条精确代数恒等式（全 ℚ 精确有理、零容差）。①E2（面基 Q₂ 重构能量）P1 红：链式项非面局部（单面 5×5 块最小反例，精确非零 0.654），且 (A^E2) 在单元距离 4 处有精确非零元而块局部面通量行支撑 ≤3 ⇒ 任何面局部单值 F̂ 分解不存在（与 t 选取无关）；候选 fluxRule F̂ 对 E2 的行恒等式精确不成立（15.99）。②E1（flux 形式）P2 红：Q₂ 精确通量的仿射精度 ⇒ ker A ⊇ span{1,x̄,ȳ}=3 维（精确核见证，max|w|=0；CN=0 ⇒ 任意零空间修正/对称化救不了）⇒ spec 自带红灯『核维数≠1 判红』命中；零均值商空间广义下界恰为 0（F2 红）。③ker A(flux)=5 vs ker A^E2=1 ⇒ spec『等价的面基能量分解』为假，两条死因不互救。G3 廉价精确项全绿（flux Q₂ 精确、residual P₂ 精确、per-e_σ 能量精确、1D D₁ 锚精确匹配 A12−A21=1/56≡−D₁、补偿后对称缺陷归零）——数据侧精确不救 scheme 级义务（与 mim-2 同型教训）。G4：三变异全有效（M-quad 求积+1%、M-D1 闭式 2→3、M2-proxy 冻结 c 对称缺陷精确非零）+ 正对照（两端点能量 leak=0）证明检测器非恒红。漏斗：G1 红 ⇒ 最小反例给到单面块后停止昂贵测试（制造解/细化谱未跑，预测阶 2/2/2 预注册未验证）；G2 最小 patch 精确秩/核为便宜项照跑，给出第二处红。PSD/SPD 分开报：A(flux) 既非 PSD+常数核也非 SPD；A^E2 PSD+常数核但非声明能量。雾区 6 项收账于 findings §6：『the E』双口径不可兼得、周期接缝/局部像约定（wrapped-block 仿射见证残差 1/60，周期核维数依约定，旁记不计红绿）、边界块截断 vs ghost（杀仿射两通）、M_patch/c^sym 对称匹配系统未实现（F1 主灯按漏斗停跑，只测 c=0 失配）、1D 补偿唯一性欠定、E2 总能量覆盖数过计数。实现事故如实记账：探针首版面↔棱关联错位一格，被 G3-residual 断言抓出（5983/80000 残差），修复后精确归零；另修 F3 特解自由变量 bug；首版裁决曾误录修复前 G2 数值（kerdim=3、sym-defect=4.32e10），全量重跑+独立复核后更正为 kerdim=5、sym-defect=2.70e13（红绿判定不变）。G1/G2 结构性红不受 bug 影响（只用 C t=d 与块几何）。共享账本未动，只写 probe/energy/seed-2/ 本地文件（mellos map 未写）。"
+}

@@ -1,0 +1,83 @@
+probe/energy/mim-1/probe.lean:215:32: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+probe/energy/mim-1/probe.lean:215:28: warning: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/mim-1/probe.lean:215:32: warning: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/mim-1/probe.lean:270:16: warning: This simp argument is unused:
+  Fin.ext_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [slotOf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/mim-1/probe.lean:270:33: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+probe/energy/mim-1/probe.lean:270:29: warning: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/mim-1/probe.lean:270:33: warning: Unused tactic linter: `omega` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/mim-1/probe.lean:274:29: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+probe/energy/mim-1/probe.lean:274:29: warning: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/mim-1/probe.lean:647:5: warning: Variable name `hker` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hker
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+probe/energy/mim-1/probe.lean:700:15: warning: This simp argument is unused:
+  dotProduct_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [dotProduct, Fin.lastCases_last]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/mim-1/probe.lean:700:43: warning: This simp argument is unused:
+  Fin.lastCases_last
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [dotProduct_add, dotProduct]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/mim-1/probe.lean:1204:28: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+probe/energy/mim-1/probe.lean:1204:24: warning: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/mim-1/probe.lean:1204:28: warning: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'ProbeMim1.DT_dot_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.sum_eps_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.sum_eps_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p1_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p1_two_end_antisym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_grad_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p3_ls_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p3_reproduction_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p3_grad_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_kerN_eq_kerG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_kerS_eq_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_kerA_eq_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p1_cell_mean_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_schur_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_acc_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_cond_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p1_grad_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p1_flux_single_valued' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p1_r_eq_DT_fhat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_kerAh_eq_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p2_zero_mean_spd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p3_flux_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMim1.p4_scaling_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]

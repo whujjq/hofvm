@@ -1,5 +1,17 @@
 # HOFVM 定理树 —— 诚实的高阶紧致有限体积格式（Lean 4）
 
+## Energy-first 新主线 Lean 资产（divmatch-rt，2026-12-15）
+
+`probe/energy/divmatch-rt/probe.lean` 的 26 个定理历史检查通过，`#print axioms` 仅为标准三项。其证明域是抽象 incidence/Gram 内核：面自由度反号、矩平衡行、Schur 核与常数模、投影正交、1/12 缺陷回归。该文件**没有**形式化真实 RT 基函数、参考元散度满射、仿射 Piola 映射或全局网格装配。
+
+| 节点 | 数学内容 | 状态 | 下一缺失桥 |
+|---|---|---|---|
+| `Topo.p1_divmoment` / `p1_two_cell_antisym` | 抽象共享面矩的散度平衡和方向反号 | ✅ 历史 Lean 检查通过；本轮复跑超时 | 由具体 RT DOF 与单元散度定理推出抽象拓扑模型 |
+| `Topo.p2_kerA_eq_kerB` / `p2_conditional_posdef` | (A=B^TW^{-1}B)，正能量等价于 (Bu\ne0) | ✅ 条件代数定理；连通核条件显式 | 对具体 RT 网格证明 `ker B = constants` 与 h 一致广义谱隙 |
+| `p3_projection_reproduction` / `p3_death_defect` | L² 正交复现机制与 P₀ 的 1/12 反例 | ✅ Lean 历史检查通过 | 形式化物理单元空间及其投影与离散载荷的对应 |
+
+此节点只记录已有 Lean 资产及其桥接缺口，不把它标为真实 RT-FVM 的 E2 定理。
+
 > **角色更新（2026-12-14）**：本树是已封存 LS+SIPG 主线的**资产台账**（63 模块状态），
 > **不再推进 G1–G4**。新主线（高阶 SPD 能量格式）见仓库根 `README.md`。
 

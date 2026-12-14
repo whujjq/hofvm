@@ -1,0 +1,129 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "NUM 裁决已交付：fail（按 spec falsifiable #2 自判）。死因单一可修复：spec fluxRule 盒式 F_σ 用了假恒等式 ∫[v]ds=|σ|[ū]（缺杠杆臂项），r≠D^TF̂_box（精确 ℚ 缺陷 [1/2,−1/2]）；但 F̂_true（=盒式+杠杆臂）使 r=D^TF̂ 恒等式级成立，P2/P3 其余全绿，η̂≥2 名义阶 L2=2/H1=1；falsifiable #6 触发（η̂=1 丢阶）；变异 6/6 杀红。",
+    "next": "已完。待 Judge 并账本；构造者修复方向=替换 fluxRule 为 F̂_true（勿改能量）。LEAN 通道并行，未动其文件。"
+  },
+  "title": "NUM 验证 aug-1（SIPG 增广能量+静态凝聚，P1-P4 红灯断言）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "准备",
+      "rank": 0
+    },
+    {
+      "id": "g1",
+      "name": "G1 面局部分解",
+      "rank": 1
+    },
+    {
+      "id": "g2",
+      "name": "G2 核/谱",
+      "rank": 2
+    },
+    {
+      "id": "g3",
+      "name": "G3 逐项一致性",
+      "rank": 3
+    },
+    {
+      "id": "mms",
+      "name": "制造解",
+      "rank": 4
+    },
+    {
+      "id": "g4",
+      "name": "G4 变异",
+      "rank": 5
+    },
+    {
+      "id": "verdict",
+      "name": "裁决",
+      "rank": 6
+    }
+  ],
+  "nodes": [
+    {
+      "id": "spec-read",
+      "label": "读 spec + 契约核对",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "spec.md 全文读毕；杠杆臂缺项已识别（待数值钉死）"
+    },
+    {
+      "id": "g1-decomp",
+      "label": "G1 面局部分解（精确 ℚ）",
+      "layer": "g1",
+      "status": "done",
+      "evidence": "构造式分解恒等式精确 ℚ=0（双网格）；声明盒式红（缺陷 [1/2,−1/2]）；最小反例 rel err=1.0"
+    },
+    {
+      "id": "g2-kernel-spectrum",
+      "label": "G2 核/均匀稳定谱",
+      "layer": "g2",
+      "status": "done",
+      "evidence": "ker S=常数维 1、A_gg≻0、Dirichlet SPD；λ_min(S,H_ref) η̂∈[1,10] 全 h 一致"
+    },
+    {
+      "id": "g3-itemized",
+      "label": "G3 逐项：复现/能量/通量/残差/边界/求积",
+      "layer": "g3",
+      "status": "done",
+      "evidence": "复现/能量/残差/边界闭合全绿；声明通量精确红（缺陷 1、2/15）；求积扰动见红"
+    },
+    {
+      "id": "g3-mms",
+      "label": "G3 制造解收敛（先预测阶）",
+      "layer": "mms",
+      "status": "done",
+      "evidence": "预测阶先落盘；η̂≥2 L2=1.95/H1=1.02 命中 2/1；通量 true 1.40（预测 2 未中）、box O(1)（预测 0 命中）；η̂=1 丢阶触发 #6"
+    },
+    {
+      "id": "g4-mutations",
+      "label": "G4 变异见红",
+      "layer": "g4",
+      "status": "done",
+      "evidence": "M1 反号+核、M2 patch、M3 非对称 1.5、M4 η 塌缩、求积扰动：6/6 杀红"
+    },
+    {
+      "id": "verdict-file",
+      "label": "verdict-num.json + findings + StructuredOutput",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "verdict-num.json + findings.{md,csv} + results.csv + probe.log 已落盘，StructuredOutput 已出"
+    }
+  ],
+  "edges": [
+    {
+      "from": "g1-decomp",
+      "to": "spec-read",
+      "label": "契约+能量显式式"
+    },
+    {
+      "from": "g2-kernel-spectrum",
+      "to": "g1-decomp",
+      "label": "P1 活着才继续"
+    },
+    {
+      "from": "g3-itemized",
+      "to": "g2-kernel-spectrum",
+      "label": "P2 后逐项"
+    },
+    {
+      "from": "g3-mms",
+      "to": "g3-itemized",
+      "label": "制造解最后跑"
+    },
+    {
+      "from": "g4-mutations",
+      "to": "g3-mms",
+      "label": "断言先见红"
+    },
+    {
+      "from": "verdict-file",
+      "to": "g4-mutations",
+      "label": "汇总"
+    }
+  ]
+}

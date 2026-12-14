@@ -1,0 +1,29 @@
+{
+  "candidateId": "aug-1",
+  "stage": "NUM",
+  "status": "fail",
+  "predictedOrders": "L2=2、能量H1=1、通量(F̂_true)=2（存疑已标注）、通量(F̂_box)=0（不收敛，逐单位长 O(1) 缺陷）；预注册于 probe/energy/aug-1/PREDICTED_ORDERS.md，先于一切 MMS 运行落盘",
+  "rates": "制造解 cos(πx)cos(2πy)（Neumann 相容，n=4/8/16/32）η̂=5：L2 率 1.47/1.82/1.95、能量H1 0.98/1.05/1.02、通量(F̂_true) −0.12/1.11/1.40（预测 2 未中，前渐近如实记）、通量(F̂_box) −1.23/−0.72/−0.56（→范数 √n 增长=O(1) 逐单位长缺陷，预测 0 命中）；η̂=10 同型（末段 1.92/1.07/1.39）。η̂ 阈值扫描（n=8→16）：η̂=1 → L2 1.02/H1 0.03（名义阶丢失），η̂≥2 → ~1.84/1.04（falsifiable #6 触发）",
+  "mutationTested": true,
+  "findingsFile": "probe/energy/aug-1/{probe.py,probe.log,findings.csv,findings.md,results.csv,PREDICTED_ORDERS.md,verdict-num.json}",
+  "checks": [
+    {"name": "G1a-decomp-true（r=D^T F̂_true 全变量恒等式，m2c+mpoly）", "redLight": "python3 probe/energy/aug-1/probe.py g1 | grep G1a（阈值：非零即红）", "result": "green", "value": "0（双网格精确 ℚ 恒等）", "scope": "声明域内（Cartesian 2 胞 + 方/凸五边形对）"},
+    {"name": "G1b-decomp-box（r=D^T F̂_box，声明 fluxRule）", "redLight": "python3 probe/energy/aug-1/probe.py g1 | grep G1b（阈值：缺陷≠0 即红）", "result": "red", "value": "精确 ℚ 缺陷 [1/2,−1/2]（样本）；恒等式级不成立，缺杠杆臂项 (η|σ|/h)(g_K·(x̄−x_K)−g_K'·(x̄−x_K'))", "scope": "声明域内"},
+    {"name": "G1c-two-end-sign（两端反号恒等式）", "redLight": "python3 probe/energy/aug-1/probe.py g1 | grep G1c（违规数≠0 红）", "result": "green", "value": "0 违规（逐面 ∂e_σ/∂ū_K=−∂e_σ/∂ū_{K'} 精确）", "scope": "声明域内"},
+    {"name": "G1d-gstar-affine（g*(ū_affine)=∇u，凝聚）", "redLight": "python3 probe/energy/aug-1/probe.py g1 | grep G1d（偏差≠0 红）", "result": "green", "value": "0（边界补全+载荷口径；纯内面能量下仿射 u 非 Neumann 解——spec 主张隐含边界处理，fog）", "scope": "声明域内（fog 补全）"},
+    {"name": "G1e-patch-box（falsifiable #2：F̂_box vs −|σ|n̂Λ∇u）", "redLight": "python3 probe/energy/aug-1/probe.py g1 | grep G1e-patch-box（>1e-12·scale 红）", "result": "red", "value": "m2c 缺陷=−β（u=x 时 −1，相对误差 1.0）；mpoly −β−2γ/15", "scope": "声明域内"},
+    {"name": "G1e-patch-true（构造式仿射 patch）", "redLight": "python3 probe/energy/aug-1/probe.py g1 | grep G1e-patch-true（>1e-12·scale 红）", "result": "green", "value": "0（严格零缺陷）", "scope": "声明域内"},
+    {"name": "G1f/g-boundary-oneside（边界面单侧项 + 单侧 patch）", "redLight": "python3 probe/energy/aug-1/probe.py g1 | grep G1f（≠0 红）", "result": "green", "value": "0（fog 补全边界能下分解+patch 全过）", "scope": "声明域内（spec 无边界项，补全为假设）"},
+    {"name": "G1h-min-counterexample（2 胞 u=x η̂=1）", "redLight": "python3 probe/energy/aug-1/probe.py g1 | grep G1h（相对误差>1e-12 ⇒ 死）", "result": "red", "value": "F̂_box=−2h、F̂_true=−1h、精确=−1h；相对误差=1.0（η̂ 量级，与 h 无关）", "scope": "声明域内（最小反例）"},
+    {"name": "G2a-Agg-PD（A_gg ≻ 0 精确 LDL）", "redLight": "python3 probe/energy/aug-1/probe.py g2 | grep G2a（非 PD 红）", "result": "green", "value": "PD（η̂=1 即成立；λ_min(Agg)=O(h²) 正常标度）", "scope": "声明域内（m2x2 精确）"},
+    {"name": "G2c-ker-S（ker S=常数、维数 1）", "redLight": "python3 probe/energy/aug-1/probe.py g2 | grep G2c（维数≠1 或非常数模红）", "result": "green", "value": "1（常数模=True，精确 nullspace；PSD λ_min=2e−64 仅记账）", "scope": "声明域内（Neumann=PSD+常数核）"},
+    {"name": "G2e-Dirichlet-SPD", "redLight": "python3 probe/energy/aug-1/probe.py g2 | grep G2e（ker≠0 或 λ_min≤0 红）", "result": "green", "value": "ker=0、λ_min=7.30", "scope": "fog 补全（spec 无边界项）"},
+    {"name": "G2f-uniform-stability（λ_min(S,H_ref) 广义特征值，禁裸 λ_min）", "redLight": "python3 probe/energy/aug-1/probe.py g2 | grep G2f（任一 n 下界≤0 或塌缩红）", "result": "green", "value": "η̂∈{1,2,3,5,10} 全部 h 一致下界（0.50–1.00）；裸 λ_min 随 n 缩 ~h² 已另记（不作判据）", "scope": "声明域内（零均值/商常数）"},
+    {"name": "G3a/b-closure（复现 {1,x,y} + 双线性能量精确，双网格 6 单项式）", "redLight": "python3 probe/energy/aug-1/probe.py g3 | grep -E 'G3a|G3b'（≠0 红）", "result": "green", "value": "复现 6/6=0；能量精确 6/6=0（k=2 旁记 n.a.）", "scope": "声明域内"},
+    {"name": "G3c-flux-exact-box（声明 fluxRule 通量精确）", "redLight": "python3 probe/energy/aug-1/probe.py g3 | grep G3c-flux-exact-box（≠0 红）", "result": "red", "value": "p=x 缺陷 1（双网格）；mpoly p=y 缺陷 2/15；p=1 与 m2c p=y 杠杆臂恰零故绿——逐项分报", "scope": "声明域内"},
+    {"name": "G3d/e-residual+boundary-closure（残差精确 + 荷载/边界望远镜）", "redLight": "python3 probe/energy/aug-1/probe.py g3 | grep -E 'G3d|G3e'（≠0 红）", "result": "green", "value": "r_total(精确表示)=0；Σr_en=Σ_b F̂_b=Σload 全 0（构造 F̂_true 口径）", "scope": "声明域内（fog 补全）"},
+    {"name": "G3f-quad-perturb（求积扰动变异→分解断言）", "redLight": "python3 probe/energy/aug-1/probe.py g3 | grep G3f（变异须红）", "result": "red", "value": "缺陷 [(-gy0+gy1)/4, …]——断言灵敏度成立（变异杀红）", "scope": "声明域内"},
+    {"name": "G4-M1/M2/M3/M4 变异（5 条）", "redLight": "python3 probe/energy/aug-1/probe.py g4 | tail -8（变异须红）", "result": "red", "value": "M1 反号≠0、M1 常数离核 E=1/2、M2 patch 缺陷=1、M3 非对称 1.5、M4 λ_min=−7.49e2——5/5 杀红", "scope": "声明域内"}
+  ],
+  "notes": "总裁决 fail（按 spec 自带 falsifiable #2『⇒ 死』）。死因单一：spec fluxRule 盒式 F_σ 用了假恒等式 ∫_σ[v]ds=|σ|[ū]（真值含杠杆臂 g_K·(x̄_σ−x_K)−g_K'·(x̄_σ−x_K')），故声明通量不是 ∂e_σ/∂ū_K：r≠D_h^T F̂_box（精确 ℚ 缺陷 [1/2,−1/2]），仿射 patch 相对误差=η̂（2 胞最小反例：F̂_box=−2h vs 精确 −h）。但结构未死且已验证修复：F̂_true=(η/h)∫_σ[v]ds−|σ|n̂·½Λ(g_K+g_K')（=盒式+杠杆臂项）使 r=D^T F̂ 恒等式级精确成立（双网格全变量 ℚ），面局部单值/两端反号/边界面单侧全绿，仿射 patch 零缺陷——构造者可救方向=替换通量公式（勿改能量：平均跳罚变体会同时打红 patch）。P2 全绿（A_gg≻0、ker S=常数维 1、Dirichlet SPD、λ_min(S,H_ref) 对 η̂∈[1,10] 全 h 一致，广义特征值口径，裸 λ_min 仅记账）；P3 除声明通量外全绿（复现 {1,x,y}、能量精确、残差/边界闭合、求积扰动见红）；制造解 η̂≥2 名义阶 L2=2/H1=1（预测命中），通量(F̂_true) 末段 1.40 未达预测 2（前渐近如实记），F̂_box O(1) 缺陷（预测 0 命中）；falsifiable #6 触发：η̂=1 名义阶丢失（L2 率 1.0）、η̂≥2 恢复——spec『η̂≥1 通用』在 C_inv=|σ|h/min|K| 实例下被证伪，P4 弱点坐实（阈值≈2，绑定实例不外推）。变异 6/6 杀红（M1 反号+核、M2 patch、M3 非对称 1.5、M4 η 塌缩 −7.5e2、求积扰动），断言↔变异覆盖全。雾区：C_inv 欠定（F-B）、spec 无边界项（复现/patch 用对称 Nitsche 补全并自检）、(π,π) 模式通量机器精确现象旁记、η̂=1 异常机制未定（凝聚=全解已排除实现 bug）。证据 probe/energy/aug-1/{probe.py,probe.log,findings.csv,findings.md,results.csv,PREDICTED_ORDERS.md}；共享账本未动（留聚合者）；LEAN 通道文件（probe.lean 等）并行未动。mellos 图页 aug-1-num；web 面板 http://127.0.0.1:59099/2a594fbeb2f74ee33c702fb2249628618c998e3e8dc80754/?page=aug-1-num"
+}

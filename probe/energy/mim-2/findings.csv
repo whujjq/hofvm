@@ -1,0 +1,17 @@
+phase,check,metric,value,threshold,redgreen,scope
+G3,"P3-reproduction[0,0]",max|p_K(U(p))−p| / max|G_K U(p)−∇p|（5 类胞，精确）,0 / 0,0 / 0,green,域内
+G3,"P3-reproduction[1,0]",max|p_K(U(p))−p| / max|G_K U(p)−∇p|（5 类胞，精确）,0 / 0,0 / 0,green,域内
+G3,"P3-reproduction[0,1]",max|p_K(U(p))−p| / max|G_K U(p)−∇p|（5 类胞，精确）,0 / 0,0 / 0,green,域内
+G3,"P3-reproduction[2,0]",max|p_K(U(p))−p| / max|G_K U(p)−∇p|（5 类胞，精确）,0 / 0,0 / 0,green,域内
+G3,"P3-reproduction[1,1]",max|p_K(U(p))−p| / max|G_K U(p)−∇p|（5 类胞，精确）,0 / 0,0 / 0,green,域内
+G3,"P3-reproduction[0,2]",max|p_K(U(p))−p| / max|G_K U(p)−∇p|（5 类胞，精确）,0 / 0,0 / 0,green,域内
+G3,P3-bilinear-energy-exact,max|dof(p)ᵀA_full dof(p) − ∫|∇p|²|（p=1+2x−y+x²+xy+y²，5 类胞）,0,0,green,域内
+G3,P3-flux-exactness,max|φ−F_ex|（φ=∂E/∂z 面共轭 vs ∂p/∂n 面矩，u^0/u^1 通道；精确 ℚ）,"ch0=2415961904558129496907/1139644364512653665440, ch1=11213500499240/5544983828739；样本 square 面0: φ0=19/37, F0_ex=1/2, 比=38/37",0（若通量目标=物理法向通量矩）,red,域内（通量目标口径见雾区 F-5）
+G3,P3-residual-exact[grid2x2],patch test：内面行 max|(A_h u*−b)_interior|（精确 ℚ，Dirichlet 边界矩）,72/37,0,red,域内
+G3,P3-load-boundary-closure[grid2x2],全局常数检验：Σ_dof (A_h u*−b)（Neumann 兼容口径）,928/37,0,red,域内
+G3,P3-telescoping-closure[grid2x2],望远镜闭合（G1g 同口径）：内面 max|ε+φ0+ + ε−φ0−|,396/37,0,red,域内
+G3,impl-crosscheck-pinv,重建矩阵 Q vs numpy pinv(L)（独立实现）max|差|,7.99e-15,<1e-12,green,实现牙齿
+G3,P3-green-defect-identity,O(1) 残差 == Green 缺陷恒等式 ∮∂p/∂n·ψ_j（精确 ℚ）max|差|,0,0（=0 ⇒ 残差是重建非插值的内禀缺陷，非实现 bug）,green,实现牙齿
+G4,M-quadrature[P3-reproduction],变异（面矩 +1%）后复现残差 max|p_K−p|（期望断言红=变异有效）,1/100（变异有效：断言红）,>0,red,变异
+G3,P3-manufactured[distort=0.0],制造解渐近阶（末段 n=16→32）：L2 / 能量H1 / 通量0 / 通量1（预测 3/2/2/2）,阶=0.054/0.031/-1.216/-1.425；全窗=0.120/0.035/-1.480/-1.376,≥2−ε（L2 预测 3）,red,域内
+G3,P3-manufactured[distort=0.25],制造解渐近阶（末段 n=16→32）：L2 / 能量H1 / 通量0 / 通量1（预测 3/2/2/2）,阶=0.053/0.029/-1.215/-1.432；全窗=0.114/0.030/-1.473/-1.304,≥2−ε（L2 预测 3）,red,域内

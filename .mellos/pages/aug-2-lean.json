@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "aug-2 LEAN 验证进行中：proof-sketch.md + probe.lean 已落盘，lake env lean 编译中。",
+    "next": "编译修错至 exit 0 → axiom 审计 → 变异测试 → findings + StructuredOutput"
+  },
+  "title": "LEAN 验证 aug-2（LS 恢复能量+静态凝聚，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "准备",
+      "rank": 0
+    },
+    {
+      "id": "formal",
+      "name": "形式化",
+      "rank": 1
+    },
+    {
+      "id": "deliver",
+      "name": "交付",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "proof-sketch",
+      "label": "数学论证补全（规则 1）",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "proof-sketch.md 落盘：极化 Bform + 包络定理离散形态 + binder 账本（规则 5 核查表）",
+      "detail": "包络定理+Bform 极化的完整代数骨架写入 proof-sketch.md；spec mathSketch §4 的面局部性推导逐条对应到 Lean 定理"
+    },
+    {
+      "id": "probe-lean",
+      "label": "probe.lean P1-P4",
+      "layer": "formal",
+      "status": "done",
+      "evidence": "probe.lean 落盘 ~700 行：Ehat_add 极化、p1_r_eq_DhT_fhat、p2 ker 族、p3_hgeom_iff、p4_weight_scaling",
+      "detail": "实际方程逐字：Ê=Σ½|K|gᵀΛg+Σ½w D_σ²+Σ½zᵀHz，D_σ=δ_σ−ḡ_σ·d_σ，凝聚 z*=gstar（FOC+可加 binder），F̂_σ=w_σ D_σ(z*)"
+    },
+    {
+      "id": "compile-audit",
+      "label": "编译 exit 0 + axiom 审计",
+      "layer": "formal",
+      "status": "in-progress",
+      "detail": "lake env lean probe/energy/aug-2/probe.lean；0 sorry/admit/自定义 axiom；#print axioms 仅标准三公理"
+    },
+    {
+      "id": "mutation-deliver",
+      "label": "变异测试 + 交付",
+      "layer": "deliver",
+      "status": "planned",
+      "detail": "fluxScale 1→2 变异 p1_r_eq_DhT_fhat 见红；findings.md + proof_attempts.local.jsonl + StructuredOutput"
+    }
+  ],
+  "edges": []
+}

@@ -1,0 +1,61 @@
+{
+  "candidate": "hke-1",
+  "stage": "NUM",
+  "ts": "2026-12-15",
+  "scope": "一般形状正则多边形网格（宣称），k≥3",
+  "completion": {
+    "G1_P1": "done",
+    "G2_kernel": "done",
+    "G2_spectrum": "not-run",
+    "G3_P3P4": "not-run",
+    "G3_mms": "not-run",
+    "G4_mutations": "partial (M1/M2 ran and killed)"
+  },
+  "predicted_orders": "L2=4(k+1), energyH1=3(k), flux=3(k)（k=3；k=4 抽查 5/4/4）——PREDICTED_ORDERS.md 跑前落盘；制造解本轮未跑，rates=null",
+  "n_green": 7,
+  "n_red": 3,
+  "reds": [
+    {
+      "check": "P2-kernel",
+      "experiment": "quad1 k=3 单胞（最小反例）",
+      "metric": "nullity(A)（ℚ 精确 rank）",
+      "value": "ndof=12, rank=9, nullity=3（阈值=1）"
+    },
+    {
+      "check": "P2-kernel",
+      "experiment": "quad2 k=3 双胞共享边",
+      "metric": "nullity(A)",
+      "value": "ndof=20, rank=18, nullity=2"
+    },
+    {
+      "check": "P2-kernel",
+      "experiment": "pent1 k=3",
+      "metric": "nullity(A)",
+      "value": "ndof=15, rank=9, nullity=6"
+    }
+  ],
+  "greens": [
+    {"check": "P1-decomposition", "value": "clean：r−D^TF̂ 系数全 0（16 系数），面局部支撑=True，边界面单侧（4/5 面）"},
+    {"check": "P1-mutation-kill", "value": "M1-delta-sign-flip 红（顶点行系数 max=1）；M2-bubble-absolute 红（平移机制 max|M·v|=2.352e+03）"},
+    {"check": "P2-kernel-tri", "value": "tri1-k3 nullity=1；tri2-k3 =1；tri1-k4 =1"},
+    {"check": "U-det", "value": "|det|=1.203998e-04×area^14（7 形状/尺寸散布 0）"}
+  ],
+  "rootCause": "非三角形数据计数超定（quad k=3: 11>dim P_3/ℝ=9）⇒ 最小范数左逆 R 有 ker R≠0（不可见数据模，E=0 但 d≠0）⇒ nullity(A)>1。三角形恒为方形系统故无此模。spec §6.2『M_K≻0』与 §2『冗余取最小范数左逆』内部矛盾；F3 在声明域内死（三角形子域无红）。",
+  "evidenceFiles": [
+    "probe/energy/hke-1/spec.md",
+    "probe/energy/hke-1/hke_core.py",
+    "probe/energy/hke-1/probe.py",
+    "probe/energy/hke-1/probe.log",
+    "probe/energy/hke-1/findings.csv",
+    "probe/energy/hke-1/findings.md",
+    "probe/energy/hke-1/PREDICTED_ORDERS.md",
+    "probe/energy/hke-1/verdict-num.json"
+  ],
+  "notRun": [
+    "G2 均匀稳定谱（(A,H_ref) 广义特征值序列、PSD/SPD 分报、顶点扇区 vs S_h）",
+    "G3 复现/双线性能量/通量/残差/荷载闭合/求积扰动变异（逐项）",
+    "G3 制造解三范数收敛阶（三角形族 n=4..32）",
+    "G4 其余变异：删泡矩、删 a^(k-1)、求积降阶(F5)、Λ 非 SPD、逐面独立(OP-1)、注入稳定项(P4)"
+  ],
+  "downgradeTrigger": "若 Judge 判定 P2 在声明域内红即整体 fail（F3 判死条款字面触发）；若 scope 收窄至三角形网格 k≥3 则已测项全绿，待 G2 谱/G3/G4 补测后重判。"
+}

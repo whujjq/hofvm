@@ -1,0 +1,226 @@
+probe/energy/fe-1/probe.lean:196:0: warning: automatically included section variable(s) unused in theorem `ProbeFe1.p1_Gh_eq_neg_Dh`:
+  [NeZero nx]
+  [NeZero ny]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NeZero nx] [NeZero ny] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/fe-1/probe.lean:220:25: warning: This simp argument is unused:
+  phiJ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rvec, fhat, p1_Gh_eq_neg_Dh, Matrix.transpose_neg, Matrix.neg_mulVec, Matrix.mulVec_neg]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/fe-1/probe.lean:228:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+probe/energy/fe-1/probe.lean:228:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:231:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:231:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+probe/energy/fe-1/probe.lean:235:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:235:25: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:224:0: warning: automatically included section variable(s) unused in theorem `ProbeFe1.p1_two_end_antisym`:
+  [NeZero nx]
+  [NeZero ny]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NeZero nx] [NeZero ny] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/fe-1/probe.lean:243:10: warning: Unused tactic linter: `rfl` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Try this:
+  [apply] abel_nf
+Try this:
+  [apply] abel_nf
+probe/energy/fe-1/probe.lean:282:21: warning: This simp argument is unused:
+  key
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hx1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/fe-1/probe.lean:315:21: warning: This simp argument is unused:
+  key
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hy1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/fe-1/probe.lean:374:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:374:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+probe/energy/fe-1/probe.lean:374:36: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+probe/energy/fe-1/probe.lean:376:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:376:39: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:376:51: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:388:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:388:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+probe/energy/fe-1/probe.lean:388:36: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+probe/energy/fe-1/probe.lean:390:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:390:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:390:51: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+probe/energy/fe-1/probe.lean:411:72: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+probe/energy/fe-1/probe.lean:411:10: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+probe/energy/fe-1/probe.lean:411:10: warning: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/fe-1/probe.lean:411:72: warning: Unused tactic linter: `rfl` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/fe-1/probe.lean:490:0: warning: automatically included section variable(s) unused in theorem `ProbeFe1.quad_zero_iff_lkv_zero`:
+  [NeZero nx]
+  [NeZero ny]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NeZero nx] [NeZero ny] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/fe-1/probe.lean:523:0: warning: automatically included section variable(s) unused in theorem `ProbeFe1.lface_src`:
+  [NeZero nx]
+  [NeZero ny]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NeZero nx] [NeZero ny] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/fe-1/probe.lean:529:0: warning: automatically included section variable(s) unused in theorem `ProbeFe1.lface_tgt`:
+  [NeZero nx]
+  [NeZero ny]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NeZero nx] [NeZero ny] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/fe-1/probe.lean:673:12: warning: This simp argument is unused:
+  Pi.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Pi.smul_apply, smul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/fe-1/probe.lean:673:26: warning: This simp argument is unused:
+  Pi.smul_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Pi.sub_apply, smul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/fe-1/probe.lean:689:12: warning: This simp argument is unused:
+  Pi.sub_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Pi.smul_apply, smul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/fe-1/probe.lean:689:26: warning: This simp argument is unused:
+  Pi.smul_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Pi.sub_apply, smul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/fe-1/probe.lean:736:6: warning: Variable name `t` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _t
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+probe/energy/fe-1/probe.lean:779:4: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [pow_one]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+probe/energy/fe-1/probe.lean:856:12: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+probe/energy/fe-1/probe.lean:842:22: warning: Unused tactic linter: `push_cast` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/fe-1/probe.lean:848:22: warning: Unused tactic linter: `push_cast` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/fe-1/probe.lean:856:2: warning: Unused tactic linter: `all_goals ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'ProbeFe1.p1_Gh_eq_neg_Dh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1_z_eq_Gh_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1_r_eq_DhT_fhat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1_two_end_antisym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1_cell_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1_moment_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1b_boundary_row_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1b_boundary_row_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1b_boundary_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p1b_load_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p2_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p2_full_energy_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p2_kerGh_eq_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p2_kerA_eq_kerG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p2_kernel_char' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p2_condensed_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p2_zero_mean_spd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p2_stability_generalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p3_cross_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p3_cross_terms_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p3_cell_integral_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p3_cell_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p3_a1d_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p3_reproduction_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeFe1.p4_cross_coeff_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+restored_exit=0

@@ -1,0 +1,76 @@
+{
+  "candidate": "seed-1",
+  "stage": "NUM",
+  "predicted_orders": "k=2: L2=3, energyH1=2, flux=2；k=3: L2=4, energyH1=3, flux=3（PREDICTED_ORDERS.md，写于跑前）",
+  "n_green": 68,
+  "n_red": 36,
+  "n_side": 12,
+  "verdict": "partial",
+  "reproduce": "~/miniconda3/envs/py312/bin/python probe.py g1 f4 g2 g3a g3b g3c g3d g4（工作目录 probe/energy/seed-1/）",
+  "reds": [
+    {
+      "check": "G1-spec-fluxRule-normalization",
+      "experiment": "1D/2D k=2 均匀周期（sympy 精确）",
+      "metric": "φ=∂E/∂z vs spec F_spec",
+      "value": "φ = −2·F_spec + 规范常数（精确恒等）；spec 字面『F = ∂E/∂u』差因子 −2；分解 D^T(2F_spec)=r 本身精确（绿）"
+    },
+    {
+      "check": "G3-P3-residual-exact",
+      "experiment": "1D k=2/k=3 非等距，深内区，单项式 a=1..k",
+      "metric": "max|Au − ∫(−p″)|",
+      "value": "k=2 非等距 5.600e+00（4 胞）；k=3 非等距 3.059e+01（3 胞）；对照均匀 1D = 0.000e+00"
+    },
+    {
+      "check": "G3-P3-residual-exact-2D",
+      "experiment": "2D k=2/k=3 均匀与非等距，深内区，单项式全基",
+      "metric": "max|Au − ∫(−Δp)|",
+      "value": "k=2 均匀 6.667e-01（恰 4 失配胞=双向次数≥2 的 1 个单项式）；k=2 非等距 5.062e+02；k=3 均匀 7.350e+01（恰 4 对交叉单项式）"
+    },
+    {
+      "check": "G3-P3-flux-exact",
+      "experiment": "2D spec 张量通量公式（k=2 均匀，深内区面）/ 非等距锚定 telescoping",
+      "metric": "max|F − 精确面通量|",
+      "value": "2D 均匀 1.333e+00（24 面）；2D 非等距 2.292e+02（42 面）；1D 非等距 3.6e+00"
+    },
+    {
+      "check": "G3-P4-load-boundary-closure",
+      "experiment": "1D 非等距 Dirichlet 覆盖区（边界=精确均值，覆盖胞求解）",
+      "metric": "max|u_h − ū_p|",
+      "value": "k=2/p²: 1.271e+01；k=3/p³: 5.098e+01（边界行截断缺陷；对照均匀周期解无此问题）"
+    },
+    {
+      "check": "G3-P3-rates",
+      "experiment": "制造解 u*=sin(2πx)(sin(2πy))，周期，均匀/lognormal",
+      "metric": "log-log 斜率（L2 / energyH1 / flux）",
+      "value": "k=2 均匀 1D: 2.006/1.997/2.006（预测 3/2/2）；k=3 均匀 1D: 1.647/1.653/1.911（预测 4/3/3）；k=2 均匀 2D: 2.141/2.048/3.241；k=3 均匀 2D: 1.185/1.229/2.480；lognormal 全停滞（k=2 1D: 0.61/−0.03/−0.01）"
+    },
+    {
+      "check": "G3-spec-truncation-claim",
+      "experiment": "能量截断 |E(ū*,ū*) − ∫u*'^2|（sin，均匀/lognormal）",
+      "metric": "h 斜率",
+      "value": "k=2: 1.98/1.95；k=3: 3.97/3.84 ⇒ 实测 O(h^{2k−2})，spec 字面 O(h^{2k}) 高估 h²"
+    }
+  ],
+  "mutations_proven_red": [
+    {"check": "M0-P1-flux-coefficient 1/6→1/5", "value": "r − G^T(2F_bad) 非零元 30"},
+    {"check": "M1-curvature 1/12→1/4（求积扰动）", "value": "缺口 = 4 = n_cov·(h³/6)(p″)² 精确闭式"},
+    {"check": "M2-transverse M^y→I", "value": "mut=18298/15 ≠ 0，对照 ok=0"},
+    {"check": "M3-F3 可红（λ=−1·D₃² 负惩罚）", "value": "λ_min = −5.172e+01；基线 k=3 λ=0 = −1.1e-16 实证 PSD"},
+    {"check": "M4-central-difference D_r", "value": "mut=8455/144 ≠ 0，对照 = 0"},
+    {"check": "M5-PSD 1/12→−1/12", "value": "λ_min = −1.145"},
+    {"check": "M6-kernel +εu₀²", "value": "dim ker = 0 ≠ 1"}
+  ],
+  "key_findings": [
+    "N1: (M ḡ)_j − h ḡ_j = −h³g″/12（精确恒等）⇒ 2D 交叉项逐点精确性只在双向次数≤1 成立；缺陷胞与单项式计数逐项吻合",
+    "N2: 非等距残差相对缺陷 = O(ε)（线性，ε=宽度变动幅度）；lognormal σ=0.3 ⇒ 制造解 H1 停滞 0.52、τ 不衰减（1.53→1.57）",
+    "N3: spec 字面三处修正（F=∂E/∂u 差 −2；λ·D_{k+1}² 罚项因 D_{k+1}≡0 恒零；截断指数 2k−2）",
+    "N4: 周期求解 telescoping 通量对比是 FTC 恒真式（度量恒零），须用局部通量泛函/重构通量",
+    "N5: k 族无 k 阶红利（k=3 符号一致性 O(h²)）；k=3 λ=0 实证 PSD（F3 绿）"
+  ],
+  "fog_zones": [
+    "有限域能量截断取覆盖胞口径（spec 无边界处方）",
+    "k=3 窗口 {i−1,i,i+1,i+2}（PSD/精确性与选择无关，速率未测其他窗口）",
+    "Dirichlet 闭合取边界=精确均值最直接口径",
+    "荷载 b_i=∫f 与能量形式的配对失配未在 spec 中规定"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "candidateId": "fe-1",
+  "stage": "NUM",
+  "status": "fail",
+  "predictedOrders": "L2=3、能量H1=2、通量=2（预注册于 probe.py 文件头；P2-exact 名义阶 k=2：L2=k+1、能量H1=k、通量=k）",
+  "rates": "制造解（周期环面 u=sin2πx·sin2πy）逐段率：L2=-21.751/24.645/-58.318/12.385，能量H1=-0.335/-1.300/-0.402/-1.249，通量=0.067/0.534/-1.578/1.281（N=3/4/5/6/8，A 奇异⇒伪解发散，无收敛迹象；旁记诊断，判死由 G2/G3 精确反例完成）",
+  "mutationTested": true,
+  "findingsFile": "probe/energy/fe-1/{probe.py,probe.log,findings.csv,findings.md,verdict-num.json}",
+  "notes": "主读法=spec 能量/变量节字面口径 ξ∈R^{1+k}=3 槽/面。P1 全绿（构造性，双路径精确 ℚ 验证）。P2 判死：过度参数化（3 槽/面 > dim P₂=6）⇒ 强制 nullity(E)≥2F−4C，quad2x2 实测 8=B 逐位；ker A 非常数（house/quad2x2/peri2x2），Dirichlet 下 A 仍奇异（tri1/tri2/pent1）。P3 判死：复现存在性破（j=跳跃平均 vs 迹均值语义不相容，12/12 不可解）+ 能量/通量/残差恒等式全红（精确 ℚ）。spec 内部矛盾已机器钉死：DOF 计数口径（2 槽/面）在 (M⁰,M¹) 匹配下 unisolvency 奇异（tri/quad 全部）⇒ 两种读法都过不了 P2。变异 M1a/M1b/M2/M3a/M3b/M4 全杀红（M1 缺口 1/768=(h³/6)(p″)² 逐位），M5 escaped（基线已红无额外信号）。K2 广义谱（禁裸欧氏 λ_min，未用）：每 N rank(A)<C，λ_min≈0 ⇒ 无 h 一致下界。共享账本未动（留给聚合者）。mellos 图页 fe-1-num；终端面板 tmux 不可用（Ghostty 无 tmux server），web 面板：http://127.0.0.1:54103/cc2821ecbd96316aae1c34f180252ea362845030e9f11843/?page=fe-1-num"
+}

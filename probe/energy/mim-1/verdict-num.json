@@ -1,0 +1,20 @@
+{
+  "candidateId": "mim-1",
+  "stage": "NUM",
+  "status": "fail",
+  "predictedOrders": "n.a.（G1 判死于漏斗首闸，MMS/G3 未跑，无预测/实测收敛阶；按纪律『P1 死即停贵的』）",
+  "rates": "n.a.（制造解未跑）",
+  "mutationTested": true,
+  "findingsFile": "probe/energy/mim-1/{mim1_core.py,probe.py,findings.csv,findings.md,run.log,verdict-num.json}",
+  "checks": [
+    {"name": "G1a-sv-equal（spec 单值通量：φ_{K,σ}=∂E_K/∂u_σ 是否 = φ_{K',σ}）", "redLight": "python3 probe/energy/mim-1/probe.py g1 | grep G1a-sv-equal-m2c-j0（阈值：defect≠0 即红）", "result": "red", "value": "φ_0−φ_1≠0（两矩、双网格均红；样本 ℚ 非零）——φ 胞局部非单值", "scope": "声明域内（多边形 k=2：m2c 双正方形 + mpoly 正方形/凸五边形）"},
+    {"name": "G1b-two-end-anti（spec 两端反号：φ_{K,σ} 是否 = −φ_{K',σ}）", "redLight": "python3 probe/energy/mim-1/probe.py g1 | grep G1b-two-end-anti-m2c-j0（阈值：defect≠0 即红）", "result": "red", "value": "φ_0+φ_1≠0（常数项 13435/2738）——非两端反号", "scope": "声明域内"},
+    {"name": "G1c-anti-Fhat（单值 F̂ 两端反对称 ∂r_c,K/∂u_σ+∂r_c,K'/∂u_σ=0）", "redLight": "python3 probe/energy/mim-1/probe.py g1 | grep G1c-anti-Fhat-m2c-j0（阈值：≠0 即红）", "result": "red", "value": "−12（常数，精确 ℚ，状态无关）；mpoly j0/j1 亦≠0", "scope": "声明域内（最小 2 胞反例）"},
+    {"name": "G1d-telescope（望远镜：Σ_K r_c,K 内面系数=0）", "redLight": "python3 probe/energy/mim-1/probe.py g1 | grep G1d-telescope-m2c-j0（阈值：≠0 即红）", "result": "red", "value": "−12（内面均值 u_0^0 未相消）；mpoly j0/j1 亦≠0", "scope": "声明域内"},
+    {"name": "G1e-phys-flux-sv（物理重构通量单值恒等 F_out+F_out'=0）", "redLight": "python3 probe/energy/mim-1/probe.py g1 | grep G1e-phys-flux-sv-m2c（阈值：≠0 即红）", "result": "red", "value": "≠0（u_0^0=1 时 183/37）——非恒等单值（网格级，仅交叉验证）", "scope": "声明域内（网格级几何量，佐证）"},
+    {"name": "G4-mutation（断言非空洞性：好变体绿/改坏红/基线红）", "redLight": "python3 probe/energy/mim-1/probe.py mutate | tail -4（阈值：好=绿、坏=红、基线=红）", "result": "red", "value": "好=0 绿、改坏=10*u 红、mim-1 基线=−12 红；断言敏感非空洞（KILLED）", "scope": "声明域内"},
+    {"name": "G2-核/谱（min-patch 秩 + 广义特征值均匀稳定）", "redLight": "（未跑——漏斗停止）", "result": "n.a.", "value": "未跑（G1 红即停贵的）；旁记：单胞 ker A_K=span{U(1)} 维1 在最小 patch 成立，非判据", "scope": "n.a.（G1 判死后停止）"},
+    {"name": "G3-P3/P4 复现/能量/通量/残差/MMS", "redLight": "（未跑——漏斗停止）", "result": "n.a.", "value": "未跑（G1 红即停贵的）", "scope": "n.a.（G1 判死后停止）"}
+  ],
+  "notes": "总裁决 fail——G1（P1 面局部分解 r=D_h^T F̂）红，漏斗首闸判死，G2 谱/G3 MMS/G4 全变异按纪律停止。判死项（spec §conservation 字面主张，精确 ℚ）：每胞通量 φ_{K,σ}=∂E_K/∂u_σ【非单值】（φ_0−φ_1≠0，G1a）且【非两端反号】（φ_0+φ_1≠0，G1b）⇒ spec『单值通量…两端反号』与『望远镜 Σ_K r_K=边界（内面相消）』均不成立（内面须 φ 单值才相消）。独立佐证：胞均值残差 r_c=∇_cE=6Σ(c_K−u_σ^0)【不望远镜】，Σ_K r_c,K 内面均值系数=−12≠0（G1d）；物理重构通量非恒等单值（G1e）。最小反例（可复现，常数缺陷，状态无关）：2 胞 m2c 共享面均值 u_0^0，两端反对称缺陷 ∂r_c,0/∂u+∂r_c,1/∂u=(−6)+(−6)=−12；等价非面局部项=6(c_0+c_1−2u_0^0)，单值 F̂_0 两侧要求 6(c_0−u_0^0) 与 −6(c_1−u_0^0)，一致性条件 c_0+c_1=2u_0^0 非恒等 ⇒ 无面局部单值两端反号 F̂。redLight：python3 probe/energy/mim-1/probe.py g1 | grep G1c-anti-Fhat-m2c-j0 = −12。根因：mim-1 能量 E=Σ_K E_K(u_K) 经 P₂ 重建联合耦合 K 全部边界面，φ_{K,σ}=(A_KU_K)_σ 依赖整胞（所有面+c_K）故天然胞局部非共享单值面通量；链式法则给 r_σ=∂E/∂u_σ=φ_K+φ_K'（两侧相加=共享未知量方程，仅『一个数』意义单值），不是守恒要的两端反号面通量 r=D_h^T F̂。spec 把『共享变量求导单值』（平凡真）与『守恒望远镜 r=D_h^T F̂』（失败）混同。结构性错配（旁记）：契约 r=∇_uE=单元残差假定 u 单元基，mim-1 是面基（u∈R^{2F}）故 ∇_uE 为面残差非胞残差，r=D_h^T F̂ 对面基本无自然载体；取自然胞残差（胞均值残差）仍失败。变异 KILLED（好变体绿/改坏红/基线红，断言非空洞）。本地矩阵自检全绿（A 对称、ker A=span{常数}维1、ker S=C_K 维6、A_cc≻0、P₂ 复现精确）⇒ P1 红非实现 bug。雾区：LS 重建权重 W 与 S_K 的 Gram_{L²(∂K)} 具体内积未在 spec 钉死（本核取单位权/欧氏投影，均不进 P1 结构判据）。声明域：多边形 k=2，测试矩阵严格按声明域（m2c 双正方形 + mpoly 正方形/凸五边形，有理顶点），无域外测试。证据 probe/energy/mim-1/{mim1_core.py,probe.py,findings.csv,findings.md,run.log}；共享账本未动（留聚合者）。"
+}

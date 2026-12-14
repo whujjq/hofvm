@@ -1,0 +1,114 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "全量构建 exit 0（1189 行，1D P1-P4 + 2D 张量化 P1）、0 sorry/admit/axiom、33/33 公理审计仅标准三公理。P1 核心 r=D_hᵀF̂ + spec fluxRule 逐字形 + 两端反号 + 边界面单侧 + 1ᵀr=0；P2 ker A=ker G=常数（构造级）；P3 逐胞复现；P4 矩公式对账 + κ 唯一强制；2D 核心分解 + 收缩恒等式。",
+    "next": "变异测试 M1/M-P1 运行中（mutation-test.sh）→ 结果落 mutation-test.log → 更新 findings §5 → StructuredOutput 终报"
+  },
+  "title": "LEAN 验证 seed-1（TensorQ 张量化矩公式 k 族，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "sketch",
+      "name": "数学论证（mathSketch）",
+      "rank": 0
+    },
+    {
+      "id": "defs",
+      "name": "定义（z/G_h/φ/r/D_h/F̂）",
+      "rank": 1
+    },
+    {
+      "id": "p1",
+      "name": "P1 incidence 分解",
+      "rank": 2
+    },
+    {
+      "id": "p2",
+      "name": "P2 核刻画",
+      "rank": 3
+    },
+    {
+      "id": "p34",
+      "name": "P3 复现 + P4 系数强制",
+      "rank": 4
+    },
+    {
+      "id": "audit",
+      "name": "变异/审计/落盘",
+      "rank": 5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mathsketch",
+      "label": "规则1 mathSketch（论证先行）",
+      "layer": "sketch",
+      "status": "done",
+      "evidence": "probe.lean 文件头 §数学论证（1D 种子推导 + 2D 收缩 + P3 逐胞恒等式验算）"
+    },
+    {
+      "id": "defs-1d",
+      "label": "1D 种子定义（wd/cv/κ/φ/res/fhat）",
+      "layer": "defs",
+      "status": "done",
+      "evidence": "kappaW=1/(4h)、kappaC=1/(12h)（矩公式 m=0,1）、fhat1 面局部构造；编译过"
+    },
+    {
+      "id": "defs-2d",
+      "label": "2D 张量化定义（φ²/res2/fhat2/Dh2）",
+      "layer": "defs",
+      "status": "done",
+      "evidence": "phi2xw/xc/yw/yc 质量阵收缩共轭 + Dh2 关联矩阵；合入 probe.lean"
+    },
+    {
+      "id": "p1-1d",
+      "label": "P1 1D：r=D_hᵀF̂ 核心分解",
+      "layer": "p1",
+      "status": "done",
+      "evidence": "p1_r_eq_DhT_fhat（φ 形 ring 直闭）+ p1_fhat_closed_form=spec fluxRule 逐字 + 两端反号 + 1ᵀr=0 + 边界面单侧 + r=Gᵀφ/∇E"
+    },
+    {
+      "id": "p1-2d",
+      "label": "P1 2D：r₂=D_hᵀF̂₂ + spec fluxRule 形",
+      "layer": "p1",
+      "status": "done",
+      "evidence": "p1_r2_fv_balance/p1_r2_eq_DhT_fhat2/收缩恒等式/p1_fhat2x_spec_form 全部 exit 0 仅标准三公理"
+    },
+    {
+      "id": "p2-kernel",
+      "label": "P2：ker A_h=ker G_h=常数（binder）",
+      "layer": "p2",
+      "status": "done",
+      "evidence": "p2_kerGh_eq_const（构造级平移归纳）+ p2_kerA_eq_kerG + p2_kernel_char + p2_E_zero_iff；binder 0<h"
+    },
+    {
+      "id": "p3-repro",
+      "label": "P3 逐胞复现（p,q∈P₂）",
+      "layer": "p34",
+      "status": "done",
+      "evidence": "p3_cellwise_reproduction：κ_W w w′+κ_C c c′=∫_cell p′q′；p3_savg_eq_avg 锚定真积分"
+    },
+    {
+      "id": "p4-coeff",
+      "label": "P4 矩公式对账 + κ 唯一强制",
+      "layer": "p34",
+      "status": "done",
+      "evidence": "p4_moment_coeff（m=0,1=κ_W,κ_C）+ p4_kappa_unique（∀a,b,x 强制 (α,β)=(κ_W,κ_C)）"
+    },
+    {
+      "id": "mutation",
+      "label": "变异测试 M1 + M-P1（逐断言署名）",
+      "layer": "audit",
+      "status": "in-progress",
+      "evidence": "mutation-test.sh 执行中（M1+M-P1+终绿复核）"
+    },
+    {
+      "id": "ledger",
+      "label": "findings + proof_attempts.local 落盘",
+      "layer": "audit",
+      "status": "in-progress",
+      "evidence": "findings.md + proof_attempts.local.jsonl 骨架已落盘，终态待回填"
+    }
+  ],
+  "edges": []
+}

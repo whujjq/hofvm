@@ -1,0 +1,160 @@
+{
+  "candidate": "mim-2",
+  "channel": "lean",
+  "status": "proved",
+  "evidence_level": "E2",
+  "spec": "probe/energy/mim-2/spec.md",
+  "probe": "probe/energy/mim-2/probe.lean",
+  "build": {
+    "cmd": "lake env lean probe/energy/mim-2/probe.lean",
+    "exit": 0,
+    "log": "probe/energy/mim-2/lean-build.log"
+  },
+  "placeholders": {
+    "sorry": 0,
+    "admit": 0,
+    "custom_axiom": 0,
+    "grep_note": "仅文件头注释含 sorry/admit 字样；代码区 0"
+  },
+  "axioms": {
+    "all_theorems": "[propext, Classical.choice, Quot.sound]",
+    "count": 40
+  },
+  "mutation": {
+    "target": "p1_grad_E",
+    "mutant": "Eu 常数 1/2 -> 1/3",
+    "result": "KILLED",
+    "evidence": "probe/energy/mim-2/mutation-test.log"
+  },
+  "theorems": [
+    {
+      "name": "p1_rCell_eq_DhT_fhat",
+      "statement": "rCell eps (fhat Ak slotOf u) = Dm eps 作用于显式构造单值面通量 F̂（r = D_h^T F̂，逐矩）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p1_fhat_eq_GhT_phi",
+      "statement": "fhat Ak slotOf u = (Ghm slotOf)ᵀ *ᵥ φ（r = G_h^T φ 链式法则层）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p1_fhat_local",
+      "statement": "F̂ 面局部单值：只依赖各面基矩值（stencil 局部性，每 (σ,j) 一个数）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p1_grad_E/p1_grad_unique",
+      "statement": "E(u+w)=E(u)+⟨F̂(u),w⟩+E(w)（F̂=∇_u E，对称即势）+ 梯度唯一",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p1_two_end_antisym",
+      "statement": "同一数 F̂_σ 两端共享、贡献互反（恒等式级全自由度）",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p1_boundary_single_sided/p1_conservation/p1_telescope_closed",
+      "statement": "边界面单侧项；Σ_K rCell_K = Σ_σ(列和)F̂_σ；闭网格 = 0（望远镜）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p2_kerA_eq_const_local/p2_kerAτ_eq_const_local",
+      "statement": "ker A_K(τ) = Z_K ∩ C_K = span{U(1)}，dim = 1（τ>0；Z∩C 交）",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p2_kerA_tau_invariant",
+      "statement": "τ>0 只改补空间强度、不改核",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p2_kerA_eq_kerG",
+      "statement": "ker A_h = ker G_h（契约 SPD 口径；hpd：局部块 PosDef）",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p2_kerA_eq_const",
+      "statement": "ker A_h = span{常数迹}（周期/Neumann = PSD+常数核；零均值商空间才 SPD）",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p2_kerS0_eq_C/p2_quad_zero/p2_A_psd",
+      "statement": "ker S_0 = C_K 精确；零二次型⇒核（Gram 正性桥）；A_K(τ) PSD",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p3_ls_exact/p3_reproduction_residual/p3_grad_exact",
+      "statement": "R·Mom=1（LS 复现）；复现残差=0；G·Mom=gradD（G_K 对 P₂ 精确）",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p3_S0_annihilates/p3_AK_eq_NK_on_CK",
+      "statement": "S_τ 湮灭 C_K ⇒ 稳定项不扰动 P₂ 数据（A_K(τ)v = N_K v on C_K）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p3_flux_quadratic",
+      "statement": "P₂ 迹矩提升 + G_K 精确 ⇒ A_K(τ)qLift = GᵀM₁∇q（通量二次精确，伴随恒等式 binder）",
+      "status": "binder",
+      "failureClass": ""
+    },
+    {
+      "name": "p4_tau_choice_unique/exists/p4_rule_total/p4_tie_break_smallest",
+      "statement": "argmax-τ 规则（T 网格上最大化 certified σ_*、平手取小）全函数、唯一、确定、零人工参数",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p4_certified_gen_eigen_lo/hi",
+      "statement": "certBand ⇒ σ_*·vᵀMv < vᵀAv < σ^*·vᵀMv（广义 Rayleigh 口径，禁裸 λ_min）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "R2_uniform_spectral_bound",
+      "statement": "R2：σ_*=1/10、σ^*=10 对 Suite 一致（certBand 形状已形式化；Suite 逐胞 LDLᵀ 判定 = 数值通道红灯，域外）",
+      "status": "binder",
+      "failureClass": ""
+    }
+  ],
+  "binders": [
+    "hW",
+    "hMomInj",
+    "hM1",
+    "hP",
+    "hPk",
+    "hL",
+    "hτ",
+    "hsym",
+    "hshape",
+    "hface",
+    "hpd",
+    "hAk",
+    "hMom0",
+    "hcov",
+    "hprop",
+    "hexact",
+    "hq"
+  ],
+  "out_of_scope": [
+    "R2 Suite 数值判定（数值通道）",
+    "h 一致广义特征值下界",
+    "k>2 升阶",
+    "Schur 凝聚核",
+    "LDLᵀ 分母膨胀可行性"
+  ],
+  "notes": "契约实例化与 mim-1 探针同口径（面基未知；F̂=链式合成单值界面通量，非「F=∂E/∂u」）；逐胞共轭相等不主张（恒等式级为假，wg-stab 型）——P1 单值口径 = 链式合成 F̂ + rCell = D_h^T F̂ incidence 分解。"
+}

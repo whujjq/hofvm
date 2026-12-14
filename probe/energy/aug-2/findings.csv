@@ -1,0 +1,87 @@
+phase,name,metric,value,threshold,result
+G1,P1-face-local-support[cart2x1],violations,0,0,green
+G1,P1-decomposition[cart2x1],max|r̂−D_hF̂| (exact),0,0,green
+G1,P1-condensed-identity[cart2x1],max|S_cond−D_hF̂(x*)| (exact),0,0,green
+G1,P1-face-local-support[cart2x2],violations,0,0,green
+G1,P1-decomposition[cart2x2],max|r̂−D_hF̂| (exact),0,0,green
+G1,P1-condensed-identity[cart2x2],max|S_cond−D_hF̂(x*)| (exact),0,0,green
+G1,P1-face-local-support[tri2],violations,0,0,green
+G1,P1-decomposition[tri2],max|r̂−D_hF̂| (exact),0,0,green
+G1,P1-condensed-identity[tri2],max|S_cond−D_hF̂(x*)| (exact),0,0,green
+G1,P1-face-local-support[skew2],violations,0,0,green
+G1,P1-decomposition[skew2],max|r̂−D_hF̂| (exact),0,0,green
+G1,P1-condensed-identity[skew2],max|S_cond−D_hF̂(x*)| (exact),0,0,green
+G1,P1-face-local-support[L3],violations,0,0,green
+G1,P1-decomposition[L3],max|r̂−D_hF̂| (exact),0,0,green
+G1,P1-condensed-identity[L3],max|S_cond−D_hF̂(x*)| (exact),0,0,green
+G1,P1-face-local-support[star4],violations,0,0,green
+G1,P1-decomposition[star4],max|r̂−D_hF̂| (exact),0,0,green
+G1,P1-condensed-identity[star4],max|S_cond−D_hF̂(x*)| (exact),0,0,green
+G1,P1-face-local-support[disconn4],violations,0,0,green
+G1,P1-decomposition[disconn4],max|r̂−D_hF̂| (exact),0,0,green
+G1,P1-condensed-identity[disconn4],max|S_cond−D_hF̂(x*)| (exact),0,0,green
+G1,P1-channel-support[baseline-star4],非面局部支撑项,none,none,green
+G1,P2-symmetry[baseline-star4],max|S−Sᵀ| (exact),0,0,green
+G1,P1-channel-support[M1-star4],非面局部支撑项,"[('int1', ['d2', 'd3', 'g4', 'g5', 'g6', 'g7']), ('int2', ['d1', 'd3', 'g3', 'g7']), ('int3', ['d1', 'd2', 'g2', 'g3', 'g4', 'g5'])]",非空（变异须红）,red
+G1,P2-symmetry[M1-cell-defect-star4],max|S−Sᵀ| (exact),0,0,green
+G1,P1-decomposition[M1-star4],max|r−D_hF̂_spec| (exact),113/18,>0（变异须红）,red
+G1,P2-symmetry[M4-substitute-into-aug2-flux],max|S−Sᵀ|/max|S|,7/39,0,red
+G1,P2-symmetry-redlight[M4-substitute-into-aug2-flux],max|S−Sᵀ| (exact),7/6,>0（变异须红，断言1）,red
+G1,P2-symmetry[M4-old-LS-physical-flux],max|S−Sᵀ|/max|S|,7/12,0,red
+G1,P2-symmetry-redlight[M4-old-LS-physical-flux],max|S−Sᵀ| (exact),7/6,>0（变异须红，断言1）,red
+G2,Azz-PD[cart2x1],LDL 对角全>0,True,True,green
+G2,ker-dim[Dirichlet-cart2x1],dim ker S,0,0,green
+G2,Azz-PD[cart2x2],LDL 对角全>0,True,True,green
+G2,ker-dim[Dirichlet-cart2x2],dim ker S,0,0,green
+G2,Azz-PD[tri2],LDL 对角全>0,True,True,green
+G2,ker-dim[Dirichlet-tri2],dim ker S,0,0,green
+G2,Azz-PD[skew2],LDL 对角全>0,True,True,green
+G2,ker-dim[Dirichlet-skew2],dim ker S,0,0,green
+G2,Azz-PD[L3],LDL 对角全>0,True,True,green
+G2,ker-dim[Dirichlet-L3],dim ker S,0,0,green
+G2,Azz-PD[disconn4],LDL 对角全>0,True,True,green
+G2,ker-dim[Dirichlet-disconn4],dim ker S,0,0,green
+G2,ker-disconnected-redlight[Neumann],"dim ker S (disconn4, 仅内面)",2,2（断连红灯演示）,red
+G2,ker-connected[Neumann-cart2x1],dim ker S,1,1（常数核对照）,green
+G2,ker-dim[periodic-2x2],dim ker S,1,1（常数核）,green
+G2,checkerboard-mode[periodic-2x2],max|S·cb|,32,>0（无棋盘核）,green
+G2,uniform-stability[H1-ref],"min over h of λ_min(S,H1)",0.983708110026849,下界>0 且 h 一致（max/min=1.752≤4）,green
+G2,uniform-stability[Gram-ref],"min over h of λ_min(S,Gram)",39.694339532493835,下界>0（Gram 参照，随 h 增长为正常）,green
+G2,P2-cond-growth[falsifiable#7],κ(S)~h^{-p} 的 p,4.165（h²κ 终值 206.377）,≤2+ε（预期罚极限 O(h^{-2})）,red
+G2,PSD[periodic-8x8],λ_min(S) 裸欧氏（仅判 PSD 符号，不用作稳定性）,1.1368683767887416e-13,≥−1e-10（PSD；常数核≈0）,green
+G2,symmetry[periodic-8x8],‖S−Sᵀ‖/‖S‖,1.8501449861620515e-16,≤1e-14,green
+G3,"P3-residual-exact[cart2x2,x^0y^0]",max|r(ū_ex)−f| (exact),0,0,green
+G3,"P3-residual-exact[cart2x2,x^1y^0]",max|r(ū_ex)−f| (exact),0,0,green
+G3,"P3-residual-exact[cart2x2,x^0y^1]",max|r(ū_ex)−f| (exact),0,0,green
+G3,"P3-residual-deg2[cart2x2,x^2y^0]",max|r(ū_ex)−f| (exact),11/9,（记录量级，deg2 非硬门）,n.a.
+G3,"P3-residual-deg2[cart2x2,x^1y^1]",max|r(ū_ex)−f| (exact),0,（记录量级，deg2 非硬门）,n.a.
+G3,"P3-residual-deg2[cart2x2,x^0y^2]",max|r(ū_ex)−f| (exact),11/9,（记录量级，deg2 非硬门）,n.a.
+G3,"P3-residual-exact[skew2,x^0y^0]",max|r(ū_ex)−f| (exact),0,0,green
+G3,"P3-residual-exact[skew2,x^1y^0]",max|r(ū_ex)−f| (exact),21832336760670068911010324695119362439676/874577857234186970320703920854584444953205,0,red
+G3,"P3-residual-exact[skew2,x^0y^1]",max|r(ū_ex)−f| (exact),24826191713890311850963327550063069142927/874577857234186970320703920854584444953205,0,red
+G3,"P3-residual-deg2[skew2,x^2y^0]",max|r(ū_ex)−f| (exact),239886640047881202303620802273828529039542269/157424014302153654657726705753825200091576900,（记录量级，deg2 非硬门）,n.a.
+G3,"P3-residual-deg2[skew2,x^1y^1]",max|r(ū_ex)−f| (exact),4381422551718639108078196386418125395414027/44978289800615329902207630215378628597593400,（记录量级，deg2 非硬门）,n.a.
+G3,"P3-residual-deg2[skew2,x^0y^2]",max|r(ū_ex)−f| (exact),43613675116035863709274220070543926600281681/31484802860430730931545341150765040018315380,（记录量级，deg2 非硬门）,n.a.
+G3,"P3-reproduction-solve[cart2x2,u=x]",max|ū_h−ū_ex| (exact),0,0,green
+G3,"P3-reproduction-solve[skew2,u=x]",max|ū_h−ū_ex| (exact),3588479345510127821936387544374835874/910250624382865258485578723865482236845,0,red
+G3,"P3-load-boundary-closure[cart2x2,x^2]",Σ_K r̂_K + Σ_bd F̂_b (exact),0,0,green
+G3,"P3-load-compat[cart2x2,u=x]",Σ_K f_K（仿射，应为 0）,0,0,green
+G3,"P3-reproduction[bd-uniform-w,cart2x2,u=x]",max|r(ū_ex)−f| (exact),2/5,（F-B 敏感性：预期≠0，边界约定敏感）,red
+G3,"P3-flux-exactness[affine,Cartesian]",误差阶 p（渐近窗 h≤1/32 fit / 全窗 fit）,2.000 / 1.991,≥2−ε（falsifiable#5；渐近窗判）,green
+G3,"P3-bilinear-energy[affine,Cartesian]",误差阶 p（渐近窗 h≤1/32 fit / 全窗 fit）,2.000 / 1.987,≥2−ε（falsifiable#5；渐近窗判）,green
+G4,"P4-eff-property[affine,Cartesian]",误差阶 p（渐近窗 h≤1/32 fit / 全窗 fit）,2.000 / 1.991,≥2−ε（falsifiable#5；渐近窗判）,green
+G3,P3-flux-value[n=16],max_σ|F̂−F_ex|/|F_ex|,3.891051e-03,（数值行）,n.a.
+G3,"P3-residual-exact[mutated-area,cart2x2,u=x]",max|r(ū_ex)−f| (exact),3018/121907,>0（求积扰动须红）,red
+G3,"P3-skew-patch-test[skew2,u=x]",max|r(ū_ex)−f|/scale (exact),0.0163582599964539,≤1e-12（falsifiable#6）,red
+G3,"P3-F2-residual-scaling[distorted,two-mode]",残差相对量级阶 p,2.230（终值 4.361e-03）,p≈2 ⇒ 精确性红但二阶相容（降级判词被反驳）；p≈0 ⇒ F-2 相容性死,n.a.
+G3,P3-manufactured[L2],收敛阶（渐近窗 n≥16 fit / 全窗 fit / 逐段）,"1.983 / 1.949 / seg=1.82,1.96,1.99,2.00",≥2−ε（预注册 2；渐近窗判）,green
+G3,P3-manufactured[energyH1],收敛阶（渐近窗 n≥16 fit / 全窗 fit / 逐段）,"2.002 / 2.008 / seg=2.03,2.00,2.00,2.00",≥2−ε（预注册 2；渐近窗判）,green
+G3,P3-manufactured[flux],收敛阶（渐近窗 n≥16 fit / 全窗 fit / 逐段）,"1.997 / 1.988 / seg=1.96,1.99,2.00,2.00",≥2−ε（预注册 2；渐近窗判）,green
+G3,P3-manufactured[one-mode-artifact],"通量误差（单模 sin·sin, n=16）",3.629e-13,（留档：特征模上解通量精确抵消≈机器精度，主测改双模）,n.a.
+G3,P3-manufactured[distorted-L2],收敛阶（渐近窗 fit / 全窗 fit / 逐段）,"1.989 / 1.959 / seg=1.85,1.97,1.99,2.00",≥2−ε（声明域内：多边形/畸变；渐近窗判）,green
+G3,P3-manufactured[distorted-energyH1],收敛阶（渐近窗 fit / 全窗 fit / 逐段）,"2.008 / 2.024 / seg=2.08,2.02,2.00,2.00",≥2−ε（声明域内：多边形/畸变；渐近窗判）,green
+G3,P3-manufactured[distorted-flux],收敛阶（渐近窗 fit / 全窗 fit / 逐段）,"2.000 / 2.002 / seg=2.01,2.00,2.00,2.00",≥2−ε（声明域内：多边形/畸变；渐近窗判）,green
+G4,P4-eff-property[M2-w=O(1)],漂移阶 p,-0.000（漂移=5.000e-01）,<2−ε ⇒ 红（falsifiable#5）,red
+G4,P2-Azz-singular[M3-no-stabilizer],rank(A_zz)<dim,True,True（变异须红）,red
+G4,P2-Azz-PD[with-stabilizer],LDL 对角全>0,True,True（对照）,green
+G4,mutation-coverage,M1/M2/M3/M4/求积 五项,M1(G1) M2(此) M3(此) M4(G1) 求积(G3),全部见红,green

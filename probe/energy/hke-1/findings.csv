@@ -1,0 +1,19 @@
+category,name,mutation,red_light,value,result
+check,P1-decomposition,clean,任一非面局部项系数≠0 或 支撑越界 ⇒ 红,"max|系数|(顶点行 r−D^TF̂)=0, 边矩行=0, 泡矩行=0；系数总数=16；面局部支撑=True；面数=5 边界面=4（单侧）",green
+mutation,P1-decomposition,M1-delta-sign-flip,变异后分解恒等式系数≠0 ⇒ 断言须红,"max|系数|(顶点行 r−D^TF̂)=1, 边矩行=0, 泡矩行=0",red
+mutation,P1-translation-mechanism,clean,"M·(1,1,1,0..)≠0 ⇒ 平移不变性破 ⇒ 两端反号机制破",max|M·v|=0,green
+mutation,P1-translation-mechanism,M2-bubble-absolute,"变异后 M·(1,1,1,0..)≠0 ⇒ 断言须红",max|M·v|=2.352000e+03,red
+check,P2-kernel,tri1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=10, rank(A)=9, nullity(A)=1",green
+check,P2-kernel,tri2-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=16, rank(A)=15, nullity(A)=1",green
+check,P2-kernel,quad1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=12, rank(A)=9, nullity(A)=3",red
+check,P2-kernel,quad2-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=20, rank(A)=18, nullity(A)=2",red
+check,P2-kernel,pent1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=15, rank(A)=9, nullity(A)=6",red
+check,P2-kernel,tri1-k4,nullity(A)≠1 ⇒ 红（F3）,"ndof=15, rank(A)=14, nullity(A)=1",green
+check,U-det,clean,min |det|/area^p < 1e-6 或 形状间相对散布 > 1e-9 ⇒ 红（F1）,拟合面积幂 p=14.000；|det|/area^p 恒定值=1.203998e-04（7 形状/尺寸，相对散布=0.00e+00）,green
+check,P2-kernel,tri1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=10, rank(A)=9, nullity(A)=1",green
+check,P2-kernel,tri2-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=16, rank(A)=15, nullity(A)=1",green
+check,P2-kernel,quad1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=12, rank(A)=9, nullity(A)=3",red
+check,P2-kernel,quad2-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=20, rank(A)=18, nullity(A)=2",red
+check,P2-kernel,pent1-k3,nullity(A)≠1 ⇒ 红（F3）,"ndof=15, rank(A)=9, nullity(A)=6",red
+check,P2-kernel,tri1-k4,nullity(A)≠1 ⇒ 红（F3）,"ndof=15, rank(A)=14, nullity(A)=1",green
+check,U-det,clean,min |det|/area^p < 1e-6 或 形状间相对散布 > 1e-9 ⇒ 红（F1）,拟合面积幂 p=14.000；|det|/area^p 恒定值=1.203998e-04（7 形状/尺寸，相对散布=0.00e+00）,green

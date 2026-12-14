@@ -1,0 +1,43 @@
+phase,name,metric,value,threshold,result
+prereg,PREDICTED-ORDERS,预注册收敛阶,"L2=3、能量H1=2、通量=2（P2-exact 名义阶 k=2）",跑之前写下,n.a.
+check,G1a-leak-cell,非面局部 ∂E_K/∂u_M 计数（tri2/quad2x2/house）,0（m 槽误连 0）,=0 才绿,green
+check,G1b-decomp-r-DT-Fhat,max|r−D_h^T F̂|（双路径独立系数比较，精确 ℚ）,0,=0 才绿,green
+check,G1c-two-end-sign,ε 反号违规 + 边界面单侧项,0,=0 才绿,green
+check,G1d-m-stationarity,max|∂E/∂m|（m* 处，精确 ℚ）,0,=0 才绿,green
+check,G2-K1-nullity-full-peri2x2quad,nullity(E 全变量)（gauge/const/active）,7（5/0/2）,=1 且 ker=常数 才绿,red
+check,G2-K1-nullity-A-peri2x2quad,nullity(A 凝聚)（ker=常数?）,2（否）,=1(周期) 才绿,red
+check,G2-K1-nullity-full-peri3x3quad,nullity(E 全变量)（gauge/const/active）,1（0/1/0）,=1 且 ker=常数 才绿,green
+check,G2-K1-nullity-A-peri3x3quad,nullity(A 凝聚)（ker=常数?）,1（是）,=1(周期) 才绿,green
+check,G2-K1-nullity-full-tri1,nullity(E 全变量)（gauge/const/active）,2（1/1/0）,Dirichlet 口径 A 须 SPD,red
+check,G2-K1-nullity-A-tri1,nullity(A 凝聚)（ker=常数?）,1（是；Dirichlet 下应为 0）,=0(Dirichlet) 才绿,red
+check,G2-K1-nullity-full-tri2,nullity(E 全变量)（gauge/const/active）,2（1/1/0）,Dirichlet 口径 A 须 SPD,red
+check,G2-K1-nullity-A-tri2,nullity(A 凝聚)（ker=常数?）,1（是；Dirichlet 下应为 0）,=0(Dirichlet) 才绿,red
+check,G2-K1-nullity-full-house,nullity(E 全变量)（gauge/const/active）,4（0/0/4）,ker=常数 才绿,red
+check,G2-K1-nullity-A-house,nullity(A 凝聚)（ker=常数?）,2（否）,=0(Dirichlet) 才绿,red
+check,G2-K1-nullity-full-pent1,nullity(E 全变量)（gauge/const/active）,6（5/1/0）,Dirichlet 口径 A 须 SPD,red
+check,G2-K1-nullity-A-pent1,nullity(A 凝聚)（ker=常数?）,1（是；Dirichlet 下应为 0）,=0(Dirichlet) 才绿,red
+check,G2-K1-nullity-full-quad2x2,nullity(E 全变量)（gauge/const/active）,8（3/2/3；=边界数 B=8 逐位）,ker=常数 才绿,red
+check,G2-K1-nullity-A-quad2x2,nullity(A 凝聚)（ker=常数?）,3（否）,=0(Dirichlet) 才绿,red
+check,G2-K1-variant-2slot,读法 B（2 槽/面）unisolvency,tri/quad/peri 全部 LSQ 法方程 SINGULAR；pent1 nullity(E)=2,旁记（不计红绿）,n.a.
+check,G3a-repro-monomials-tri2,R_u(p)=p 存在性（6 单项式）,不可解胞次数=12（存在性破）,=0 才绿,red
+check,G3b-energy-exact-tri2,max|p̄ᵀA q̄−∫∇p·Λ∇q|（21 对，精确 ℚ）,4351588/1137897≈3.82,=0 才绿,red
+check,G3c-flux-exact-tri2,max|F̂_σ−target|,2525794/379299≈6.66（与 +∫Λ∇p·n 同号，约定差符号）,=0 才绿,red
+check,G3d-residual-exact-tri2,max|r_K−|K|(−∇·Λ∇p)|,1637897/379299≈4.32,=0 才绿,red
+check,G3e-boundary-closure-tri2,telescoping max|Σr−Σ_∂F̂|,0,=0 才绿,green
+check,G3e-divergence-tri2,散度对照 max|Σr−Σ_∂(−∫Λ∇p·n)|,6,=0 才绿,red
+check,G3a-repro-monomials-house,R_u(p)=p 存在性（6 单项式）,不可解胞次数=12,=0 才绿,red
+check,G3b-energy-exact-house,max|p̄ᵀA q̄−∫∇p·Λ∇q|（21 对，精确 ℚ）,92/3≈30.67,=0 才绿,red
+check,G3c-flux-exact-house,max|F̂_σ−target|,12,=0 才绿,red
+check,G3d-residual-exact-house,max|r_K−|K|(−∇·Λ∇p)|,12,=0 才绿,red
+check,G3e-boundary-closure-house,telescoping max|Σr−Σ_∂F̂|,0,=0 才绿,green
+check,G3e-divergence-house,散度对照 max|Σr−Σ_∂(−∫Λ∇p·n)|,18,=0 才绿,red
+check,G3-anchor-1d-exact,1D 锚点（op1-hunt 反例 B）构造可用,逐字构造 OK,可复核,green
+mutation,M1a-anchor-gap,1D 纯两点对角缺口 vs 闭式 (h³/6)(p″)²,1/768 = 1/768（p=x²,h=1/8 精确 ℚ）,改坏须判红,killed
+mutation,M1b-cross-zero-2d,删面-面交叉块后能量精确缺陷,≠0（≈9.37e18；断言可红）,改坏须判红,killed
+mutation,M2-underenrich,面矩删 1 分量（3→2→1 槽）unisolvency,2 槽/1 槽 LSQ 法方程 SINGULAR（tri2/house）,改坏须判红,killed
+mutation,M3a-eps-flip,ε 某面翻错后 max|r−D̃^T F̂|,1373390/17661≠0,改坏须判红,killed
+mutation,M3b-m-unshared,m 不共享时共享面单侧 m⁰ 梯度,−64955/5887≠0（面平衡断）,改坏须判红,killed
+mutation,M4-onepoint-lambda,Λ 线性单点采样：同一数据 E_exact−E_onepoint,≠0（求积扰动可红；速率层因 G3b 代数红不可达）,改坏须判红,killed
+mutation,M5-uniform-weights,LSQ 权重 S→均匀（窄条 10:1 patch）,均匀权重 nullity(E)=6/nullity(A)=2 与 S 权重 6/2 相同（基线已红，无额外信号）,改坏须判红,escaped
+check,G2-K2-spectrum,λ_min(H_ref^{-1}A) 零均值商空间（N=3/4/5/6/8）,8.67e-4/7.39e-15/2.16e-5/7.33e-15/−6.18e-12；rank(A)=8/9,14/16,24/25,34/36,62/64（每 N 奇异）,下界须与 h 无关且>0,red
+check,MMS-rates,制造解逐段率（预注册 3/2/2）,L2=−21.751/24.645/−58.318/12.385，能量H1=−0.335/−1.300/−0.402/−1.249，通量=0.067/0.534/−1.578/1.281（无收敛）,≥预注册阶,red

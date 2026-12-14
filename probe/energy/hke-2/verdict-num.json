@@ -1,0 +1,145 @@
+{
+  "candidateId": "hke-2",
+  "status": "fail",
+  "stage": "NUM",
+  "predictedOrders": "L2=k+1=4（对偶预期）、能量H1=k=3、通量=k=3（预注册于 probe.py 文件头；制造解实验按漏斗停止，未实测）",
+  "rates": null,
+  "mutationTested": true,
+  "checks": [
+    {
+      "name": "G1a-leak-nonfacelocal",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|G1a'；阈值：∂E_K0/∂u_w 全 0 才绿",
+      "result": "red",
+      "value": "w=0 项 20011/519840；w=3 项 1177/129960；w=4 项 -2339/259920（均≠0）",
+      "scope": "域内：k=3、十字5四边形、Λ=[[2,1],[1,3]]、w=1、rank M=10/10"
+    },
+    {
+      "name": "G1b-remote-hessian-cell-tier",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|G1b-remote-hessian-cell'；阈值：被排除对 A[ν,μ] 全 0",
+      "result": "red",
+      "value": "80 个被排除对 ≠0：A[0,2]=7363/51984, A[0,3]=1177/129960, A[0,6]=-93127/173280, A[0,7]=8459/519840",
+      "scope": "域内：同上（分解 r=D_h^T F̂ 面局部 stencil=两侧胞顶点）"
+    },
+    {
+      "name": "G1b-remote-hessian-strict-tier",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|G1b-remote-hessian-strict'；阈值：被排除对全 0",
+      "result": "red",
+      "value": "100 个被排除对 ≠0：A[0,5]=-10217/25992, A[0,6]=-93127/173280 等",
+      "scope": "域内：严格两点通量 stencil"
+    },
+    {
+      "name": "G1c-decomp-minimal-two-tri",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|G1c'；阈值：逐 μ 分解系统全部相容",
+      "result": "red",
+      "value": "不相容 μ 列 [0,3]；见证 A[3,0]=-145/91（ν=3 关联面 (1,3)(2,3) 胞 stencil={1,2,3} 排除 μ=0）；泄漏行 ∂E_T0/∂u_3=[-870/1183, -1140/8281, 1101/8281, 6129/8281]",
+      "scope": "声明域外（k=1，2 三角形 4 顶点）=最小化机理反例；域内 k=3 同机理反例见 G1a/G1b"
+    },
+    {
+      "name": "G1d-positive-control-edge-energy",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|G1d'；阈值：toy 两点边能量分解必须相容（断言可绿）",
+      "result": "green",
+      "value": "分解存在（不相容列 无）",
+      "scope": "域外正对照：证明 G1 断言非恒红"
+    },
+    {
+      "name": "B1-symmetry",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|B1-symmetry'；阈值：||A-A^T||_max == 0（精确）",
+      "result": "green",
+      "value": "||A-A^T||_max=0（精确有理，十字网格与两三角形网格均查）",
+      "scope": "域内（spec G4 红灯）"
+    },
+    {
+      "name": "B2-global-conservation",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|B2'；阈值：1^T A 行和与 A1 列和全 0",
+      "result": "green",
+      "value": "1ᵀA 行和最大值=0；A1 列和最大值=0（精确）",
+      "scope": "域内（spec G3 降级形态红灯，Q=0）"
+    },
+    {
+      "name": "B3-kernel-nullity-periodic4x4",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|B3-kernel'；阈值：nullity(A) == 1",
+      "result": "green",
+      "value": "nullity(A)=1（n=16，12 点 patch，k=3，rank M=10）",
+      "scope": "域内特例：周期 4×4 四边形（spec §6.2 承重断言；其余网格族的谱研究按漏斗停止）"
+    },
+    {
+      "name": "B3b-kernel-nullity-open3x3-guard",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|B3b'；阈值：nullity(A) == 1",
+      "result": "green",
+      "value": "nullity(A)=1（n=16，秩守卫降 k 后逐胞 k∈{2,3}）",
+      "scope": "域内：开 3×3 四边形网格，自然边界"
+    },
+    {
+      "name": "B4-reproduction-C-M-I",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|B4'；阈值：max|C·M-I| == 0",
+      "result": "green",
+      "value": "max|C·M-I|=0（k=3 完整单项式基 10 个，精确）",
+      "scope": "域内（LSQ 复现代数恒等，满秩 patch）"
+    },
+    {
+      "name": "B5-poised-triangle-k3-onering",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|B5-poised-triangle'；阈值：rank(M) == dim P3 = 10",
+      "result": "red",
+      "value": "rank(M)=6 < 10（6 点 patch）；一环 patch 点数上界 3+3(n_N-2) ≤ 9 < 10 ⇒ 三角形网格 k=3 恒秩亏",
+      "scope": "域内：声明域含三角形网格 k≥3（patch=K+边邻胞顶点，spec 字面公式）"
+    },
+    {
+      "name": "B5-poised-quad-k3-ttet10",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|B5-poised-quad-k3-ttet'；阈值：rank(M) == 10",
+      "result": "red",
+      "value": "rank(M)=9 < 10（T 形恰 10 点结构 patch 秩亏）",
+      "scope": "域内：四边形（recipe §5.1 结构化 stencil 几何敏感的实证；秩守卫降 k 兜底）"
+    },
+    {
+      "name": "B5-poised-quad-k3-cross12/periodic12",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^CHECK|B5-poised-quad-k3-'；阈值：rank(M) == 10",
+      "result": "green",
+      "value": "十字 12 点 rank=10/10；周期 12 点 rank=10/10",
+      "scope": "域内"
+    },
+    {
+      "name": "MUT-M-c-lower-triangle-assembly",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^MUT|M-c'；阈值：killed（对称断言必须对坏装配变红）",
+      "result": "green",
+      "value": "killed：||A-A^T||_max=3648377/1039680 ≠ 0",
+      "scope": "变异：装配只填下三角"
+    },
+    {
+      "name": "MUT-M-d-pinv-silent-reproduction",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^MUT|M-d-rankdef-pinv-reproduction'；阈值：killed",
+      "result": "green",
+      "value": "killed：max|C·M-I|=167634/169855 ≠ 0",
+      "scope": "变异：秩亏 patch + 伪逆静默（spec 变异#6）"
+    },
+    {
+      "name": "MUT-M-d-pinv-silent-conservation",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^MUT|M-d-rankdef-pinv-silent'；阈值：killed（1^T A ≠ 0）",
+      "result": "red",
+      "value": "escaped：1ᵀA 最大值=0 仍成立（守恒断言对伪逆静默不敏感；该变异由复现断言捕获）",
+      "scope": "变异：同上，考查守恒断言"
+    },
+    {
+      "name": "MUT-M-b-single-cell-patch",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^MUT|M-b'；阈值：killed（rank < 10）",
+      "result": "green",
+      "value": "killed：rank(M)=3 < 10",
+      "scope": "变异：patch 缩成单胞（spec 变异#1）"
+    },
+    {
+      "name": "MUT-M-e-zero-weight-const-kernel",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^MUT|M-e'；阈值：killed（Π_K1 ≠ 1）",
+      "result": "red",
+      "value": "escaped：零权重一处后 Π_K1=1 仍成立（spec 变异#3 本身无效，须叠加秩亏+伪逆才出核）",
+      "scope": "变异：权重取零一处（spec 变异#3，实测其声明不成立）"
+    },
+    {
+      "name": "MUT-M-f-G1-discrimination",
+      "redLight": "cd probe/energy/hke-2 && python3 probe.py | grep '^MUT|M-f'；阈值：killed（hke-2 红 且 toy 绿）",
+      "result": "green",
+      "value": "killed：hke-2 不相容列 2 个（红），toy 正对照 0 个（绿）",
+      "scope": "变异：G1 断言判别力双向验证"
+    }
+  ],
+  "findingsFile": "probe/energy/hke-2/findings.md",
+  "notes": "G1（P1 面局部分解）红：非面局部泄漏 ∂E_K0/∂u_w=20011/519840≠0、远程 Hessian 80 对≠0、最小反例 A[3,0]=-145/91 —— 与 spec §5 自认的 P1 降级（G7 预期非判死）一致，但按波合同 P1 为义务 ⇒ 判 fail，按漏斗停止昂贵测试（细化谱/广义特征值均匀稳定/制造解收敛/权重族扫描/求积扰动均未跑，不得外推）。候选自设的降级红灯全绿：构造对称 A=Aᵀ、全局守恒 1ᵀA=0、常数核 nullity(A)=1（周期 4×4 与开 3×3 两网格）、LSQ 复现 C·M=I。新发现声明域内部张力：三角形网格 k=3 一环 patch 点数 ≤9<dim P3=10 恒秩亏（B5 红），T 形恰 10 点结构 patch 秩 9——「三角形 k≥3」在 spec 字面 patch 公式下不可达，除非采纳『两环顶点云』的另一读法（12 点十字 patch 秩 10 可行）或秩守卫降 k；此为 scope 内红，聚合者宜记为候选规格歧义。变异 6 条：4 杀 2 逃（M-d 守恒断言逃逸、M-e spec 变异#3 无效——如实记录，复现断言可兜底 M-d）。工具坑：sympy 1.14 nsimplify 对精确 Rational 返回近似假根式（误差 1e-19），已移除，全部数值为精确有理、probe.log 单命令可复现。"
+}

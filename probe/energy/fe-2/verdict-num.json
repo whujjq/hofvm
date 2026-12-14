@@ -1,0 +1,168 @@
+{
+  "candidateId": "fe-2",
+  "status": "fail",
+  "predictedOrders": "L2=2.0, energy-H1=2.0, flux=2.0（预注册于 probe.py 文件头；G1 红后漏斗停跑 G3，预测未兑现、未改写）",
+  "rates": null,
+  "mutationTested": true,
+  "checks": [
+    {
+      "check": "G1-P1-face-decomposition",
+      "scope": "声明域内：非正交有理 quad eps=1/20..3/20，Lambda=I（eps=0 为域内退化 Cartesian）",
+      "redLight": "probe_min.py: A(K,K')-A(K',K) 精确为 0 才绿（等价 r = D_h^T F_hat_rule）",
+      "threshold": "== 0",
+      "value": "eps=0: 2987602/175660315=1.70e-02; eps=1/10: 1.64e-02（精确非零）；L1 全窗行 (0,1) 39 个非零 ubar 系数（例 ubar_(1,-1)=-6.46e-02）",
+      "result": "red"
+    },
+    {
+      "check": "G1-F2-symmetry",
+      "scope": "声明域内：非正交有理 quad eps=1/20,1/10,3/20，Lambda=I",
+      "redLight": "probe.py L1: ‖A-A^T‖ > 1e-12 即死（精确有理等价：非零即红）",
+      "threshold": "== 0",
+      "value": "max|A-A^T| = 0.1223/0.1258/0.1292，非对称对 336/441；例 ((0,1),(1,-1))",
+      "result": "red"
+    },
+    {
+      "check": "G1-F2-symmetry-cartesian-control",
+      "scope": "域内退化情形：eps=0 Cartesian，Lambda=I",
+      "redLight": "probe_min.py eps=0 行；阈值精确 0",
+      "threshold": "== 0",
+      "value": "最小对 (0,0)-(1,0): 2987602/175660315=1.70e-02；全窗 max=12057524/175660315=6.86e-02（对 ((0,0),(1,1))）",
+      "result": "red"
+    },
+    {
+      "check": "F1-flux-P2-exact",
+      "scope": "声明域内：eps=1/20..3/20 × P2 全 6 单项式，Lambda=I；rank(M)=6",
+      "redLight": "probe.py L1: 逐面 F_sigma(ubar_p) != -int_sigma grad p . n（任一单项式）",
+      "threshold": "== 0",
+      "value": "max|diff|=0（全部 eps/单项式）；rank(M)=6（Gamma 良定）",
+      "result": "green"
+    },
+    {
+      "check": "harness-TPFA-assembly-symmetry",
+      "scope": "自检：两点通量图拉普拉斯装配（eps=0,1/10）",
+      "redLight": "probe_part2.py A1: 装配出的 A 非精确对称（符号约定错误）",
+      "threshold": "== 0",
+      "value": "max|A-A^T|=0（精确，两种 eps）",
+      "result": "green"
+    },
+    {
+      "check": "harness-minnorm-KKT-crosscheck",
+      "scope": "自检：min-norm gamma sympy vs numpy KKT 独立实现，face E(0,0) eps=1/10",
+      "redLight": "probe_part2.py A2: max|Δgamma| > 1e-9",
+      "threshold": "<= 1e-9",
+      "value": "7.702e-16",
+      "result": "green"
+    },
+    {
+      "check": "G2-kernel-minimal-periodic",
+      "scope": "旁记（G1 红后补测，不计入红绿）：周期 N=5 wrap，eps=3/20，精确秩 mod-p 双素数",
+      "redLight": "probe_part2.py G2: nullity(A) != 1",
+      "threshold": "nullity == 1",
+      "value": "rank=24/25, nullity=1（mod 1000003 与 1000033 一致）ker=常数",
+      "result": "green"
+    },
+    {
+      "check": "G2-B-PSD-aside",
+      "scope": "旁记（不计入红绿）：B=(A+A^T)/2 周期 N=5 wrap，裸欧氏谱仅记账（惯性律基不变故 PSD 判定有效）",
+      "redLight": "probe_part2.py G2: eig_min(B) < 0",
+      "threshold": "min_eig >= 0",
+      "value": "eig_min(B)=-0.477, 2nd=-0.471, max=0.685；A 本身 max|Im eig|=0.397（非正规）",
+      "result": "red"
+    },
+    {
+      "check": "route-b-decomp-stencil-support",
+      "scope": "旁记/再判材料：B=(A+A^T)/2 面局部分解（支撑约束）周期 N=5 eps=3/20；每列 25 方程/50 未知（欠定，弱证据）",
+      "redLight": "probe.py L3: 任一 K' 列 rank != rank_aug（支撑约束下不可分解）",
+      "threshold": "all columns feasible",
+      "value": "25/25 列 FEASIBLE（rank=rank_aug=24）——spec『route-(b) 面局部分解一般不再存在』在该 patch 未获支持",
+      "result": "green"
+    },
+    {
+      "check": "M3-drop-x2-row-mutation",
+      "scope": "变异：删约束行 x^2，eps=1/10",
+      "redLight": "probe_part2.py M3: F1 断言不红（变异无效）",
+      "threshold": "必须红",
+      "value": "p=x^2: diff=1.202669 -> 断言见红 OK",
+      "result": "green"
+    },
+    {
+      "check": "M5-truncate-gamma0-mutation",
+      "scope": "变异：扰动轨截断 gamma(0) 用于 eps>0",
+      "redLight": "probe_part2.py M5: F1 断言不红（变异无效）",
+      "threshold": "必须红且残差 ∝ eps",
+      "value": "diff=5.63e-02/1.15e-01/1.75e-01，diff/eps=1.126/1.147/1.168（∝eps，与 op1-hunt §4a 同标度）",
+      "result": "green"
+    },
+    {
+      "check": "M1-W-to-I-mutation",
+      "scope": "变异：W->I，Lambda=diag(2,1)，eps=3/20（spec 预期 F1 红）",
+      "redLight": "probe_part2.py M1: spec 预期 F1 红；实测 F1 仍绿则变异点错配（如实记）",
+      "threshold": "spec 预期必须红",
+      "value": "F1 max|diff|=0（wmode=spec 与 I 均绿）——W 不进约束行，任何 W 下 F1 被行 1-6 硬编码，M1 无法杀 F1",
+      "result": "red"
+    },
+    {
+      "check": "M4-stencil-3x3-mutation",
+      "scope": "变异：stencil 缩回 3×3，eps=3/20（spec 预期 F1 红、残差 ~1e-4）",
+      "redLight": "probe_part2.py M4: spec 预期 F1 红；实测不红则变异点错配（如实记）",
+      "threshold": "spec 预期必须红",
+      "value": "rank(M)=6/9 未知恒可解，F1 max|diff|=0——op1-hunt 1e-4 障碍属 exactness+SYMMETRY 联合，纯 exactness 3×3 不可杀",
+      "result": "red"
+    },
+    {
+      "check": "M2-drop-symmetry-rows-mutation",
+      "scope": "n.a.：spec 行 7+『对称配对行』涉及相邻面系数、非纯局部，无显式形",
+      "redLight": "无法测（构造未定义）",
+      "threshold": "n.a.",
+      "value": "n.a.",
+      "result": "n.a."
+    },
+    {
+      "check": "track2-anchor-gamma0-two-nonzero",
+      "scope": "声明域内（Cartesian anchor）：eps=0 min-norm gamma 支撑",
+      "redLight": "probe.py L0: 非零元个数 != 2（spec 称 gamma^0=经典两点通量、非零元 2 个）",
+      "threshold": "== 2",
+      "value": "25/25 满支撑——track-2 锚点与 track-1 min-norm 公式不自洽",
+      "result": "red"
+    },
+    {
+      "check": "minimize-epsilon-order",
+      "scope": "最小对 (0,0)-(1,0)，7 面/7×7 patch，eps=1/80..1/5 精确有理",
+      "redLight": "D(eps->0) 的阶数判定（预注册预测 O(eps)）",
+      "threshold": "D ~ eps^1（预测）",
+      "value": "D(eps->0) -> 2987602/175660315 = 1.70e-02 != 0，log-log 斜率 -0.034 -> 失配 O(1)，预测 O(eps) 被证伪",
+      "result": "red"
+    },
+    {
+      "check": "G2-refinement-spectrum",
+      "scope": "n.a.：漏斗停止（G1 红）——H1/Gram 广义特征值细化谱研究未跑",
+      "redLight": "n.a.",
+      "threshold": "n.a.",
+      "value": "n.a.",
+      "result": "n.a."
+    },
+    {
+      "check": "G3-P3P4-reproduction-rates",
+      "scope": "n.a.：漏斗停止（G1 红）——复现/双线性能量/荷载闭合/求积扰动/制造解/三范数收敛阶未跑",
+      "redLight": "n.a.",
+      "threshold": "n.a.",
+      "value": "n.a.",
+      "result": "n.a."
+    }
+  ],
+  "summary": {
+    "green": 7,
+    "red": 8,
+    "na": 3,
+    "redList": [
+      "G1-P1-face-decomposition",
+      "G1-F2-symmetry",
+      "G1-F2-symmetry-cartesian-control",
+      "G2-B-PSD-aside",
+      "M1-W-to-I-mutation",
+      "M4-stencil-3x3-mutation",
+      "track2-anchor-gamma0-two-nonzero",
+      "minimize-epsilon-order"
+    ]
+  }
+}

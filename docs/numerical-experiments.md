@@ -205,3 +205,33 @@ anq-1 | spec 记账：E 显示公式 vs ½z^TWz | −∂(Σ𝔊)/∂z ÷ (−p')
 修复件收口-2026-12-14 | divmatch-rt（div 匹配 RT 互补能量，乘子 P_r + 硬约束 (div q,χ)=(f,χ)）| 死因回归缺陷=0（mimetic-flux=1/12）；P2 ker=1；复现 r=1/r=2 末段斜率 2.000/3.000；Lean 26 定理三公理 | 与 P1–P4 断言比较全绿（域=抽象代数内核 r=1） | 绿 | 排除「乘子坍塌不可修」：div 匹配使 1/12 缺陷精确归零；排除 W 非对称/丢面/双面 DOF/删基函数等 16 条变异
 修复件收口-2026-12-14 | hdg-schur（HDG 面迹能量 + 精确 Schur 凝聚，τ=(n̂·Λn̂)/|σ|）| 死因回归 recon=3.3e-13（绿）；L² 斜率 k1≈0/k2=2.00/k3=2.00（名义 k+1）；Schur 反对称残差 5.3e-3；包络恒等式 Lean ¬P | falsifiable #2 阈值 L²≥k+1 | 红 | 排除「投影死因未修」（凝聚修复成立）；但排除「精确凝聚即可活」：τ 几何定标损阶 + 字面包络配对错是独立死因；τ=|σ| 对照恢复 3.99 定位死因为 τ 尺度
 修复件收口-2026-12-14 | wg-stab（WG 弱梯度能量 + 几何定标凸稳定项填核）| 恒等式级反号 k=0 反例 F̂_K+F̂_L=7/2（u=e₃）；解上反号=0（uSol）；k=1 见证 115/16；填核 ρ>0 核=1 / ρ=0 核膨胀 41–97 | P1 恒等式级断言「≡0」 | 红 | 排除「稳定项填核机制」（P2 填核判决全绿、变异可红）；排除「解上反号=守恒恒等式」——两胞反号恒等式级为假，P1 按 M1/falsifiable 3 降级判死
+
+### divmatch-rt 全量复跑（2026-12-15）
+
+| 实验 | 配方 | 关键指标 | 与断言比较 | 红/绿 | 排除了什么 |
+|---|---|---|---|---|---|
+| divmatch-rt 全量数值复跑 | py312；probe.py `--phase all`；三角/四边形 r=1/2；patch、周期网格、制造解、变异 | 组装有理 patch P1 恒等通过；纯 Neumann ker=1；质量归一谱隙约 9.87；P₂/P₃ 复现最大残差 ≤1.19e-10；r=1/2 末段 L² 率 2.000/3.000；守恒残差 ≤3.24e-13 | 全量脚本退出 0；P₀ 乘子变异精确回到 1/12 缺陷，降阶误差斜率 −0.001 | 绿（E0/E1） | 乘子必须覆盖完整 div RT 空间；周期指定网格族上支持高阶实现，不能外推成一般网格定理 |
+| divmatch-rt Lean 独立复跑 | `python3 scripts/lean_verify.py check probe/energy/divmatch-rt/probe.lean`，随后直接 `lake env lean` | 项目脚本在 120 秒超时；直接运行未在观察窗口内完成并已中断 | 不把旧通过记录冒充本轮通过 | OPEN（沿用历史 E2 证据） | 当前机器无法在本轮复跑 Lean；实际 RT 基函数/几何装配桥仍不在抽象 Lean 探针内 |
+
+
+## 波 3（2026-12-14，wf_5543abb6ee6f）：10 候选全数证伪（含域内 Lean 反例与计数不可能性）
+
+> 22/31 agents（部分 gate 失败由 Judge 磁盘证据补偿）。salvage 全部记录于 probe/energy/<id>/report.md。
+
+hke-1 G2-kernel-quad1-k3 | probe.py g2，ℚ 精确 rank（hke_core.Patch 单胞方形 k=3） | ndof=12 rank=9 nullity=3（momMode1/2 不可见模） | F3『nullity=1』阈值 1 | 红 | 排除实现误差（ℚ 精确可复现）；排除『最小范数左逆可救』（rank–nullity 与左逆无关）；三角形子域（nullity=1）不受累
+hke-1 G1-P1+M1/M2 | probe.py g1 + 变异 δ 反号/泡矩不相对化 | 16 系数全零；M1 max=1、M2 max|v|=2.352e3 | 分解=0 才绿/变异须红 | 绿+变异杀红 | 排除 P1 义务缺位；排除断言空洞
+hke-2 G1c-decomp-minimal-two-tri | probe.py g1，2 胞三角 patch ℚ | A[3,0]=-145/91，泄漏 20011/519840，远程 Hessian 80 对 | E_K=E_K(面变量) 应=0 | 红 | 排除实现 bug（B1 对称/B2 守恒/B4 复现全绿）；排除『共享变量求导单值⇒面通量』免费推理
+hke-2 B5-poised-triangle-k3-onering | probe.py g1，一环 patch 点数计数 | rank(M)=6<10，上界 3+3(n_N−2)≤9<10 | poised 满秩 10 | 红 | 排除坏网格运气（结构计数恒成立）
+fe-1 G2-K1-nullity-quad2x2 | probe.py G2，精确 ℚ 秩 | nullity(E)=8=B=2F−4C；tri/pent=2/6=下界 | F2『nullity=1』 | 红 | 排除数据坏/权重坏（计数不可能性，Lean «fe-1_p2_false»）；排除凝聚救法（A 凝聚仍奇异）
+fe-1 G3a-G3d | probe.py G3，P₂ 全单项式 ℚ | 复现 12/12 不可解；能量 3.82/30.67；通量 6.66/12；残差 4.32/12 | 精确=0 | 红 | 排除实现 bug（G1 双路径绿）；定位语义不相容（j=跳跃平均 vs 迹均值）
+fe-2 G1-F2-symmetry+min-norm | probe.py L1/probe_min.py，ℚ 精确 | A−Aᵀ max=0.122…；eps=0 失配 2987602/175660315=O(1) | F2 精确 0 / 预测 O(ε) | 红 | 排除装配假象（harness 双自检绿）；排除『ε 小可救』（ε=0 即红）；证伪 track-2 锚点（25/25 满支撑）
+aug-1 G1b/G1h-min-counterexample | probe.py g1，2 胞 u=x η̂=1 ℚ | F̂_box=−2h vs 精确 −1h，恒等式缺陷 [1/2,−1/2]，相对误差 1.0 | falsifiable #2『相对误差>1e-12 ⇒ 死』 | 红 | 排除实现 bug（G1a/F̂_true 恒等式级绿）；定位假恒等式（杠杆臂项）
+aug-1 G2f-uniform-stability | probe.py g2，广义特征值（禁裸 λ_min） | η̂∈{1,2,3,5,10} 下界 0.50–1.00 h 一致 | 下界>0 且不塌 | 绿 | 排除 SPD 口径违规（裸 λ_min 仅旁记）；P2 不是死因
+aug-2 P3-geomId/受约束 g-方程 | refute-counterexample.py，5 胞非均匀矩形 patch ℚ | Σ|σ|(n̂·q)d=7/4≠2；g 缺口 1/8；max|r|=1/27 | 恒等式 2|K|I / 残差 0 | 红 | 排除边界雾区（全内面）；排除『矩形即成立』（真条件=面组平衡）；本人复现逐位一致
+aug-2 P2-uniform-stability | probe.py P2-kernel，H1 参照广义下界 | min λ=1.724→0.984（n=4..32），max/min=1.75 | h 一致>0 | 绿 | 排除 P2 死因候选；κ(S)~h^-4.1 属独立 P4 字面红（度量歧义已记）
+mim-1 G1c/G1d-anti-Fhat/telescope | probe.py g1，2 胞 m2c ℚ | ∂r0/∂u+∂r1/∂u=−12；Σr 内面系数=−12 | =0 才绿 | 红（本人复现逐位） | 排除实现 bug（本地矩阵自检全绿）；排除『求导单值=守恒单值』混同
+mim-2 P1-single-valued-flux | probe.py g1 + refute.lean，sq2 ℚ | ch0=3/2、ch1=12249/2738，∀τ 不变 | =0（任一号约定） | 红（Lean mim2_p1_false） | 排除号约定/τ 依赖；排除共享 dof 退守（两端反号在共享 dof 自身成立=绿对照）
+mim-2 R2-uniform-spectral-bound | probe.py g2，Suite 302 胞精确 LDL | 562 失败行；kite δ=1 刀刃奇异；σ_* 崩 0；尺度漂移 1.000/0.748/0.340 | σ_*=1/10–10 一致 | 红 | 排除浮点假红（精确 LDL/无理坐标守卫）；spec 自带判死条款命中
+seed-1 G3b-residual-2D | probe.py g3b + refute.lean，均匀张量 k=2 p=x²y² ℚ | 深胞残差 2/3；通量缺陷 x/3；机理 (Mḡ)−hḡ=−h³g″/12 | =0 | 红（Lean «seed-1_p3_false»） | 排除边界雾区（深内区）；排除实现 bug（能量层 256 对全精确）；质量精确与逐点算子精确互斥被钉死
+seed-2 G2-ker-A-flux | probe.py g2 + refute.lean，3×3 warp patch ℚ | kerdim=3（1,x̄,ȳ 全在核，max|w|=0） | ker=1 | 红（Lean affine_in_ker） | 排除 c 修正/对称化/加权选解（CN=0、对 t 全称）；排除边界截断口径（两通皆杀仿射）
+seed-2 G3-flux-Q2-exact | probe.py g3，六矩 ℚ | max|Ct−d|=0（t^ex 与 t^ex+Nc 均精确） | =0 | 绿 | 排除数据侧缺陷；确认『数据精确不救 scheme 级义务』（与 mim-2 同型教训）

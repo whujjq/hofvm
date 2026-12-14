@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "候选 fe-1 Lean 形式化验证波。契约：z=G_h u、φ=∂E/∂z、r=G_hᵀφ；P1=r=D_hᵀF̂（显式 F̂、两端反号、边界单侧）；P2=ker A_h=ker G_h=常数（binder hGK/hW）；P3=1D 锚逐胞/全局复现；P4=γ=1/12 唯一。fe-1 实际方程已形式化：局部 Gram 块 GK c（Fin 4×Comp，12×12 局部空间）+ ξ_{K,σ}=(ε_{Kσ}j_σ,m_σ) 签名结构 + E=½Σ_K Σ_{στ}ξᵀGξ。",
-    "next": "probe.lean 编译迭代至 exit 0 → axiom 审计 → 变异测试（a1d 1/12→1/20）→ findings + proof_attempts.local.jsonl + StructuredOutput"
+    "summary": "fe-1 LEAN 验证完成：proved。probe.lean 26 定理 exit 0、0 sorry/admit/axiom、26/26 仅标准三公理、变异 1/1 KILLED（a1d γ=1/12→1/20 变红 p3_a1d_reproduction 指对曲率矩系数）。P1 r=D_h^T F̂ 无条件证（含两端反号/FV 逐胞/1ᵀr=0/边界单侧/面矩驻值）；P2 ker A_h=ker G_h=常数（binder hGK=unisolvency、hW；kerGh 无条件）+ 凝聚核 + 零均值 SPD + Loewner→广义 Rayleigh（禁裸 λ_min）；P3 交叉项 −1/(12h) 显式 + 逐胞/全局复现误差恒零；P4 γ=1/12 唯一（零自由参数）。已知缺口（B 类）：通量级 Riesz 复现、Schur 补代数、一般多边形数值例化。",
+    "next": "交付完成，待 Judge 聚合：StructuredOutput 已出；findings.md + mutation-test.log + proof_attempts.local.jsonl（6 行 C 类教训，未动 research/lean/proof_attempts.jsonl）已落盘。可选后续探针：通量级复现（Riesz）与 Schur 补矩阵恒等式。"
   },
   "title": "LEAN 验证 fe-1（面矩 enrichment 能量，P1-P4 形式化）",
   "kind": "dev",
@@ -40,46 +40,53 @@
       "id": "p1-incidence",
       "label": "P1 r=D_h^T F̂ incidence 分解",
       "layer": "formal",
-      "status": "in-progress",
+      "status": "done",
+      "evidence": "p1_r_eq_DhT_fhat + two_end_antisym + cell_balance + sum_zero + p1b 四件 + moment_balance 全绿，axioms 仅三公理",
       "detail": "z=G_h u、F̂=−φ|跳跃、r=D_h^T F̂ + 两端反号 + FV 逐胞 + 1ᵀr=0 + 边界单侧 + 面矩驻值"
     },
     {
       "id": "p2-kernel",
       "label": "P2 ker A_h=ker G_h=常数（binder）",
       "layer": "formal",
-      "status": "planned",
+      "status": "done",
+      "evidence": "p2_full_energy_kernel（binder hGK）+ p2_kerA_eq_kerG（binder hW）+ kerGh_eq_const 无条件 + condensed/zero_mean/stability_generalized 全绿",
       "detail": "hGK（unisolvency）⇒ E=0↔u常数∧m=0；hW:W_h.PosDef ⇒ ker A_h=ker G_h；零均值 SPD；Loewner→广义 Rayleigh"
     },
     {
       "id": "p3-repro",
       "label": "P3 复现定理（1D 锚交叉项+逐胞精确）",
       "layer": "formal",
-      "status": "planned",
+      "status": "done",
+      "evidence": "p3_cross_terms_coeff + p3_cell_reproduction + p3_a1d_reproduction + p3_reproduction_global 全绿（误差恒零）",
       "detail": "交叉项 −1/(12h) 显式展开 + ∫_胞 p'q' 锚点恒等 + 全局 Σ=∫"
     },
     {
       "id": "p4-unique",
       "label": "P4 γ=1/12 唯一（零自由参数）",
       "layer": "formal",
-      "status": "planned"
+      "status": "done",
+      "evidence": "p4_cross_coeff_unique：γ=1/12 唯一强制，编译通过"
     },
     {
       "id": "axiom-audit",
       "label": "axiom 审计 + 占位符 grep",
       "layer": "verify",
-      "status": "planned"
+      "status": "done",
+      "evidence": "26/26 定理 axioms 仅 [propext, Classical.choice, Quot.sound]；grep sorry/admit/axiom 无命中"
     },
     {
       "id": "mutation",
       "label": "变异测试 a1d 1/12→1/20 可红",
       "layer": "verify",
-      "status": "planned"
+      "status": "done",
+      "evidence": "mutation-test.log：a1d 1/12→1/20 KILLED，p3_a1d_reproduction 变红指对曲率矩系数（18432 vs 20480）；恢复后 exit 0"
     },
     {
       "id": "findings",
       "label": "findings + local jsonl + StructuredOutput",
       "layer": "deliver",
-      "status": "planned"
+      "status": "done",
+      "evidence": "findings.md + proof_attempts.local.jsonl（6 行 C 类工程教训）+ lean-output.txt 已落盘；待 StructuredOutput"
     }
   ],
   "edges": []

@@ -1,0 +1,16 @@
+phase,name,metric,value,threshold,result
+check,G1a-decomp-true-m2c,max|r−D_h^T F̂_true|（多项式恒等式，全部变量）,0,=0 才绿,green
+check,G1b-decomp-box-m2c,max|r−D_h^T F̂_box|（声明 fluxRule；精确 ℚ 样本值 + 恒等式）,"defect=1/2（样本 ℚ：[1/2, -1/2]）",=0 才绿,red
+check,G1c-two-end-sign-m2c,逐面 ∂e_σ/∂ū_K + ∂e_σ/∂ū_{K'}（两端反号恒等式）违规数,0,=0 才绿,green
+check,G1d-gstar-affine-m2c,g*(ū_affine) − ∇u（凝聚解，精确 ℚ）,0,=0 才绿,green
+check,G1e-patch-box-m2c,仿射 patch：F̂_box − (−|σ|n̂Λ∇u)（falsifiable #2 声明式）,[-be],≤1e-12·scale 才绿（声明阈值）,red
+check,G1e-patch-true-m2c,仿射 patch：F̂_true − (−|σ|n̂Λ∇u)（构造式）,0,≤1e-12·scale 才绿,green
+check,G1a-decomp-true-mpoly,max|r−D_h^T F̂_true|（多项式恒等式，全部变量）,0,=0 才绿,green
+check,G1b-decomp-box-mpoly,max|r−D_h^T F̂_box|（声明 fluxRule；精确 ℚ 样本值 + 恒等式）,"defect=1/2（样本 ℚ：[1/2, -1/2]）",=0 才绿,red
+check,G1c-two-end-sign-mpoly,逐面 ∂e_σ/∂ū_K + ∂e_σ/∂ū_{K'}（两端反号恒等式）违规数,0,=0 才绿,green
+check,G1d-gstar-affine-mpoly,g*(ū_affine) − ∇u（凝聚解，精确 ℚ）,0,=0 才绿,green
+check,G1e-patch-box-mpoly,仿射 patch：F̂_box − (−|σ|n̂Λ∇u)（falsifiable #2 声明式）,[-be - 2*ga/15],≤1e-12·scale 才绿（声明阈值）,red
+check,G1e-patch-true-mpoly,仿射 patch：F̂_true − (−|σ|n̂Λ∇u)（构造式）,0,≤1e-12·scale 才绿,green
+check,G1f-boundary-oneside-m2c,r = D_int^T F̂_int + Σ_b F̂_b（边界面单侧项，fog 补全边界能）,0,=0 才绿,green
+check,G1g-boundary-patch-m2c,边界面仿射 patch：max|F̂_b − (−|σ|n̂Λ∇u)|,0,=0 才绿,green
+check,G1h-min-counterexample-m2c,2 胞 u=x：F̂_box 相对误差（falsifiable #2 实例）,1,>1e-12 ⇒ 死（spec 自判）,red
