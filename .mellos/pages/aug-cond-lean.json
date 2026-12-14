@@ -1,0 +1,146 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "aug-cond LEAN 裁决：refuted（P3 全 P_r 复现判死，反例 A 待证反代理）；P1a/P1b/P1c 全证（守恒=驻值恒等式，两胞反号机器恒等），P2 核刻画 binder（KernelConst）+ 去常数模严格正定证，P4 参数空。probe.lean 561 行 exit 0，0 sorry，15/15 定理仅标准三公理，变异 2/2 KILLED 指对位置。通量定标更正：F̂=−λ_σ/|σ|（spec 字面 −λ_σ/|K| 有误）。",
+    "next": "证反代理：refute.lean 证 ¬(p|_K 是最小元)（tri r=2 Λ=I p=x² 显式 KKT 反例）+ recon-tri-x2 数值回归固化；Judge 并账本。"
+  },
+  "title": "LEAN 验证 aug-cond（增广能量+静态凝聚，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "infra",
+      "name": "引理套件与二次型",
+      "rank": 0
+    },
+    {
+      "id": "p1",
+      "name": "P1a/P1c 恒等式与包络",
+      "rank": 1
+    },
+    {
+      "id": "p1b",
+      "name": "P1b 两胞反对称",
+      "rank": 2
+    },
+    {
+      "id": "p2",
+      "name": "P2 核刻画",
+      "rank": 3
+    },
+    {
+      "id": "p3",
+      "name": "P3 复现",
+      "rank": 4
+    },
+    {
+      "id": "verdict",
+      "name": "裁决与记账",
+      "rank": 5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lemma-kit",
+      "label": "引理套件 + twoRed/red 二次展开",
+      "layer": "infra",
+      "status": "done",
+      "evidence": "lake env lean exit 0；cross_swap/dual_action/mulVec_sub/esingle/twoRed_expand 全绿 0 sorry"
+    },
+    {
+      "id": "p1a-balance",
+      "label": "P1a 乘子恒等式+FV 胞平衡",
+      "layer": "p1",
+      "status": "done",
+      "evidence": "三定理 axioms 仅三公理；变异 RHS+1 KILLED @probe.lean:252 指对位置"
+    },
+    {
+      "id": "p1c-envelope",
+      "label": "P1c 包络：梯度=乘子",
+      "layer": "p1",
+      "status": "done",
+      "evidence": "p1c_reducedGrad/p1c_envelope 绿；Mᵀ=M 结构输入"
+    },
+    {
+      "id": "p1b-antisym",
+      "label": "P1b 两胞反号+通量反对称",
+      "layer": "p1b",
+      "status": "done",
+      "evidence": "变异结论 0→1 KILLED @320（主定理）+332（推论传播），改回后全绿"
+    },
+    {
+      "id": "p2-kernel",
+      "label": "P2 无棋盘模+去常数模严格正定",
+      "layer": "p2",
+      "status": "done",
+      "evidence": "p2_noCheckerboard/strictPositivity 绿；binder=KernelConst（Poincaré 输入）+ κ 常数（F4）；数值核维数=1 绿"
+    },
+    {
+      "id": "p3-repro",
+      "label": "P3 驻值⇒精确复现（充分方向）",
+      "layer": "p3",
+      "status": "done",
+      "evidence": "p3_reproduction_of_stationary/p3_constant_reproduction 绿；复现⟺EL 兼容（tri 上 span{1,x,y,x²+y²}）"
+    },
+    {
+      "id": "p3-refute",
+      "label": "P3 全 P_r 复现反例（交证反代理）",
+      "layer": "p3",
+      "status": "planned",
+      "detail": "tri r=2 Λ=I p=x²：极小元 q*=(x−y)/3+(x²+y²)/2≠p；recon-tri-x2=4.75e-4 红；末段斜率~2<2.85 红。refute.lean 证 ¬P（反例判据=驻值前提）"
+    },
+    {
+      "id": "verdict-lean",
+      "label": "verdict-lean.json + 证明记忆记账",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "verdict-lean.json 落盘；proof_attempts.jsonl +3 行（16 行 JSONL 校验通过）"
+    }
+  ],
+  "edges": [
+    {
+      "from": "p1a-balance",
+      "to": "lemma-kit",
+      "label": "dual_action/求和拆分"
+    },
+    {
+      "from": "p1c-envelope",
+      "to": "lemma-kit",
+      "label": "二次展开（包络骨架）"
+    },
+    {
+      "from": "p1b-antisym",
+      "to": "p1c-envelope",
+      "label": "增量分解"
+    },
+    {
+      "from": "p1b-antisym",
+      "to": "lemma-kit",
+      "label": "esingle 方向"
+    },
+    {
+      "from": "p2-kernel",
+      "to": "lemma-kit",
+      "label": "mulVec_smul/求和"
+    },
+    {
+      "from": "p3-repro",
+      "to": "lemma-kit",
+      "label": "cross_swap/dual_action"
+    },
+    {
+      "from": "verdict-lean",
+      "to": "p1b-antisym",
+      "label": "P1 证据"
+    },
+    {
+      "from": "verdict-lean",
+      "to": "p2-kernel",
+      "label": "P2 证据"
+    },
+    {
+      "from": "verdict-lean",
+      "to": "p3-repro",
+      "label": "P3 证据"
+    }
+  ]
+}

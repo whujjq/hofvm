@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "fe-1（面矩 enrichment 能量，交叉项 −1/(12h) 锚点 + Gram 规范构造）与 fe-2（5×5 系数几何规则化，最小范数伪逆 + 扰动闭式）两个候选 spec 已写入 research/energy/candidates/。",
+    "next": "待 energy-format 工作流跑验证波（probe/energy/fe-1|fe-2）；fe-2 主风险=对称局部良定性（雾区①）"
+  },
+  "title": "能量候选 fe-1/fe-2（面-面交叉项路线）构造",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "evidence",
+      "name": "证据基线（已读）",
+      "rank": 0
+    },
+    {
+      "id": "construction",
+      "name": "候选构造（spec.md）",
+      "rank": 1
+    },
+    {
+      "id": "redlights",
+      "name": "红灯判据与变异点",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ev-op1",
+      "label": "op1-hunt 报告（缺口+5×5 可行域）",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "report.md 全文读毕：§5 纯两点缺口 (h³/6)(p'')²、§2.3 反例 B δ² 交叉项、§6a 5×5 可行+PD"
+    },
+    {
+      "id": "ev-recipe",
+      "label": "smvfvm-recipe §5 面矩 enrichment",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "recipe.md §4-§5 读毕：L2 面矩组、L4 unisolvency 顶替、L5 面矩保逐面守恒"
+    },
+    {
+      "id": "ev-mfd",
+      "label": "mfd-survey（Gram+核补机制）",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "report.md TL;DR+§1 读毕：Gram 一致性+核补稳定化、谱界未机器验证=卖点"
+    },
+    {
+      "id": "fe1-spec",
+      "label": "fe-1：面矩 enrichment 能量 spec",
+      "layer": "construction",
+      "status": "done",
+      "evidence": "research/energy/candidates/fe-1/spec.md 已写：Gram 交叉项显式（1D 锚点 −1/(12h) j·j）、P1 三条链式法则论证、K1/K2 核红灯、M1–M5 变异"
+    },
+    {
+      "id": "fe2-spec",
+      "label": "fe-2：5×5 系数几何规则化 spec",
+      "layer": "construction",
+      "status": "done",
+      "evidence": "research/energy/candidates/fe-2/spec.md 已写：γ=W⁻¹Mᵀ(MW⁻¹Mᵀ)⁺b 显式规则 + 扰动闭式轨、对称=承重约束、雾区五条如实记录、M4/M5 带旧证据量级"
+    },
+    {
+      "id": "redlight-kernel",
+      "label": "核维数=1 可红灯判据（两候选）",
+      "layer": "redlights",
+      "status": "done",
+      "evidence": "两 spec 的 K1（精确 nullity=0）/K2（λ_min h 一致）/K3（变异先红）判据已落盘，核维数=1 可机器判红"
+    }
+  ],
+  "edges": []
+}

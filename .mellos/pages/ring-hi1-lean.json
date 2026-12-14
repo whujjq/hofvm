@@ -1,8 +1,8 @@
 {
   "version": 2,
   "context": {
-    "summary": "proof-sketch.md 已落盘；probe.lean 首版已写（P1/P2/P3/P4 + 证反段），首轮 lake env lean 编译中。",
-    "next": "修编译错 → 变异测试 → axioms 审计 → 落盘 + 账本 + StructuredOutput"
+    "summary": "ring-hi1 LEAN 验证完成：probe.lean exit 0、0 sorry、14 定理 #print axioms 仅标准三公理、变异测试（κ 常数/2→/3）红且指对位置。P1-P4 全证（P2 带显式 binder hK_pos/hconn/hrow）；证反 spec §1 仿射双射（伪）；记账 3 条入 proof_attempts.jsonl。",
+    "next": "本轮完成。后续可选：构造者订正 spec §1 双射措辞与 κ 公式口径；λ_min h-一致常数（E3）仍开放需入假设账本。"
   },
   "title": "LEAN 验证 ring-hi1（P2 梯度能量控制组，P1-P4 形式化）",
   "kind": "dev",
@@ -39,62 +39,70 @@
       "label": "数学论证补全 proof-sketch.md",
       "layer": "prep",
       "status": "done",
-      "evidence": "proof-sketch.md 已落盘（P1-P4 全推导 + spec §1 伪断言修正）"
+      "evidence": "proof-sketch.md 含完整推导 + spec 两处修正（双射伪断言 + κ 公式差 2 倍）"
     },
     {
       "id": "memory-grep",
       "label": "grep proof_attempts 防重复",
       "layer": "prep",
       "status": "done",
-      "evidence": "13 条无 ring-hi1 同类；吸收 reconPk 弱命题教训"
+      "evidence": "13 条无同类；吸收 reconPk 弱命题教训"
     },
     {
       "id": "p1-core",
       "label": "P1：F=∂E/∂u + ±1 反对称 + 望远镜",
       "layer": "p1",
-      "status": "in-progress"
+      "status": "done",
+      "evidence": "gradE_eq_contrib_sum/contrib_antisym/global_conservation/grad_eq_directional 编译绿，axioms 仅三公理"
     },
     {
       "id": "p1-ksymm",
       "label": "K=Σ DᵀHD 对称白送",
       "layer": "p1",
-      "status": "planned"
+      "status": "done",
+      "evidence": "stiffness_transpose 编译绿（K=Σ DᵀHD 对称）"
     },
     {
       "id": "p2-kernel",
       "label": "P2：核=常数（K-SPD+连通 binder）",
       "layer": "p2",
-      "status": "planned"
+      "status": "done",
+      "evidence": "energy_zero_iff_const/energy_pos_of_nonconst（binder hK_pos/hconn/hrow）绿"
     },
     {
       "id": "p3-1d",
       "label": "P3：δ/κ 沿棱二次精确",
       "layer": "p3",
-      "status": "planned"
+      "status": "done",
+      "evidence": "q1_delta_exact/q1_kappa_exact/q1_kappa_qpp 绿（修正 spec κ 公式口径）"
     },
     {
       "id": "p3-unisolv",
       "label": "P3：6 点 unisolvency→复现",
       "layer": "p3",
-      "status": "planned"
+      "status": "done",
+      "evidence": "quad2_p2_unisolvence + quad2_reproduction 绿"
     },
     {
       "id": "spec-counter",
       "label": "反事实：仿射双射为假",
       "layer": "p3",
-      "status": "planned"
+      "status": "done",
+      "evidence": "spec_affine_bijection_false + face6_kernel_eq_const 绿（双射伪断言固化）"
     },
     {
       "id": "mutation",
       "label": "变异测试见红",
       "layer": "gate",
-      "status": "planned"
+      "status": "done",
+      "evidence": "κ 常数/2→/3：mutant exit 1，红灯精确在 q1_kappa_exact（mutation-test.log）"
     },
     {
       "id": "axioms",
       "label": "#print axioms 仅三公理 + 落盘",
       "layer": "gate",
-      "status": "planned"
+      "status": "done",
+      "evidence": "FINAL_EXIT=0；lean-output.txt：14 定理均 [propext, Classical.choice, Quot.sound]"
     }
   ],
   "edges": []

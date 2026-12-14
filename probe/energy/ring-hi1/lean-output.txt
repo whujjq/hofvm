@@ -1,0 +1,69 @@
+probe/energy/ring-hi1/probe.lean:53:79: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+probe/energy/ring-hi1/probe.lean:53:79: warning: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/ring-hi1/probe.lean:56:0: warning: automatically included section variable(s) unused in theorem `RingHi1.deltaRow_endpoints`:
+  [Fintype ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/ring-hi1/probe.lean:58:34: warning: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [deltaRow, hab]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/ring-hi1/probe.lean:66:0: warning: automatically included section variable(s) unused in theorem `RingHi1.kappaRow_values`:
+  [Fintype ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/ring-hi1/probe.lean:68:42: warning: This simp argument is unused:
+  Pi.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [kappaRow, ham, hmb, hab, ne_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+probe/energy/ring-hi1/probe.lean:162:18: warning: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+probe/energy/ring-hi1/probe.lean:202:0: warning: automatically included section variable(s) unused in theorem `RingHi1.stiffness_transpose`:
+  [Fintype α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/ring-hi1/probe.lean:241:0: warning: automatically included section variable(s) unused in theorem `RingHi1.faceData_const`:
+  hK_pos
+  hconn
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hK_pos hconn in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/ring-hi1/probe.lean:253:0: warning: automatically included section variable(s) unused in theorem `RingHi1.energy_zero_iff_faceData_zero`:
+  hconn
+  hrow
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hconn hrow in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'RingHi1.gradE_eq_contrib_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.contrib_antisym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.global_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.grad_eq_directional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.stiffness_transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.const_mem_ker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.energy_zero_iff_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.energy_pos_of_nonconst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.q1_kappa_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.quad2_p2_unisolvence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.quad2_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.parameter_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.face6_kernel_eq_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingHi1.spec_affine_bijection_false' depends on axioms: [propext, Classical.choice, Quot.sound]

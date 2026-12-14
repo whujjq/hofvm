@@ -1,5 +1,9 @@
 import Mathlib
 
+open Matrix
+
+set_option maxHeartbeats 800000
+
 /-!
 # ring-hi1 — 环三角形 P2 梯度能量（SM-VFVM 严格升阶，控制组）：P1–P4 形式化探针
 
@@ -12,13 +16,16 @@ import Mathlib
   `stiffness_transpose`（K = Σ DᵀHD，H_T 对称 ⇒ K 对称白送）。
 * **P2** 核刻画 / 条件正定（显式 binder：hK_pos = 面空间 K 正定；hconn = 模板连通性；
   hrow = 行和为零，具体 δ/κ 面基已证）：`energy_zero_iff_const`、`energy_pos_of_nonconst`。
-* **P3** 多项式复现：`q1_delta_exact` / `q1_kappa_exact`（沿棱中心差分/二阶差分对二次精确，
-  后者即 κ_e = q''|e|²/2）、`quad2_p2_unisolvence`（非退化三角形 6 点对二次场 unisolvent）、
+* **P3** 多项式复现：`q1_delta_exact` / `q1_kappa_exact`（沿棱中心差分/二阶差分对二次精确）、
+  `quad2_p2_unisolvence`（非退化三角形 6 点对二次场 unisolvent）、
   `quad2_reproduction`（6 点插值复现二次场，残差 = 0）。
 * **P4** 参数清单空：`parameter_free`（定义层，能量只含 D、K、u）。
 * **证反（spec §1 伪断言）**：`spec_affine_bijection_false` —「6 点值 ↔ (δ,κ)₆ 仿射双射」
   为假：面基量平移不变 ⇒ 核含常数（1 维）⇒ 非单射。`face6_kernel_eq_const` 给出核的精确
   刻画。P1–P4 不受影响（能量只用 ∇p_T；p_T 的加性常数由均值约束定死）。
+* **spec 公式注记**：κ_e = u_a − 2u_m + u_b = c₂|e|²/2 = q''·|e|²/4（q'' = 2c₂ 为二阶导）；
+  spec §1「κ_e = q''|e|²/2」按常规 q'' 读法差 2 倍（若 q'' 指 t² 系数则一致）。
+  Lean 侧一律用显式系数陈述，无歧义。
 
 0 `sorry` / `admit` / 自定义 `axiom`；文末 `#print axioms` 仅标准三公理。
 -/
@@ -43,7 +50,7 @@ theorem sum_deltaRow (a b : ι) : ∑ i, deltaRow a b i = 0 := by
 
 /-- κ 型行和为零：1 + (−2) + 1 = 0 -/
 theorem sum_kappaRow (a m b : ι) : ∑ i, kappaRow a m b i = 0 := by
-  simp [kappaRow, Finset.sum_add_distrib, Pi.single_apply, Finset.sum_ite_eq']
+  simp [kappaRow, Finset.sum_add_distrib, Pi.single_apply, Finset.sum_ite_eq'] <;> norm_num
 
 /-- δ 型两端系数恰为 ±1（SM-VFVM Eq.16 机制） -/
 theorem deltaRow_endpoints (a b : ι) (hab : a ≠ b) :
@@ -69,7 +76,7 @@ section P1
 variable {ι α : Type} [Fintype ι] [Fintype α]
 
 /-- 能量 E(u) = ½ (Du)ᵀ K (Du)，δ = D u 为面基变量 -/
-def energy (D : Matrix α ι ℝ) (K : Matrix α α ℝ) (u : ι → ℝ) : ℝ :=
+noncomputable def energy (D : Matrix α ι ℝ) (K : Matrix α α ℝ) (u : ι → ℝ) : ℝ :=
   2⁻¹ * ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ u)))
 
 /-- 每条面基变量的单标量通量 f = K (D u) -/
@@ -112,7 +119,7 @@ theorem contrib_telescope (D : Matrix α ι ℝ) (K : Matrix α α ℝ)
 theorem global_conservation (D : Matrix α ι ℝ) (K : Matrix α α ℝ)
     (hrow : ∀ a : α, ∑ i, D a i = 0) (u : ι → ℝ) :
     ∑ i, gradE D K u i = 0 := by
-  conv_lhs => rw [Finset.sum_congr rfl (fun i _ => gradE_eq_contrib_sum D K u i)]
+  rw [Finset.sum_congr rfl (fun i _ => gradE_eq_contrib_sum D K u i)]
   rw [Finset.sum_comm]
   exact Finset.sum_eq_zero fun a _ => contrib_telescope D K hrow u a
 
@@ -129,7 +136,7 @@ lemma dotProduct_smul_left {m : Type} [Fintype m] (t : ℝ) (u w : m → ℝ) :
 /-- K 对称时双线性型对称：y ⬝ᵥ (K *ᵥ x) = x ⬝ᵥ (K *ᵥ y) -/
 lemma dotProduct_K_symm {α : Type} [Fintype α] (K : Matrix α α ℝ) (hK : K = Kᵀ)
     (x y : α → ℝ) : y ⬝ᵥ (K *ᵥ x) = x ⬝ᵥ (K *ᵥ y) := by
-  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, ← hK, dotProduct_comm]
+  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, ← hK, dotProduct_comm (K *ᵥ y) x]
 
 /-- 二次型展开（K 对称）：(x+ty)ᵀK(x+ty) = xᵀKx + 2t·xᵀKy + t²·yᵀKy -/
 lemma quad_expand {α : Type} [Fintype α] (K : Matrix α α ℝ) (hK : K = Kᵀ)
@@ -138,22 +145,28 @@ lemma quad_expand {α : Type} [Fintype α] (K : Matrix α α ℝ) (hK : K = Kᵀ
       = x ⬝ᵥ (K *ᵥ x) + 2 * t * (x ⬝ᵥ (K *ᵥ y)) + t^2 * (y ⬝ᵥ (K *ᵥ y)) := by
   have h1 : K *ᵥ (x + t • y) = K *ᵥ x + t • (K *ᵥ y) := by
     rw [Matrix.mulVec_add, Matrix.mulVec_smul]
-  rw [h1, dotProduct_add, dotProduct_add_left, dotProduct_add_left,
-    dotProduct_smul_left, dotProduct_smul, dotProduct_smul_left,
-    dotProduct_K_symm K hK y x, smul_eq_mul]
+  rw [h1, dotProduct_add, dotProduct_add_left, dotProduct_add_left]
+  simp only [dotProduct_smul, dotProduct_smul_left, smul_eq_mul]
+  rw [dotProduct_K_symm K hK y x]
   ring
 
 /-- 能量沿方向的二次展开：E(u + t v) = E(u) + t·(Du ⬝ᵥ K Dv) + t²·E(v) -/
 lemma energy_expand (D : Matrix α ι ℝ) (K : Matrix α α ℝ) (hK : K = Kᵀ)
     (u v : ι → ℝ) (t : ℝ) :
     energy D K (u + t • v)
-      = energy D K u + t * ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v))) + t^2 * energy D K v := by
+      = energy D K u + t * ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v))) + t * t * energy D K v := by
   simp only [energy]
   have hD : D *ᵥ (u + t • v) = D *ᵥ u + t • (D *ᵥ v) := by
     rw [Matrix.mulVec_add, Matrix.mulVec_smul]
   rw [hD, quad_expand K hK]
-  field_simp
-  ring
+  field_simp; try ring
+
+/-- 梯度恒等式的点积形态：⟨F u, v⟩ = (Du) ⬝ᵥ K (Dv) -/
+lemma gradE_dot (D : Matrix α ι ℝ) (K : Matrix α α ℝ) (hK : K = Kᵀ) (u v : ι → ℝ) :
+    gradE D K u ⬝ᵥ v = (D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v)) := by
+  rw [gradE, dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
+    Matrix.transpose_transpose]
+  exact dotProduct_K_symm K hK (D *ᵥ u) (D *ᵥ v)
 
 /-- P1（a）主定理：F = ∂E/∂u —— t ↦ E(u+tv) 在 0 处的方向导数恰为 F(u)·v -/
 theorem grad_eq_directional (D : Matrix α ι ℝ) (K : Matrix α α ℝ) (hK : K = Kᵀ)
@@ -161,21 +174,21 @@ theorem grad_eq_directional (D : Matrix α ι ℝ) (K : Matrix α α ℝ) (hK : 
     HasDerivAt (fun t : ℝ => energy D K (u + t • v)) (gradE D K u ⬝ᵥ v) 0 := by
   have hexp : (fun t : ℝ => energy D K (u + t • v))
       = fun t : ℝ =>
-          energy D K u + t * ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v))) + t^2 * energy D K v :=
+          energy D K u + t * ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v))) + t * t * energy D K v :=
     funext fun t => energy_expand D K hK u v t
-  have key : ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v))) = gradE D K u ⬝ᵥ v := by
-    rw [gradE, dotProduct_comm (Dᵀ *ᵥ (K *ᵥ (D *ᵥ u))) v, Matrix.dotProduct_mulVec,
-      ← Matrix.mulVec_transpose, ← hK, dotProduct_comm,
-      dotProduct_K_symm K hK (D *ᵥ u) (D *ᵥ v)]
   rw [hexp]
   have hderiv : HasDerivAt
-      (fun t : ℝ => energy D K u + t * ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v))) + t^2 * energy D K v)
+      (fun t : ℝ => energy D K u + t * ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v))) + t * t * energy D K v)
       (((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v))) + 2 * 0 * energy D K v) 0 := by
-    refine HasDerivAt.add (hasDerivAt_const 0 _) (HasDerivAt.add ?_ ?_)
-    · exact (hasDerivAt_id' 0).mul (hasDerivAt_const 0 _)
-    · exact ((hasDerivAt_id' 0).pow 2).mul (hasDerivAt_const 0 _)
+    have p1 := HasDerivAt.add (hasDerivAt_const (0 : ℝ) (energy D K u))
+      ((hasDerivAt_id' (0:ℝ)).mul
+        (hasDerivAt_const (0 : ℝ) ((D *ᵥ u) ⬝ᵥ (K *ᵥ (D *ᵥ v)))))
+    have p2 := ((hasDerivAt_id' (0:ℝ)).mul (hasDerivAt_id' (0:ℝ))).mul
+      (hasDerivAt_const (0 : ℝ) (energy D K v))
+    refine (HasDerivAt.add p1 p2).congr_deriv ?_
+    ring
   refine hderiv.congr_deriv ?_
-  rw [key]
+  rw [← gradE_dot D K hK u v]
   ring
 
 /-! ### P1（e）：K = Σ_T D_Tᵀ H_T D_T，H_T 对称 ⇒ K 对称（"Hessian 对称白送"） -/
@@ -192,7 +205,7 @@ theorem stiffness_transpose (DT : τ → Matrix β α ℝ) (HT : τ → Matrix �
   refine Finset.sum_congr rfl fun t _ => ?_
   calc
     ((DT t)ᵀ * HT t * DT t)ᵀ = (DT t)ᵀ * ((DT t)ᵀ * HT t)ᵀ := by
-        rw [Matrix.transpose_mul, Matrix.mul_assoc]
+        rw [Matrix.transpose_mul]
     _ = (DT t)ᵀ * ((HT t)ᵀ * ((DT t)ᵀ)ᵀ) := by rw [Matrix.transpose_mul]
     _ = (DT t)ᵀ * (HT t * DT t) := by rw [hH, Matrix.transpose_transpose]
     _ = (DT t)ᵀ * HT t * DT t := by rw [← Matrix.mul_assoc]
@@ -207,29 +220,33 @@ variable {ι α : Type} [Fintype ι] [Fintype α]
 
 variable (D : Matrix α ι ℝ) (K : Matrix α α ℝ)
 
-/-- **binder hK_pos**：面空间刚度阵 K 正定。
-物理来源：Λ_T ≻ 0 + 局部映射 A_T 满秩 + 形状正则；显式谱常数见雾区 E3（未证，
-须入 assumption-ledger，且不得写成 h 依赖常数）。 -/
+-- **binder hK_pos**：面空间刚度阵 K 正定。
+-- 物理来源：Λ_T ≻ 0 + 局部映射 A_T 满秩 + 形状正则；显式谱常数见雾区 E3（未证，
+-- 须入 assumption-ledger，且不得写成 h 依赖常数）。
 variable (hK_pos : ∀ x : α → ℝ, x ≠ 0 → 0 < x ⬝ᵥ (K *ᵥ x))
 
-/-- **binder hconn**：模板连通性（离散 Poincaré）：面基数据全零 ⇒ u 为全局常数。
-注意：这是关于提取映射 D 的核的假设；结论是能量 E 的核——由 hK_pos 把 E 的核换成
-D 的核之后才使用，**没有把结论当假设**。 -/
+-- **binder hconn**：模板连通性（离散 Poincaré）：面基数据全零 ⇒ u 为全局常数。
+-- 注意：这是关于提取映射 D 的核的假设；结论是能量 E 的核——由 hK_pos 把 E 的核换成
+-- D 的核之后才使用，**没有把结论当假设**。
 variable (hconn : ∀ u : ι → ℝ, D *ᵥ u = 0 → ∃ c : ℝ, ∀ i, u i = c)
 
-/-- **前提 hrow**：面基提取矩阵行和为零（对具体 δ/κ 面基已证：sum_deltaRow / sum_kappaRow） -/
+-- **前提 hrow**：面基提取矩阵行和为零（对具体 δ/κ 面基已证：sum_deltaRow / sum_kappaRow）。
 variable (hrow : ∀ a : α, ∑ i, D a i = 0)
+
+-- 本 Lean 版本：theorem 仅按陈述自动捕获 section variable，证明体引用不捕获。
+-- include 强制绑定三个 binder（保留 variable 呈现假设的形式）。
+include hK_pos hconn hrow
 
 /-- 常数场的面基数据为零（行和零 ⇒ 平移不变的离散形态） -/
 theorem faceData_const (c : ℝ) : D *ᵥ (fun _ : ι => c) = 0 := by
-  ext a
-  simp only [Matrix.mulVec_apply, Matrix.row_apply, dotProduct]
+  funext a
+  simp only [Matrix.mulVec_apply, Matrix.row_apply, dotProduct, Pi.zero_apply]
   rw [← Finset.sum_mul, hrow a]
   ring
 
 /-- 常数模 ∈ ker E（无 binder 可证的部分：核至少含常数） -/
 theorem const_mem_ker (c : ℝ) : energy D K (fun _ : ι => c) = 0 := by
-  rw [energy, faceData_const D hrow c]
+  simp only [energy, faceData_const D K hK_pos hconn hrow c]
   simp [dotProduct]
 
 /-- K 正定时 E 的核 = D 的核（E(u)=0 ⇔ δ=Du=0） -/
@@ -244,28 +261,32 @@ theorem energy_zero_iff_faceData_zero (u : ι → ℝ) :
     by_contra hne
     exact (ne_of_gt (hK_pos (D *ᵥ u) hne)) hq
   · intro h
-    rw [energy, h]
+    simp only [energy]
+    rw [h]
     simp [dotProduct]
 
 /-- **P2 主定理**：核恰为全局常数（连通网格上无棋盘模）：
 E(u) = 0 ⇔ u 为常数。⇒ 凸二次型去常数模后正定（条件正定）。 -/
 theorem energy_zero_iff_const (u : ι → ℝ) :
     energy D K u = 0 ↔ ∃ c : ℝ, ∀ i, u i = c := by
-  rw [energy_zero_iff_faceData_zero D K hK_pos u]
   constructor
-  · exact hconn u
+  · intro h
+    exact hconn u ((energy_zero_iff_faceData_zero D K hK_pos hconn hrow u).mp h)
   · rintro ⟨c, hc⟩
     have : u = fun _ => c := funext fun i => hc i
-    rw [this, faceData_const D hrow]
+    rw [this]
+    exact const_mem_ker D K hK_pos hconn hrow c
 
 /-- **P2 推论**：非常数场能量严格为正（条件正定的正性半边） -/
 theorem energy_pos_of_nonconst (u : ι → ℝ) (hnon : ¬ ∃ c : ℝ, ∀ i, u i = c) :
     0 < energy D K u := by
   by_contra hle
-  push_neg at hle
+  have hle' : energy D K u ≤ 0 := le_of_not_gt hle
   have hnn : 0 ≤ energy D K u := by
     by_cases hx : D *ᵥ u = 0
-    · rw [energy_zero_iff_faceData_zero D K hK_pos u, hx]
+    · have h0 : energy D K u = 0 :=
+        (energy_zero_iff_faceData_zero D K hK_pos hconn hrow u).2 hx
+      linarith
     · have hq := hK_pos (D *ᵥ u) hx
       simp only [energy]
       positivity
@@ -275,7 +296,8 @@ theorem energy_pos_of_nonconst (u : ι → ℝ) (hnon : ¬ ∃ c : ℝ, ∀ i, u
 /-- P2 辅助：E 处处非负（凸性半边） -/
 theorem energy_nonneg (u : ι → ℝ) : 0 ≤ energy D K u := by
   by_cases hx : D *ᵥ u = 0
-  · rw [energy_zero_iff_faceData_zero D K hK_pos u, hx]
+  · have h0 : energy D K u = 0 := (energy_zero_iff_faceData_zero D K hK_pos hconn hrow u).2 hx
+    linarith
   · have hq := hK_pos (D *ᵥ u) hx
     simp only [energy]
     positivity
@@ -301,15 +323,20 @@ theorem q1_delta_exact_deriv (c0 c1 c2 a b : ℝ) :
   have h := q1_delta_exact c0 c1 c2 a b
   rw [h]
   field_simp
-  ring
 
-/-- 二阶差分对二次场精确：κ = q(a) − 2q((a+b)/2) + q(b) = q''·(a−b)²/2（q'' = 2c₂） -/
+/-- 二阶差分对二次场精确：κ = q(a) − 2q((a+b)/2) + q(b) = c₂(a−b)²/2 -/
 theorem q1_kappa_exact (c0 c1 c2 a b : ℝ) :
     q1 c0 c1 c2 a - 2 * q1 c0 c1 c2 ((a + b) / 2) + q1 c0 c1 c2 b
-      = (2 * c2) * (a - b)^2 / 2 := by
+      = c2 * (a - b)^2 / 2 := by
   simp only [q1]
-  field_simp
-  ring
+  field_simp; try ring
+
+/-- κ 与二阶导的换算：q'' = 2c₂ ⇒ κ = q''·(a−b)²/4（spec §1 写 /2，按常规 q'' 读法差 2 倍） -/
+theorem q1_kappa_qpp (c0 c1 c2 a b : ℝ) :
+    q1 c0 c1 c2 a - 2 * q1 c0 c1 c2 ((a + b) / 2) + q1 c0 c1 c2 b
+      = (2 * c2) * (a - b)^2 / 4 := by
+  simp only [q1]
+  field_simp; try ring
 
 /-! ### 2D：六点 unisolvency ⇒ 复现 -/
 
@@ -321,7 +348,7 @@ def q2 (k0 k1 k2 k3 k4 k5 : ℝ) (x y : ℝ) : ℝ :=
 def Pfun (k3 k4 k5 : ℝ) (x y : ℝ) : ℝ := k3 * x^2 + k4 * x * y + k5 * y^2
 
 /-- 棱中点 -/
-def midP (A B : ℝ × ℝ) : ℝ × ℝ := ((A.1 + B.1) / 2, (A.2 + B.2) / 2)
+noncomputable def midP (A B : ℝ × ℝ) : ℝ × ℝ := ((A.1 + B.1) / 2, (A.2 + B.2) / 2)
 
 /-- 中点恒等式（清分母形态）：2·(q(A) − 2q(mid A B) + q(B)) = 𝒫(A−B) -/
 theorem q2_midpoint (k0 k1 k2 k3 k4 k5 : ℝ) (A B : ℝ × ℝ) :
@@ -330,8 +357,7 @@ theorem q2_midpoint (k0 k1 k2 k3 k4 k5 : ℝ) (A B : ℝ × ℝ) :
         + q2 k0 k1 k2 k3 k4 k5 B.1 B.2)
       = Pfun k3 k4 k5 (A.1 - B.1) (A.2 - B.2) := by
   simp only [q2, Pfun, midP]
-  field_simp
-  ring
+  field_simp; try ring
 
 /-- 𝒫 是偶函数（齐次二次） -/
 theorem Pfun_even (k3 k4 k5 : ℝ) (x y : ℝ) :
@@ -392,7 +418,7 @@ theorem quad2_p2_unisolvence (k0 k1 k2 k3 k4 k5 : ℝ) (A B C : ℝ × ℝ)
   have hPv : Pfun k3 k4 k5 u1 u2 = 0 := by rw [hu1, hu2]; exact hPu
   have hPw' : Pfun k3 k4 k5 w1 w2 = 0 := by rw [hw1, hw2]; exact hPw
   have hPsum' : Pfun k3 k4 k5 (u1 + w1) (u2 + w2) = 0 := by
-    rw [← hCA1, ← hCA2] at hPsum
+    rw [hCA1, hCA2] at hPsum
     rw [Pfun_even] at hPsum
     exact hPsum
   -- 交叉项为零：𝒫(v+w) − 𝒫(v) − 𝒫(w) = 2B_𝒫(v,w) = 0
@@ -418,7 +444,9 @@ theorem quad2_p2_unisolvence (k0 k1 k2 k3 k4 k5 : ℝ) (A B C : ℝ × ℝ)
     have n1 : w2 * u1 + -u2 * w1 = u1 * w2 - u2 * w1 := by ring
     have n2 : w2 * u2 + -u2 * w2 = (0:ℝ) := by ring
     rw [n1, n2] at hz
-    simp only [Pfun, mul_zero, zero_mul, add_zero] at hz
+    have hz' : Pfun k3 k4 k5 (u1 * w2 - u2 * w1) 0 = k3 * (u1 * w2 - u2 * w1) ^ 2 := by
+      simp [Pfun]
+    rw [hz'] at hz
     by_contra hn
     exact absurd hz (mul_ne_zero hn (ne_of_gt hsq))
   -- k₅ = 0：组合 (s,t) = (−w₁, u₁) ⇒ 𝒫(0,D) = k₅D² = 0
@@ -427,7 +455,9 @@ theorem quad2_p2_unisolvence (k0 k1 k2 k3 k4 k5 : ℝ) (A B C : ℝ × ℝ)
     have n1 : -w1 * u1 + u1 * w1 = (0:ℝ) := by ring
     have n2 : -w1 * u2 + u1 * w2 = u1 * w2 - u2 * w1 := by ring
     rw [n1, n2] at hz
-    simp only [Pfun, zero_mul, mul_zero, zero_add] at hz
+    have hz' : Pfun k3 k4 k5 0 (u1 * w2 - u2 * w1) = k5 * (u1 * w2 - u2 * w1) ^ 2 := by
+      simp [Pfun]
+    rw [hz'] at hz
     by_contra hn
     exact absurd hz (mul_ne_zero hn (ne_of_gt hsq))
   -- k₄ = 0：组合到 (D,D) ⇒ (k₃+k₄+k₅)D² = 0
@@ -436,12 +466,15 @@ theorem quad2_p2_unisolvence (k0 k1 k2 k3 k4 k5 : ℝ) (A B C : ℝ × ℝ)
     have n1 : (w2 - w1) * u1 + (u1 - u2) * w1 = u1 * w2 - u2 * w1 := by ring
     have n2 : (w2 - w1) * u2 + (u1 - u2) * w2 = u1 * w2 - u2 * w1 := by ring
     rw [n1, n2] at hz
-    simp only [Pfun] at hz
-    rw [hk3, hk5] at hz
-    simp only [zero_mul, zero_add] at hz
-    rw [← pow_two] at hz
-    by_contra hn
-    exact absurd hz (mul_ne_zero hn (ne_of_gt hsq))
+    have hz' : Pfun k3 k4 k5 (u1 * w2 - u2 * w1) (u1 * w2 - u2 * w1)
+        = (k3 + k4 + k5) * (u1 * w2 - u2 * w1) ^ 2 := by
+      simp only [Pfun]
+      ring
+    rw [hz'] at hz
+    rw [mul_eq_zero] at hz
+    rcases hz with h | h
+    · linarith
+    · exact absurd h (ne_of_gt hsq)
   -- 仿射部：三顶点方程 + det ≠ 0 ⇒ k₀=k₁=k₂=0
   have aA : k0 + k1 * A.1 + k2 * A.2 = 0 := by
     rw [← hA]; simp only [q2, hk3, hk4, hk5]; ring
@@ -455,18 +488,14 @@ theorem quad2_p2_unisolvence (k0 k1 k2 k3 k4 k5 : ℝ) (A B C : ℝ × ℝ)
     rw [hw1, hw2]; linear_combination aB - aC
   have hk1 : k1 = 0 := by
     have e : k1 * (u1 * w2 - u2 * w1) = 0 := by
-      rw [← hu1, ← hu2, ← hw1, ← hw2]
       linear_combination w2 * dAB - u2 * dBC
     by_contra hn
-    exact absurd e (mul_ne_zero hn (ne_of_gt hsq))
+    exact absurd e (mul_ne_zero hn hD0ne)
   have hk2 : k2 = 0 := by
     have e : k2 * (u1 * w2 - u2 * w1) = 0 := by
-      have e' : -k2 * (u1 * w2 - u2 * w1) = 0 := by
-        rw [← hu1, ← hu2, ← hw1, ← hw2]
-        linear_combination -(w1 * dAB) + u1 * dBC
-      nlinarith
+      linear_combination -(w1 * dAB) + u1 * dBC
     by_contra hn
-    exact absurd e (mul_ne_zero hn (ne_of_gt hsq))
+    exact absurd e (mul_ne_zero hn hD0ne)
   have hk0 : k0 = 0 := by
     rw [hk1, hk2] at aA
     linarith
@@ -545,7 +574,7 @@ theorem face6_kernel_eq_const
     (ua ub uc mab mbc mca : ℝ)
     (hδab : ua - ub = 0) (hκab : ua - 2 * mab + ub = 0)
     (hδbc : ub - uc = 0) (hκbc : ub - 2 * mbc + uc = 0)
-    (hδca : uc - ua = 0) (hκca : uc - 2 * mca + ua = 0) :
+    (_hδca : uc - ua = 0) (hκca : uc - 2 * mca + ua = 0) :
     ua = ub ∧ ub = uc ∧ mab = ua ∧ mbc = ua ∧ mca = ua := by
   have e1 : ua = ub := by linarith
   have e2 : ub = uc := by linarith
@@ -562,7 +591,7 @@ theorem face6_translation_invariant (ua ub uc mab mbc mca c : ℝ) :
     (ub + c) - 2 * (mbc + c) + (uc + c) = ub - 2 * mbc + uc ∧
     (uc + c) - (ua + c) = uc - ua ∧
     (uc + c) - 2 * (mca + c) + (ua + c) = uc - 2 * mca + ua := by
-  repeat' constructor <;> ring
+  exact ⟨by ring, by ring, by ring, by ring, by ring, by ring⟩
 
 /-- **证反定理**：6 点值 ↦ 6 面基量 不是单射（故 spec §1「仿射双射」为假）。
 反例：常数向量 0 与 1 给出相同面基数据，但值向量不同。 -/

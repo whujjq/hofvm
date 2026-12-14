@@ -1,10 +1,4 @@
 phase,name,metric,value,threshold,result
-mutation,M1-W-asym-perturb,‖A−A^T‖∞（W 加 1e-3 非对称扰动）,2.025e-02,=0 才绿,red
-mutation,M2-drop-basis-fn,删一基后 max|W_mut − W_exact|（矩残差）,1.498e+01,>1e-12 应红,red
-mutation,M3-drop-face-in-B,丢面后 max|Σ_全部面 ±q−f|K||,2.364e-02,<1e-12 才绿,red
-mutation,M4-per-cell-face-dofs,两套面 DOF 后 max|F̂_K+F̂_L|（随机驱动）,4.615e+00,<1e-12 才绿,red
-checks,M6-hidden-beta,"P_1 复现 max(|u−ū|,|q−q_ex|)（beta=0 对照）",1.110e-15（u 4.44e-16 / q 1.11e-15）,<1e-9 才绿,green
-mutation,M6-hidden-beta,"P_1 复现 max(|u−ū|,|q−q_ex|)（M6 beta=1e-3）",1.499e-03（u 4.44e-16 / q 1.50e-03）,<1e-9 才绿,red
 checks,P1-face-locality,sympy 精确：A=A^T / 非邻接系数=0 / ∂E/∂u=面局部恒等,True/True/True,True/True/True,green
 checks,P1-face-locality,quad r=1 max|A−A^T|,9.326e-15,<1e-12,green
 checks,P1-face-locality,quad r=1 非邻接 max|A_KL|,3.429e-01,<1e-12,red
@@ -76,13 +70,7 @@ checks,P3-reproduction,tri r=1 复现 x2: max|u−ū| / max|q−q_ex|,1.282e-01/
 checks,P3-reproduction,tri r=1 复现 xy: max|u−ū| / max|q−q_ex|,4.740e-02/1.129e+00,<1e-9,red
 checks,P3-reproduction,tri r=1 复现 y2: max|u−ū| / max|q−q_ex|,1.282e-01/1.794e+00,<1e-9,red
 checks,P3-reproduction,tri r=1 复现 x2+xy+y2: max|u−ū| / max|q−q_ex|,2.652e-01/2.769e+00,<1e-9,red
+refute,P3-minimal-patch,"最小patch一致性缺陷 residual(q*,ū;τ₀)（精确 ℚ）",1/12,=0 才绿,red
+refute,P3-minimal-patch,单胞 RT_1 复现 max|q−q_ex|（面矩，float）,5.000e+00,<1e-9 才绿,red
 checks,P4-params,几何定标律残差 max|ΔW|（缩放不变 / Λ 齐次）,3.553e-15,<1e-12,green
 checks,P4-params,自由参数个数,0（W_K=几何+Λ 精确积分；无罚/稳定常数）,0,green
-checks,P3-rates,quad r=1 L²(cell-mean) err n=8..64,"4.071e-01,4.143e-01,4.161e-01,4.165e-01",末段斜率≥2.85（名义阶 3）,red
-checks,P3-rates,quad r=1 逐段斜率,"-0.025,-0.006,-0.002",末段 -0.002 vs 2.85,red
-checks,P3-rates,quad r=0 L²(cell-mean) err n=8..64,"6.294e-03,1.598e-03,4.011e-04,1.004e-04",末段斜率≥1.85（名义阶 2）,green
-checks,P3-rates,quad r=0 逐段斜率,"1.978,1.994,1.999",末段 1.999 vs 1.85,green
-checks,P3-rates,tri r=1 L²(cell-mean) err n=8..64,"3.647e-01,3.681e-01,3.689e-01,3.691e-01",末段斜率≥2.85（名义阶 3）,red
-checks,P3-rates,tri r=1 逐段斜率,"-0.013,-0.003,-0.001",末段 -0.001 vs 2.85,red
-checks,P3-rates,tri r=0 L²(cell-mean) err n=8..64,"2.231e-03,5.678e-04,1.426e-04,3.568e-05",末段斜率≥1.85（名义阶 2）,green
-checks,P3-rates,tri r=0 逐段斜率,"1.974,1.994,1.998",末段 1.998 vs 1.85,green

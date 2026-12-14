@@ -1,0 +1,69 @@
+probe/energy/mimetic-flux/probe.lean:73:8: warning: automatically included section variable(s) unused in theorem `ProbeMimeticFlux.Topo.sign_left`:
+  [Fintype Cell]
+  [Fintype Face]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Cell] [Fintype Face] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/mimetic-flux/probe.lean:76:90: error: unsolved goals
+Cell : Type u_1
+Face : Type u_2
+inst✝³ : Fintype Cell
+inst✝² : DecidableEq Cell
+inst✝¹ : Fintype Face
+inst✝ : DecidableEq Face
+t : Topo Cell Face
+σ : Face
+h : t.right σ ≠ t.left σ
+⊢ False
+probe/energy/mimetic-flux/probe.lean:102:6: error: unsolved goals
+case pos
+Cell : Type u_1
+Face : Type u_2
+inst✝³ : Fintype Cell
+inst✝² : DecidableEq Cell
+inst✝¹ : Fintype Face
+inst✝ : DecidableEq Face
+t : Topo Cell Face
+σ : Face
+u : Cell → ℝ
+h1 : ¬t.right σ = t.left σ
+⊢ 2 * u (t.right σ) = u (t.right σ)
+probe/energy/mimetic-flux/probe.lean:114:0: warning: automatically included section variable(s) unused in theorem `ProbeMimeticFlux.Topo.divq_eq`:
+  [Fintype Cell]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Cell] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/mimetic-flux/probe.lean:175:0: warning: automatically included section variable(s) unused in theorem `ProbeMimeticFlux.Topo.p1_hessian_symm`:
+  [Fintype Cell]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Cell] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+probe/energy/mimetic-flux/probe.lean:285:0: warning: automatically included section variable(s) unused in theorem `ProbeMimeticFlux.Topo.const_of_adj`:
+  [Fintype Cell]
+  [DecidableEq Cell]
+  [Fintype Face]
+  [DecidableEq Face]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Cell] [DecidableEq Cell] [Fintype Face] [DecidableEq Face] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'ProbeMimeticFlux.Topo.p1_two_cell_antisym' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p4_parameter_free_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p1_hessian_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p1_energy_gradient_face_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p1_first_variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p1_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p1_kkt_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p2_energy_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p2_kerA_eq_kerB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p2_kerB_eq_constants' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.Topo.p2_conditional_posdef' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.p3_gram_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.p3_moment_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.p3_div_reproduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProbeMimeticFlux.p3_flux_degree' depends on axioms: [propext, Classical.choice, Quot.sound]

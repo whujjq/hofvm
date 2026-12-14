@@ -1,0 +1,150 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "构造者轮完成：3 个候选 spec 已落盘（probe/energy/<id>/spec.md + research/energy/candidates/ 同步 + REGISTRY 三行）。divmatch-rt=修 mimetic-flux 死因（P₀→P_r div 匹配，1/12 判决回归）；hdg-schur=修 aug-cond 死因（投影→精确 Schur 凝聚，p=x² 判决回归）；wg-stab=稳定项填核设计化（ρ=0 核膨胀变异灯）。共性雾区：h 一致核常数 binder、求积精确性、边界接线。",
+    "next": "构造者轮交付完成。待验证波：SubagentWorkflow energy-format 对三候选跑 P1-P4（先变异见红）；wg-stab 的 P1 口径（解上 vs 恒等式反号）待裁决者定。"
+  },
+  "title": "构造者批次：divmatch-rt / hdg-schur / wg-stab（反例修复 + 稳定项填核）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "evidence",
+      "name": "证据基线（死因 / 缺口 / 机制链）",
+      "rank": 0
+    },
+    {
+      "id": "construction",
+      "name": "候选构造（数学论证）",
+      "rank": 1
+    },
+    {
+      "id": "delivery",
+      "name": "spec 落盘",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "death-mimetic-flux",
+      "label": "mimetic-flux 死因：P₀ 乘子 × div RT_r，缺陷 1/12",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "refute.lean mimetic-flux_p3_false + probe findings.csv（缺陷=1/12 精确 ℚ）"
+    },
+    {
+      "id": "death-aug-cond",
+      "label": "aug-cond 死因：投影非变分最小，P_r 复现死",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "findings.md p3r：tri recon=9.5e-4 / global=3.1e-2；tri r=2 Λ=I p=x² KKT 反例"
+    },
+    {
+      "id": "op1-gap",
+      "label": "op1-hunt：纯两点对角能量缺口 (h³/6)(p″)²",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "research/energy/op1-hunt/report.md §5 命题 + probe_1d.py E1/E3"
+    },
+    {
+      "id": "smvfvm-chain",
+      "label": "SM-VFVM 机制链：能量→通量=∂E/∂u→Hessian",
+      "layer": "evidence",
+      "status": "done",
+      "evidence": "research/energy/smvfvm-recipe/recipe.md §1.7–1.9 + SM-VFVM-cm README §1.3"
+    },
+    {
+      "id": "cand-divmatch",
+      "label": "divmatch-rt：div 匹配 RT 互补能量（修 mimetic-flux）",
+      "layer": "construction",
+      "status": "done",
+      "evidence": "probe/energy/divmatch-rt/spec.md：数学论证（KKT+L² 正交复现）、P1-P4 论证、1/12 判决回归、变异表"
+    },
+    {
+      "id": "cand-hdg",
+      "label": "hdg-schur：HDG 面迹 + 精确 Schur 凝聚（修 aug-cond）",
+      "layer": "construction",
+      "status": "done",
+      "evidence": "probe/energy/hdg-schur/spec.md：精确 Schur 凝聚论证、τ 无关核/复现、p=x² 判决回归、变异表"
+    },
+    {
+      "id": "cand-wg",
+      "label": "wg-stab：弱梯度能量 + 几何稳定项填核",
+      "layer": "construction",
+      "status": "done",
+      "evidence": "probe/energy/wg-stab/spec.md：胖核→稳定项填核两步论证、ρ=0 变异灯、P1 口径风险如实标注"
+    },
+    {
+      "id": "spec-divmatch",
+      "label": "probe/energy/divmatch-rt/spec.md",
+      "layer": "delivery",
+      "status": "done",
+      "evidence": "已写入 probe/energy/divmatch-rt/spec.md（同步 research/energy/candidates/ + REGISTRY 行）"
+    },
+    {
+      "id": "spec-hdg",
+      "label": "probe/energy/hdg-schur/spec.md",
+      "layer": "delivery",
+      "status": "done",
+      "evidence": "已写入 probe/energy/hdg-schur/spec.md（同步 research/energy/candidates/ + REGISTRY 行）"
+    },
+    {
+      "id": "spec-wg",
+      "label": "probe/energy/wg-stab/spec.md",
+      "layer": "delivery",
+      "status": "done",
+      "evidence": "已写入 probe/energy/wg-stab/spec.md（同步 research/energy/candidates/ + REGISTRY 行）"
+    }
+  ],
+  "edges": [
+    {
+      "from": "cand-divmatch",
+      "to": "death-mimetic-flux",
+      "label": "修复死因"
+    },
+    {
+      "from": "cand-divmatch",
+      "to": "op1-gap",
+      "label": "交叉项/额外变量规避"
+    },
+    {
+      "from": "cand-divmatch",
+      "to": "smvfvm-chain",
+      "label": "能量→通量→Hessian"
+    },
+    {
+      "from": "cand-hdg",
+      "to": "death-aug-cond",
+      "label": "修复死因"
+    },
+    {
+      "from": "cand-hdg",
+      "to": "smvfvm-chain",
+      "label": "能量→通量→Hessian"
+    },
+    {
+      "from": "cand-wg",
+      "to": "smvfvm-chain",
+      "label": "能量→通量→Hessian"
+    },
+    {
+      "from": "cand-wg",
+      "to": "op1-gap",
+      "label": "稳定项填核避开两点缺口"
+    },
+    {
+      "from": "spec-divmatch",
+      "to": "cand-divmatch",
+      "label": "spec 落盘"
+    },
+    {
+      "from": "spec-hdg",
+      "to": "cand-hdg",
+      "label": "spec 落盘"
+    },
+    {
+      "from": "spec-wg",
+      "to": "cand-wg",
+      "label": "spec 落盘"
+    }
+  ]
+}

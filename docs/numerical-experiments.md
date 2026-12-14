@@ -130,3 +130,28 @@ cd py && ~/miniconda3/envs/py312/bin/python ../experiments/results-highorder/pro
 cd py && ~/miniconda3/envs/py312/bin/python ../experiments/results-highorder/probes/probe_p4g.py kershaw  # kershaw 交叉
 # 前轮：probe_p4d.py（η0 扫描）/ probe_p4e.py（η0=10 分解）/ probe_p4f.py（η0=1 加 n=64 + P3 对照）
 ```
+
+
+## energy-format 工作流 round 1（2026-12-14，wf_c1d6b666f566：构造→双验证→证反→裁决）
+
+> 三候选（ring-hi1/aug-cond/mimetic-flux）全部证伪，各固化 Lean 反例定理。账本行如下（Judge 产出，磁盘证据复核）。
+
+ring-hi1-正式-P1|底层能量(≡劈分网格P2 FEM)，sympy 2胞23dof精确+quad n=4/tri n=3|残差系数 0/529；max|F−D^TKδ|=7.1e-15/2.1e-14；|F̂a+F̂b|≤3.1e-14；asym(K)=1.1e-16|≤1e-12|green|排除「面局部链式法则可能不成立」：F=D^TKδ 恒等+单值面通量机器精度，控制组骨架有效
+ring-hi1-正式-P2|quad/tri n=2..32 装配矩阵谱+顶点/胞棋盘/中点/随机模搜索|kern=1（常数模能量比≤1.2e-17）、minRay≥8.39e-2 无零模；λ2=6.35e-2→1.18e-3 拟合 h^{+1.919}|核=1 绿；「λ_min~h^{-2}」反向|red|排除零模/棋盘风险；「λ_min≥c·h^{-2}」证伪（h^{-2} 只在 λ_max 端，广义(H,M)特征值 h 一致），归一化口径待重述（雾区 E3）
+ring-hi1-正式-P3-复现|二次场 U=1+2x−3y+0.5x²+5xy−2y²，quad/tri/五边形|复现残差≤2.9e-14，但 ∂uK/∂bK=1.1e-16/1.2e-16/−1.1e-16≡0（解析 ∫_T N_corner=2|T|/6−|T|/3=0）|∂uK/∂bK=0 ⇒ spec §8.2 该胞族死|red|排除「FV 桥可用」：b_K 不可经均值约束反解，对一切环劈分胞族（quad/tri/kerhaw）恒成立
+ring-hi1-正式-P3-阶|u1=sin(πx)sin(πy)、Λ=diag(2,1)、精确荷载、n=8..64|quad 末段 2.999（三点拟合 2.998）；tri 2.998（2.996）|≥2.85|green|底层能量三阶成立，控制组价值确认（变异 M2 末段 2.000、M4 0.339 先见红）
+ring-hi1-正式-P4|参数审计|PARAMS={}（仅几何 S_T/|T|/x_T 与 Λ）|空|green|排除「参数审计是形式」：M6 注入罚参数见红
+ring-hi1-变异 M1-M6|取向反号/均值捷径/破对称/权重不一致/丢κ/注入罚参数|M1:|F−D^TKδ|=1.02e+01；M2:复现 4.69e-02·阶 2.000；M3:asym(K)=0.6；M4:复现 2.60e-01·阶 0.339；M5:kern_dim=105 中点模零能；M6:PARAMS 非空|各触发对应红灯阈值|red(变异全部先见红)|排除「断言是愿望」：取向/对称/核/均值/权重/参数六条断言均可红
+aug-cond-正式-P1|sympy 有理两胞片（等/非等面积），δp≡1|机制 F̂=−λσ/|σ| 两胞反号=精确0、胞平衡=精确0；字面 F̂=−λσ/|K| 非等面积=−2/3|≤1e-12|字面red/机制green|排除「共享变量没进链式法则」（机制无损）；红在 spec §2 通量定标一行，应改 −λσ/|σ|（(I) 式 λ0=−Σλσ 同步）
+aug-cond-正式-P2|quad/tri n=3 全能量 Hessian 谱+棋盘/胞常数错位探针|核维数恰=1（|H·1|≤2.2e-16）、λ2/λmax≈6-8e-3、minRQ=7.25/8.28>0|核恰=1|green|排除棋盘模/胞常数错位模；丢均值变异核=10/19 见红，「无罚、核恰常数」主张成立
+aug-cond-正式-P3-复现|P_2/Q_2 基逐场，重构+全局解双读法|tri max 9.51e-4（x²−y²）/3.13e-2、quad 3.99e-3（x²y²）；仅线性+调和子空间（x²+y²）机器精度|>1e-9|red|排除 spec §6「p|_K 是最小元」：p=x² 反例 cross=1/9（KKT 显式解与手算逐位互验），可复现子空间=EL 兼容（tri span{1,x,y,x²+y²}）
+aug-cond-正式-P3-阶|u=sin(πx)sin(πy)、n=8..64、L²(cell-mean)|quad 末段 1.999/tri 1.998（重构 L²≈2.000）|<2.85|red|名义 3 阶死；2 阶与一致性缺陷∝u_xy·h² 预测一致（与复现破缺同根因）
+aug-cond-正式-P4|参数扫描+维数墙+σmin 族（aspect≤2 形状正则，h=1/0.5/0.25）|PARAMS=[]；r=1 tri/quad 显式 DimWallError；σmin=5.812e-2、h 展布=0|空/≥1e-3 且 h 无关|green|排除隐藏罚与 W1 换衣；磁盘 results.csv:73 candidate-r2='失败'行为记账笔误（原样保留），r=2 良定性由各检查 W 装配成功覆盖
+aug-cond-变异|面迹拆独立 v^K,v^L，eps=1/10|F̂K+F̂L=14/25（eps=0 对照=0）|>1e-12|red|共享变量是两胞反号唯一来源，断言可红
+mimetic-flux-正式-P1|sympy 2×2 quad r=0 精确 + r=1 quad/tri 数值|A=Aᵀ(≤1.1e-14)、非面局部系数=0、F̂K+F̂L=0、守恒≤7.8e-16；旁记 r=1 凝聚 A 非邻接 max|A_KL|=0.34/0.57|主断言 <1e-12 绿；A_KL 行按 CSV 自设阈值 <1e-12 判红|green(主)/red(stencil 行)|排除装配符号/面共享 bug；但 r=1 凝聚算子非严格面邻接稀疏（stencil 半径 √2h），「面邻接稀疏」不成立（红行如实入账）
+mimetic-flux-正式-P2|quad r=1 n=4/8/16 谱+周期 6×6+Kershaw 畸变族|λ_min 6.13→0.457>0、kern=0/周期 ker=1=常数模、棋盘 corr=0；raw λ_min~h^1.87（h² 质量归一 −0.13≈平）；cond(W_K) aspect≤2≤9e2、aspect4=3.58e3（CSV 阈值红）|核/棋盘绿；§5「λ_min≥c」字面不成立|green(核心)/red(措辞+cond 行)|排除核模/棋盘模；λ_min 衰减=h² 质量定标伪影；cond(W_K) 形状正则口径内超阈红行如实入雾区 M2
+mimetic-flux-正式-P3-复现|RT_1/RT_0 × quad/tri × P0..P2 基族，W 矩双路核验（Gauss+精确有理）|RT_1 连 P1 不复现（q=1.25/1.15）、P2 全红（u≤0.27/q≤2.77）；RT_0 quad P2 全绿~1e-15、tri x²/y² 红（9.88e-3/4.44e-2）；W 矩 r≤1≤1.1e-13、r=2 3.3e-8|P2<1e-9|red|排除实现 bug（对偶=单位阵、Gram/KKT 逐项互验）；缺一必要条件：(u_ex−Π₀u_ex,div τ)≠0，div RT₁=P₁⊋P₀——τ₀ 正落在 P₀ 看不见的内矩方向
+mimetic-flux-正式-P3-阶|u1=sin(πx)sin(πy)、quad/tri n=8..64、L²(cell-mean)|RT_1 斜率 −0.002/−0.001（误差平台 0.42/0.37）；RT_0 1.999/1.998|阈值 2.85/1.85|red(RT_1)/green(RT_0)|RT_1 一致性坍塌 0 阶（死因非稳定性）；RT_0 名义 2 阶成立
+mimetic-flux-反例最小patch|单胞 [0,1]²、RT_1、Λ=I、u_ex=x、τ₀=((x²−x)/2,0)∈RT₁（面法向迹恒零）|residual(q*,ū;τ₀)=1/12（ℚ 精确）；单胞 max|q−q_ex|=5.0|=0 才绿|red|OP-1 预言方向得旁证（复现失败+率塌 0 阶），spec §8.1「OP-1 为假」分支被排除
+mimetic-flux-变异 M1-M6|W 非对称/删基/丢面/双套面 DOF/拆周期识别/隐藏 β|6/6 见红（2.0e-2/1.5e1/2.4e-2/4.6/ker≠1/1.5e-3），对照绿|必须能变红|red(变异)|五条红灯断言均可红，排除「断言是愿望」
+mimetic-flux-正式-P4|定标律 W(λK)/W(cΛ)+M6 隐藏参数|0 自由参数、残差 3.6e-15、β=1e-3 被 P1 复现捕获（1.5e-3 vs 对照 1.1e-15）|空/<1e-12|green|排除隐藏常数

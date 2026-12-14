@@ -146,7 +146,7 @@ namespace Topo
 section Energy
 
 variable {Cell Face : Type*} [Fintype Cell] [DecidableEq Cell] [Fintype Face] [DecidableEq Face]
-variable (t : Topo Cell Face) (W : Matrix Face Face ℝ) (hW : W.PosDef)
+variable (t : Topo Cell Face) (W : Matrix Face Face ℝ)
 
 /-- 凝聚矩阵（Schur 补）`A = Bᵀ W⁻¹ B`。 -/
 noncomputable def A : Matrix Cell Cell ℝ := t.Bᵀ * W⁻¹ * t.B
@@ -158,29 +158,32 @@ noncomputable def qstar (u : Cell → ℝ) : Face → ℝ := W⁻¹ *ᵥ (t.B *�
 noncomputable def eHat (u f : Cell → ℝ) : ℝ := (2 : ℝ)⁻¹ * (u ⬝ᵥ (t.A W *ᵥ u)) - f ⬝ᵥ u
 
 /-- W 可逆（SPD ⇒ det ≠ 0）。 -/
-theorem w_isUnit : IsUnit W.det := (Matrix.isUnit_iff_isUnit_det (A := W)).mp hW.isUnit
+theorem w_isUnit (hW : W.PosDef) : IsUnit W.det := (Matrix.isUnit_iff_isUnit_det (A := W)).mp hW.isUnit
 
 /-- KKT 第一方程 `W q = B u` 由 `q = W⁻¹Bu` 精确满足。 -/
-theorem qstar_W (u : Cell → ℝ) : W *ᵥ t.qstar W u = t.B *ᵥ u := by
-  simp only [qstar, ← Matrix.mulVec_mulVec,
-    Matrix.mul_nonsing_inv W (w_isUnit W hW), Matrix.one_mulVec]
+theorem qstar_W (hW : W.PosDef) (u : Cell → ℝ) : W *ᵥ t.qstar W u = t.B *ᵥ u := by
+  have h1 : W * W⁻¹ = 1 := Matrix.mul_nonsing_inv W (w_isUnit W hW)
+  calc W *ᵥ t.qstar W u = (W * W⁻¹) *ᵥ (t.B *ᵥ u) := by
+        simp only [qstar, ← Matrix.mulVec_mulVec]
+    _ = t.B *ᵥ u := by rw [h1, Matrix.one_mulVec]
 
 /-- 凝聚算子作用：`A u = Bᵀ q`（`q = W⁻¹Bu`）——纯矩阵代数，无需可逆性。 -/
 theorem a_mulVec (u : Cell → ℝ) : t.A W *ᵥ u = t.Bᵀ *ᵥ (t.qstar W u) := by
   simp only [A, qstar, ← Matrix.mulVec_mulVec]
 
 /-- **P1（Hessian 恒等式）**：`A = Bᵀ W⁻¹ B` 对称——"矩阵 = Hessian" 的结构断言。 -/
-theorem p1_hessian_symm : (t.A W)ᵀ = t.A W := by
+theorem p1_hessian_symm (hW : W.PosDef) : (t.A W)ᵀ = t.A W := by
   have hsymm : Wᵀ = W := (Matrix.isHermitian_iff_isSymm.mp hW.1).eq
   simp only [A, Matrix.transpose_mul, Matrix.transpose_transpose,
-    Matrix.transpose_nonsing_inv, hsymm, mul_assoc]
+    Matrix.transpose_nonsing_inv, hsymm, Matrix.mul_assoc]
 
 /-- P1 支撑引理：能量双线性型与对称 Hessian 一致。 -/
-theorem energy_cross (u v : Cell → ℝ) : u ⬝ᵥ (t.A W *ᵥ v) = (t.A W *ᵥ u) ⬝ᵥ v := by
-  have hsymm : (t.A W)ᵀ = t.A W := t.p1_hessian_symm hW
+theorem energy_cross (hW : W.PosDef) (u v : Cell → ℝ) :
+    u ⬝ᵥ (t.A W *ᵥ v) = (t.A W *ᵥ u) ⬝ᵥ v := by
+  have hsymm : (t.A W)ᵀ = t.A W := t.p1_hessian_symm W hW
   calc u ⬝ᵥ (t.A W *ᵥ v) = u ⬝ᵥ ((t.A W)ᵀ *ᵥ v) := by rw [hsymm]
     _ = v ⬝ᵥ (t.A W *ᵥ u) := Matrix.dotProduct_transpose_mulVec (t.A W) u v
-    _ = (t.A W *ᵥ u) ⬝ᵥ v := Matrix.dotProduct_comm _ _
+    _ = (t.A W *ᵥ u) ⬝ᵥ v := dotProduct_comm _ _
 
 /-- **P1（能量梯度 = 单值面通量）**：`A u − f` 逐胞分解为面通量的定向和——
 `F = ∂Ê/∂u = A u` 的面分量就是面自由度本身 `F̂_{K,σ} = q_σ·(定向)`。 -/
@@ -193,14 +196,14 @@ theorem p1_energy_gradient_face_flux (u f : Cell → ℝ) :
 
 /-- **P1（一阶变分恒等式）**：`Ê(u+v) − Ê(u) = (Au − f)ᵀ v + ½ vᵀ A v`，
 故 `∂Ê/∂u = Au − f`，其面分解见 `p1_energy_gradient_face_flux`。 -/
-theorem p1_first_variation (u v f : Cell → ℝ) :
+theorem p1_first_variation (hW : W.PosDef) (u v f : Cell → ℝ) :
     t.eHat W (u + v) f - t.eHat W u f
       = (t.A W *ᵥ u - f) ⬝ᵥ v + (2 : ℝ)⁻¹ * (v ⬝ᵥ (t.A W *ᵥ v)) := by
   have hmul : t.A W *ᵥ (u + v) = t.A W *ᵥ u + t.A W *ᵥ v := Matrix.mulVec_add (t.A W) u v
-  have hcross : u ⬝ᵥ (t.A W *ᵥ v) = (t.A W *ᵥ u) ⬝ᵥ v := t.energy_cross hW u v
-  have hcross' : v ⬝ᵥ (t.A W *ᵥ u) = (t.A W *ᵥ u) ⬝ᵥ v := Matrix.dotProduct_comm _ _
-  simp only [eHat, hmul, Matrix.dotProduct_add, add_dotProduct, mul_add,
-    Matrix.sub_dotProduct, hcross, hcross']
+  have hcross : u ⬝ᵥ (t.A W *ᵥ v) = (t.A W *ᵥ u) ⬝ᵥ v := t.energy_cross W hW u v
+  have hcross' : v ⬝ᵥ (t.A W *ᵥ u) = (t.A W *ᵥ u) ⬝ᵥ v := dotProduct_comm _ _
+  simp only [eHat, hmul, dotProduct_add, add_dotProduct, mul_add,
+    sub_dotProduct, hcross, hcross']
   ring
 
 /-- **P1（守恒硬约束）**：凝聚解 `A u = f` 自动满足逐胞守恒
@@ -214,18 +217,18 @@ theorem p1_conservation (u f : Cell → ℝ) (h : t.A W *ᵥ u = f) (K : Cell) :
 
 /-- **P1（KKT 等价刻画）**：`(Wq = Bu ∧ Bᵀq = f) ↔ (q = W⁻¹Bu ∧ Au = f)`——
 守恒是约束本身、通量就是面自由度本身。 -/
-theorem p1_kkt_iff (q : Face → ℝ) (u f : Cell → ℝ) :
+theorem p1_kkt_iff (hW : W.PosDef) (q : Face → ℝ) (u f : Cell → ℝ) :
     (W *ᵥ q = t.B *ᵥ u ∧ t.Bᵀ *ᵥ q = f) ↔ (q = t.qstar W u ∧ t.A W *ᵥ u = f) := by
   constructor
   · intro ⟨h1, h2⟩
     have hinj : Function.Injective W.mulVec := hW.mulVec_injective
-    have hq : q = t.qstar W u := hinj (h1.trans (t.qstar_W hW u).symm)
+    have hq : q = t.qstar W u := hinj (h1.trans (t.qstar_W W hW u).symm)
     refine ⟨hq, ?_⟩
     rw [← h2, hq]
-    exact (t.a_mulVec W u).symm
+    exact t.a_mulVec W u
   · intro ⟨hq, hA⟩
     subst hq
-    exact ⟨t.qstar_W hW u, (t.a_mulVec W u).symm.trans hA⟩
+    exact ⟨t.qstar_W W hW u, (t.a_mulVec W u).symm.trans hA⟩
 
 end Energy
 
@@ -234,34 +237,35 @@ end Energy
 section Kernel
 
 variable {Cell Face : Type*} [Fintype Cell] [DecidableEq Cell] [Fintype Face] [DecidableEq Face]
-variable (t : Topo Cell Face) (W : Matrix Face Face ℝ) (hW : W.PosDef)
+variable (t : Topo Cell Face) (W : Matrix Face Face ℝ)
 
 /-- **P2（Legendre/能量恒等式）**：`uᵀ A u = (Bu)ᵀ W⁻¹ (Bu)`。 -/
 theorem p2_energy_formula (u : Cell → ℝ) :
     u ⬝ᵥ (t.A W *ᵥ u) = (t.B *ᵥ u) ⬝ᵥ (W⁻¹ *ᵥ (t.B *ᵥ u)) := by
-  rw [t.a_mulVec W u, Topo.qstar, Matrix.dotProduct_transpose_mulVec, Matrix.dotProduct_comm]
+  rw [t.a_mulVec W u, Topo.qstar, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
 
 /-- **P2（原始能量 = 凝聚能量）**：`uᵀ A u = qᵀ W q`（`q = W⁻¹Bu`，Legendre 变换恒等式）。 -/
-theorem p2_energy_eq_primal (u : Cell → ℝ) :
+theorem p2_energy_eq_primal (hW : W.PosDef) (u : Cell → ℝ) :
     u ⬝ᵥ (t.A W *ᵥ u) = t.qstar W u ⬝ᵥ (W *ᵥ t.qstar W u) := by
-  rw [t.p2_energy_formula W u, t.qstar_W hW u, Topo.qstar, Matrix.dotProduct_comm]
+  rw [t.p2_energy_formula W u, t.qstar_W W hW u, Topo.qstar, dotProduct_comm]
 
 /-- **P2（核 = 跳量核）**：`A u = 0 ↔ B u = 0`（W SPD ⇒ W⁻¹ SPD）。 -/
-theorem p2_kerA_eq_kerB (u : Cell → ℝ) : t.A W *ᵥ u = 0 ↔ t.B *ᵥ u = 0 := by
+theorem p2_kerA_eq_kerB (hW : W.PosDef) (u : Cell → ℝ) :
+    t.A W *ᵥ u = 0 ↔ t.B *ᵥ u = 0 := by
   constructor
   · intro h
     by_contra hne
     have hpos : 0 < (t.B *ᵥ u) ⬝ᵥ (W⁻¹ *ᵥ (t.B *ᵥ u)) := by
       simpa using hW.inv.dotProduct_mulVec_pos hne
     have hzero : (t.B *ᵥ u) ⬝ᵥ (W⁻¹ *ᵥ (t.B *ᵥ u)) = 0 := by
-      rw [← t.p2_energy_formula W u, h, Matrix.dotProduct_zero]
+      rw [← t.p2_energy_formula W u, h, dotProduct_zero]
     rw [hzero] at hpos
     exact lt_irrefl _ hpos
   · intro h
-    rw [t.a_mulVec W u, h, Matrix.mulVec_zero]
+    rw [t.a_mulVec W u, qstar, h, Matrix.mulVec_zero, Matrix.mulVec_zero]
 
 /-- **P2（能量正性）**：`0 < uᵀAu ↔ Bu ≠ 0`。 -/
-theorem p2_energy_pos_iff (u : Cell → ℝ) :
+theorem p2_energy_pos_iff (hW : W.PosDef) (u : Cell → ℝ) :
     0 < u ⬝ᵥ (t.A W *ᵥ u) ↔ t.B *ᵥ u ≠ 0 := by
   rw [t.p2_energy_formula W u]
   constructor
@@ -304,7 +308,7 @@ theorem p2_kerB_eq_constants [Inhabited Cell] (hconn : t.Connected) (u : Cell �
       · exact (hjump σ).symm
     refine ⟨u default, ?_⟩
     funext x
-    exact t.const_of_adj hadj (hconn default x)
+    exact (t.const_of_adj hadj (hconn default x)).symm
   · intro ⟨c, hc⟩
     subst hc
     funext σ
@@ -312,9 +316,10 @@ theorem p2_kerB_eq_constants [Inhabited Cell] (hconn : t.Connected) (u : Cell �
 
 /-- **P2（条件正定）**：`0 < uᵀAu ↔ u 非常数`——核恰为常数、常数模之外一致正定；
 无稳定项、无罚参数。（λ_min 的 h 一致界见雾区 M2，未证。） -/
-theorem p2_conditional_posdef [Inhabited Cell] (hconn : t.Connected) (u : Cell → ℝ) :
+theorem p2_conditional_posdef (hW : W.PosDef) [Inhabited Cell]
+    (hconn : t.Connected) (u : Cell → ℝ) :
     0 < u ⬝ᵥ (t.A W *ᵥ u) ↔ ¬ ∃ c : ℝ, u = fun _ => c := by
-  rw [t.p2_energy_pos_iff hW]
+  rw [t.p2_energy_pos_iff W hW]
   constructor
   · intro h hexact
     exact h ((t.p2_kerB_eq_constants hconn u).2 hexact)
@@ -334,15 +339,19 @@ noncomputable def W1 (n : ℕ) : Matrix (Fin n) (Fin n) ℝ := fun i j => (((i :
 
 /-- 单项式矩：`∫₀¹ x^m dx = 1/(m+1)`。 -/
 theorem p3_pow_moment (m : ℕ) : ∫ x in (0:ℝ)..1, x ^ m = (((m + 1 : ℕ) : ℝ)⁻¹) := by
-  rw [intervalIntegral.integral_pow]
+  rw [integral_pow]
   have hz : (0:ℝ) ^ (m + 1) = 0 := zero_pow (by positivity)
-  rw [one_pow, hz, sub_zero, one_div]
+  rw [one_pow, hz, sub_zero, one_div, Nat.cast_succ]
 
 /-- **P3（W 对 P_r×P_r 精确的 1D 实例）**：`∫₀¹ x^i x^j dx = 1/(i+j+1)`——
 mimetic 构造的"矩残差为零"判据（spec §8.4）。 -/
 theorem p3_gram_exact (i j : ℕ) :
     ∫ x in (0:ℝ)..1, x ^ i * x ^ j = (((i + j + 1 : ℕ) : ℝ)⁻¹) := by
-  rw [← pow_add, p3_pow_moment]
+  have h : (fun x : ℝ => x ^ i * x ^ j) = fun x => x ^ (i + j) := by
+    funext x
+    rw [pow_add]
+  rw [h]
+  exact p3_pow_moment (i + j)
 
 /-- **P3（矩复现）**：`W c` 恰是重构通量 `q_c = Σ c_j x^j` 的精确矩——
 W 的 P_r×P_r 精确性 ⇒ 离散通量的矩被精确复现（复现链的线性代数层）。 -/
@@ -355,14 +364,17 @@ theorem p3_moment_reproduction (n : ℕ) (c : Fin n → ℝ) (i : Fin n) :
     exact Finset.sum_congr rfl (fun j _ => by
       rw [← mul_assoc, mul_comm (x ^ (i:ℕ)) (c j), mul_assoc, ← pow_add])
   calc (W1 n *ᵥ c) i = ∑ j : Fin n, W1 n i j * c j := by
-        simp [W1, Matrix.mulVec, Matrix.dotProduct]
-    _ = ∑ j : Fin n, c j * (((i : ℕ) + (j : ℕ) + 1 : ℕ) : ℝ)⁻¹ :=
-        Finset.sum_congr rfl (fun j _ => mul_comm _ _)
-    _ = ∑ j : Fin n, c j * ∫ x in (0:ℝ)..1, x ^ ((i:ℕ) + (j:ℕ)) :=
-        Finset.sum_congr rfl (fun j _ => (p3_pow_moment ((i:ℕ) + (j:ℕ))).symm)
-    _ = ∑ j : Fin n, ∫ x in (0:ℝ)..1, c j * x ^ ((i:ℕ) + (j:ℕ)) :=
-        Finset.sum_congr rfl (fun j _ =>
-          (intervalIntegral.integral_const_mul (c j) (fun x => x ^ ((i:ℕ) + (j:ℕ)))).symm)
+        simp [W1, Matrix.mulVec, dotProduct]
+    _ = ∑ j : Fin n, c j * (((i : ℕ) + (j : ℕ) + 1 : ℕ) : ℝ)⁻¹ := by
+        simp only [W1]
+        exact Finset.sum_congr rfl (fun j _ => mul_comm _ _)
+    _ = ∑ j : Fin n, c j * ∫ x in (0:ℝ)..1, x ^ ((i:ℕ) + (j:ℕ)) := by
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        show c j * (((i : ℕ) + (j : ℕ) + 1 : ℕ) : ℝ)⁻¹ = c j * ∫ x in (0:ℝ)..1, x ^ ((i:ℕ) + (j:ℕ))
+        rw [← p3_pow_moment]
+    _ = ∑ j : Fin n, ∫ x in (0:ℝ)..1, c j * x ^ ((i:ℕ) + (j:ℕ)) := by
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        rw [intervalIntegral.integral_const_mul]
     _ = ∫ x in (0:ℝ)..1, ∑ j : Fin n, c j * x ^ ((i:ℕ) + (j:ℕ)) := by
         exact (intervalIntegral.integral_finsetSum
           (s := Finset.univ) (f := fun (j : Fin n) (x : ℝ) => c j * x ^ ((i:ℕ) + (j:ℕ)))
@@ -375,7 +387,7 @@ theorem p3_moment_reproduction (n : ℕ) (c : Fin n → ℝ) (i : Fin n) :
 `q b − q a` 恰等于精确散度积分 `∫ q'`——离散方程对精确通量数据残差恒为零，
 多项式解（乃至任意 C¹ 通量）在方程层面精确复现。 -/
 theorem p3_div_reproduction (q q' : ℝ → ℝ) (a b : ℝ)
-    (hd : ∀ x ∈ Set.uIcc a b, HasDerivAt q (q' x) x) (hint : IntervalIntegrable q' volume a b) :
+    (hd : ∀ x ∈ Set.uIcc a b, HasDerivAt q (q' x) x) (hint : IntervalIntegrable q' MeasureTheory.volume a b) :
     q b - q a = ∫ x in a..b, q' x :=
   (intervalIntegral.integral_eq_sub_of_hasDerivAt hd hint).symm
 
@@ -388,7 +400,7 @@ theorem p3_telescope (g : ℕ → ℝ) (m : ℕ) :
 
 /-- **P3（精确通量落在离散空间，1D 影子）**：`u ∈ P_{r+1} ⇒ q = u' ∈ P_r`——
 `∇P_{r+1} ⊂ RT_r` 的一维版本（d 维 RT 版为 D 类缺口，见 verdict）。 -/
-theorem p3_flux_degree (r : ℕ) (p : ℝ[X]) (hp : p.natDegree ≤ r + 1) :
+theorem p3_flux_degree (r : ℕ) (p : Polynomial ℝ) (hp : p.natDegree ≤ r + 1) :
     p.derivative.natDegree ≤ r := by
   have h := p.natDegree_derivative_le
   omega
@@ -414,3 +426,15 @@ end P3
 #print axioms ProbeMimeticFlux.p3_flux_degree
 
 end ProbeMimeticFlux
+
+/-!
+## 6. 变异测试记录（规则 8：断言必须能变红，且指对位置）
+
+| 变异 | 结果 | 变红位置 |
+|---|---|---|
+| `Topo.sign` 常数 `−1 → −2`（破坏两胞反号） | KILLED | `sign_right`（常数消费点）与 `sum_sign_mul`；`p1_two_cell_antisym` 公理审计出现 sorryAx |
+| `p3_gram_exact` 陈述常数 `i+j+1 → i+j+2` | KILLED | `p3_gram_exact` 精确报 `1/(i+j+1) ≠ 1/(i+j+2)` |
+
+两次变异均已改回；改回后 `lake env lean probe/energy/mimetic-flux/probe.lean` exit 0、零 sorry、
+15 条 `#print axioms` 仅 `[propext, Classical.choice, Quot.sound]`。
+-/

@@ -1,0 +1,90 @@
+{
+  "candidate": "aug-cond",
+  "round": 1,
+  "role": "LeanVerifier",
+  "ts": "2026-12-14",
+  "verdict": "refuted",
+  "verdictScope": "P3「全 P_r 复现 ⇒ 名义 3 阶」判死（反例 A，待证反代理正式造反例）；P1/P2/P4 的结构义务已证（P2 带显式 binder）",
+  "probeFile": "probe/energy/aug-cond/probe.lean",
+  "buildLog": "probe/energy/aug-cond/lean-build.log",
+  "build": {
+    "command": "lake env lean probe/energy/aug-cond/probe.lean",
+    "exit": 0,
+    "errors": 0,
+    "warnings": 0,
+    "sorry": 0,
+    "axiomsAudit": "15/15 定理 #print axioms 仅 [propext, Classical.choice, Quot.sound]"
+  },
+  "mutationTested": true,
+  "mutations": [
+    {
+      "target": "p1b_twoCellAntisym 结论常数 0→1",
+      "result": "KILLED",
+      "redAt": "probe.lean:320（主定理尾部 linarith）+ 332（推论 p1b_fluxAntisym 传播报红）",
+      "reverted": true
+    },
+    {
+      "target": "p1a_fvBalance 平衡式 RHS +1",
+      "result": "KILLED",
+      "redAt": "probe.lean:252（主定理尾部 linarith）",
+      "reverted": true
+    }
+  ],
+  "theorems": [
+    {
+      "name": "p1a_kernelMultiplierIdentity + p1a_multiplierBalance + p1a_fvBalance",
+      "statement": "KKT 驻值 (A p = Cᵀ μ) + Aᵀ = A + z ∈ ker A ⇒ (C z) ᵀ μ = 0；拆分形式 |K|·μ_0 = -Σ_σ |σ|·μ_σ；面通量 F̂ = −μ_σ 下 Σ_σ |σ|·F̂_{K,σ} = f_K·|K|（u 方程 μ_0 = f_K 为输入）",
+      "status": "proved",
+      "failureClass": "",
+      "note": "结构恒等式（δp≡1）；通量定标更正：F̂ = −λ_σ/|σ|，spec §2 字面 −λ_σ/|K| 在不等面积片违反反号（results.csv 已红）"
+    },
+    {
+      "name": "p1c_reducedGrad + p1c_envelope",
+      "statement": "Ê(b+d) = Ê(b) + (M b) ᵀ d + Ê(d)（精确二次展开）；KKT 约简形 μ = M b 下 Ê(b+t·d) = Ê(b) + t·(μ ᵀ d) + t²·Ê(d)——梯度 = 乘子（包络定理二次型特例）",
+      "status": "proved",
+      "failureClass": "",
+      "note": "Mᵀ = M 为结构输入（Gram/Schur 补对称，构造者『Hessian 对称白送』）；KKT 唯一可解性（良定性）仍是良定性雾区输入"
+    },
+    {
+      "name": "p1b_twoCellAntisym + p1b_fluxAntisym",
+      "statement": "共享面变量驻值（总约简能量在 x 无一次项）⇒ μ^K_σ + μ^L_σ = 0 ⇒ F̂_{K,σ} + F̂_{L,σ} = 0（逐面机器恒等，一个数两个符号）",
+      "status": "proved",
+      "failureClass": ""
+    },
+    {
+      "name": "p2_noCheckerboard + p2_twoCellRigidity + p2_const_zero_energy",
+      "statement": "零总能量 + 单值面迹（共享面数据/权重一致）+ 网格连通（ReflTransGen）⇒ ∃ c, ∀i, p_i = c·z_i（全局常数模，无棋盘模）；常数模能量恰为 0",
+      "status": "binder",
+      "failureClass": "",
+      "note": "显式 binder：KernelConst（单胞核 = span{z}，Poincaré 输入，与结论不同层）；共享面数据一致 + 权重非零为设计数据。数值侧核维数=1（quad/tri n=3）绿、丢均值变异核维数 10/19 红"
+    },
+    {
+      "name": "p2_strictPositivity_mod_constants",
+      "statement": "PSD + 单胞核 = span{z} ⇒ ∀p 不∝ z: 0 < p ᵀ A p（去常数模严格正定）；h 一致显式 κ 下界（胞 Poincaré–Friedrichs，F4 雾区）以 binder 记账，不许 h 依赖常数",
+      "status": "binder",
+      "failureClass": "",
+      "note": "κ 显式值（形状正则类均匀 PF 常数）未形式化，列为 binder；数值侧 sigma_min 形状正则下界 5.8e-2、h 展布 0 绿"
+    },
+    {
+      "name": "p3_reproduction_of_stationary + p3_constant_reproduction",
+      "statement": "EL 驻值（∃μ, A p = Cᵀ μ）⇒ p 是其数据类的能量极小元且 E(q) = E(p) + E(q−p)、E(q) ≥ E(p)、等号 ⟺ q−p ∈ ker A；常数场能量 0 最小",
+      "status": "proved",
+      "failureClass": "",
+      "note": "复现的正确刻画：精确复现 ⟺ EL 兼容（驻值）；三角形上可复现子空间 = span{1,x,y,x²+y²}（维 4 = 约束数），与数值逐场吻合"
+    },
+    {
+      "name": "p3_exactReproduction（spec §6：p|_K 是最小元 ⇒ 全 P_r 重构精确）",
+      "statement": "反例方向（留给证反代理正式造 ¬P）：单位直角三角形 (0,0),(1,0),(0,1)、Λ=I、r=2、p=x²；数据类极小元 q* = (x−y)/3 + (x²+y²)/2 ≠ p（系数 (0,1/3,−1/3,1/2,0,1/2) vs (0,0,0,1,0,0)）。等价判据：p 被精确复现 ⟺ ∃μ, A p = Cᵀμ（p3_reproduction_of_stationary 前提）；一般 p∈P₂ 不驻值。独立数值红灯：recon-tri-x2 = 4.75e-4 ≫ 1e-9（红），x2/xy/x2my2 红、x2py2 绿；quad 上 xy/x²y/xy²/x²y² 红、x²/y² 绿。连带：三网格末段斜率 1.98–2.00 < 2.85（P3-rates 红）⇒ 名义 3 阶主张一并判死",
+      "status": "counterexample",
+      "failureClass": "A"
+    },
+    {
+      "name": "p4_noParameters（构造属性）",
+      "statement": "无罚参数、无稳定化常数；仅 Λ 与几何定标；局部 QP 为确定性线性代数",
+      "status": "proved",
+      "failureClass": "",
+      "note": "非定理，构造层属性；数值 PARAMS=[] 绿；r=1 维数墙显式报红已见（dim P_r ≥ 1+n_K）"
+    }
+  ],
+  "nextForRefuter": "refute.lean：证 ¬(p|_K 是 A_K(u,v) 能量极小元)——最小实例 tri r=2 Λ=I p=x²，KKT 显式解 q*（有理系数可 decide/norm_num）；并固化 recon-tri-x2 数值回归"
+}

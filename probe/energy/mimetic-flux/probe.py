@@ -930,6 +930,49 @@ def p3_reproduction():
                        'green' if max(err_u, err_q) < 1e-9 else 'red')
 
 
+def _poly_int_01(coeffs):
+    """∫₀¹ Σ c_m x^m dx（coeffs[m] = x^m 系数；Fraction 精确）"""
+    return sum((Fraction(c) / (m + 1) for m, c in enumerate(coeffs)), Fraction(0))
+
+
+def p3_minimal_patch_refute():
+    """最小 patch 反例（与 refute.lean `«mimetic-flux_p3_false»` 同一数学对象，保持报红）：
+       单胞 K=[0,1]²、r=1、u_ex=x ∈ P_1⊂P_2、Λ=I、f=0、g=u_ex，见证 τ₀=((x²−x)/2, 0) ∈ RT_1。
+       (a) 精确 ℚ：residual(q*,ū;τ₀) = ∫q*·τ₀ + <g,τ₀·n> − ū∫div τ₀ = 1/12 ≠ 0
+           ⇒ 制造数据不是离散方程的解 ⇒ 复现必失败（Lean 已证 ¬P，0 sorry）。
+       (b) float：同一最小 patch 求解，复现残差 max|q−q_ex| = O(1) ≫ 1e-9。"""
+    # (a) 精确 ℚ 路（Fraction，零浮点）
+    q = Fraction
+    tau0x = [q(0), q(-1, 2), q(1, 2)]      # τ₀x = (x²−x)/2 的单项式系数 [1, x, x²]
+    flux_term = -_poly_int_01(tau0x)        # ∫∫ q*·τ₀ = −∫₀¹ τ₀x dx = 1/12
+    # 面法向迹恒零（x=0/1 处 x²−x=0；τ₀y≡0）⇒ 边界项 0
+    assert (q(0) ** 2 - 0) / 2 == 0 and (q(1) ** 2 - 1) / 2 == 0
+    bnd_term = q(0)
+    div_int = _poly_int_01([q(-1, 2), q(1)])  # ∫₀¹ (x − 1/2) dx = 0
+    u_term = q(1, 2) * div_int              # ū = 1/2
+    residual = flux_term + bnd_term - u_term
+    record('refute', 'P3-minimal-patch',
+           '最小patch一致性缺陷 residual(q*,ū;τ₀)（精确 ℚ）', str(residual), '=0 才绿',
+           'red' if residual != 0 else 'green')
+    # (b) float 路：单胞 RT_1 求解（probe 同一装配/复现协议）
+    ref = build_reference('quad', 1)
+    cells, faces = build_quad_mesh(1)
+    cells, faces = finalize_mesh(cells, faces, ref)
+    sysobj = System(cells, faces, ref)
+    uex = lambda x, y: x
+    qex = lambda x, y: np.array([-1.0, 0.0])
+    u_h, q_h, cons, _ = solve_system(sysobj, uex, lambda K, c: 0.0)
+    err_q = 0.0
+    for fid, ff in faces.items():
+        qm = face_moments_qex(qex, fid, faces, 1)
+        for i in range(2):
+            gidx = sysobj.fidx[fid] * 2 + i
+            err_q = max(err_q, abs(q_h[gidx] - qm[i]))
+    record('refute', 'P3-minimal-patch',
+           '单胞 RT_1 复现 max|q−q_ex|（面矩，float）', f'{err_q:.3e}', '<1e-9 才绿',
+           'red' if err_q >= 1e-9 else 'green')
+
+
 def p3_rates():
     """u1=sin(πx)sin(πy)，quad/tri，n=8..64，L²(cell-mean) 末段斜率
        名义阶按 spec §6 申报：RT_0⇒2、RT_1⇒3（OP-1 实验配置 = RT_1，阈值 2.85）"""
@@ -1155,6 +1198,7 @@ def main():
         p1_checks()
         p2_checks()
         p3_reproduction()
+        p3_minimal_patch_refute()
         p4_checks()
     if args.phase in ('rates', 'all'):
         log('=== rates 阶段 ===')

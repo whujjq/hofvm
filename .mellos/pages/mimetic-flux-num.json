@@ -1,10 +1,10 @@
 {
   "version": 2,
   "context": {
-    "summary": "数值验证者对候选 mimetic-flux（RT_r 面通量能量 + B^Tq=f 硬约束 + 静态凝聚 A=B^TW^{-1}B）跑 P1-P4 红灯断言并出 NUM 裁决。先变异后断言；证据落盘 probe/energy/mimetic-flux/。",
-    "next": "写 probe.py（basis/W_K/装配/五检查/六变异）→ 先跑变异见红 → 跑正式检查 → findings.csv + report → StructuredOutput"
+    "summary": "NUM 裁决 fail（P3-reproduction/P3-rates 红）后，证反代理已把失败升格为机器可查反例：refute.lean «mimetic-flux_p3_false»（单胞 [0,1]²、RT_1、u_ex=x、见证 τ₀=((x²−x)/2,0)∈RT₁，缺陷=1/12 精确 ℚ），0 sorry、axioms 仅标准三公理、变异 3/3 KILLED；probe.py 增 p3_minimal_patch_refute 红灯回归（1/12 与 5.0 双路）。死因：乘子 P₀ 与 div RT_r=P_r 不匹配，spec §6 一致性论证缺 (u_ex−Π₀u_ex,div τ)=0 条件。",
+    "next": "证反完成，已回 StructuredOutput（counterexample）。待 Judge 并账本：FAILURES-hofvm.md 记反例行、proof_attempts.jsonl 记 p3_RT_reproduction blocker；构造者可救方向=乘子升 P_r（约束升 r+1 条矩）或退守 r=0。"
   },
-  "title": "NUM 验证 mimetic-flux（OP-1 判决实验，P1-P4 红灯断言）",
+  "title": "NUM+证反 mimetic-flux（OP-1 判决实验，P1-P4 红灯断言）",
   "kind": "dev",
   "layers": [
     {
@@ -105,6 +105,32 @@
       "status": "done",
       "evidence": "report.md + findings.csv + probe.log 已落盘 probe/energy/mimetic-flux/；OP-1 得旁证",
       "kind": "sink"
+    },
+    {
+      "id": "n-refute-lean",
+      "label": "refute.lean «mimetic-flux_p3_false» ¬P 反例（1/12 缺陷）",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "lake env lean probe/energy/mimetic-flux/refute.lean exit 0；0 sorry；7 定理 axioms 仅标准三公理；变异 3/3 KILLED（常数场/1/13/x³）",
+      "detail": "最小 patch：单胞 [0,1]²、RT_1、u_ex=x、Λ=I、f=0、g=u_ex。见证 τ₀=((x²−x)/2,0)∈RT₁（面迹恒零），residual(q*,ū;τ₀)=∫q*·τ₀=1/12≠0 ⇒ 制造数据不是离散方程的解 ⇒ P3 复现门死。机理：乘子 P₀ vs div RT_r=P_r，一致性缺陷 (u_ex−Π₀u_ex, div τ) 不消失。",
+      "sources": [
+        {
+          "path": "probe/energy/mimetic-flux/refute.lean"
+        }
+      ]
+    },
+    {
+      "id": "n-refute-regression",
+      "label": "probe.py p3_minimal_patch_refute 红灯回归",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "python3 probe.py --phase checks：refute 行精确 ℚ 缺陷 1/12 red + 单胞 max|q−q_ex|=5.0 red；既有 P3-reproduction 行保持红",
+      "detail": "与 refute.lean 同一数学对象的数值侧：Fraction 精确残差 1/12（=0 才绿）与 float 单胞复现残差 5.0（<1e-9 才绿）双路报红，可复跑。",
+      "sources": [
+        {
+          "path": "probe/energy/mimetic-flux/probe.py"
+        }
+      ]
     }
   ],
   "edges": [
@@ -167,6 +193,11 @@
       "from": "n-verdict",
       "to": "n-mutations",
       "label": "汇总"
+    },
+    {
+      "from": "n-refute-lean",
+      "to": "n-refute-regression",
+      "label": "同源双路：Lean ¬P + 数值红灯"
     }
   ]
 }
