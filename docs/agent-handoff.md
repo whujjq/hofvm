@@ -51,7 +51,11 @@
 - Lean 侧素材复用点：`EnergyGram.lean`（对称+正定模板）、`sipgA_symm`、平均保持重构、
   强制性区间结论；`theorem-tree.md` 当**资产台账**读，不再推进 G1–G4。
 
-## 4. 下一步（唯一下一步）
+## 4. 下一步（唯一下一步，2026-12-14 审计后）
 
-定第一轮 `energy-format` 战役的种子候选：用户自由发散（默认 2–4 候选），或指定
-SM-VFVM 路线的具体能量设想（如环三角形高阶梯度能量）作种子围绕变异。
+**补齐 cart-1 的有限域闭合与荷载泛函**（`research/energy/candidates/cart-1/spec-canonical.md` §LOAD/§BOUNDARY）：
+显式 Dirichlet 闭合 + 荷载构造，精确有理算术验证对称/核=常数/边界单侧项/多项式精确平衡，
+变异可红。成功判据与细节见 `reports/energy-workflow-audit-2026-12-14.md` §6。
+
+（历史：原下一步“定第一轮种子候选”已执行完毕；round 1 已收口，验证波 wf_9d3cab7e7e5f 判丢失，
+修复件车道（divmatch-rt/hdg-schur/wg-stab）仍在跑——收口前不启新波/冒烟。）
