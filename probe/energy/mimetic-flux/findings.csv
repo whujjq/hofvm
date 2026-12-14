@@ -1,0 +1,88 @@
+phase,name,metric,value,threshold,result
+mutation,M1-W-asym-perturb,‖A−A^T‖∞（W 加 1e-3 非对称扰动）,2.025e-02,=0 才绿,red
+mutation,M2-drop-basis-fn,删一基后 max|W_mut − W_exact|（矩残差）,1.498e+01,>1e-12 应红,red
+mutation,M3-drop-face-in-B,丢面后 max|Σ_全部面 ±q−f|K||,2.364e-02,<1e-12 才绿,red
+mutation,M4-per-cell-face-dofs,两套面 DOF 后 max|F̂_K+F̂_L|（随机驱动）,4.615e+00,<1e-12 才绿,red
+checks,M6-hidden-beta,"P_1 复现 max(|u−ū|,|q−q_ex|)（beta=0 对照）",1.110e-15（u 4.44e-16 / q 1.11e-15）,<1e-9 才绿,green
+mutation,M6-hidden-beta,"P_1 复现 max(|u−ū|,|q−q_ex|)（M6 beta=1e-3）",1.499e-03（u 4.44e-16 / q 1.50e-03）,<1e-9 才绿,red
+checks,P1-face-locality,sympy 精确：A=A^T / 非邻接系数=0 / ∂E/∂u=面局部恒等,True/True/True,True/True/True,green
+checks,P1-face-locality,quad r=1 max|A−A^T|,9.326e-15,<1e-12,green
+checks,P1-face-locality,quad r=1 非邻接 max|A_KL|,3.429e-01,<1e-12,red
+checks,P1-face-locality,tri r=1 max|A−A^T|,1.066e-14,<1e-12,green
+checks,P1-face-locality,tri r=1 非邻接 max|A_KL|,5.726e-01,<1e-12,red
+checks,P1-face-locality,quad max|F̂_K+F̂_L|,0.000e+00,<1e-12,green
+checks,P1-face-locality,quad max|Σ±q−f|K||,0.000e+00,<1e-12,green
+checks,P1-face-locality,tri max|F̂_K+F̂_L|,0.000e+00,<1e-12,green
+checks,P1-face-locality,tri max|Σ±q−f|K||,7.772e-16,<1e-12,green
+checks,P2-lambda-min,quad r=1 n=4 λ_min/λ_max/kern/棋盘corr,6.1315e+00/2.4000e+01/0/0.000,"λ_min>0, kern=0",green
+checks,P2-lambda-min,quad r=1 n=8 λ_min/λ_max/kern/棋盘corr,1.7599e+00/2.4000e+01/0/0.000,"λ_min>0, kern=0",green
+checks,P2-lambda-min,quad r=1 n=16 λ_min/λ_max/kern/棋盘corr,4.5676e-01/2.4000e+01/0/0.000,"λ_min>0, kern=0",green
+checks,P2-lambda-min,λ_min(h) 幂律指数 raw / h²-质量归一,1.873/-0.127,归一后 |p|<0.5 视为均匀稳定,green
+checks,P2-lambda-min,periodic ker(A) 维数 / 与常数模 corr,1/1.000,ker=1 且为常数模,green
+mutation,M5-periodic-broken,拆一对识别后 ker(A) 维数,0,=1 才绿,red
+checks,P2-lambda-min,cond(W_K) shear=0.0 aspect=1 σ_min=8.178e-02,2.2382e+02,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.0 aspect=2 σ_min=4.089e-02,8.9527e+02,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.0 aspect=4 σ_min=2.044e-02,3.5811e+03,形状正则（aspect≤4）<1e3,red
+checks,P2-lambda-min,cond(W_K) shear=0.0 aspect=8 σ_min=1.022e-02,1.4324e+04,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.0 aspect=16 σ_min=5.111e-03,5.7297e+04,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.0 aspect=32 σ_min=2.556e-03,2.2919e+05,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.0 aspect=64 σ_min=1.278e-03,9.1676e+05,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.0 aspect=128 σ_min=6.389e-04,3.6670e+06,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.5 aspect=1 σ_min=7.463e-02,3.0698e+02,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.5 aspect=2 σ_min=3.878e-02,1.1804e+03,形状正则（aspect≤4）<1e3,red
+checks,P2-lambda-min,cond(W_K) shear=0.5 aspect=4 σ_min=1.944e-02,4.7070e+03,形状正则（aspect≤4）<1e3,red
+checks,P2-lambda-min,cond(W_K) shear=0.5 aspect=8 σ_min=9.728e-03,1.8815e+04,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.5 aspect=16 σ_min=4.865e-03,7.5250e+04,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.5 aspect=32 σ_min=2.432e-03,3.0099e+05,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.5 aspect=64 σ_min=1.216e-03,1.2039e+06,形状正则（aspect≤4）<1e3,green
+checks,P2-lambda-min,cond(W_K) shear=0.5 aspect=128 σ_min=6.081e-04,4.8157e+06,形状正则（aspect≤4）<1e3,green
+checks,P3-reproduction,W_K 矩残差(Gauss 独立) quad r=0,2.220e-16,<1e-12,green
+checks,P3-reproduction,W_K float64 构造误差 vs 精确有理真值 quad r=0,1.110e-16,<1e-12,green
+checks,P3-reproduction,W_K 矩残差(Gauss 独立) quad r=1,1.084e-13,<1e-12,green
+checks,P3-reproduction,W_K float64 构造误差 vs 精确有理真值 quad r=1,9.770e-14,<1e-12,green
+checks,P3-reproduction,W_K 矩残差(Gauss 独立) quad r=2,3.305e-08,<1e-12,red
+checks,P3-reproduction,W_K float64 构造误差 vs 精确有理真值 quad r=2,3.302e-08,<1e-12,red
+checks,P3-reproduction,W_K 矩残差(Gauss 独立) tri r=0,2.220e-16,<1e-12,green
+checks,P3-reproduction,W_K float64 构造误差 vs 精确有理真值 tri r=0,1.110e-16,<1e-12,green
+checks,P3-reproduction,W_K 矩残差(Gauss 独立) tri r=1,6.661e-15,<1e-12,green
+checks,P3-reproduction,W_K float64 构造误差 vs 精确有理真值 tri r=1,3.997e-15,<1e-12,green
+checks,P3-reproduction,W_K 矩残差(Gauss 独立) tri r=2,3.709e-12,<1e-12,red
+checks,P3-reproduction,W_K float64 构造误差 vs 精确有理真值 tri r=2,3.666e-12,<1e-12,red
+checks,P3-reproduction,quad r=0 复现 1: max|u−ū| / max|q−q_ex|,5.551e-16/8.484e-16,<1e-9,green
+checks,P3-reproduction,quad r=0 复现 x: max|u−ū| / max|q−q_ex|,1.665e-16/6.106e-16,<1e-9,green
+checks,P3-reproduction,quad r=0 复现 y: max|u−ū| / max|q−q_ex|,2.220e-16/4.927e-16,<1e-9,green
+checks,P3-reproduction,quad r=0 复现 x2: max|u−ū| / max|q−q_ex|,3.331e-16/3.331e-16,<1e-9,green
+checks,P3-reproduction,quad r=0 复现 xy: max|u−ū| / max|q−q_ex|,1.665e-16/1.388e-16,<1e-9,green
+checks,P3-reproduction,quad r=0 复现 y2: max|u−ū| / max|q−q_ex|,2.220e-16/5.412e-16,<1e-9,green
+checks,P3-reproduction,quad r=0 复现 x2+xy+y2: max|u−ū| / max|q−q_ex|,8.882e-16/1.887e-15,<1e-9,green
+checks,P3-reproduction,quad r=1 复现 1: max|u−ū| / max|q−q_ex|,5.551e-16/4.602e-15,<1e-9,green
+checks,P3-reproduction,quad r=1 复现 x: max|u−ū| / max|q−q_ex|,3.331e-16/1.250e+00,<1e-9,red
+checks,P3-reproduction,quad r=1 复现 y: max|u−ū| / max|q−q_ex|,5.551e-16/1.250e+00,<1e-9,red
+checks,P3-reproduction,quad r=1 复现 x2: max|u−ū| / max|q−q_ex|,1.016e-01/1.765e+00,<1e-9,red
+checks,P3-reproduction,quad r=1 复现 xy: max|u−ū| / max|q−q_ex|,3.331e-16/1.094e+00,<1e-9,red
+checks,P3-reproduction,quad r=1 复现 y2: max|u−ū| / max|q−q_ex|,1.016e-01/1.765e+00,<1e-9,red
+checks,P3-reproduction,quad r=1 复现 x2+xy+y2: max|u−ū| / max|q−q_ex|,2.031e-01/2.594e+00,<1e-9,red
+checks,P3-reproduction,tri r=0 复现 1: max|u−ū| / max|q−q_ex|,2.220e-16/6.328e-16,<1e-9,green
+checks,P3-reproduction,tri r=0 复现 x: max|u−ū| / max|q−q_ex|,3.331e-16/5.551e-16,<1e-9,green
+checks,P3-reproduction,tri r=0 复现 y: max|u−ū| / max|q−q_ex|,2.220e-16/2.220e-16,<1e-9,green
+checks,P3-reproduction,tri r=0 复现 x2: max|u−ū| / max|q−q_ex|,9.877e-03/4.444e-02,<1e-9,red
+checks,P3-reproduction,tri r=0 复现 xy: max|u−ū| / max|q−q_ex|,2.220e-16/4.200e-16,<1e-9,green
+checks,P3-reproduction,tri r=0 复现 y2: max|u−ū| / max|q−q_ex|,9.877e-03/4.444e-02,<1e-9,red
+checks,P3-reproduction,tri r=0 复现 x2+xy+y2: max|u−ū| / max|q−q_ex|,8.882e-16/6.106e-16,<1e-9,green
+checks,P3-reproduction,tri r=1 复现 1: max|u−ū| / max|q−q_ex|,2.220e-16/2.032e-15,<1e-9,green
+checks,P3-reproduction,tri r=1 复现 x: max|u−ū| / max|q−q_ex|,2.358e-02/1.152e+00,<1e-9,red
+checks,P3-reproduction,tri r=1 复现 y: max|u−ū| / max|q−q_ex|,2.358e-02/1.152e+00,<1e-9,red
+checks,P3-reproduction,tri r=1 复现 x2: max|u−ū| / max|q−q_ex|,1.282e-01/1.794e+00,<1e-9,red
+checks,P3-reproduction,tri r=1 复现 xy: max|u−ū| / max|q−q_ex|,4.740e-02/1.129e+00,<1e-9,red
+checks,P3-reproduction,tri r=1 复现 y2: max|u−ū| / max|q−q_ex|,1.282e-01/1.794e+00,<1e-9,red
+checks,P3-reproduction,tri r=1 复现 x2+xy+y2: max|u−ū| / max|q−q_ex|,2.652e-01/2.769e+00,<1e-9,red
+checks,P4-params,几何定标律残差 max|ΔW|（缩放不变 / Λ 齐次）,3.553e-15,<1e-12,green
+checks,P4-params,自由参数个数,0（W_K=几何+Λ 精确积分；无罚/稳定常数）,0,green
+checks,P3-rates,quad r=1 L²(cell-mean) err n=8..64,"4.071e-01,4.143e-01,4.161e-01,4.165e-01",末段斜率≥2.85（名义阶 3）,red
+checks,P3-rates,quad r=1 逐段斜率,"-0.025,-0.006,-0.002",末段 -0.002 vs 2.85,red
+checks,P3-rates,quad r=0 L²(cell-mean) err n=8..64,"6.294e-03,1.598e-03,4.011e-04,1.004e-04",末段斜率≥1.85（名义阶 2）,green
+checks,P3-rates,quad r=0 逐段斜率,"1.978,1.994,1.999",末段 1.999 vs 1.85,green
+checks,P3-rates,tri r=1 L²(cell-mean) err n=8..64,"3.647e-01,3.681e-01,3.689e-01,3.691e-01",末段斜率≥2.85（名义阶 3）,red
+checks,P3-rates,tri r=1 逐段斜率,"-0.013,-0.003,-0.001",末段 -0.001 vs 2.85,red
+checks,P3-rates,tri r=0 L²(cell-mean) err n=8..64,"2.231e-03,5.678e-04,1.426e-04,3.568e-05",末段斜率≥1.85（名义阶 2）,green
+checks,P3-rates,tri r=0 逐段斜率,"1.974,1.994,1.998",末段 1.998 vs 1.85,green

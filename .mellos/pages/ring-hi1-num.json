@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "NUM 裁决 fail：P3-reproduction 红（∂uK/∂bK≡0 解析恒等，该胞族死）+ P2 红（λ_min~h^-2 标度断言证伪，实测衰减 h^+1.92）；P1/P3-rates/P4 绿（底层能量≡P2 FEM 控制组：复现 5.7e-15、quad 2.998/tri 2.996、PARAMS={}）。8 变异全部先见红。证据 probe/energy/ring-hi1/findings.csv",
+    "next": "已出 NUM 裁决（fail）；待裁决者并入账本；可选：把 ∂uK/∂bK 恒等零写进 FAILURES-hofvm.md"
+  },
+  "title": "NUM 验证 ring-hi1（环三角形 P2 梯度能量控制组，P1-P4 红灯断言）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "setup",
+      "name": "探针实现",
+      "rank": 0
+    },
+    {
+      "id": "mutation",
+      "name": "变异测试（先红）",
+      "rank": 1
+    },
+    {
+      "id": "checks",
+      "name": "P1-P4 红灯断言",
+      "rank": 2
+    },
+    {
+      "id": "verdict",
+      "name": "证据落盘与裁决",
+      "rank": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "probe-py",
+      "label": "probe.py（P2 FEM on T* + 面基变量 D/K + 变异开关）",
+      "layer": "setup",
+      "status": "done",
+      "evidence": "py_compile OK；冒烟：sympy 恒等 0 非零元、P1 数值 1e-14、核=1、复现 5.7e-15"
+    },
+    {
+      "id": "mut-suite",
+      "label": "M1-M6 变异先见红",
+      "layer": "mutation",
+      "status": "done",
+      "evidence": "8 变异（M1/M3/M5/M2/M4/M6 + M2/M4 阶）全部见红，见 findings.csv mutation 行"
+    },
+    {
+      "id": "p1-face",
+      "label": "P1-face-locality（sympy F=D^TKδ + 端点反对称）",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "sympy 0/529 系数 + 数值 ≤2.1e-14；M1/M3 先见红"
+    },
+    {
+      "id": "p2-lambda",
+      "label": "P2-lambda-min（核=常数 + h^-2 标度 + 棋盘模）",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "核=1、无零模；但 λ2 衰减 h^+1.92 ≠ 断言 h^-2 ⇒ red（M5 先见红 kern=105）"
+    },
+    {
+      "id": "p3-repro",
+      "label": "P3-reproduction（复现 + 均值反解系数）",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "复现 5.7e-15 绿但 ∂uK/∂bK≡0 ⇒ 该胞族死 red（M2/M4 先见红）"
+    },
+    {
+      "id": "p3-rates",
+      "label": "P3-rates（quad/tri n=8..64 L2 末段斜率）",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "quad 末段 2.999/tri 2.998 ≥2.85 绿；M2=2.000/M4=0.339 先见红"
+    },
+    {
+      "id": "p4-params",
+      "label": "P4-params（参数清单审计）",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "PARAMS={} 绿；M6 注入罚参数见红"
+    },
+    {
+      "id": "findings",
+      "label": "findings.csv + 账本行 + NUM 裁决",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "findings.csv + findings_log.txt 已落盘，裁决 fail"
+    }
+  ],
+  "edges": []
+}

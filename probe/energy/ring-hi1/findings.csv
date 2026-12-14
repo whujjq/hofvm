@@ -1,0 +1,16 @@
+category,name,mutation,red_light,value,result
+mutation,P1-face-locality,M1-flip-delta,F≠D^TKδ 或 |F̂_a+F̂_b|>1e-12,"max|F−D^TKδ|=1.020e+01, max|F̂a+F̂b|=1.020e+01, max|fσ−(fK+fL)|=7.079e+00",red
+mutation,P1-symmetry,M3-asym-Hz,‖K−K^T‖>0 ⇒ 红,"asym(K)=6.000e-01, asym(H)=1.110e-16, max|F−D^TKδ|=1.579e+00",red
+mutation,P2-lambda-min,M5-drop-kappa,核维数≠1 或 非常数模零能 ⇒ 红,"kern_dim=105, min_ray_ratio=0.000e+00 (midpoint-alternate)",red
+mutation,P3-reproduction,M2-mean-shortcut,复现残差 >1e-9 ⇒ 红,"resid=4.688e-02, grad_err=1.369e-01, ∂uK/∂bK=1.102e-16",red
+mutation,P3-reproduction,M4-inconsistent-weights,复现残差 >1e-9 ⇒ 红,resid=2.595e-01,red
+mutation,P4-params,M6-penalty-injected,PARAMS 非空 ⇒ 红,PARAMS={'penalty':0.1}（变异注入）,red
+mutation,P3-rates,M2-mean-shortcut,末段 L² 斜率 < 2.85 ⇒ 红,"errs=[(8, '1.726e-03'), (16, '4.315e-04'), (32, '1.079e-04')], 末段斜率=2.000, 拟合=2.000",red
+mutation,P3-rates,M4-inconsistent-weights,末段 L² 斜率 < 2.85 ⇒ 红,"errs=[(8, '3.598e-03'), (16, '1.918e-03'), (32, '1.516e-03')], 末段斜率=0.339, 拟合=0.623",red
+check,P1-face-locality,clean,sympy ∂E/∂u−D^T(Kδ) 系数不全为 0 或 棱 |F̂a+F̂b|>1e-12 ⇒ 红,"sympy 残差系数 max=0, 非零元=0/529, D 面局部结构(±1/−2)=True",green
+check,P1-face-locality,clean-numeric,F≠D^TKδ 或 |F̂a+F̂b|>1e-12 ⇒ 红,"numeric max|F−D^TKδ|=7.105e-15, max|F̂a+F̂b|=5.551e-15, max|fσ−(fK+fL)|=1.776e-15, asym(K)=1.1e-16",green
+check,P1-face-locality,clean-numeric-tri,F≠D^TKδ 或 |F̂a+F̂b|>1e-12 ⇒ 红,"tri: max|F−D^TKδ|=2.132e-14, max|F̂a+F̂b|=3.109e-14",green
+check,P2-lambda-min,clean,"核维数≠1 或 常数外零模/棋盘模命中 或 λ_min 非 h^-2 标度(指数∉[1.8,2.2]) ⇒ 红","kernel: quad2:kern=1,λ2=2.051e-01,minRay=1.15e-01(vertex-checker); quad4:kern=1,λ2=6.348e-02,minRay=1.41e-01(vertex-checker); quad8:kern=1,λ2=1.752e-02,minRay=1.58e-01(vertex-checker); tri2:kern=1,λ2=1.554e-01,minRay=8.39e-02(vertex-checker); tri4:kern=1,λ2=4.506e-02,minRay=9.47e-02(vertex-checker); tri8:kern=1,λ2=1.205e-02,minRay=1.01e-01(vertex-checker) | λ2~h^-p 拟合 p=-1.919（levels=[(4, 0.06347511523115731), (8, 0.01752286661467896), (16, 0.0045966301414841065), (32, 0.0011767609568023613)]）",red
+check,P3-reproduction,clean,复现残差>1e-9 或 ∂uK/∂bK=0（spec §8.2 该胞族死）⇒ 红,"复现残差 quad=5.695e-15, tri=2.870e-14; 梯度复现 quad=2.842e-14, tri=5.285e-14; ∂uK/∂bK quad=1.102e-16, tri=1.220e-16, pentagon=-1.128e-16（解析恒等 ∫_T N_corner=|T|/3−|T|/3=0）",red
+check,P3-rates,clean,quad 或 tri 末段 L² 斜率 < 2.85（名义 3−0.15）⇒ 红,"quad: errs=n=8:1.523e-04, n=16:1.919e-05, n=32:2.405e-06, n=64:3.007e-07; 逐段斜率=2.99, 3.00, 3.00; 末段(32→64)=2.999, 末段三点拟合=2.998 | tri: errs=n=8:4.596e-04, n=16:5.819e-05, n=32:7.301e-06, n=64:9.136e-07; 逐段斜率=2.98, 2.99, 3.00; 末段(32→64)=2.998, 末段三点拟合=2.996",green
+check,P4-params,clean,参数清单非空（罚/稳定/手调常数）⇒ 红,"PARAMS={}（能量只含几何 S/|T|/x_T 与 Λ=diag(2,1)；无罚、无稳定项、无手调常数）",green

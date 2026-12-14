@@ -1,0 +1,31 @@
+ring-hi1 NUM probe — findings log
+runtime=21.0s; Λ=diag(2,1); PARAMS={}
+
+[  red] mutation | P1-face-locality | mut=M1-flip-delta | max|F−D^TKδ|=1.020e+01, max|F̂a+F̂b|=1.020e+01, max|fσ−(fK+fL)|=7.079e+00
+[  red] mutation | P1-symmetry | mut=M3-asym-Hz | asym(K)=6.000e-01, asym(H)=1.110e-16, max|F−D^TKδ|=1.579e+00
+[  red] mutation | P2-lambda-min | mut=M5-drop-kappa | kern_dim=105, min_ray_ratio=0.000e+00 (midpoint-alternate)
+[  red] mutation | P3-reproduction | mut=M2-mean-shortcut | resid=4.688e-02, grad_err=1.369e-01, ∂uK/∂bK=1.102e-16
+[  red] mutation | P3-reproduction | mut=M4-inconsistent-weights | resid=2.595e-01
+[  red] mutation | P4-params | mut=M6-penalty-injected | PARAMS={'penalty':0.1}（变异注入）
+[  red] mutation | P3-rates | mut=M2-mean-shortcut | errs=[(8, '1.726e-03'), (16, '4.315e-04'), (32, '1.079e-04')], 末段斜率=2.000, 拟合=2.000
+[  red] mutation | P3-rates | mut=M4-inconsistent-weights | errs=[(8, '3.598e-03'), (16, '1.918e-03'), (32, '1.516e-03')], 末段斜率=0.339, 拟合=0.623
+[green] check | P1-face-locality | mut=clean | sympy 残差系数 max=0, 非零元=0/529, D 面局部结构(±1/−2)=True
+[green] check | P1-face-locality | mut=clean-numeric | numeric max|F−D^TKδ|=7.105e-15, max|F̂a+F̂b|=5.551e-15, max|fσ−(fK+fL)|=1.776e-15, asym(K)=1.1e-16
+[green] check | P1-face-locality | mut=clean-numeric-tri | tri: max|F−D^TKδ|=2.132e-14, max|F̂a+F̂b|=3.109e-14
+[  red] check | P2-lambda-min | mut=clean | kernel: quad2:kern=1,λ2=2.051e-01,minRay=1.15e-01(vertex-checker); quad4:kern=1,λ2=6.348e-02,minRay=1.41e-01(vertex-checker); quad8:kern=1,λ2=1.752e-02,minRay=1.58e-01(vertex-checker); tri2:kern=1,λ2=1.554e-01,minRay=8.39e-02(vertex-checker); tri4:kern=1,λ2=4.506e-02,minRay=9.47e-02(vertex-checker); tri8:kern=1,λ2=1.205e-02,minRay=1.01e-01(vertex-checker) | λ2~h^-p 拟合 p=-1.919（levels=[(4, 0.06347511523115731), (8, 0.01752286661467896), (16, 0.0045966301414841065), (32, 0.0011767609568023613)]）
+[  red] check | P3-reproduction | mut=clean | 复现残差 quad=5.695e-15, tri=2.870e-14; 梯度复现 quad=2.842e-14, tri=5.285e-14; ∂uK/∂bK quad=1.102e-16, tri=1.220e-16, pentagon=-1.128e-16（解析恒等 ∫_T N_corner=|T|/3−|T|/3=0）
+[green] check | P3-rates | mut=clean | quad: errs=n=8:1.523e-04, n=16:1.919e-05, n=32:2.405e-06, n=64:3.007e-07; 逐段斜率=2.99, 3.00, 3.00; 末段(32→64)=2.999, 末段三点拟合=2.998 | tri: errs=n=8:4.596e-04, n=16:5.819e-05, n=32:7.301e-06, n=64:9.136e-07; 逐段斜率=2.98, 2.99, 3.00; 末段(32→64)=2.998, 末段三点拟合=2.996
+[green] check | P4-params | mut=clean | PARAMS={}（能量只含几何 S/|T|/x_T 与 Λ=diag(2,1)；无罚、无稳定项、无手调常数）
+
+账本行（实验|配方|关键指标|与断言比较|红/绿|排除了什么）:
+M1-取向反号 | quad n=4, 环三角形0 δ行反号装配K | max|F−D^TKδ|=1.020e+01 | >1e-12 判红 | red | 排除'装配取向可随便'：D_T 取向必须与全局一致，否则 F≠D^TKδ
+M2-均值捷径 | quad n=4, 直接令 b_K=u_K | 复现残差=4.688e-02 | >1e-9 判红 | red | 排除'可跳过均值修正'：复现差=二阶均值修正量
+M3-破对称 | quad n=4, H_T^z[0,2]+=0.3 | asym(K)=6.000e-01 | =0 判绿 | red | 排除'对称白送不需要验'：矩阵=Hessian 的对称断言可红
+M4-权重不一致 | quad, S_T×(1+0.1sin2t) 逐环 | 复现残差红 / 收敛斜率 | >1e-9 / <2.85 判红 | red/red | 排除'面积权重无关紧要'：逐环不一致=换 PDE，复现与阶都塌
+M5-丢κ | quad n=4, H_T^z κ 行/列置 0 | 核维数>1 | 核维数=1 判绿 | red | 排除'核天然=常数不需要验'：丢通道即出中点零模
+M6-罚参数 | 注入 PARAMS={penalty:0.1} | PARAMS 非空 | 空 判绿 | red | 排除'参数审计是形式'：断言可红
+正式-P1 | sympy 2胞精确 + quad/tri 数值 | 残差系数=0 / max|F̂a+F̂b|<1e-12 | 见 redLight | green/mut red | 面局部链式法则 F=D^TKδ 成立
+正式-P2 | quad/tri n=2..32 谱 + 棋盘模搜索 | 核=1, p=-1.92 | p∈[1.8,2.2] | red | 核恰为常数，λ~h^-2
+正式-P3-复现 | 二次场 U, quad/tri | 复现残差~1e-16 但 ∂uK/∂bK=1.1e-16 | ∂uK/∂bK=0 ⇒ 该胞族死 | red | 均值约束反解 b_K 退化：∫_T P2 只依赖棱中点值
+正式-P3-阶 | u1=sin(πx)sin(πy), quad/tri n=8..64 | quad 末段 3.00/3.00; tri 末段 3.00/3.00 | ≥2.85 | green | 底层 P2 FEM 能量三阶成立（u_K 替换退化后按底层能量解）
+正式-P4 | 参数审计 | PARAMS={} | 空 | green | 无手调参数

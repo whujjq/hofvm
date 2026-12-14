@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "为「高阶+SPD+严格局部守恒+非 Galerkin」能量格式做文献调研。只写 research/energy/mfd-survey/report.md。三问：①MFD/DEC 的 SPD 能量机制；②2020–2026 高阶 SPD 顶点/单元型格式进展；③新颖性边界（认证+Lean 验证）。仓库已有 8 篇 FVM 对比见 docs/fvm-literature-comparison.md。",
+    "next": "检索收尾后写 report.md（三节：结论+题录+三条设计启示），回复≤400字总结。"
+  },
+  "title": "MFD/SBP 文献调研：高阶 SPD 能量格式喂料",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "research",
+      "name": "调研",
+      "rank": 0
+    },
+    {
+      "id": "deliverable",
+      "name": "交付",
+      "rank": 1
+    }
+  ],
+  "nodes": [
+    {
+      "id": "q1-mfd-energy",
+      "label": "①MFD/DEC 能量机制",
+      "layer": "research",
+      "status": "done",
+      "evidence": "report.md §1：SPD=离散内积 Gram+核补稳定、伴随对 D=-M_c⁻¹GᵀM_f、k≥3 谱稳定条件+DDR exactness",
+      "detail": "SPD 来源（对偶内积/M,N 矩阵谱等价）、compatible pair 与能量→通量=梯度、k≥3 核/良定性（稳定性条件、DDR exactness）"
+    },
+    {
+      "id": "q2-high-order-recent",
+      "label": "②2020–2026 高阶 SPD FV 进展",
+      "layer": "research",
+      "status": "done",
+      "evidence": "report.md §2 对表 8 候选：五项判据交叉点检索未发现；Blanc 2024/Su-Wu 2024 分头补拼图",
+      "detail": "MFD 外：高阶能量型+单元/顶点未知+SPD+守恒；SBP、DVDM、Blanc 2024、Su-Wu 2024、DDR"
+    },
+    {
+      "id": "q3-novelty",
+      "label": "③新颖性边界",
+      "layer": "research",
+      "status": "done",
+      "evidence": "report.md §3：诚实清单 7 条（含 Hefestus Zenodo 2026-11 已占 Lean 认证口号）+ 三个区分点",
+      "detail": "与 MFD/SBP 区分点；诚实列已被做掉的（含 Lean 认证现状：Hefestus、Coq Lax-Milgram）"
+    },
+    {
+      "id": "report",
+      "label": "report.md 交付",
+      "layer": "deliverable",
+      "status": "done",
+      "evidence": "research/energy/mfd-survey/report.md 已写入：三节各含结论+题录 23 条（核实标注）+3 条设计启示",
+      "detail": "research/energy/mfd-survey/report.md：三节各结论+题录（核实标注）+三条设计启示"
+    }
+  ],
+  "edges": [
+    {
+      "from": "report",
+      "to": "q1-mfd-energy",
+      "label": "§1"
+    },
+    {
+      "from": "report",
+      "to": "q2-high-order-recent",
+      "label": "§2"
+    },
+    {
+      "from": "report",
+      "to": "q3-novelty",
+      "label": "§3"
+    }
+  ]
+}

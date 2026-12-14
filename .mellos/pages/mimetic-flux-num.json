@@ -1,0 +1,172 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "数值验证者对候选 mimetic-flux（RT_r 面通量能量 + B^Tq=f 硬约束 + 静态凝聚 A=B^TW^{-1}B）跑 P1-P4 红灯断言并出 NUM 裁决。先变异后断言；证据落盘 probe/energy/mimetic-flux/。",
+    "next": "写 probe.py（basis/W_K/装配/五检查/六变异）→ 先跑变异见红 → 跑正式检查 → findings.csv + report → StructuredOutput"
+  },
+  "title": "NUM 验证 mimetic-flux（OP-1 判决实验，P1-P4 红灯断言）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "basis",
+      "name": "RT_r 参考基 + Piola",
+      "rank": 0
+    },
+    {
+      "id": "mass",
+      "name": "W_K 精确积分",
+      "rank": 1
+    },
+    {
+      "id": "assembly",
+      "name": "装配与求解",
+      "rank": 2
+    },
+    {
+      "id": "checks",
+      "name": "检查层（P1-P4 + 变异）",
+      "rank": 3
+    },
+    {
+      "id": "verdict",
+      "name": "裁决层（NUM 输出）",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n-basis",
+      "label": "RT_r 参考基 + Piola（tri/quad，面矩 DOF）",
+      "layer": "basis",
+      "status": "done",
+      "evidence": "DOF 对偶性数值验证=单位阵（tri/quad）；Piola 面矩不变性推导并落地 εχ 散射",
+      "kind": "transform"
+    },
+    {
+      "id": "n-wkmass",
+      "label": "W_K 精确积分 + 矩精确性/定标律",
+      "layer": "mass",
+      "status": "done",
+      "evidence": "W_K 与独立 Gauss 一致 r≤1 <1e-12；定标律 3.6e-15；r=2 float64 病态已记录",
+      "kind": "transform"
+    },
+    {
+      "id": "n-assembly",
+      "label": "网格装配 B/W + 鞍点求解（Dirichlet/周期）",
+      "layer": "assembly",
+      "status": "done",
+      "evidence": "1×1 u=x 复现机器精度；鞍点残差 ~1e-16；tri/quad 双族 n≤64 可跑",
+      "kind": "transform"
+    },
+    {
+      "id": "n-mutations",
+      "label": "六变异先见红（M1-M6）",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "M1-M6 全部见红（6.3e-3/1.5e1/2.4e-2/4.6/ker≥2/1.5e-3），对照绿",
+      "kind": "action"
+    },
+    {
+      "id": "n-p1",
+      "label": "P1 面局部/反号/守恒（sympy+数值）",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "sympy 精确：A=A^T、非邻接系数=0、∂E/∂u=面局部恒等；F̂_K+F̂_L~1e-16；守恒~1e-16",
+      "kind": "action"
+    },
+    {
+      "id": "n-p2",
+      "label": "P2 λ_min/核模/棋盘模/cond(W_K)",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "λ_min>0（6.13/1.76/0.457）、kern=0、棋盘 0、周期ker=1=常数；M5 可红；cond(W_K) 畸变轨迹如实入账",
+      "kind": "action"
+    },
+    {
+      "id": "n-p3",
+      "label": "P3 复现(<1e-9)+rates(quad/tri n=8..64)",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "RT_1 连 P_1 不复现（q 1.25）且 rates 平台 0.42/0.37（斜率≈0）→ 双红；RT_0 quad P_2 绿/tri x² 红；W 矩 r≤1 绿",
+      "kind": "action"
+    },
+    {
+      "id": "n-p4",
+      "label": "P4 参数清单为空/几何定标",
+      "layer": "checks",
+      "status": "done",
+      "evidence": "0 自由参数；定标律 3.6e-15；M6 隐藏参数被捕获",
+      "kind": "action"
+    },
+    {
+      "id": "n-verdict",
+      "label": "findings.csv + report + NUM 裁决",
+      "layer": "verdict",
+      "status": "done",
+      "evidence": "report.md + findings.csv + probe.log 已落盘 probe/energy/mimetic-flux/；OP-1 得旁证",
+      "kind": "sink"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n-wkmass",
+      "to": "n-basis",
+      "label": "用参考基"
+    },
+    {
+      "from": "n-assembly",
+      "to": "n-wkmass",
+      "label": "用 W_K"
+    },
+    {
+      "from": "n-mutations",
+      "to": "n-assembly",
+      "label": "改坏装配"
+    },
+    {
+      "from": "n-p1",
+      "to": "n-assembly",
+      "label": "查 B 结构"
+    },
+    {
+      "from": "n-p2",
+      "to": "n-assembly",
+      "label": "谱检验"
+    },
+    {
+      "from": "n-p3",
+      "to": "n-assembly",
+      "label": "求解复现/收敛"
+    },
+    {
+      "from": "n-p4",
+      "to": "n-wkmass",
+      "label": "查定标律"
+    },
+    {
+      "from": "n-verdict",
+      "to": "n-p1",
+      "label": "汇总"
+    },
+    {
+      "from": "n-verdict",
+      "to": "n-p2",
+      "label": "汇总"
+    },
+    {
+      "from": "n-verdict",
+      "to": "n-p3",
+      "label": "汇总"
+    },
+    {
+      "from": "n-verdict",
+      "to": "n-p4",
+      "label": "汇总"
+    },
+    {
+      "from": "n-verdict",
+      "to": "n-mutations",
+      "label": "汇总"
+    }
+  ]
+}

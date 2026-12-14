@@ -1,0 +1,75 @@
+check,experiment,metric,value,threshold,red_green
+P1-face-locality,sympy-patch-neq,d(lambda_0^A)/du_B（非面局部项）,0,精确 0,green
+P1-face-locality,sympy-patch-neq,d(lambda_0^A)/dv_shared（面局部项，应非零）,-6,非面局部项=0；面内项允许非零,green
+P1-face-locality,sympy-patch-eq-area,"max|Fhat_K+Fhat_L|, Fhat=-lambda/|sigma|",0,<=1e-12,green
+P1-face-locality,sympy-patch-eq-area,"max|Fhat_K+Fhat_L|, 字面 Fhat=-lambda/|K|",0,<=1e-12,green
+P1-face-locality,sympy-patch-eq-area,"恒等式 lambda_0+sum(lambda_sigma)（A,B 胞）","0,0",精确 0,green
+P1-face-locality,sympy-patch-eq-area,"胞平衡 sum|sigma|Fhat - f_K|K|（A,B 胞）","0,0",精确 0,green
+P1-face-locality,sympy-patch-neq-area,"max|Fhat_K+Fhat_L|, Fhat=-lambda/|sigma|",0,<=1e-12,green
+P1-face-locality,sympy-patch-neq-area,"max|Fhat_K+Fhat_L|, 字面 Fhat=-lambda/|K|",-2/3,<=1e-12,red
+P1-face-locality,sympy-patch-neq-area,"恒等式 lambda_0+sum(lambda_sigma)（A,B 胞）","0,0",精确 0,green
+P1-face-locality,sympy-patch-neq-area,"胞平衡 sum|sigma|Fhat - f_K|K|（A,B 胞）","0,0",精确 0,green
+P1-face-locality,MUT-dup-trace-eps=0,Fhat_K+Fhat_L（两迹相等时）,0,>1e-12 才算见红,green
+P1-face-locality,MUT-dup-trace-eps=1/10,Fhat_K+Fhat_L（独立迹允许不同值）,14/25,>1e-12 才算见红,red
+P2-lambda-min,eig-quad-n3,核维数（#eig < 1e-9*lambda_max）,1,==1（全局常数）,green
+P2-lambda-min,eig-quad-n3,|H·1|（常数模残差）,2.159e-16,<=1e-12,green
+P2-lambda-min,eig-quad-n3,lambda_2/lambda_max（去常数最小模）,8.110799e-03,>0,green
+P2-lambda-min,eig-quad-n3,棋盘/错位探针 Rayleigh 商最小值,7.252747e+00,>0（非常数零模即红）,green
+P2-lambda-min,eig-tri-n3,核维数（#eig < 1e-9*lambda_max）,1,==1（全局常数）,green
+P2-lambda-min,eig-tri-n3,|H·1|（常数模残差）,7.768e-17,<=1e-12,green
+P2-lambda-min,eig-tri-n3,lambda_2/lambda_max（去常数最小模）,5.924423e-03,>0,green
+P2-lambda-min,eig-tri-n3,棋盘/错位探针 Rayleigh 商最小值,8.277154e+00,>0（非常数零模即红）,green
+P2-lambda-min,MUT-drop-mean-quad,核维数（丢均值约束）,10,>=1+#cells=10 才算见红,red
+P2-lambda-min,MUT-drop-mean-tri,核维数（丢均值约束）,19,>=1+#cells=19 才算见红,red
+P3-reproduction,recon-tri-1,||q_K - p||_{L2(K)} max over cells,3.424461e-16,<=1e-09,green
+P3-reproduction,global-tri-1,max|U_K - mean_K p| / max|V - v|,1.887379e-15 / 1.998401e-15,<=1e-9,green
+P3-reproduction,recon-tri-x,||q_K - p||_{L2(K)} max over cells,2.225822e-16,<=1e-09,green
+P3-reproduction,global-tri-x,max|U_K - mean_K p| / max|V - v|,1.054712e-15 / 1.165734e-15,<=1e-9,green
+P3-reproduction,recon-tri-y,||q_K - p||_{L2(K)} max over cells,1.922068e-16,<=1e-09,green
+P3-reproduction,global-tri-y,max|U_K - mean_K p| / max|V - v|,9.992007e-16 / 1.110223e-15,<=1e-9,green
+P3-reproduction,recon-tri-x2,||q_K - p||_{L2(K)} max over cells,4.754536e-04,<=1e-09,red
+P3-reproduction,global-tri-x2,max|U_K - mean_K p| / max|V - v|,6.944444e-03 / 1.562500e-02,<=1e-9,red
+P3-reproduction,recon-tri-xy,||q_K - p||_{L2(K)} max over cells,4.117549e-04,<=1e-09,red
+P3-reproduction,global-tri-xy,max|U_K - mean_K p| / max|V - v|,4.440892e-16 / 5.208333e-03,<=1e-9,red
+P3-reproduction,recon-tri-y2,||q_K - p||_{L2(K)} max over cells,4.754536e-04,<=1e-09,red
+P3-reproduction,global-tri-y2,max|U_K - mean_K p| / max|V - v|,6.944444e-03 / 1.562500e-02,<=1e-9,red
+P3-reproduction,recon-tri-x2py2,||q_K - p||_{L2(K)} max over cells,4.246008e-16,<=1e-09,green
+P3-reproduction,global-tri-x2py2,max|U_K - mean_K p| / max|V - v|,1.221245e-15 / 1.554312e-15,<=1e-9,green
+P3-reproduction,recon-tri-x2my2,||q_K - p||_{L2(K)} max over cells,9.509072e-04,<=1e-09,red
+P3-reproduction,global-tri-x2my2,max|U_K - mean_K p| / max|V - v|,1.388889e-02 / 3.125000e-02,<=1e-9,red
+P3-reproduction,recon-quad-1,||q_K - p||_{L2(K)} max over cells,2.079063e-16,<=1e-09,green
+P3-reproduction,global-quad-1,max|U_K - mean_K p| / max|V - v|,1.554312e-15 / 1.776357e-15,<=1e-9,green
+P3-reproduction,recon-quad-x,||q_K - p||_{L2(K)} max over cells,2.007798e-16,<=1e-09,green
+P3-reproduction,global-quad-x,max|U_K - mean_K p| / max|V - v|,6.106227e-16 / 7.216450e-16,<=1e-9,green
+P3-reproduction,recon-quad-y,||q_K - p||_{L2(K)} max over cells,2.834653e-16,<=1e-09,green
+P3-reproduction,global-quad-y,max|U_K - mean_K p| / max|V - v|,7.771561e-16 / 8.881784e-16,<=1e-9,green
+P3-reproduction,recon-quad-x2,||q_K - p||_{L2(K)} max over cells,1.949367e-16,<=1e-09,green
+P3-reproduction,global-quad-x2,max|U_K - mean_K p| / max|V - v|,4.440892e-16 / 6.661338e-16,<=1e-9,green
+P3-reproduction,recon-quad-xy,||q_K - p||_{L2(K)} max over cells,1.302083e-03,<=1e-09,red
+P3-reproduction,global-quad-xy,max|U_K - mean_K p| / max|V - v|,1.665335e-16 / 2.775558e-16,<=1e-9,green
+P3-reproduction,recon-quad-y2,||q_K - p||_{L2(K)} max over cells,1.482668e-16,<=1e-09,green
+P3-reproduction,global-quad-y2,max|U_K - mean_K p| / max|V - v|,4.440892e-16 / 7.771561e-16,<=1e-9,green
+P3-reproduction,recon-quad-x2py2,||q_K - p||_{L2(K)} max over cells,3.559591e-16,<=1e-09,green
+P3-reproduction,global-quad-x2py2,max|U_K - mean_K p| / max|V - v|,7.771561e-16 / 9.992007e-16,<=1e-9,green
+P3-reproduction,recon-quad-x2my2,||q_K - p||_{L2(K)} max over cells,2.498151e-16,<=1e-09,green
+P3-reproduction,global-quad-x2my2,max|U_K - mean_K p| / max|V - v|,3.330669e-16 / 5.551115e-16,<=1e-9,green
+P3-reproduction,recon-quad-x2y,||q_K - p||_{L2(K)} max over cells,2.280195e-03,<=1e-09,red
+P3-reproduction,global-quad-x2y,max|U_K - mean_K p| / max|V - v|,1.110223e-16 / 1.665335e-16,<=1e-9,green
+P3-reproduction,recon-quad-xy2,||q_K - p||_{L2(K)} max over cells,2.280195e-03,<=1e-09,red
+P3-reproduction,global-quad-xy2,max|U_K - mean_K p| / max|V - v|,1.665335e-16 / 2.775558e-16,<=1e-9,green
+P3-reproduction,recon-quad-x2y2,||q_K - p||_{L2(K)} max over cells,3.993056e-03,<=1e-09,red
+P3-reproduction,global-quad-x2y2,max|U_K - mean_K p| / max|V - v|,1.804112e-16 / 4.996004e-16,<=1e-9,green
+P3-reproduction,MUT-point-trace-tri,max||q_K - p||_{L2(K)},7.398455e-01,>1e-09 才算见红,red
+P3-reproduction,MUT-point-trace-quad,max||q_K - p||_{L2(K)},1.042865e-02,>1e-09 才算见红,red
+P3-rates,rates-quad-mean,L2(cell mean) 各段斜率 n=8..64,"1.978,1.994,1.999",末段>=2.85,red
+P3-rates,rates-quad-rec,L2(重构) 各段斜率,"1.996,1.999,2.000",参考（复现层）,red
+P3-rates,rates-tri-mean,L2(cell mean) 各段斜率 n=8..64,"1.974,1.994,1.998",末段>=2.85,red
+P3-rates,rates-tri-rec,L2(重构) 各段斜率,"1.995,1.999,2.000",参考（复现层）,red
+P3-rates,MUT-point-trace-quad,L2 末段斜率（变异）,"-0.077,-0.019",<2.85 才算见红,red
+P3-rates,MUT-point-trace-tri,L2 末段斜率（变异）,"0.089,-9.590",<2.85 才算见红,red
+P4-params,param-list,自由手调参数清单,[],空,green
+P4-params,MUT-r1-tri,dim wall 触发,DimWallError: dim P_r = 3 < 1 + n_K = 4: 维数墙，该胞族不可用（显式报红）,必须显式报红,red(已见红=断言有效)
+P4-params,MUT-r1-quad,dim wall 触发,DimWallError: dim P_r = 4 < 1 + n_K = 5: 维数墙，该胞族不可用（显式报红）,必须显式报红,red(已见红=断言有效)
+P4-params,candidate-r2,r=2 局部问题良定（tri/quad）,失败,良定,red
+P4-params,sigma-min-shape-regular,行归一约束矩阵 sigma_min（形状正则族下界）,5.812145e-02,>=0.001,green
+P4-params,sigma-min-h-scaling,"sigma_min 在 h=1,0.5,0.25 的展布",0.000e+00,<=1e-12（h 无关）,green

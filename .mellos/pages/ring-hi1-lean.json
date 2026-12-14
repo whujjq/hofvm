@@ -1,0 +1,101 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "proof-sketch.md 已落盘；probe.lean 首版已写（P1/P2/P3/P4 + 证反段），首轮 lake env lean 编译中。",
+    "next": "修编译错 → 变异测试 → axioms 审计 → 落盘 + 账本 + StructuredOutput"
+  },
+  "title": "LEAN 验证 ring-hi1（P2 梯度能量控制组，P1-P4 形式化）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "prep",
+      "name": "准备（记忆/论证）",
+      "rank": 0
+    },
+    {
+      "id": "p1",
+      "name": "P1 结构恒等式",
+      "rank": 1
+    },
+    {
+      "id": "p2",
+      "name": "P2 核/条件正定",
+      "rank": 2
+    },
+    {
+      "id": "p3",
+      "name": "P3 复现",
+      "rank": 3
+    },
+    {
+      "id": "gate",
+      "name": "门禁（变异/公理/落盘）",
+      "rank": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "math-sketch",
+      "label": "数学论证补全 proof-sketch.md",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "proof-sketch.md 已落盘（P1-P4 全推导 + spec §1 伪断言修正）"
+    },
+    {
+      "id": "memory-grep",
+      "label": "grep proof_attempts 防重复",
+      "layer": "prep",
+      "status": "done",
+      "evidence": "13 条无 ring-hi1 同类；吸收 reconPk 弱命题教训"
+    },
+    {
+      "id": "p1-core",
+      "label": "P1：F=∂E/∂u + ±1 反对称 + 望远镜",
+      "layer": "p1",
+      "status": "in-progress"
+    },
+    {
+      "id": "p1-ksymm",
+      "label": "K=Σ DᵀHD 对称白送",
+      "layer": "p1",
+      "status": "planned"
+    },
+    {
+      "id": "p2-kernel",
+      "label": "P2：核=常数（K-SPD+连通 binder）",
+      "layer": "p2",
+      "status": "planned"
+    },
+    {
+      "id": "p3-1d",
+      "label": "P3：δ/κ 沿棱二次精确",
+      "layer": "p3",
+      "status": "planned"
+    },
+    {
+      "id": "p3-unisolv",
+      "label": "P3：6 点 unisolvency→复现",
+      "layer": "p3",
+      "status": "planned"
+    },
+    {
+      "id": "spec-counter",
+      "label": "反事实：仿射双射为假",
+      "layer": "p3",
+      "status": "planned"
+    },
+    {
+      "id": "mutation",
+      "label": "变异测试见红",
+      "layer": "gate",
+      "status": "planned"
+    },
+    {
+      "id": "axioms",
+      "label": "#print axioms 仅三公理 + 落盘",
+      "layer": "gate",
+      "status": "planned"
+    }
+  ],
+  "edges": []
+}
