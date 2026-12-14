@@ -1,0 +1,93 @@
+{
+  "spec_id": "cm-sipg-p1-v1",
+  "spec_sha256": "2ea6702633ed571339e15ee2118cb022b9f01966269b0ee64531bfd7f14ae9d1",
+  "scope": "periodic uniform Cartesian square meshes; exact 2x2 patch plus numerical n=4..20",
+  "evidence_level": [
+    "E0",
+    "E1"
+  ],
+  "checks": [
+    {
+      "name": "moment_map_unisolvent",
+      "result": "pass",
+      "value": "det=1/16 per cell",
+      "level": "E0"
+    },
+    {
+      "name": "patch_symmetry",
+      "result": "pass",
+      "value": "exact",
+      "level": "E0"
+    },
+    {
+      "name": "patch_constant_kernel",
+      "result": "pass",
+      "value": "rank 11/12",
+      "level": "E0"
+    },
+    {
+      "name": "patch_mean_zero_positive",
+      "result": "pass",
+      "value": "11 positive exact LDL pivots; min=273/544",
+      "level": "E0"
+    },
+    {
+      "name": "patch_cell_mean_flux_balance",
+      "result": "pass",
+      "value": "exact on rational non-solution state",
+      "level": "E0"
+    },
+    {
+      "name": "patch_face_orientation",
+      "result": "pass",
+      "value": "exact matrix invariant",
+      "level": "E0"
+    },
+    {
+      "name": "periodic_l2_convergence",
+      "result": "consistent_with_order_2",
+      "value": {
+        "n": [
+          4,
+          6,
+          8,
+          10,
+          12,
+          16,
+          20
+        ],
+        "errors": [
+          0.1926544540465001,
+          0.12084880648370769,
+          0.08050213918758184,
+          0.056494284831861585,
+          0.04143982932732866,
+          0.024708248219964507,
+          0.01626881834224383
+        ],
+        "rates": [
+          1.1501802504845282,
+          1.4121716719924977,
+          1.5870692929587973,
+          1.699727699090227,
+          1.7974889817291084,
+          1.8727264618589847
+        ]
+      },
+      "level": "E1"
+    },
+    {
+      "name": "zero_penalty_mutation",
+      "result": "killed",
+      "value": "exact patch assertion fails at penalty=0",
+      "level": "E0"
+    }
+  ],
+  "open": [
+    "general mesh-uniform coercivity",
+    "a priori convergence estimate",
+    "P4 derivation of penalty 4",
+    "Lean formalization"
+  ],
+  "novelty": "none; local basis change of SIPG(P1)"
+}
