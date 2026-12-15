@@ -13,7 +13,7 @@
 | 12 | $u$ 仿射 ⇒ $g_K=\varrho=\varsigma=0,\ G_{K,\sigma}=\nabla u$ | LP（Prop. 2.1） | `test_affine_exactness` | 一致性的全部来源（依赖 Eq. 7） |
 | 13 | $E_K=\frac12\sum_\tau S_{K,\tau}G_{K,\tau}^{\mathsf T}\Lambda_\tau G_{K,\tau}$ | 单元能量 | `energy.py` `CellEnergy` | 凸平方和 ⇒ Hessian PSD |
 | 15 | $F_{K,\sigma}=\partial E_K/\partial\delta_{K,\sigma}$ | 通量=能量梯度 | `energy.py` `CellFlux` | SPD 引擎（Euler–Lagrange） |
-| 16 | 两端顶点见 $\pm F_{K,\sigma}$（$\epsilon_{\nu,\sigma}$） | 两端反号 | 由 $D_K^{\mathsf T}$ 自动 | 链式法则结构，非假设 |
+| 16 | 两端顶点见 $\pm F_{K,\sigma}$（$\epsilon_{\nu,\sigma}$） | 两端反号（同一单元边的两个端点；**不是**两个相邻单元共享面的单值通量——见 `face-flux-audit.md`） | 由 $D_K^{\mathsf T}$ 自动 | 链式法则结构，非假设 |
 | 17 | $q=-\Lambda G$，$\bar q=\frac1{|K|}\sum S q$，$c=\frac{S}{|{\sigma}|}t^{\mathsf T}(q-\bar q)$ | 通量中间量 | `energy.py` `CellFlux.__call__` | 链式法则的解析整理 |
 | 18 | $F_{K,\sigma}=c_{K,\sigma}+N^{*\mathsf T}_{K,\sigma}\big[\bar q_K-\frac1{|K|}\sum_\tau|{\tau}|c_{K,\tau}t_\tau\big]$ | 通量显式 | 同上 | 本面几何量 + cell 共享量 |
 | 19 | $\sum_{K\ni x_\nu}\sum_{\sigma\ni x_\nu}\epsilon_{\nu,\sigma}F_{K,\sigma}=Q_\nu(f)$ | FV 方程 | `assembler.py` scatter | 顶点守恒方程 |

@@ -42,17 +42,17 @@
 | 精确 patch 与组装 | 三角形/四边形 (r=1) 的有理组装检查通过；矩阵对称、所有散度矩行一致、共享面反号为 0 | E0：这些 patch 上构造/符号一致 |
 | 核与稳定性诊断 | 纯 Neumann quad/tri (n=2,4,8,16) 的核维数均为 1；质量归一广义谱隙序列约为 9.87，拟合指数 0.003/−0.001；18 个剪切/长宽/网格组合核维数均为 1 | E1：已测网格族未见额外核或谱隙衰减；不是一般网格定理 |
 | 高阶复现 | quad/tri 的 (r=1) 复现 (P_2)，(r=2) 复现 (P_3)，最大残差 (1.19\times10^{-10}) 以下 | E0：测试多项式和 patch 通过 |
-| 制造解网格率 | quad/tri，(r=1) 末段 (L^2) 率约 2.000；(r=2) 约 3.000；守恒残差约 (10^{-13}) 以下 | E1：指定周期实现与网格族的观测率 |
+| 制造解网格率 | quad/tri，(r=1) 末段 (L^2) 率约 2.000；(r=2) 约 3.000；守恒残差约 (10^{-13}) 以下 | E1：指定有界结构化实现与网格族的观测率（原「周期」措辞已更正，probe 无周期识别） |
 | 变异 | 降乘子至 P₀ 回到精确 (1/12) 缺陷，错误阶约 −0.001；非对称 (W)、丢约束、重复面自由度等变异均报红 | 对关键设计条件有区分度的数值反证 |
 | Lean | `probe/energy/divmatch-rt/probe.lean` 有 26 个定理的历史成功日志，axioms 仅标准三项；本次项目脚本复跑超 120 秒，直接 `lake env lean` 也未在观察窗口内结束 | 已有 E2 抽象代数内核证明；**本轮没有完成独立 Lean 复跑**，且证明尚未形式化实际 RT 基函数/几何装配 |
 
 ## 裁决与后续门槛
 
-当前裁决：**它是有限体积元法（FVE）：在已测常系数周期三角形/四边形网格族上有 E1 可用性证据，高阶实测目标达到 (r+1)，但一般网格结论和新颖性尚未建立。** 混合弱形式是推导路线，不构成排除理由。当前互补能量形式尚未建立用户要求的 `face flux = energy gradient`：`∇_q E=Wq=Bu`，物理通量 q 是 KKT 解，`∇_u Ê=Au=Bᵀq` 是胞残差。Lean 的 26 定理覆盖抽象矩阵、拓扑、正交投影与 (1/12) 回归，不覆盖 RT 元素空间到具体网格矩阵的桥接；本轮 `lean_verify.py check` 超过 120 秒限时。形式化技能版本检查脚本在当前安装目录中不可定位；记录为工具版本核验未完成。
+当前裁决：**它是有限体积元法（FVE）：在已测常系数有界结构化三角形/四边形网格族上有 E1 可用性证据，高阶实测目标达到 (r+1)，但一般网格结论和新颖性尚未建立。** 混合弱形式是推导路线，不构成排除理由。边界证据仅为弱全 Dirichlet（非齐次 patch/齐次收敛）与齐次纯 Neumann。当前互补能量形式尚未建立用户要求的 `face flux = energy gradient`：`∇_q E=Wq=Bu`，物理通量 q 是 KKT 解，`∇_u Ê=Au=Bᵀq` 是胞残差。Lean 的 26 定理覆盖抽象矩阵、拓扑、正交投影与 (1/12) 回归，不覆盖 RT 元素空间到具体网格矩阵的桥接；本轮 `lean_verify.py check` 超过 120 秒限时。形式化技能版本检查脚本在当前安装目录中不可定位；记录为工具版本核验未完成。
 
 ## divmatch-rt closeout 与新颖性裁决
 
-本轮数值命令 `/Users/jage/miniconda3/envs/py312/bin/python probe/energy/divmatch-rt/probe.py --phase all` 退出 0，总耗时 96.2 秒。逐项输出仍在 `probe.log`/`findings.csv`：quad/tri 上 r=1/2 复现残差、P1 守恒/反号、P2 离散谱诊断、r+1 阶周期 L² 观测率和 P4 零自由参数检查通过；P₀ 乘子变异回到 1/12 缺陷并丢失二阶率。该证据只支持测试域的数值可用性。
+本轮数值命令 `/Users/jage/miniconda3/envs/py312/bin/python probe/energy/divmatch-rt/probe.py --phase all` 退出 0，总耗时 96.2 秒。逐项输出仍在 `probe.log`/`findings.csv`：quad/tri 上 r=1/2 复现残差、P1 守恒/反号、P2 离散谱诊断、r+1 阶有界结构化 L² 观测率和 P4 零自由参数检查通过；P₀ 乘子变异回到 1/12 缺陷并丢失二阶率。该证据只支持测试域的数值可用性。
 
 `python3 scripts/lean_verify.py check probe/energy/divmatch-rt/probe.lean` 在 120 秒被工具终止；不能沿用旧日志表述为本轮 Lean 复验成功。旧的 26 定理成功产物仍支持抽象代数内核，但没有参考 RT 基函数、单元几何映射、物理装配和该装配到 KKT 矩阵的证明。技能版本 checker `scripts/check_skill_version.py` 在已安装技能目录不存在，版本核验未完成。
 
@@ -67,4 +67,13 @@
 3. 分别闭合边界/荷载约定，并证明 (\ker B) 刻画及参考 H¹ 范数下的网格一致谱界。
 4. 复跑 Lean gate、变异测试和独立数学审查后，再决定是否升级 scheme status；新颖性另行做文献比较。
 
-目前建议把它作为**高阶矩 FVM/FVE 参考构造**保留，不把尚未成立的能量梯度关系写成已完成。主线回到 SM-VFVM 顶点能量的小步高阶扩展：先给定可复现的局部高阶重构和原始面差变量，再从同一能量导出单值面通量、Hessian 与边界/荷载配对；之后再决定是否把 RT 参考方案重写成符合该契约的能量形式。
+目前建议把它作为**高阶矩 FVM/FVE 参考构造**保留，不把尚未成立的能量梯度关系写成已完成。
+
+> **Updates (2026-12-15).** (1) Scope wording above corrected: the probe evidence is bounded
+> structured grids, not periodic (asset audit `literature/notes/rt-divmatch.md`); the candidate
+> and probe specs are synchronized at SHA-256 `c6de7013…150754b`. (2) The earlier suggestion to
+> return to SM-VFVM vertex-energy extension is superseded by README §3: SM-VFVM is a comparison
+> asset only (vertex-only fails D0, and `smvfvm-recipe/face-flux-audit.md` shows its per-cell
+> flux is not a single-valued shared-face flux, P1 3→1). The active target is the cell-moment /
+> hybrid FVE route under `README.md` §3 and the locked common contract
+> `research/energy/problem-contract.md`.

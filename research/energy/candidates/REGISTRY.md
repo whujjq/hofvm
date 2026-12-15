@@ -39,7 +39,7 @@
 | lsf-2 | 残差能量·守恒增强 | 独立面通量+硬平衡约束 | 同上结构性证否：物理通量只活在约束层，进不了能量梯度 | 待验证（预期证伪） |
 | cart-1 | 结构网格紧致·4 阶 | P₄×P₄ 逐单元精确、5 点核、解唯一；符号闭式 ρ=t(1260+420t−189t²−65t³)/630>0；显式面通量 c=(259/288,5/32,−119/1440,13/2016)；P₂ 截断=op1 反例 B（管线自校验） | 2D 面通量 patch 施工（截断提示）；仅 Cartesian | 待验证（**独立抽查绿**：reports/evidence/cart1_spotcheck.out；裁决 partial，边界/荷载 OPEN，见 reports/energy-workflow-audit-2026-12-14.md §5） |
 | cart-2 | 结构网格紧致·6 阶 | 7 点核、w=3 唯一、符号可证正、P₆ 逐单元精确 | 同族风险；宽 stencil | 待验证 |
-| divmatch-rt | 反例驱动修复·互补能量 | div 匹配 RT 有限体积元法（乘子对齐 div RT_r） | 物理 RT 到 Lean 几何桥、边界/荷载、一般谱界；当前未建立面通量等于面差能量梯度 | **usable-in-scope FVE reference / requested contract open**（周期 quad/tri、常系数、r=1/2 数值复跑通过；Lean 抽象内核；弱形式推导本身不作否决理由；不主张新颖） |
+| divmatch-rt | 反例驱动修复·互补能量 | div 匹配 RT 有限体积元法（乘子对齐 div RT_r） | 物理 RT 到 Lean 几何桥、边界/荷载、一般谱界；当前未建立面通量等于面差能量梯度 | **usable-in-scope FVE reference / requested contract open**（有界结构化 quad/tri、常系数、r=1/2 数值复跑通过；全 Dirichlet（弱，非齐次 patch/齐次收敛）与齐次纯 Neumann；Lean 抽象内核；弱形式推导本身不作否决理由；不主张新颖；锁定 spec sha256 c6de7013…） |
 | hdg-schur | 反例驱动修复·静态凝聚 | HDG 面迹能量+精确静态凝聚（修 aug-cond 投影死因） | — | **refuted**（2026-12-14：τ 定标损阶 k=1≈0；包络恒等式 Lean ¬P；对称白送 5.3e-3） |
 | wg-stab | 反例驱动修复·稳定项填核 | 弱 Galerkin 弱梯度能量+几何定标凸稳定项 | — | **refuted**（2026-12-14：P1 恒等式反号假，k=0 反例；数值误报绿=W4 断言降格标本） |
 | cm-sipg-p1 | 单元矩坐标基线 | 单元平均 + 两个一阶中心矩参数化分片 P₁；能量写成 SIPG 双线性型，作为实现/等价性基线 | **与 SIPG(P₁) 基变换等价，不主张新颖**；惩罚 4 的一般 coercivity 未证 | 有限 patch + 小网格数值已验证；一般性质开放 |

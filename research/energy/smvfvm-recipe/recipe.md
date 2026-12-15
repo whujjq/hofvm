@@ -1,5 +1,12 @@
 # SM-VFVM 高阶化配方（机制链精读提取）
 
+> **2026-12-15 audit correction.** See [`face-flux-audit.md`](face-flux-audit.md): the cell flux
+> `F_{K,sigma}` is a per-cell energy gradient and is **not** a single-valued shared-face flux
+> (`max|s1 F1 + s2 F2|` is of the same order as the flux, also at the discrete solution).
+> The "两端反号" statements below refer to the two endpoints of one cell's edge difference
+> through `D_K^T`, not to two adjacent cells sharing a face. SM-VFVM remains the energy→Hessian
+> reference but does not meet the project P1 single-face-flux gate as implemented.
+
 > 来源：`~/AI/SM-VFVM-cm/README.md` §1（公式编号沿用 Cheng–Wu–Zhang 论文）+ `smvfvm/`
 > 源码（`gradients.py` / `energy.py` / `assembler.py` / `tests/test_scheme.py`）。
 > 目的：把 SM-VFVM（二阶、参数无关、SPD、顶点型 FVM）成功的机制拆到每条公式，

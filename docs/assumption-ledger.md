@@ -260,8 +260,8 @@ constField 型，不受影响。主定理的 energyNorm 口径结论在 constFie
 | 编号 | 内容 | 当前证据/状态 | 关闭条件 |
 |---|---|---|---|
 | E-RT1 | 单元空间确为仿射三角形/矩形上的 (RT_r)，且 (\operatorname{div}RT_r=Q_K)（tri 为 (P_r)，quad 为 (Q_{r,r})）；(\nabla P_{r+1}\subset RT_r) 用于多项式复现 | `probe.py` 已做 r=1,2 数值空间秩与复现检查；Lean 只证明抽象 r=1 矩阵行模型，故具体空间桥仍为开放义务 | Lean 形式化参考元 DOF、散度满射、梯度包含和仿射 Piola 变换 |
-| E-RT2 | 全局共享法向矩定义的 (H(\mathrm{div})) 共形空间及边界单侧闭合 | 周期 quad/tri 数值通量反号通过；边界完整空间装配未进入 Lean 定理 | 形式化内部面共享和 Dirichlet 面数据代入，并对照实际装配 |
+| E-RT2 | 全局共享法向矩定义的 (H(\mathrm{div})) 共形空间及边界单侧闭合 | 有界结构化 quad/tri 数值通量反号通过（全 Dirichlet 弱约束 + 齐次纯 Neumann 去边界面 DOF）；边界完整空间装配未进入 Lean 定理 | 形式化内部面共享和 Dirichlet 面数据代入，并对照实际装配 |
 | E-RT3 | (\ker(B^TW^{-1}B)=\ker B=\) 常数，且质量参考范数下谱隙对网格尺度一致 | 抽象拓扑/Gram 核条件定理历史通过；数值归一谱隙在已测网格族稳定；一般几何常数未证（D 类） | 对目标网格族证明具体 (\ker B) 刻画及 h 一致下界，不把实验或 binder 当一般证明 |
-| E-RT4 | 荷载矩 ((f,\chi)_K) 与求积精确度符合 (Q_K) 阶数 | 常系数周期制造解和精确积分 probe 通过；非多项式荷载/非周期边界开放 | 明确求积次数，闭合边界误差与收敛估计 |
+| E-RT4 | 荷载矩 ((f,\chi)_K) 与求积精确度符合 (Q_K) 阶数 | 常系数有界结构化网格制造解（齐次 Dirichlet）和精确积分 probe 通过；非多项式荷载/非齐次 Neumann/混合边界开放 | 明确求积次数，闭合边界误差与收敛估计 |
 
 本轮新构造不得把 E-RT1–4 当作已 discharge 假设。对应建议与验证证据见 `research/energy/reliable-construction.md`。
