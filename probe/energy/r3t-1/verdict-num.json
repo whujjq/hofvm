@@ -1,0 +1,624 @@
+{
+  "candidateId": "r3t-1",
+  "specId": "r3t-1b-v2",
+  "specVersion": 2,
+  "specHash": "08e1fd0da8738e4d9d4dab478c192c07112afabb7755d03f932d91f473509e86",
+  "status": "open",
+  "schemeStatus": "open",
+  "targetStatus": "not-met",
+  "evidenceLevel": "E0 patch checks; E1 periodic manufactured-solution rates",
+  "decisionNote": "B1 boundary flux is independently reconstructed rather than the locked energy gradient; B2 is underdetermined on tested supports. Dirichlet rates miss preregistered order. Raw red aggregate includes checks listed as unresolved in the closeout report.",
+  "predictedOrders": "（预注册 PREDICTED_ORDERS.md，随 spec-v2 锁冻结）周期：L2=2.0/能量H1=2.0/通量RMS=2.0；Dirichlet 闭合（B1）：2.0/2.0/2.0；Dirichlet 梯度（诊断）：1.0±0.4",
+  "rates": "rates-periodic-L2: 末段=2.007, 全段=['2.10', '2.03', '2.01'], err=['5.67e-02', '1.32e-02', '3.24e-03',  | rates-periodic-energy: 末段=2.004, 全段=['2.04', '2.02', '2.00'], err=['7.55e-01', '1.83e-01', '4.53e-02',  | rates-periodic-flux-rms: 末段=1.998, 全段=['1.97', '1.99', '2.00'], err=['4.10e-01', '1.05e-01', '2.64e-02',  | M11-load-perturb-2pct: 末段=0.295, 全段=['1.53', '0.81', '0.30'], err=['6.73e-02', '2.33e-02', '1.33e-02',  | rates-dirichlet-closed-L2: 末段=0.845, 全段=['1.22', '0.86', '1.20', '0.85'], err=['1.45e-02', '6.20e-03', '3.4 | rates-dirichlet-closed-energy: 末段=0.830, 全段=['1.17', '0.83', '1.17', '0.83'], err=['9.11e-02', '4.06e-02', '2.2 | rates-dirichlet-closed-flux: 末段=0.662, 全段=['0.98', '0.68', '0.95', '0.66'], err=['1.31e-01', '6.65e-02', '4.1 | rates-dirichlet-gradient-diagnostic: 末段 L2=0.414, 全段=['0.59', '0.42', '0.58', '0.41'], err=['4.01e-01', '2.66e-01', ' | ",
+  "mutationTested": false,
+  "mutationAudit": "Partial only: successful red-light checks are listed individually; several registered checks remain invalid/unresolved.",
+  "checks": [
+    {
+      "check": "M0-specHash-mutation",
+      "scope": "spec-v2.md 正文 +1 行变异（P0 锁自检）",
+      "redLight": "变异后哈希仍与锁一致（自检不红=断言空洞）",
+      "threshold": "必须红：mutated != stored",
+      "value": "mutated=f88071290686abb7…, stored=08e1fd0da8738e4d…",
+      "result": "green"
+    },
+    {
+      "check": "spec-lock-hash",
+      "scope": "r3t-1b-v2 v2（research/energy/candidates/r3t-1/spec-v2.md）",
+      "redLight": "spec-v2 正文哈希与 specHash 行不一致（规格被改/未锁）",
+      "threshold": "recomputed == stored",
+      "value": "stored=08e1fd0da8738e4d9d4dab478c192c07112afabb7755d03f932d91f473509e86, recomputed=08e1fd0da8738e4d9d4dab478c192c07112afabb7755d03f932d91f473509e86",
+      "result": "green"
+    },
+    {
+      "check": "F9-1D-recon-map",
+      "scope": "k=2, h=1（ℚ）",
+      "redLight": "probe.py part1: Xinv != spec 反平均公式矩阵",
+      "threshold": "diff == 0",
+      "value": "maxdiff=0",
+      "result": "green"
+    },
+    {
+      "check": "F9-1D-form-1/4-1/12",
+      "scope": "k=2, h=1（ℚ）",
+      "redLight": "probe.py part1: 1D 逐胞面形 != [[1/3,1/6],[1/6,1/3]]（⟺ 1/4、1/12）",
+      "threshold": "Q1 == target",
+      "value": "Q1=[[1/3, 1/6], [1/6, 1/3]]",
+      "result": "green"
+    },
+    {
+      "check": "F9-1D-W1D-tridiag",
+      "scope": "1D 周期 N=5（ℚ）",
+      "redLight": "probe.py part1: 组装 W != (1/(6h))tridiag(1,4,1)",
+      "threshold": "maxdiff == 0",
+      "value": "maxdiff=0",
+      "result": "green"
+    },
+    {
+      "check": "F9-Mhat-window-mass",
+      "scope": "k=2, h=1（ℚ）",
+      "redLight": "probe.py part1: 窗口 L² 质量阵 != (h/120)[[148,−41,13],[−41,202,−41],[13,−41,148]]",
+      "threshold": "Mwin == target",
+      "value": "maxdiff=0",
+      "result": "green"
+    },
+    {
+      "check": "F9-half-chain-Fhat=-p'",
+      "scope": "1D 内部面 5 个（ℚ），½ 口径",
+      "redLight": "probe.py part1: F̂ != −p'（任一面）",
+      "threshold": "all faces exact 0",
+      "value": "faces=[('-3/2', '3'), ('-1/2', '1'), ('1/2', '-1'), ('3/2', '-3'), ('5/2', '-5')]",
+      "result": "green"
+    },
+    {
+      "check": "M7-full-E-factor2",
+      "scope": "1D p=x² 记账链（M7 变异）",
+      "redLight": "M7（E 全量）后 F̂=−p' 断言不红（变异无效）",
+      "threshold": "必须红：ratio=2",
+      "value": "−∂(z^TWz)/∂z / (−p') = 2",
+      "result": "green"
+    },
+    {
+      "check": "G1-P1-face-decomposition",
+      "scope": "周期 3×3，Λ=(2,1,3)（ℚ 符号）",
+      "redLight": "probe.py part2: r=∇_uE ≠ D_h^T F̂（非面局部项≠0）",
+      "threshold": "maxdiff == 0",
+      "value": "maxdiff=0",
+      "result": "green"
+    },
+    {
+      "check": "G1-face-local-single-valued",
+      "scope": "周期 3×3（ℚ）",
+      "redLight": "probe.py part2: r_K ≠ Σ_σ ε_{Kσ}F̂_σ（每面一个共享值，两端反号）",
+      "threshold": "all cells exact 0",
+      "value": "per_cell_identity=True",
+      "result": "green"
+    },
+    {
+      "check": "G1-sum-residual-zero",
+      "scope": "周期 3×3（ℚ）",
+      "redLight": "probe.py part2: Σ_K r_K != 0",
+      "threshold": "== 0",
+      "value": "sum=0",
+      "result": "green"
+    },
+    {
+      "check": "G1-slot-incidence",
+      "scope": "周期 3×3（ℚ）",
+      "redLight": "probe.py part2: 槽 incidence 行非恰 {+1 右胞, −1 左胞}（单值/反号结构）",
+      "threshold": "all slots exact",
+      "value": "rows_ok=True",
+      "result": "green"
+    },
+    {
+      "check": "M4-cell-side-split",
+      "scope": "周期 3×3（ℚ），M4 变异",
+      "redLight": "变异 M4（胞侧分算）下 |F̂_Kσ + F̂_Lσ| = 0（反号断言不红=变异无效）",
+      "threshold": "必须红：nonzero faces > 0",
+      "value": "nonzero_side_sums=18, 例: -79*u0/240 - 31*u1/72 + 1267*u2/720 - 1267*u3/720 + 31*u4/72 + 79*u5/240 + 274*u",
+      "result": "green"
+    },
+    {
+      "check": "G1-sep-data-assembly",
+      "scope": "Dirichlet 3×3（ℚ 符号，ghost/角 ghost 独立符号）",
+      "redLight": "probe.py part2b: ½z^TWz（槽装配含角槽）与 ½Σ w^TBw（直接窗微分）不一致",
+      "threshold": "maxdiff == 0",
+      "value": "maxdiff=0",
+      "result": "green"
+    },
+    {
+      "check": "G1-P1-dirichlet-sep",
+      "scope": "Dirichlet 3×3（ℚ 符号）",
+      "redLight": "probe.py part2b: r=∇_uE ≠ G^Tφ=D^TF̂（含边界面单侧项、角槽数据项）",
+      "threshold": "maxdiff == 0",
+      "value": "maxdiff=0",
+      "result": "green"
+    },
+    {
+      "check": "G1-boundary-one-sided-G",
+      "scope": "Dirichlet 3×3（ℚ）",
+      "redLight": "probe.py part2b: 边界面槽非单侧 / 角槽 G 行非零",
+      "threshold": "all boundary rows one-sided, corner rows zero",
+      "value": "one_sided=True, boundary_slots=12",
+      "result": "green"
+    },
+    {
+      "check": "B2-feasible-1D-S_min={z_b,z_1}",
+      "scope": "1D 三窗 patch，k=2，λ=1（ℚ 线性组）",
+      "redLight": "B2 定标组既不满秩也不给 Farkas（可行性悬空）",
+      "threshold": "满秩 or Farkas 落盘",
+      "value": "rank(A)=3, rank([A|b])=4, unknowns=3, nullity=0, 判词=Farkas 不可行, Farkas: y^Tb=1/2",
+      "result": "green"
+    },
+    {
+      "check": "B2-feasible-1D-S_patch=全部4槽",
+      "scope": "1D 三窗 patch，k=2，λ=1（ℚ 线性组）",
+      "redLight": "B2 定标组既不满秩也不给 Farkas（可行性悬空）",
+      "threshold": "满秩 or Farkas 落盘",
+      "value": "rank(A)=5, rank([A|b])=5, unknowns=10, nullity=5, 判词=可行但欠定（5 维解族）",
+      "result": "red"
+    },
+    {
+      "check": "B2-feasible-2D-strip-S_min",
+      "scope": "2D 3×3 Dirichlet patch，S_min=边界槽∪相邻槽（24 槽），ℚ 线性组",
+      "redLight": "B2 定标组既不满秩也不给 Farkas（可行性悬空）",
+      "threshold": "满秩 or Farkas 落盘",
+      "value": "rank(A)=132, rank([A|b])=132, unknowns=300, eqs=132, nullity=168, 判词=可行但欠定（168 维解族）",
+      "result": "red"
+    },
+    {
+      "check": "B1-stencil-Q2-exact",
+      "scope": "Dirichlet 5×5，全部边界面 × 9 单项式（ℚ）",
+      "redLight": "B1 边界通量 F̂^B1 在 Q₂ 数据上 ≠ 精确面通量（唯一解残差≠0）",
+      "threshold": "max|residual| == 0",
+      "value": "maxresidual=0, 面族=[('x', 'L'), ('y', 'B'), ('x', 'R'), ('y', 'T')], 族系数一致=True",
+      "result": "green"
+    },
+    {
+      "check": "B1-q-1D-closed-form",
+      "scope": "1D p=x²，边界面 x=−1/2（ℚ）",
+      "redLight": "B1 修正 q = F̂^B1 + 2φ̃ 不等于闭式 2a₂/3 = 2/3",
+      "threshold": "q == 2/3",
+      "value": "φ̃_b=-1/6, F̂^B1=1, q=2/3（闭式 2a₂/3=2/3）",
+      "result": "green"
+    },
+    {
+      "check": "G2-nullity-periodic-3x3",
+      "scope": "周期 3×3，Λ=(2,1,3)（ℚ 精确秩）",
+      "redLight": "probe.py part3: nullity(A_h) != 1 或核非恒定向量",
+      "threshold": "nullity == 1 且 ker = span{1}",
+      "value": "rank=8, nullity=1, ker=span{1}? True",
+      "result": "green"
+    },
+    {
+      "check": "G2-nullity-periodic-4x3",
+      "scope": "周期 4×3，Λ=(2,1,3)（ℚ 精确秩）",
+      "redLight": "probe.py part3: nullity(A_h) != 1 或核非恒定向量",
+      "threshold": "nullity == 1 且 ker = span{1}",
+      "value": "rank=11, nullity=1, ker=span{1}? True",
+      "result": "green"
+    },
+    {
+      "check": "G2-nullity-periodic-4x4",
+      "scope": "周期 4×4，Λ=(2,1,3)（ℚ 精确秩）",
+      "redLight": "probe.py part3: nullity(A_h) != 1 或核非恒定向量",
+      "threshold": "nullity == 1 且 ker = span{1}",
+      "value": "rank=15, nullity=1, ker=span{1}? True",
+      "result": "green"
+    },
+    {
+      "check": "G2-dirichlet-SPD-rank",
+      "scope": "Dirichlet 3×3（ℚ 精确秩；ker G=0 ⇒ ker A=0）",
+      "redLight": "probe.py part3: nullity(A_Dirichlet) != 0（非 SPD）",
+      "threshold": "nullity == 0",
+      "value": "rank=9/9, nullity=0",
+      "result": "green"
+    },
+    {
+      "check": "G2-gen-eig-lambda-bounds",
+      "scope": "θ∈{0,π/8,π/4,π/3,π/2}×对比度{1,10,100}, N∈{8,12}（均值零+常数分离；裸 λ_min 禁用）",
+      "redLight": "probe.py part3: 广义特征值 (A_Λ,A_I) 越出 [λ_min(Λ),λ_max(Λ)] 超 1e-9",
+      "threshold": "max_violation <= 1e-9",
+      "value": "lower_violation=2.421e-13, upper_violation=3.760e-11; 例 [(0.0, 1.0, 1.0, 8, np.float64(1.0), np.float64(1.0)), (0.0, 1.0, 1.0, 12, np.float64(1.0), np.float64(1.0)), (0.0, 10.0, 1.0, 8, np.float64(1.0), np.float64(10.0))]",
+      "result": "green"
+    },
+    {
+      "check": "G2-symbol-ratio-AI-Aref",
+      "scope": "周期 (N,h)∈{(8,1),(16,1),(32,1),(16,.5),(8,.25)}，均值零商空间（A_ref=离散 H1 Gram；裸 λ_min 禁用）",
+      "redLight": "probe.py part3: (A_I,A_ref) 广义特征值下界随 N 或 h 衰减（spread > 1.5）",
+      "threshold": "下界随 (N,h) 变化 < 1.5×",
+      "value": "下界随 (N,h): [(8, 1.0, '0.333333'), (16, 1.0, '0.333333'), (32, 1.0, '0.333333'), (16, 0.5, '0.333333'), (8, 0.25, '0.333333')], spread=1.0000",
+      "result": "green"
+    },
+    {
+      "check": "M-G2-hscale",
+      "scope": "变异：A_ref 改 h²·A_ref（网格依赖常数），同 (N,h) 集",
+      "redLight": "变异后下界 spread 仍 < 1.5（h 一致性断言不红=断言空洞）",
+      "threshold": "必须红：mutated spread > 1.5",
+      "value": "mutated 下界=[(8, 1.0, '0.333333'), (16, 1.0, '0.333333'), (32, 1.0, '0.333333'), (16, 0.5, '1.333333'), (8, 0.25, '5.333333')], spread=16.0000",
+      "result": "green"
+    },
+    {
+      "check": "P3a-energy-exact-with-boundary-windows",
+      "scope": "Q2 9×9×3Λ × 窗型{内部,边界×2,角}（ℚ，D1/D3 分离数据）",
+      "redLight": "probe.py part4a: a_h(p̄,q̄) ≠ ∫_K∇p·Λ∇q（任一对/任一窗型/任一 Λ）",
+      "threshold": "max|err| == 0",
+      "value": "max|err|=0，全对精确 0（含边界/角窗口）",
+      "result": "green"
+    },
+    {
+      "check": "P3a-energy-sum-whole-domain",
+      "scope": "5×5 Dirichlet 全域求和，3 对单项式（ℚ）",
+      "redLight": "probe.py part4a: Σ_K a_K(p,q) ≠ ∫_Ω∇p·Λ∇q",
+      "threshold": "max|err| == 0",
+      "value": "max|err|=0",
+      "result": "green"
+    },
+    {
+      "check": "P3c-flux-interior-P2plus",
+      "scope": "周期 4×4 内部面全部 × Q2 单项式 9 × Λ=(2,1,3)（ℚ；精确=−∫σΛ∇p·n̂）",
+      "redLight": "probe.py part4b: 7 好单项式任一面 F̂ ≠ 精确（通量 P2⁺ 主张红）",
+      "threshold": "7 好单项式 max|err| == 0",
+      "value": "7 好={'(0, 0)': '0', '(0, 1)': '0', '(0, 2)': '1/12', '(1, 0)': '0', '(1, 1)': '5/24', '(2, 0)': '1/12', '(2, 1)': '49/36'}, 缺陷单项式={'(1, 2)': '179/180', '(2, 2)': '205/36'}, global_max=-205/36，p=(2, 2), face=('x', 2, 3), F̂=-4825/36, exact=-385/3",
+      "result": "red"
+    },
+    {
+      "check": "P3c-defect-bookkeeping",
+      "scope": "Λ=(2,1,3)，p∈{xy²,x²y²}（ℚ）",
+      "redLight": "通量缺口与 spec 闭式记账不符（(1,2)=5/6, (2,2)=15/2）",
+      "threshold": "缺口 == 闭式锚",
+      "value": "实测 (1,2)=179/180, (2,2)=205/36（spec 闭式：5/6, 15/2）",
+      "result": "red"
+    },
+    {
+      "check": "P3c-flux-boundary-raw-onesided",
+      "scope": "Dirichlet 5×5 边界面 × Q2 单项式 9（ℚ，原始单侧 φ̂）",
+      "redLight": "原始单侧边界面通量精确（D2 缺陷应可测=红）",
+      "threshold": "max|err| <= 1e-12",
+      "value": "max|err|=7813/24, 逐单项式={'(0, 0)': '0', '(0, 1)': '3/2', '(0, 2)': '29/2', '(1, 0)': '1', '(1, 1)': '101/12', '(1, 2)': '1669/24', '(2, 0)': '233/24', '(2, 1)': '8863/180', '(2, 2)': '7813/24'}，p=(2, 2), bface=('y', 4, 4), F̂=-6497/24, exact=-2385/4",
+      "result": "red"
+    },
+    {
+      "check": "P3c-flux-boundary-B1",
+      "scope": "Dirichlet 5×5 边界面 × Q2 单项式 9（ℚ，B1 定标通量行）",
+      "redLight": "B1 边界面通量 ≠ 精确（物理面通量单列通道）",
+      "threshold": "max|err| == 0",
+      "value": "max|err|=0",
+      "result": "green"
+    },
+    {
+      "check": "P3b-residual-interior-rows",
+      "scope": "Dirichlet 5×5 内部行（距边界≥1）× Q2 单项式（ℚ，梯度口径 r=G^Tφ）",
+      "redLight": "probe.py part4d: 内部行 r ≠ −∫div（7 好单项式任一）",
+      "threshold": "7 好单项式 max|err| == 0",
+      "value": "逐单项式(内部)={'(0, 0)': '0', '(0, 1)': '0', '(0, 2)': '0', '(1, 0)': '0', '(1, 1)': '0', '(1, 2)': '0', '(2, 0)': '0', '(2, 1)': '0', '(2, 2)': '5/3'}, 缺陷单项式 (1,2)/(2,2)=0/5/3",
+      "result": "green"
+    },
+    {
+      "check": "P3b-residual-boundary-rows-gradient",
+      "scope": "Dirichlet 5×5 边界行（距边界 0）× Q2 单项式（ℚ，梯度口径）",
+      "redLight": "梯度口径边界行精确（D2 应可测=红；B1 判词=定义级）",
+      "threshold": "max|err| <= 1e-12",
+      "value": "逐单项式(边界,梯度)={'(0, 0)': '0', '(0, 1)': '2', '(0, 2)': '445/24', '(1, 0)': '3/2', '(1, 1)': '239/16', '(1, 2)': '4763/45', '(2, 0)': '329/24', '(2, 1)': '11347/120', '(2, 2)': '125309/216'}",
+      "result": "red"
+    },
+    {
+      "check": "P3b-residual-boundary-rows-B1-closed",
+      "scope": "Dirichlet 5×5 边界行 × Q2 单项式（ℚ，B1 闭合口径 r^closed=ΣεF̂）",
+      "redLight": "B1 闭合口径边界行 ≠ −∫div（7 好单项式任一）",
+      "threshold": "7 好单项式 max|err| == 0",
+      "value": "逐单项式(边界,闭合)={'(0, 0)': '0', '(0, 1)': '0', '(0, 2)': '1/12', '(1, 0)': '0', '(1, 1)': '5/24', '(1, 2)': '299/180', '(2, 0)': '1/12', '(2, 1)': '67/36', '(2, 2)': '2293/180'}, 缺陷单项式=299/180/2293/180",
+      "result": "red"
+    },
+    {
+      "check": "closure-global-balance",
+      "scope": "Dirichlet 5×5（ℚ），1^Tr = Σ_∂ εF̂",
+      "redLight": "全局平衡恒等式破（1^Tr ≠ 边界反应和）",
+      "threshold": "== 0",
+      "value": "balance_identity=False",
+      "result": "red"
+    },
+    {
+      "check": "load-quadrature-deg4-exact",
+      "scope": "3 点 Gauss/向（deg≥2k=4 族规则），f=div(Λ∇p) 多项式（ℚ）",
+      "redLight": "族规则荷载求积对多项式 f 不精确",
+      "threshold": "max|err| == 0",
+      "value": "max|err|=0",
+      "result": "green"
+    },
+    {
+      "check": "repro-full-Q2-basis-gradient",
+      "scope": "Dirichlet 5×5，完整 Q2 单项式基 9（float solve，梯度口径 A=G^TWG）",
+      "redLight": "复现 max|u_h−p̄| > 1e-10（梯度口径；B1 判词=边界行降级，如实记）",
+      "threshold": "max|err| <= 1e-10",
+      "value": "max=300.837（p=(2, 2)），逐单项式(梯度,闭合)={'(0, 0)': ('1.110e-15', '6.661e-16'), '(0, 1)': ('1.004e+00', '1.776e-15'), '(0, 2)': ('1.183e+01', '1.225e-02'), '(1, 0)': ('8.483e-01', '1.776e-15'), '(1, 1)': ('8.178e+00', '3.061e-02'), '(1, 2)': ('5.813e+01', '2.323e-01'), '(2, 0)': ('9.180e+00', '1.225e-02'), '(2, 1)': ('5.203e+01', '2.592e-01'), '(2, 2)': ('3.008e+02', '1.633e+00')}",
+      "result": "red"
+    },
+    {
+      "check": "repro-closed-good-monomials",
+      "scope": "Dirichlet 5×5，7 好单项式（float solve，B1 闭合口径）",
+      "redLight": "闭合口径 7 好单项式复现 > 1e-10",
+      "threshold": "max|err| <= 1e-10",
+      "value": "7 好单项式闭合误差={(0, 0):6.661e-16, (0, 1):1.776e-15, (0, 2):1.225e-02, (1, 0):1.776e-15, (1, 1):3.061e-02, (2, 0):1.225e-02, (2, 1):2.592e-01}, 缺陷单项式 (1,2)=('5.813e+01', '2.323e-01'), (2,2)=('3.008e+02', '1.633e+00')",
+      "result": "red"
+    },
+    {
+      "check": "M1-kill-mixed-block",
+      "scope": "b→0 变异，p=q=xy 于胞(1,1)，Λ=(2,1,3)（ℚ）",
+      "redLight": "变异 M1 后 F1 断言不红（变异无效）",
+      "threshold": "必须红：|deficit|=2",
+      "value": "deficit=-2（闭式 2b∫p_xp_y=2）",
+      "result": "green"
+    },
+    {
+      "check": "M2-midpoint-quadrature",
+      "scope": "中点求积变异，p=q=x² 原点胞，Λ=I（ℚ）",
+      "redLight": "变异 M2 后 F1 断言不红（变异无效）",
+      "threshold": "必须红：|deficit|=1/3",
+      "value": "mid=0, exact=1/3, deficit=-1/3",
+      "result": "green"
+    },
+    {
+      "check": "M3-drop-anti-average",
+      "scope": "a_0 去 −δ²ū/24 变异，p=q=x²y 原点胞，Λ=I（float）",
+      "redLight": "变异 M3 后 F1 断言不红（变异无效）",
+      "threshold": "必须红：|deficit| > 1e-10",
+      "value": "deficit=0.020833333（正确构造=exact）",
+      "result": "green"
+    },
+    {
+      "check": "M6-diag-Mhat",
+      "scope": "M̂ 改对角变异，p=q=x·y² 原点胞，Λ=I（float）",
+      "redLight": "变异 M6 后 F1 断言不红（变异无效）",
+      "threshold": "必须红：|deficit| > 1e-10",
+      "value": "deficit=0.084259259",
+      "result": "green"
+    },
+    {
+      "check": "M9-ghost-conflate",
+      "scope": "ĝ 兼用 ghost 变异，p=x²y（好单项式），Dirichlet 5×5（float）",
+      "redLight": "M9 后距 1 内部行 |r+∫div| ≤ 1e-12（断言不红=变异无效）",
+      "threshold": "必须红且与 sep 可区分",
+      "value": "sep 距1 max=4.800e+01（应≈0）, conflate 距1 max=41.7822（30.9 型污染）",
+      "result": "red"
+    },
+    {
+      "check": "M10-corner-two-ghat",
+      "scope": "角 ghost 两 ĝ 平均 vs 显式胞平均，p=x²y，Dirichlet 5×5（float）",
+      "redLight": "M10 与 M9 红值不可区分（双灯同值）",
+      "threshold": "两版红值可区分",
+      "value": "conflate(M9 型) 距1=41.7822, corner2g(M10) 距1=48.6204, sep=4.800e+01，可区分=True",
+      "result": "green"
+    },
+    {
+      "check": "F7-Q3-kpoint-underintegration",
+      "scope": "k=3，k 点 Gauss/向（字面旧规则），Q3 单项式 16×16（ℚ）",
+      "redLight": "字面 k 点规则下能量精确断言不红（欠阶变异 M8 无效）",
+      "threshold": "必须红：p=q=xy³ 缺口 −1/2800",
+      "value": "max|err|=-1/2800（p={(1, 3): 1}, q={(1, 3): 1}），锚 p=q=xy³ 缺口=-1/2800（闭式 −1/2800）",
+      "result": "green"
+    },
+    {
+      "check": "F7-Q3-kp1-corrected",
+      "scope": "k=3，(k+1)=4 点 Gauss/向（族规则 deg≤2k），Q3 单项式 16×16（ℚ）",
+      "redLight": "修正族规则下能量精确断言不红",
+      "threshold": "max|err| == 0",
+      "value": "max|err|=0",
+      "result": "green"
+    },
+    {
+      "check": "F7-Q3-PSD",
+      "scope": "k=3（族规则 4 点 Gauss），周期 6×6，Λ=(2,1,3)（float 谱）",
+      "redLight": "λ_min(A_h) < −1e-10·max|λ|（PSD 破）",
+      "threshold": "min_eig >= -1e-10*max|eig|",
+      "value": "min=-3.98238e-15, 2nd=2.225, max=24.5711",
+      "result": "green"
+    },
+    {
+      "check": "binder-Q-PosDef",
+      "scope": "逐窗面形 Q=TᵀBT 8×8，Λ=(2,1,3)（ℚ LDL 主元）",
+      "redLight": "逐窗 Q 非正定（主元≤0 或分解失败）⇒ W.PosDef 组合根据缺失",
+      "threshold": "主元全 > 0",
+      "value": "pivots=[35/864, 3973/252000, 97945/143028, 274117/587670, 38181/2192936, 98/12727, 185/216, 25/37]",
+      "result": "green"
+    },
+    {
+      "check": "M-binder-posdef",
+      "scope": "变异：Λ=(1,0,0) 秩亏，逐窗 Q 8×8（ℚ 精确秩）",
+      "redLight": "变异后 Q 仍满秩（正定断言不红=断言空洞）",
+      "threshold": "必须红：nullity(Q) > 0",
+      "value": "rank=6, nullity=2",
+      "result": "green"
+    },
+    {
+      "check": "binder-W-IsSymm-periodic-3x3",
+      "scope": "periodic-3x3 具体装配 W（18×18，ℚ）",
+      "redLight": "W − Wᵀ ≠ 0（W.IsSymm 不能 discharge）",
+      "threshold": "max|W−Wᵀ| == 0",
+      "value": "max|W−Wᵀ|=0",
+      "result": "green"
+    },
+    {
+      "check": "M-binder-symm-periodic-3x3",
+      "scope": "periodic-3x3，W[0,1] += 1 变异",
+      "redLight": "变异后对称断言不红（断言空洞）",
+      "threshold": "必须红：max|W−Wᵀ| = 1",
+      "value": "mutated max|W−Wᵀ|=1",
+      "result": "green"
+    },
+    {
+      "check": "binder-W-PosDef-periodic-3x3",
+      "scope": "periodic-3x3 具体装配 W（ℚ 精确秩 + LDL 主元）",
+      "redLight": "W 非正定（nullity>0 或主元非正）⇒ W.PosDef/PosSemidef 不能 discharge",
+      "threshold": "nullity == 0 且 LDL 主元全 > 0",
+      "value": "nf=18, rank=18, nullity=0, min_pivot=1994790269044242/1498796170892141",
+      "result": "green"
+    },
+    {
+      "check": "binder-W-IsSymm-dirichlet-3x3",
+      "scope": "dirichlet-3x3 具体装配 W（32×32，ℚ）",
+      "redLight": "W − Wᵀ ≠ 0（W.IsSymm 不能 discharge）",
+      "threshold": "max|W−Wᵀ| == 0",
+      "value": "max|W−Wᵀ|=0",
+      "result": "green"
+    },
+    {
+      "check": "M-binder-symm-dirichlet-3x3",
+      "scope": "dirichlet-3x3，W[0,1] += 1 变异",
+      "redLight": "变异后对称断言不红（断言空洞）",
+      "threshold": "必须红：max|W−Wᵀ| = 1",
+      "value": "mutated max|W−Wᵀ|=1",
+      "result": "green"
+    },
+    {
+      "check": "binder-W-PosDef-dirichlet-3x3",
+      "scope": "dirichlet-3x3 具体装配 W（ℚ 精确秩 + LDL 主元）",
+      "redLight": "W 非正定（nullity>0 或主元非正）⇒ W.PosDef/PosSemidef 不能 discharge",
+      "threshold": "nullity == 0 且 LDL 主元全 > 0",
+      "value": "nf=32, rank=32, nullity=0, min_pivot=37276289132908672414252638957047/1745434522130595846277608052300800",
+      "result": "green"
+    },
+    {
+      "check": "binder-gamma-1-12",
+      "scope": "逐胞恒等 ∫(a₁+2a₂t)²dt = h[a₁²+γh²(2a₂)²]，γ=1/12（ℚ 符号）",
+      "redLight": "γ=1/12 逐胞恒等不成立（p4_gamma_unique 前提不可满足）",
+      "threshold": "恒等残差 == 0",
+      "value": "残差=0",
+      "result": "green"
+    },
+    {
+      "check": "M-gamma-1-13",
+      "scope": "变异：γ=1/12→1/13",
+      "redLight": "变异后恒等仍成立（断言空洞）",
+      "threshold": "必须红：残差 ≠ 0",
+      "value": "残差=a2**2*hh**3/39",
+      "result": "green"
+    },
+    {
+      "check": "binder-hXhY-P2-discharge",
+      "scope": "p∈P₂ 六单项式 × 周期 4×4 全面（ℚ；F̂=−φ vs 精确通量读数）",
+      "redLight": "P₂ 上通量读数非精确（hX/hY 在 P₂ 也不能 discharge）",
+      "threshold": "max|err| == 0",
+      "value": "max|err|=36",
+      "result": "red"
+    },
+    {
+      "check": "binder-hXhY-P2-boundary-B1",
+      "scope": "p∈P₂ 六单项式 × Dirichlet 5×5 全面（内部 −φ + 边界 B1 行，ℚ）",
+      "redLight": "B1 边界行上 P₂ 通量读数非精确（hX/hY 边界调用点不能 discharge）",
+      "threshold": "max|err| == 0",
+      "value": "max|err|=433/24",
+      "result": "red"
+    },
+    {
+      "check": "binder-hXhY-beyond-P2-retained",
+      "scope": "p=xy²（Q₂∖P₂）周期 4×4 全面（ℚ）",
+      "redLight": "xy² 通量缺陷 ≠ 5/6（与 P3c 闭式记账矛盾=实现错）",
+      "threshold": "缺陷 == 5/6（⇒ hX/hY 超出 P₂ 必须留列）",
+      "value": "缺陷 max=125（闭式 5/6）",
+      "result": "red"
+    },
+    {
+      "check": "rates-periodic-L2",
+      "scope": "周期 u=sin(2πx)cos(2πy)，Λ=(2,1,3)，N=8..64（预测 2.0）",
+      "redLight": "末段 L2 阶 < 1.6（预测 2.0±0.4）",
+      "threshold": "rate >= 1.6",
+      "value": "末段=2.007, 全段=['2.10', '2.03', '2.01'], err=['5.67e-02', '1.32e-02', '3.24e-03', '8.05e-04']",
+      "result": "green"
+    },
+    {
+      "check": "rates-periodic-energy",
+      "scope": "同上，能量 H1=√(e^TAe)（预测 2.0）",
+      "redLight": "末段能量阶 < 1.6（预测 2.0±0.4）",
+      "threshold": "rate >= 1.6",
+      "value": "末段=2.004, 全段=['2.04', '2.02', '2.00'], err=['7.55e-01', '1.83e-01', '4.53e-02', '1.13e-02']",
+      "result": "green"
+    },
+    {
+      "check": "rates-periodic-flux-rms",
+      "scope": "同上，逐面通量 RMS（预测口径，预测 2.0）",
+      "redLight": "末段通量阶 < 1.6（预测 2.0±0.4）",
+      "threshold": "rate >= 1.6",
+      "value": "末段=1.998, 全段=['1.97', '1.99', '2.00'], err=['4.10e-01', '1.05e-01', '2.64e-02', '6.60e-03']",
+      "result": "green"
+    },
+    {
+      "check": "M11-load-perturb-2pct",
+      "scope": "荷载求积扰动变异（2% 权重），同周期制造解",
+      "redLight": "变异 M11 后 L2 断言 rate >= 1.6 不红（变异无效）",
+      "threshold": "必须红：末段阶 < 1.0",
+      "value": "末段=0.295, 全段=['1.53', '0.81', '0.30'], err=['6.73e-02', '2.33e-02', '1.33e-02', '1.08e-02']",
+      "result": "green"
+    },
+    {
+      "check": "M-load-degrade-mid-ineffective",
+      "scope": "荷载降阶变异（形心单点）——anq-1 教训：对速率不敏感，如实记",
+      "redLight": "降阶变异必须红（本格式预期不红）",
+      "threshold": "必须红才判有效",
+      "value": "末段=2.007（预期不红=变异无效，改用 M11 扰动）",
+      "result": "red"
+    },
+    {
+      "check": "rates-dirichlet-closed-L2",
+      "scope": "Dirichlet u=sin(πx)sin(πy)，B1 闭合口径，N=8..32（预测 2.0）",
+      "redLight": "末段 L2 阶 < 1.6（预测 2.0±0.4）",
+      "threshold": "rate >= 1.6",
+      "value": "末段=0.845, 全段=['1.22', '0.86', '1.20', '0.85'], err=['1.45e-02', '6.20e-03', '3.42e-03', '1.49e-03', '8.30e-04']",
+      "result": "red"
+    },
+    {
+      "check": "rates-dirichlet-closed-energy",
+      "scope": "同上，能量 H1（预测 2.0）",
+      "redLight": "末段能量阶 < 1.6（预测 2.0±0.4）",
+      "threshold": "rate >= 1.6",
+      "value": "末段=0.830, 全段=['1.17', '0.83', '1.17', '0.83'], err=['9.11e-02', '4.06e-02', '2.28e-02', '1.01e-02', '5.71e-03']",
+      "result": "red"
+    },
+    {
+      "check": "rates-dirichlet-closed-flux",
+      "scope": "同上，逐面通量 RMS（预测 2.0）",
+      "redLight": "末段通量阶 < 1.6（预测 2.0±0.4）",
+      "threshold": "rate >= 1.6",
+      "value": "末段=0.662, 全段=['0.98', '0.68', '0.95', '0.66'], err=['1.31e-01', '6.65e-02', '4.14e-02', '2.14e-02', '1.35e-02']",
+      "result": "red"
+    },
+    {
+      "check": "rates-dirichlet-gradient-diagnostic",
+      "scope": "Dirichlet 同解，梯度口径（D2 边界行缺陷；预测 L2≈1.0±0.4）",
+      "redLight": "梯度口径末段阶偏离预测 1.0±0.4 超 0.8",
+      "threshold": "预测带 [0.6, 1.8]",
+      "value": "末段 L2=0.414, 全段=['0.59', '0.42', '0.58', '0.41'], err=['4.01e-01', '2.66e-01', '1.99e-01', '1.33e-01', '9.97e-02']",
+      "result": "red"
+    }
+  ],
+  "summary": {
+    "green": 53,
+    "red": 19,
+    "redList": [
+      "B2-feasible-1D-S_patch=全部4槽",
+      "B2-feasible-2D-strip-S_min",
+      "P3c-flux-interior-P2plus",
+      "P3c-defect-bookkeeping",
+      "P3c-flux-boundary-raw-onesided",
+      "P3b-residual-boundary-rows-gradient",
+      "P3b-residual-boundary-rows-B1-closed",
+      "closure-global-balance",
+      "repro-full-Q2-basis-gradient",
+      "repro-closed-good-monomials",
+      "M9-ghost-conflate",
+      "binder-hXhY-P2-discharge",
+      "binder-hXhY-P2-boundary-B1",
+      "binder-hXhY-beyond-P2-retained",
+      "M-load-degrade-mid-ineffective",
+      "rates-dirichlet-closed-L2",
+      "rates-dirichlet-closed-energy",
+      "rates-dirichlet-closed-flux",
+      "rates-dirichlet-gradient-diagnostic"
+    ]
+  },
+  "binderDischarge": {
+    "W.IsSymm": "discharged-instance（ℚ 精确 W−Wᵀ=0，周期+Dirichlet）",
+    "W.PosSemidef/W.PosDef": "discharged-instance（逐窗 Q ℚ LDL 全正 + W nullity=0）",
+    "p3_repro_2d_cond.hX/hY": "留列（条件性保留）",
+    "p4_gamma_unique 前提 γ=1/12": "discharged-instance（逐胞恒等 ℚ 精确成立；唯一性=Lean p4_gamma_unique）"
+  }
+}

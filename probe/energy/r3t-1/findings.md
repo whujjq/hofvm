@@ -1,4 +1,6 @@
-# r3t-1 数值验证 findings（NUM verifier，验证波进行中交接版）
+# r3t-1 数值验证 findings（NUM verifier；历史中断记录）
+
+> **状态更新（2026-12-15）**：原中断记录已由完整补跑和裁决报告取代。当前结果与测试器修复、适用域和未解决断言见 [`research/energy/r3t-1b-v2-closeout.md`](../../../research/energy/r3t-1b-v2-closeout.md)。不要把本页下方“尚未落盘”当作当前状态，也不要把原始汇总的每个红项直接当数学反例。
 
 复现：`python3 probe/energy/r3t-1/probe.py`（probe_core.py 为机器层；预测阶预注册于 PREDICTED_ORDERS.md）。
 产物：probe.log（账本）、results.csv、verdict-num.json（完整波跑完后写入）。**本文件 = 截至交接时刻的已核结果**。

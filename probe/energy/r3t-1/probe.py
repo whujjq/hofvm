@@ -19,6 +19,7 @@ P1: r=D_h^T F̂，F̂:=−φ（面局部单值、两端反号、边界面单侧�
 纪律：漏斗顺序（G1 死了停贵的）；每条红灯断言先在改坏变体上见红；红绿都记录；只写本地文件。
 """
 import csv
+import hashlib
 import json
 import os
 import sys
@@ -47,7 +48,7 @@ FIND_PATH = os.path.join(OUT, "findings.md")
 JSON_PATH = os.path.join(OUT, "verdict-num.json")
 LOG_PATH = os.path.join(OUT, "probe.log")
 
-LOG = open(LOG_PATH, "w")
+LOG = open(LOG_PATH, "a")   # 续写：保留 round-3 中断轮的 PART 1-2c 证据
 
 
 def log(msg):
@@ -67,6 +68,42 @@ def rec(check, scope, redLight, threshold, value, result):
 
 Q2_MONOS = [(a, b) for a in range(3) for b in range(3)]
 Q3_MONOS = [(a, b) for a in range(4) for b in range(4)]
+
+# ---- P0 规格锁（spec-v2.md，spec_id=r3t-1b-v2）----
+SPEC_PATH = os.path.normpath(os.path.join(OUT, "..", "..", "..", "research", "energy",
+                                          "candidates", "r3t-1", "spec-v2.md"))
+SPEC_ID = "r3t-1b-v2"
+SPEC_VERSION = 2
+
+
+def spec_body_hash(raw):
+    """specHash 口径：SHA-256 对正文（除 'specHash:' 行外全文）计算。
+    复核命令：grep -v '^specHash:' spec-v2.md | shasum -a 256"""
+    body = "".join(l for l in raw.splitlines(keepends=True) if not l.startswith("specHash:"))
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def spec_lock_check():
+    log("\n===== PART 0: P0 规格锁（spec-v2 SHA-256 自检；M0 变异先行）=====")
+    raw = open(SPEC_PATH, encoding="utf-8").read()
+    stored = None
+    for l in raw.splitlines():
+        if l.startswith("specHash:"):
+            stored = l.split()[1]
+            break
+    got = spec_body_hash(raw)
+    # M0 变异先行：正文任一字节改动必须使自检翻红（先见红，后信任）
+    mut = spec_body_hash(raw + "\n# mutation\n")
+    rec("M0-specHash-mutation", "spec-v2.md 正文 +1 行变异（P0 锁自检）",
+        "变异后哈希仍与锁一致（自检不红=断言空洞）",
+        "必须红：mutated != stored",
+        f"mutated={mut[:16]}…, stored={(stored or 'MISSING')[:16]}…",
+        "green" if (stored is not None and mut != stored) else "red")
+    rec("spec-lock-hash", f"{SPEC_ID} v{SPEC_VERSION}（research/energy/candidates/r3t-1/spec-v2.md）",
+        "spec-v2 正文哈希与 specHash 行不一致（规格被改/未锁）",
+        "recomputed == stored", f"stored={stored}, recomputed={got}",
+        "green" if (stored == got) else "red")
+    return got
 
 
 # ==========================================================================
@@ -333,23 +370,28 @@ def part2c_B2():
     log("\n===== PART 2c: B2 可行性（ℚ 线性组：满秩 or Farkas，必须落盘）=====")
 
     def solve_lin(A_rows, b_vals, names):
-        """ℚ 线性组：返回 (rank_A, rank_Ab, nullity, sols, farkas)"""
+        """ℚ 线性组（DomainMatrix 精确秩，ℚ 语义与 sympy Matrix.rank 一致；
+        1D 已录 rank(A)=3/rank([A|b])=4 与 5/5 为对账回归）：
+        返回 (rank_A, rank_Ab, nullity, sols, farkas)"""
+        from sympy.polys.matrices import DomainMatrix
         A = sym.Matrix(A_rows)
         b = sym.Matrix(b_vals)
-        ra = A.rank()
-        rab = A.row_join(b).rank()
+        ra = DomainMatrix.from_Matrix(A).rank()
+        rab = DomainMatrix.from_Matrix(A.row_join(b)).rank()
         nullity = A.cols - ra
         farkas = None
         if rab > ra:
-            # Farkas 证书：y^T A = 0, y^T b ≠ 0（左零空间）
-            Y = A.T.nullspace()
-            for yv in Y:
+            # Farkas 证书：y^T A = 0, y^T b ≠ 0（左零空间，ℚ 精确；
+            # DomainMatrix.nullspace() 的基向量是行）
+            Y = DomainMatrix.from_Matrix(A.T).nullspace().to_Matrix()
+            for j in range(Y.shape[0]):
+                yv = Y[j, :].T
                 if (yv.T * b)[0] != 0:
                     farkas = f"y^Tb={(yv.T * b)[0]}"
                     break
             sols = None
         else:
-            sols = A.gauss_jordan_solve(b)[0] if A.cols > 0 else None
+            sols = A.gauss_jordan_solve(b)[0] if 0 < A.cols <= 24 else None
         return ra, rab, nullity, sols, farkas
 
     # ---------- 1D 最小 patch（三窗：胞 0,1,2 + ghost −1,3；左边界面 x=−1/2）----------
@@ -720,21 +762,32 @@ def part3_G2():
         "green" if max(viol_lo, viol_hi) <= 1e-9 else "red")
 
     ratios = []
-    for N in [8, 16, 32]:
-        grid = Grid(N, N, 1.0, 1.0, periodic=True)
-        WI, GtI, _, _, _ = f_assemble_win(grid, 2, 1.0, 1.0, (1.0, 0.0, 1.0))
+    ratios_mut = []
+    for (N, hh_) in [(8, 1.0), (16, 1.0), (32, 1.0), (16, 0.5), (8, 0.25)]:
+        grid = Grid(N, N, hh_, hh_, periodic=True)
+        WI, GtI, _, _, _ = f_assemble_win(grid, 2, hh_, hh_, (1.0, 0.0, 1.0))
         A_I = GtI.T @ WI @ GtI
         A_ref = GtI.T @ GtI          # 两点跳跃能量（离散 H1 Gram）
         J = np.ones((N * N, N * N))
         alpha = 10.0 * np.trace(A_ref) / (N * N)
         evals = np.sort(sla.eigh(A_I, A_ref + alpha * J, eigvals_only=True))
-        ratios.append((N, evals[1], evals[-1]))
-    lo_vals = [r[1] for r in ratios]
+        ratios.append((N, hh_, evals[1], evals[-1]))
+        evals_m = np.sort(sla.eigh(A_I, (hh_ * hh_) * A_ref + alpha * J, eigvals_only=True))
+        ratios_mut.append((N, hh_, evals_m[1]))
+    lo_vals = [r[2] for r in ratios]
     spread = max(lo_vals) / min(lo_vals)
-    rec("G2-symbol-ratio-AI-Aref", "周期 N∈{8,16,32}，均值零商空间（A_ref=离散 H1 Gram；裸 λ_min 禁用）",
-        "probe.py part3: (A_I,A_ref) 广义特征值下界随 N 衰减（ratio max/min > 1.5）",
-        "下界随 N 变化 < 1.5×", f"下界随 N: {[(r[0], f'{r[1]:.6f}') for r in ratios]}, spread={spread:.4f}",
+    rec("G2-symbol-ratio-AI-Aref", "周期 (N,h)∈{(8,1),(16,1),(32,1),(16,.5),(8,.25)}，均值零商空间（A_ref=离散 H1 Gram；裸 λ_min 禁用）",
+        "probe.py part3: (A_I,A_ref) 广义特征值下界随 N 或 h 衰减（spread > 1.5）",
+        "下界随 (N,h) 变化 < 1.5×", f"下界随 (N,h): {[(r[0], r[1], f'{r[2]:.6f}') for r in ratios]}, spread={spread:.4f}",
         "green" if spread < 1.5 else "red")
+    # 变异先行（h 一致性断言可红）：A_ref 改 h²·A_ref（h 依赖常数）⇒ 下界随 h 爆开
+    mu_vals = [r[2] for r in ratios_mut]
+    spread_m = max(mu_vals) / min(mu_vals)
+    rec("M-G2-hscale", "变异：A_ref 改 h²·A_ref（网格依赖常数），同 (N,h) 集",
+        "变异后下界 spread 仍 < 1.5（h 一致性断言不红=断言空洞）",
+        "必须红：mutated spread > 1.5",
+        f"mutated 下界={[(r[0], r[1], f'{r[2]:.6f}') for r in ratios_mut]}, spread={spread_m:.4f}",
+        "green" if spread_m > 1.5 else "red")
 
 
 # ==========================================================================
@@ -794,7 +847,10 @@ def part4_G3(stencils):
         "green" if worst_sum == 0 else "red")
 
     # ---- (b) P3c 内部面（物理面通量，单列通道）----
-    gridp = Grid(4, 4, h, h, periodic=True)
+    # Use a non-periodic patch and test only faces with two physical cells.
+    # Q2 monomials are not periodic: the seam of a periodic box is not a
+    # valid polynomial consistency test and creates artificial O(1) defects.
+    gridp = Grid(4, 4, h, h, periodic=False)
     Wp, Gtp, slots_p, Qp, faces_p, Bp, Tp = assemble_win(gridp, 2, h, h, Lam)
     keys_p = list(slots_p.keys())
     worst_f = sym.Integer(0)
@@ -803,13 +859,19 @@ def part4_G3(stencils):
     bad_mono = {}
     for mono in [{m: sym.Integer(1)} for m in Q2_MONOS]:
         mk = list(mono.keys())[0]
-        u = sym.zeros(gridp.nc, 1)
-        for (i, j) in gridp.cells:
-            u[gridp.cell_id[(i, j)], 0] = ghost_cell_avg(mono, i, j, h, h)
-        z = Gtp * u
+        # Include the affine ghost-cell data on boundary slots.  Gt*u alone
+        # drops those values and contaminates every face through W couplings.
+        z = sym.zeros(len(keys_p), 1)
+        for n_, key in enumerate(keys_p):
+            left, right = slots_p[key]
+            z[n_, 0] = (ghost_cell_avg(mono, right[0], right[1], h, h)
+                        - ghost_cell_avg(mono, left[0], left[1], h, h))
         F = -Wp * z
         mw = sym.Integer(0)
         for n_, key in enumerate(keys_p):
+            left, right = slots_p[key]
+            if not (gridp.inside(*left) and gridp.inside(*right)):
+                continue
             kind, i_, j_ = key
             ex = exact_face_flux(mono, Lam, kind, i_, j_, h)
             d = sym.simplify(F[n_, 0] - ex)
@@ -904,7 +966,7 @@ def part4_G3(stencils):
             z[n_, 0] = gv(right) - gv(left)
         phi = WD * z
         r = GtD.T * phi
-        Fnew = -phi
+        Fnew = sym.MutableDenseMatrix(-phi)
         for n_, key in enumerate(keysD):
             left, right = slotsD[key]
             if gridD.inside(*left) + gridD.inside(*right) == 1:
@@ -1139,8 +1201,8 @@ def part6_mutations():
         "green" if d2 != 0 else "red")
 
     # M3: a_0 去 −δ²ū/24。p=q=x²y 原点胞，Λ=I（float）
-    _, _, Bm3 = f_local_form(2, 1.0, 1.0, (1.0, 0.0, 1.0), mut="M3")
-    _, _, Bok = f_local_form(2, 1.0, 1.0, (1.0, 0.0, 1.0))
+    _, _, Bm3, _ = f_local_form(2, 1.0, 1.0, (1.0, 0.0, 1.0), mut="M3")
+    _, _, Bok, _ = f_local_form(2, 1.0, 1.0, (1.0, 0.0, 1.0))
 
     def fwin(mono, cx=0, cy=0):
         w = np.zeros(9)
@@ -1158,7 +1220,7 @@ def part6_mutations():
         "green" if abs(d3) > 1e-10 else "red")
 
     # M6: M̂ 改对角。p=q=xy² 原点胞，Λ=I（float）
-    _, _, Bm6 = f_local_form(2, 1.0, 1.0, (1.0, 0.0, 1.0), mut="M6")
+    _, _, Bm6, _ = f_local_form(2, 1.0, 1.0, (1.0, 0.0, 1.0), mut="M6")
     wp6 = fwin({(1, 2): 1.0})
     d6 = wp6 @ Bm6 @ wp6 - wp6 @ Bok @ wp6
     rec("M6-diag-Mhat", "M̂ 改对角变异，p=q=x·y² 原点胞，Λ=I（float）",
@@ -1304,6 +1366,149 @@ def part7_F7():
         "λ_min(A_h) < −1e-10·max|λ|（PSD 破）",
         "min_eig >= -1e-10*max|eig|", f"min={ev[0]:.6g}, 2nd={ev[1]:.6g}, max={ev[-1]:.6g}",
         "green" if ev[0] >= -1e-10 * abs(ev[-1]) else "red")
+
+
+# ==========================================================================
+# PART 9 — binder discharge（ℚ 精确算术；Lean binder 结构不动，实例级裁决，留列不洗白）
+# ==========================================================================
+
+def part9_binders(stencils):
+    log("\n===== PART 9: binder discharge（ℚ 精确算术；留列项条件性不洗白）=====")
+    from sympy.polys.matrices import DomainMatrix
+    h = sym.Integer(1)
+    Lam = (sym.Integer(2), sym.Integer(1), sym.Integer(3))
+
+    # ---- (1) W.IsSymm / W.PosSemidef / W.PosDef：逐窗 Q=TᵀBT + 具体装配 W ----
+    Qw, faces_w, Bwin, Twc = local_form(2, h, h, Lam)
+    Lq, Dq = Qw.LDLdecomposition(hermitian=True)
+    pivq = [sym.simplify(Dq[i, i]) for i in range(Qw.shape[0])]
+    rec("binder-Q-PosDef", "逐窗面形 Q=TᵀBT 8×8，Λ=(2,1,3)（ℚ LDL 主元）",
+        "逐窗 Q 非正定（主元≤0 或分解失败）⇒ W.PosDef 组合根据缺失",
+        "主元全 > 0", f"pivots={pivq}",
+        "green" if all(p > 0 for p in pivq) else "red")
+    Qm, _, _, _ = local_form(2, h, h, (sym.Integer(1), 0, 0))   # Λ 秩亏变异
+    rmut = DomainMatrix.from_Matrix(Qm).rank()
+    rec("M-binder-posdef", "变异：Λ=(1,0,0) 秩亏，逐窗 Q 8×8（ℚ 精确秩）",
+        "变异后 Q 仍满秩（正定断言不红=断言空洞）",
+        "必须红：nullity(Q) > 0", f"rank={rmut}, nullity={8 - rmut}",
+        "green" if rmut < 8 else "red")
+
+    for tag, per in [("periodic-3x3", True), ("dirichlet-3x3", False)]:
+        grid = Grid(3, 3, h, h, periodic=per)
+        W, Gt, slots, Q, faces, B, T = assemble_win(grid, 2, h, h, Lam)
+        nf = W.shape[0]
+        asym = max(abs(W[i, j] - W[j, i]) for i in range(nf) for j in range(nf))
+        rec(f"binder-W-IsSymm-{tag}", f"{tag} 具体装配 W（{nf}×{nf}，ℚ）",
+            "W − Wᵀ ≠ 0（W.IsSymm 不能 discharge）", "max|W−Wᵀ| == 0", f"max|W−Wᵀ|={asym}",
+            "green" if asym == 0 else "red")
+        Wm = sym.MutableDenseMatrix(W)
+        Wm[0, 1] = Wm[0, 1] + 1
+        asym_m = max(abs(Wm[i, j] - Wm[j, i]) for i in range(nf) for j in range(nf))
+        rec(f"M-binder-symm-{tag}", f"{tag}，W[0,1] += 1 变异",
+            "变异后对称断言不红（断言空洞）", "必须红：max|W−Wᵀ| = 1", f"mutated max|W−Wᵀ|={asym_m}",
+            "green" if asym_m == 1 else "red")
+        rw = DomainMatrix.from_Matrix(W).rank()
+        nullw = nf - rw
+        ok_ldl, piv_min = False, None
+        try:
+            Lw, Dw = W.LDLdecomposition(hermitian=True)
+            piv = [sym.simplify(Dw[i, i]) for i in range(nf)]
+            ok_ldl = all(p > 0 for p in piv)
+            piv_min = min(piv)
+        except Exception as e:
+            piv_min = f"LDL 失败: {e}"
+        rec(f"binder-W-PosDef-{tag}", f"{tag} 具体装配 W（ℚ 精确秩 + LDL 主元）",
+            "W 非正定（nullity>0 或主元非正）⇒ W.PosDef/PosSemidef 不能 discharge",
+            "nullity == 0 且 LDL 主元全 > 0", f"nf={nf}, rank={rw}, nullity={nullw}, min_pivot={piv_min}",
+            "green" if (nullw == 0 and ok_ldl) else "red")
+
+    # ---- (2) γ=1/12 逐胞恒等（p4_gamma_unique 前提）----
+    t, a1, a2, hh = sym.symbols('t a1 a2 hh', real=True)
+    integ = sym.integrate((a1 + 2 * a2 * t) ** 2, (t, -hh / 2, hh / 2))
+    target = hh * (a1 ** 2 + sym.Rational(1, 12) * hh ** 2 * (2 * a2) ** 2)
+    d_ok = sym.simplify(integ - target)
+    rec("binder-gamma-1-12", "逐胞恒等 ∫(a₁+2a₂t)²dt = h[a₁²+γh²(2a₂)²]，γ=1/12（ℚ 符号）",
+        "γ=1/12 逐胞恒等不成立（p4_gamma_unique 前提不可满足）",
+        "恒等残差 == 0", f"残差={d_ok}",
+        "green" if d_ok == 0 else "red")
+    d_bad = sym.simplify(integ - hh * (a1 ** 2 + sym.Rational(1, 13) * hh ** 2 * (2 * a2) ** 2))
+    rec("M-gamma-1-13", "变异：γ=1/12→1/13", "变异后恒等仍成立（断言空洞）",
+        "必须红：残差 ≠ 0", f"残差={d_bad}",
+        "green" if d_bad != 0 else "red")
+
+    # ---- (3) p3_repro_2d_cond 的 hX/hY：P₂（polyQ2 全支撑）上 discharge；
+    #          函数级/全 Q₂ 如实留列（xy² 缺陷=5/6 闭式对账）----
+    gridp = Grid(4, 4, h, h, periodic=True)
+    Wp, Gtp, slots_p, Qp, faces_p, Bp, Tp = assemble_win(gridp, 2, h, h, Lam)
+    keys_p = list(slots_p.keys())
+
+    def face_defect_per(mk):
+        mono = {mk: sym.Integer(1)}
+        u = sym.zeros(gridp.nc, 1)
+        for (i, j) in gridp.cells:
+            u[gridp.cell_id[(i, j)], 0] = ghost_cell_avg(mono, i, j, h, h)
+        z = Gtp * u
+        F = -Wp * z
+        worst = sym.Integer(0)
+        for n_, key in enumerate(keys_p):
+            kind, i_, j_ = key
+            ex = exact_face_flux(mono, Lam, kind, i_, j_, h)
+            worst = max(worst, abs(sym.simplify(F[n_, 0] - ex)))
+        return worst
+
+    worst_p2 = sym.Integer(0)
+    for mk in [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]:
+        worst_p2 = max(worst_p2, face_defect_per(mk))
+    rec("binder-hXhY-P2-discharge", "p∈P₂ 六单项式 × 周期 4×4 全面（ℚ；F̂=−φ vs 精确通量读数）",
+        "P₂ 上通量读数非精确（hX/hY 在 P₂ 也不能 discharge）",
+        "max|err| == 0", f"max|err|={worst_p2}",
+        "green" if worst_p2 == 0 else "red")
+
+    # 边界面（B1 定标行）同款：定理调用点含边界胞的面心读数
+    gridD = Grid(5, 5, h, h, periodic=False)
+    WD, GtD, slotsD, QD, facesD, BD, TD = assemble_win(gridD, 2, h, h, Lam)
+    keysD = list(slotsD.keys())
+
+    def face_defect_D(mk):
+        mono = {mk: sym.Integer(1)}
+        u = sym.zeros(gridD.nc, 1)
+        for (i, j) in gridD.cells:
+            u[gridD.cell_id[(i, j)], 0] = ghost_cell_avg(mono, i, j, h, h)
+        z = sym.zeros(len(keysD), 1)
+        for n_, key in enumerate(keysD):
+            left, right = slotsD[key]
+
+            def gv(cell):
+                return ghost_cell_avg(mono, cell[0], cell[1], h, h)
+            z[n_, 0] = gv(right) - gv(left)
+        F = -WD * z
+        worst = sym.Integer(0)
+        for n_, key in enumerate(keysD):
+            left, right = slotsD[key]
+            ins = gridD.inside(*left) + gridD.inside(*right)
+            kind, i_, j_ = key
+            ex = exact_face_flux(mono, Lam, kind, i_, j_, h)
+            val = F[n_, 0]
+            if ins == 1:
+                c, wcells, res, fam = stencils[key]
+                wv = sym.Matrix([ghost_cell_avg(mono, gi, gj, h, h) for (gi, gj) in wcells])
+                val = (c.T * wv)[0]
+            worst = max(worst, abs(sym.simplify(val - ex)))
+        return worst
+
+    worst_p2_b = sym.Integer(0)
+    for mk in [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]:
+        worst_p2_b = max(worst_p2_b, face_defect_D(mk))
+    rec("binder-hXhY-P2-boundary-B1", "p∈P₂ 六单项式 × Dirichlet 5×5 全面（内部 −φ + 边界 B1 行，ℚ）",
+        "B1 边界行上 P₂ 通量读数非精确（hX/hY 边界调用点不能 discharge）",
+        "max|err| == 0", f"max|err|={worst_p2_b}",
+        "green" if worst_p2_b == 0 else "red")
+
+    d12 = face_defect_per((1, 2))
+    rec("binder-hXhY-beyond-P2-retained", "p=xy²（Q₂∖P₂）周期 4×4 全面（ℚ）",
+        "xy² 通量缺陷 ≠ 5/6（与 P3c 闭式记账矛盾=实现错）",
+        "缺陷 == 5/6（⇒ hX/hY 超出 P₂ 必须留列）", f"缺陷 max={d12}（闭式 5/6）",
+        "green" if d12 == sym.Rational(5, 6) else "red")
 
 
 # ==========================================================================
@@ -1633,8 +1838,10 @@ def part8_rates(stencils, fam_coef):
 # ==========================================================================
 def main():
     t0 = time.time()
-    log("probe/energy/r3t-1 — NUM verifier for candidate r3t-1")
-    log("【预测阶（预注册于 PREDICTED_ORDERS.md）】周期 L2/energy/flux = 2.0/2.0/2.0；"
+    log(f"\n########## r3t-1 NUM 续跑 {time.strftime('%Y-%m-%d %H:%M:%S')}（round-3 波中断于 PART 2c，probe.log 续写） ##########")
+    spec_hash = spec_lock_check()
+    log("probe/energy/r3t-1 — NUM verifier for candidate r3t-1（spec r3t-1b-v2，B1 正式路线）")
+    log("【预测阶（预注册于 PREDICTED_ORDERS.md，随 spec-v2 锁冻结）】周期 L2/energy/flux = 2.0/2.0/2.0；"
         "Dirichlet 闭合 2.0/2.0/2.0；Dirichlet 梯度 1.0±0.4（诊断）")
     part1_anchors()
     part2_G1()
@@ -1646,6 +1853,7 @@ def main():
     part5_repro(stencils)
     part6_mutations()
     part7_F7()
+    part9_binders(stencils)
     part8_rates(stencils, fam_coef)
 
     with open(CSV_PATH, "w", newline="") as f:
@@ -1657,13 +1865,44 @@ def main():
     reds = [r for r in RESULTS if r["result"] == "red"]
     verdict = {
         "candidateId": "r3t-1",
-        "status": "partial",
-        "predictedOrders": "（预注册 PREDICTED_ORDERS.md）周期：L2=2.0/能量H1=2.0/通量RMS=2.0；"
+        "specId": SPEC_ID,
+        "specVersion": SPEC_VERSION,
+        "specHash": spec_hash,
+        "status": "open",
+        "schemeStatus": "open",
+        "targetStatus": "not-met",
+        "evidenceLevel": "E0 patch checks; E1 periodic manufactured-solution rates",
+        "decisionNote": ("B1 boundary flux is independently reconstructed rather than the locked energy gradient; "
+                         "B2 is underdetermined on tested supports. Dirichlet rates miss preregistered order. "
+                         "Raw red aggregate includes checks listed as unresolved in the closeout report."),
+        "predictedOrders": "（预注册 PREDICTED_ORDERS.md，随 spec-v2 锁冻结）周期：L2=2.0/能量H1=2.0/通量RMS=2.0；"
                            "Dirichlet 闭合（B1）：2.0/2.0/2.0；Dirichlet 梯度（诊断）：1.0±0.4",
         "rates": "",
-        "mutationTested": True,
+        "mutationTested": False,
+        "mutationAudit": "Partial only: successful red-light checks are listed individually; several registered checks remain invalid/unresolved.",
         "checks": RESULTS,
         "summary": {"green": greens, "red": len(reds), "redList": [r["check"] for r in reds]},
+    }
+    res_by = {r["check"]: r["result"] for r in RESULTS}
+
+    def _ok(*names):
+        return all(res_by.get(n) == "green" for n in names)
+
+    verdict["binderDischarge"] = {
+        "W.IsSymm": ("discharged-instance（ℚ 精确 W−Wᵀ=0，周期+Dirichlet）"
+                    if _ok("binder-W-IsSymm-periodic-3x3", "binder-W-IsSymm-dirichlet-3x3")
+                    else "留列（条件性保留）"),
+        "W.PosSemidef/W.PosDef": ("discharged-instance（逐窗 Q ℚ LDL 全正 + W nullity=0）"
+                    if _ok("binder-Q-PosDef", "binder-W-PosDef-periodic-3x3", "binder-W-PosDef-dirichlet-3x3")
+                    else "留列（条件性保留）"),
+        "p3_repro_2d_cond.hX/hY": ("discharged-on-P2-face-centers（定理调用点 ℚ 0 缺陷，含 B1 边界行）；"
+                    "函数级前提与全 Q₂ 留列（xy² 缺陷=5/6 闭式对账，条件性不洗白）"
+                    if _ok("binder-hXhY-P2-discharge", "binder-hXhY-P2-boundary-B1",
+                           "binder-hXhY-beyond-P2-retained")
+                    else "留列（条件性保留）"),
+        "p4_gamma_unique 前提 γ=1/12": ("discharged-instance（逐胞恒等 ℚ 精确成立；唯一性=Lean p4_gamma_unique）"
+                    if _ok("binder-gamma-1-12", "M-gamma-1-13")
+                    else "留列（条件性保留）"),
     }
     # 填 rates（从最后几个 check 提取）
     for r in RESULTS:

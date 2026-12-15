@@ -52,17 +52,18 @@ mimetic-flux 只有 $\chi=1$ 一条；死因正是缺掉 $\chi\in P_r\setminus\{
   故不属于 OP-1「仅单元平均」三分定理的类；若有人把乘子压回 P₀ 均值而仍复现 P₂，
   那是 OP-1 的反例格式（额外信息，见 falsifiable #5）。
 
-## fluxRule（F = ∂E/∂u 的预期面通量形式）
+## fluxRule（守恒面通量；与能量梯度的区别须明确）
 
 KKT 驻值 $W q = Bu$（$(Bu)_i := -( \mathrm{div}\,\varphi_i, u)_K$ 逐胞）与 $B^{\mathsf T}q=f_r$；
-通量就是面自由度本身：
+物理通量是约束能量最小元 $q=W^{-1}Bu$ 的面自由度：
 
 $$
 \hat F_{K,\sigma}:=q_\sigma\cdot n_K = -q_\sigma\cdot n_L = -\hat F_{L,\sigma}.
 $$
 
-原变量能量 $\widehat E(u)=\frac12u^{\mathsf T}Au-f_r^{\mathsf T}u$；$\partial\widehat E/\partial u=Au=B^{\mathsf T}q$，
-其胞行 = 散度矩 = 源（解上）。$q$ 的面矩即 $\partial E/\partial q|_{\text{驻点}}=W^{-1}Bu$ 的面分量。
+原变量能量 $\widehat E(u)=\frac12u^{\mathsf T}Au-f_r^{\mathsf T}u$；$\nabla_u\widehat E=Au-f_r=B^{\mathsf T}q-f_r$，
+其分量是胞残差，解上为零。互补能量梯度为 $\nabla_q E=Wq=Bu$，即 KKT 势/约束共轭量；它不是物理通量 $q$。
+因此本格式的 P1 有共享面矩与局部守恒证据，但**尚未满足**“物理面通量等于对面差变量求能量导数”的 SM-VFVM 契约；若此契约为硬要求，需另行构造等价的面差能量或改造方法，不能用上述 KKT 等式替代。
 
 ## conservation（P1 守恒机制：为何两端反号）
 
@@ -139,13 +140,13 @@ $(u_{ex},\mathrm{div}\,\tau_0)=\int_0^1 x(x-\frac12)dx=\frac1{12}$ ⇒ 缺陷恰
 > 以下由 Lean 形式化验证者补全；与 §mathSketch 一致处不重复，重点补三处：P1 的恒等式精确形态、
 > P2『ker A = 常数』成立所需的读法（原 sketch 漏了边界行的角色）、P3 的精确有理回归。
 
-**P1（结构恒等式层，全部是定义/线性代数，无分析）。** 面自由度 `q_σ^i`（i=0..r）单值共享；
+**P1（局部守恒结构层，全部是定义/线性代数，无分析）。** 面自由度 `q_σ^i`（i=0..r）单值共享；
 一侧通量矩 `F̂^i_{K,σ} = ε_{Kσ} q_σ^i`（ε = 定向符号，n_K = -n_L ⇒ ε_{Kσ} = -ε_{Lσ}）。则：
 
 1. 两胞反对称：`F̂^i_{K,σ} + F̂^i_{L,σ} = q_σ^i(ε_K + ε_L) = 0`，对任意状态恒等（非仅解上）。
-2. 能量梯度 = 单值面通量：`E(q) = ½qᵀWq`（W 对称）的一阶变分
-   `E(q+v) - E(q) = (Wq)·v + ½vᵀWv` ⇒ `∇E = Wq`；KKT 驻点 `Wq = Bu` ⇒ `q = W⁻¹Bu`，
-   其面分量就是面自由度本身（两胞读到同一个 q_σ^i，符号由 ε 处理）。
+2. 互补能量梯度：`E(q) = ½qᵀWq`（W 对称）的一阶变分
+   `E(q+v) - E(q) = (Wq)·v + ½vᵀWv` ⇒ `∇_q E = Wq`。KKT 驻点给出 `Wq = Bu`，而物理通量是约束解
+   `q = W⁻¹Bu`；两者不是同一量。共享面矩与反号来自 H(div) 自由度及法向定向，不是由 `∇_q E=q` 推出。
 3. 凝聚能量 `Ê(u) = ½uᵀAu - fᵀu`，`∂Ê/∂u = Au = Bᵀq`；胞行 (K,j) = 散度矩 `(div q, χ_j)_K`；
    解上 `(div q, χ_j) = (f, χ_j)`。j=0 行（χ=1）即守恒 `Σ_σ ±q_σ^0 = (f,1)_K`；
    j≥1 行是 div 匹配新增的行（mimetic-flux 缺的就是这些）。

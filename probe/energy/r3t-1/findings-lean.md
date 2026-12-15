@@ -1,5 +1,7 @@
 # r3t-1 Lean 形式化验证 findings（probe/energy/r3t-1/probe.lean）
 
+> **契约审计更正（2026-12-15）**：旧解释容易把凝聚梯度 `A u=Bᵀq` 说成“面通量等于能量梯度”。该定理只证明胞残差可写成面矩通量的定向散度；它不证明物理面通量是对面差变量求能量导数。Lean 定理陈述及历史编译证据未改。
+
 > 候选规格 `spec.md`（= research/energy/candidates/r3t-1/spec.md 拷贝）。
 > 契约口径：**z = G_h u · φ = ∂E/∂z = Wz · r = G_hᵀφ · P1 = r = D_hᵀF̂**（F̂ = −φ）。
 > **E := ½zᵀWz**（½ 口径钉死进定理陈述，`p1_grad_E_half` 钉链式法则、`p1_grad_E_full` 钉 M7 锚）。

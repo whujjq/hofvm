@@ -38,7 +38,7 @@
 | lsf-2 | 残差能量·守恒增强 | 独立面通量+硬平衡约束 | 同上结构性证否：物理通量只活在约束层，进不了能量梯度 | 待验证（预期证伪） |
 | cart-1 | 结构网格紧致·4 阶 | P₄×P₄ 逐单元精确、5 点核、解唯一；符号闭式 ρ=t(1260+420t−189t²−65t³)/630>0；显式面通量 c=(259/288,5/32,−119/1440,13/2016)；P₂ 截断=op1 反例 B（管线自校验） | 2D 面通量 patch 施工（截断提示）；仅 Cartesian | 待验证（**独立抽查绿**：reports/evidence/cart1_spotcheck.out；裁决 partial，边界/荷载 OPEN，见 reports/energy-workflow-audit-2026-12-14.md §5） |
 | cart-2 | 结构网格紧致·6 阶 | 7 点核、w=3 唯一、符号可证正、P₆ 逐单元精确 | 同族风险；宽 stencil | 待验证 |
-| divmatch-rt | 反例驱动修复·互补能量 | div 匹配 RT 混合互补能量（乘子对齐 div RT_r） | 几何 RT 到 Lean 矩阵桥、边界/荷载、一般网格谱界；且属于混合弱形式路线 | **usable-in-scope reference / target not met**（周期 quad/tri、常系数、r=1/2 数值复跑通过；Lean 抽象内核，实际 RT 装配形式化开放；不主张新颖） |
+| divmatch-rt | 反例驱动修复·互补能量 | div 匹配 RT 有限体积元法（乘子对齐 div RT_r） | 物理 RT 到 Lean 几何桥、边界/荷载、一般谱界；当前未建立面通量等于面差能量梯度 | **usable-in-scope FVE reference / requested contract open**（周期 quad/tri、常系数、r=1/2 数值复跑通过；Lean 抽象内核；弱形式推导本身不作否决理由；不主张新颖） |
 | hdg-schur | 反例驱动修复·静态凝聚 | HDG 面迹能量+精确静态凝聚（修 aug-cond 投影死因） | — | **refuted**（2026-12-14：τ 定标损阶 k=1≈0；包络恒等式 Lean ¬P；对称白送 5.3e-3） |
 | wg-stab | 反例驱动修复·稳定项填核 | 弱 Galerkin 弱梯度能量+几何定标凸稳定项 | — | **refuted**（2026-12-14：P1 恒等式反号假，k=0 反例；数值误报绿=W4 断言降格标本） |
 | cm-sipg-p1 | 单元矩坐标基线 | 单元平均 + 两个一阶中心矩参数化分片 P₁；能量写成 SIPG 双线性型，作为实现/等价性基线 | **与 SIPG(P₁) 基变换等价，不主张新颖**；惩罚 4 的一般 coercivity 未证 | 有限 patch + 小网格数值已验证；一般性质开放 |
@@ -71,4 +71,4 @@
 | r3g-1′ | （salvage）对偶荷载版 | 矩荷载改对偶 ℓ\*=T^{-T}(∫f·t^γ)（1e-15 翻绿已实测）+ scope 裁剪 | W_h≻0 阶段一 SDP 承重（min-distance 解 M 块奇异） | 待构造 |
 | r3g-1 | incidence-coupled Gram·基线 | z=[Dū;m] 全局 Gram，r=D^TF̂ 构造恒等；z=Dū 逐字约定（边界行 ĝ−ū_K）消灭 wex-1 符号滑移类；两阶段凸规划补全+广义谱证书强制 | 强制行组（能量+残差+矩行）在最小稀疏/畸变 patch Farkas 不可行 | refuted**（invalid/E0：荷载非对偶，W 无关矛盾） |
 | r3g-2 | incidence-coupled Gram·边界能量项 | W=W_int+W_∂ | — | **refuted**（invalid/E0：对称 W×非自伴荷载不相容；W_∂ 被 F10 证无用）→ salvage r3g-3=自伴化配对 |
-| r3t-1 | Cartesian 全张量 Λ 张量积 | anq-1 正统接班（主张三分立+边界三分解+deg≥2k） | — | **partial**（conditional/E2：P1 全链恒等式级 43 定理；B2 唯一性死→预授权降级 B1；数值 G2/G3/MMS 中断待补） |
+| r3t-1 | Cartesian 全张量 Λ 张量积 | anq-1 正统接班（主张三分立+边界三分解+deg≥2k） | B1 边界通量脱离严格能量梯度；Dirichlet 末段阶数 0.845/0.830/0.662；B2 已测支持欠定 | **周期原型 / target not met**（局部 Q₂ 能量与采样核/谱通过；周期观测阶约 2；不宣称完成 Dirichlet FVM） |

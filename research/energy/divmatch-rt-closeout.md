@@ -4,7 +4,7 @@ Date: 2026-12-15
 
 ## Decision
 
-`divmatch-rt` is a reproducible, higher-order, locally conservative **mixed RT reference method** on the tested periodic triangular and quadrilateral families with constant coefficients. It is not the requested non-weak-form energy FVM, and the repository has not established mathematical novelty. Record it as `usable-in-scope reference / target not met`.
+`divmatch-rt` is a reproducible, higher-order, locally conservative **finite volume element (mixed RT) reference method** on the tested periodic triangular and quadrilateral families with constant coefficients. Its mixed weak-form derivation does not disqualify it as an FVM/FVE scheme. Record it as `usable-in-scope reference / target not met` because the physical RT geometry bridge, complete Lean validation, boundary problem, and general stability result remain open—not because of its derivation language. Mathematical novelty is also not established.
 
 This is a closeout of the current candidate's status, not a claim that every open research obligation is solved. In particular, no local edit can turn the established RT mixed method into a novel method or supply the missing general proofs without changing the mathematical objective.
 
@@ -36,7 +36,9 @@ The installed `lean-formalization` skill refers to a shared `scripts/check_skill
 | P2: kernel and strict convexity modulo constants | Numerically supported in tested periodic grids | Kernel dimension 1 and mass-normalized spectral diagnostics. General mesh-independent theorem open; boundary Dirichlet route unimplemented in the numerical campaign. |
 | P3: high-order consistency | Patch reproduction and periodic observed rates met for tested r=1,2 | Not an error theorem. Rate results are periodic, constant-coefficient numerical evidence only. |
 | P4: no hand-tuned parameters | Met for current construction | Empty parameter registry and scaling/quadrature checks. |
-| Project method constraint: construct from energy/gradient without weak-form route | Not met | The method is defined by the mixed weak/KKT system, then condensed to a Schur operator. |
+| Project method constraint: finite-volume element conservation form | Met in tested implementation scope | The condensed equations are cell-balance equations with shared RT face moments; the mixed weak/KKT system is the construction/derivation. |
+| Face flux equals the derivative of energy with respect to face variables | Not established by the current formulation | In the complementary-energy system, `∇_q E = Wq = Bu`; physical flux is the constrained minimizer `q`. The cell-variable gradient is `Au = Bᵀq`, a cell residual. These identities do not identify `q` with `∇_q E`. |
+| Physical RT geometry / assembled Hessian bridge | Open | The abstract KKT kernel proves algebraic identities, but the physical RT basis, Piola map, face moments, and assembled Gram matrix are not connected to that model. |
 | Novelty | Not established; do not claim a novel scheme | RT mixed/complementary-energy construction and mixed-to-FV elimination are established families. |
 
 The original spec has been corrected to define the multiplier as `Q_K = div(RT_r(K))`: `P_r(K)` on simplices and `Q_{r,r}` on tensor-product quads. The previous generic `P_r`/“r+1 rows per cell” wording did not describe the implemented quadrilateral space. This clarification matches the verifier implementation; it does not enlarge the numerical evidence.
@@ -55,9 +57,11 @@ These references do not prove that every higher-order detail of this implementat
 
 ## Remaining mathematical work if this baseline is retained
 
-1. Decide explicitly whether the project accepts a mixed weak-form baseline. If “no weak form” remains a hard requirement, keep `divmatch-rt` as a comparator and do not spend the main proof budget on it.
-2. If retained, lock a new scoped spec with boundary and load terms, variable-coefficient scope, and exact quad multiplier `Q_{r,r}`.
-3. Formalize the physical reference RT spaces, DOF unisolvence, divergence image, Piola map, and shared face moments; prove assembled matrices equal the abstract `BᵀW⁻¹B` model.
+1. Keep `divmatch-rt` as a valid finite-volume-element reference. Do not reject it based on its mixed weak-form derivation, and do not relabel its KKT identities as the required face-flux energy gradient.
+2. Lock a scoped spec with boundary and load terms, variable-coefficient scope, and exact quad multiplier `Q_{r,r}`.
+3. If an energy-gradient recasting is found, formalize the physical reference RT spaces, DOF unisolvence, divergence image, Piola map, and shared face moments; prove assembled matrices equal the abstract `BᵀW⁻¹B` model. The current abstract RT model alone is not the next main construction milestone.
 4. Close the Dirichlet/Neumann boundary and load pairing, then prove the kernel and a mesh-uniform spectral estimate under explicit shape-regularity assumptions.
 5. Replace the 120-second Lean bottleneck with a modular Lean target and rerun `check`, mutation, binder audit, and an independent mathematical review. Do not weaken the theorem to make the gate pass.
 6. Only then decide whether a narrower algorithmic novelty claim survives a systematic literature comparison. A novelty claim itself is not a theorem that can be certified by the current repository tests.
+
+The main construction returns to a direct SM-VFVM extension: high-order local reconstruction from vertex values, an energy on the same edge-difference variables, one shared derivative flux per dual face, and boundary/load terms fixed before accuracy claims.
