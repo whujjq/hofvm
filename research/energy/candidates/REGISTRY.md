@@ -1,9 +1,10 @@
-# 能量格式堆 · REGISTRY（2026-12-14）
+# 能量格式候选登记表 · REGISTRY（dated snapshots; see current route assessment）
 
 > 5 个构造者 × 互异角度的发散产物。spec 原件：`<id>/spec.md`；验证路径：`probe/energy/<id>/`
 > （verdict 由 energy-format 工作流落盘，结论回填本表状态列）。
 > 证据基线：`../smvfvm-recipe/`、`../mfd-survey/`、`../op1-hunt/`。
 > 状态词汇：`待验证` / `通过` / `证伪` / `开放`（binder 挂起） / `可修`。
+> **当前研究方向和可行性排序见 `../route-assessment.md`。** 本表含按轮次累积的历史快照，个别早期行可能与后续 closeout/verdict 重复或状态过期；当前判词以同 spec hash 的最新 `probe/energy/<id>/report.md`/closeout 为准，不要据较早行启动工作。
 
 | id | 族 | 一句话定位 | 自报死穴（验证波靶点） | 状态 |
 |---|---|---|---|---|

@@ -6,11 +6,10 @@
 
 ## 0. 一句话主线
 
-**高阶 SPD 能量格式战役**：按 SM-VFVM 路线构造能量（能量→通量=能量梯度→矩阵=Hessian），
-过 P1–P4 四义务（面局部守恒/核与严格凸/高阶一致/无手调参数），以 `energy-format` 多子代理工作流
-驱动「构造 →（数值 ∥ Lean）验证 → 失败证反 → 裁决」（见 `docs/energy-format-workflow.md`）。
+**高阶保守 SPD FVM/FVE 战役**：高阶必须使用真实新增解自由度，优先研究 cell moments，并比较 hybrid HHO/FVE、mixed RT/FVE、MFD 与能量梯度路线；不得预设 periodic、vertex-only 或某一种弱形式为目标限制。
+过 P1–P4 义务（面局部守恒/核与严格凸/高阶一致/无手调参数），覆盖声明的 Dirichlet、Neumann、混合边界，并以 `energy-format` 子代理工作流驱动「规格锁 →（数值 ∥ Lean）验证 → 失败证反 → 裁决」（见 `docs/energy-format-workflow.md`）。
 前一主线（LS 恢复 + 罚 SIPG 的 G1–G4 卸 binder）**已彻底封存** `docs/archive/`，不再推进。
-**每波验证完成后固定动作（用户指令 2026-12-14）**：README §6 战役日志补失败经验 → 账本入库 → commit。
+**每波验证完成后固定动作（用户指令 2026-12-14）**：README §11 campaign log 补经验 → 更新相关账本与路线评分 → commit。
 
 ## 1. Lean 证明工程协议（核心，与 `~/.pi/agent/skills/hofvm-lean-proof/SKILL.md` 同步）
 

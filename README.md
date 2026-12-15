@@ -1,231 +1,315 @@
-# HOFVM：高阶 SPD 能量格式（能量 → 通量 = 能量梯度 → 矩阵 = Hessian）
+# HOFVM: High-Order Conservative SPD Finite-Volume Schemes
 
-> **一句话**：在纯有限体积框架内构造「**高阶 + 对称正定 + 严格局部守恒 + 无手调参数**」的能量格式，
-> 并用 **Lean 4 机器验证**其稳定性的关键环节（守恒 / 复现 / 核刻画 / 均匀谱界）——
-> 目标是**第一个机器认证的高阶 SPD FVM 证据链**。
-> 参考实现：[SM-VFVM](~/AI/SM-VFVM-cm)（二阶范例，四门全过）；多子代理工作流驱动构造与验证。
+This README is the English entry point for feasibility studies and implementation work. It records the target, the evidence-based route ranking, the canonical supporting materials, the numerical-test architecture, and the workflow for coordinating parallel research. The detailed proof and failure ledgers remain in their dedicated files; they are indexed below rather than copied here.
 
----
+## 1. Research objective
 
-## 1. 我们为什么离开旧方向：LS 恢复 + 罚 SIPG 的结构性短板
+Construct and verify a high-order finite-volume (FV) or finite-volume-element (FVE) method for elliptic diffusion that:
 
-项目前身是一条「内部矩 FVM + 邻域最小二乘恢复 + 罚 SIPG 面通量」的高阶路线（G1–G4 收敛阶梯）。
-它有过真实的成果（63 个 Lean 模块 0 `sorry`、守恒/复现机器证明、区间强制定理），但**结构性短板**
-在两年的诚实审计中被反复确认（完整证据见 `docs/archive/`，含失败账本与审计报告）：
+1. **Uses genuine additional solution degrees of freedom for high order.** The first choice is cell means plus independent centered cell moments. Face moments, trace moments, or flux moments may also be needed. A moment that exists only as post-processing or reconstruction scratch data does not satisfy this requirement.
+2. **Is locally conservative.** Each interior face has one numerical flux with opposite outward signs in the two adjacent cell balances. Boundary fluxes and source terms are included in the balance.
+3. **Has a symmetric positive energy/operator.** After essential Dirichlet data are imposed the matrix is SPD; for a pure Neumann problem it is positive semidefinite with exactly the constant solution mode as its kernel, subject to the usual compatibility condition.
+4. **Has a proved high-order error estimate.** The target is at least third-order solution convergence in a predeclared norm, strictly above the second-order SM-VFVM reference. Polynomial degree and solution-error order must be reported separately.
+5. **Does not rely on hand-tuned stabilization parameters.** Every scaling must be fixed by the method, geometry, and coefficient data, or the candidate must be reported as not meeting this target.
+6. **Treats general boundary partitions.** Dirichlet, Neumann, and mixed boundaries, including nonhomogeneous data, must be part of the method definition. Periodic tests are useful diagnostics but cannot be the only evidence.
+7. **Connects formal proofs to the physical discrete operator.** Lean statements about a generic matrix identity do not complete the project until the actual finite-volume degrees of freedom, geometric maps, loads, boundary rows, and assembled matrix are connected to that identity.
 
-| # | 短板 | 后果 |
-|---|---|---|
-| 1 | **恢复依赖**：全部高阶信息押在邻域 LS 拟合的 unisolvency 与条件数上 | 实测 σmin 低至 1.2e-8；「均匀谱界」是未证开放问题——高阶的根基悬空 |
-| 2 | **算子非对称**：消元后的格式算子非正规 | 不能用 SPD 理论/CG/Cholesky；稳定性只能走 inf–sup，而均匀 inf–sup 的解析证明三路尽墨 |
-| 3 | **罚参数脆弱**：强制性只在 η₀∈[0.62,10] 成立 | 经验最优（η₀=1）与理论下界直接矛盾，未裁决；η 越大越差 |
-| 4 | **对偶被阻断**：单元平均测试空间挡死 Aubin–Nitsche | L² 理论止步 O(h^k)；实测 P2 只有 2 阶 vs 预测 3 阶 |
-| 5 | **范数不匹配**：能量范数与 L²/平均范数无等价（有反例） | 「阶」与报告范数对不齐 |
-| 6 | **收敛主定理长期条件化**：G1–G4 四个 binder 迟迟不闭 | 越推进越像在为格式的结构性缺陷打工 |
-| 7 | **新颖性被占**：「单元平均+LS 恢复+守恒通量」模板已被 Blanc et al. 2024 发表 | 路线天花板可见 |
+The construction may start from an energy, a mixed weak form, a mimetic inner product, or a local reconstruction. A mixed derivation can still define an FVE method. Classification depends on the resulting cell balances and shared numerical flux, not on the derivation label.
 
-本战役的第一轮验证又补了三条**构造级死因**（均值数据看不见角自由度 / KKT 最小元≠多项式复现 /
-乘子空间与 div RT_r 不对齐）——它们共同指向一个结论：**问题不在调参，在"能量从哪来"**。
+The preferred energy contract is to state the complete discrete functional and its variables explicitly. For example, if `x` denotes solution DOFs and `y` denotes oriented face-difference variables, specify whether
 
-## 2. 新方向与最终目标
-
-**转向：能量先行（energy-first）。** 设计第一原理取自 SM-VFVM——
-
-$$\text{能量 } E \text{（建在面基变量上）} \;\xrightarrow{\ \text{链式法则}\ }\; \text{通量 } F=\partial E/\partial u \;\xrightarrow{\ \ }\; \text{矩阵}=\nabla^2 E$$
-
-- **对称是白送的**（Hessian 混合偏导可交换）⇒ SPD 只剩"凸 + 核=常数"；
-- **守恒随求导免费出现**（每边一个数、两端反号）——前提是能量建在面基变量上；
-- **没有罚参数**（SM-VFVM 是 parameter-free 的）。
-
-**已经验证的前提**：OP-1 三分定理（"仅单元平均+SPD+守恒 ⟹ 不能精确 P2"）**已被反例证伪**
-（1D 两点通量；2D 非正交 5×5 面 stencil，复现 ~1e-15，探针可复跑）——省 DOF 的能量路线是活的。
-**被证明的限制**：纯两点能量有正的精确缺口，**面-面交叉项必须存在**；残差平方和能量与
-F=∂E/∂u 蓝图结构性互斥（常数盲性）。
-
-**最终目标**（论文级）：
-1. 一个在形状正则多边形网格上**定义良好**的高阶（k≥3）能量格式：四义务全过；
-2. 其稳定性关键——**均匀谱界 + 核刻画（核维数=1）**——在 Lean 里机器验证（有限维、可判定形态）；
-   这是文献空档：MFD/SBP 全家的谱界都是纸面证明；
-3. 收敛阶证据链（数值收敛表 + 形式化复现/一致性定理）闭合。
-   **立脚点 = 认证层与零参数规范构造**，不与 MFD/DG 争格式模板的新颖性。
-
-## 3. 判据：方法有效性与项目目标分轴裁决
-
-每个候选同时回答两问：**在声明适用域内，它是不是一个有效、可解、守恒且稳定的离散方法？它达到本项目的高阶、零手调参数、Lean 认证与新颖性目标到哪一步？** 有效的低阶/限域方法可以作为 `usable-in-scope / target-limited` 通过，不代表高阶目标完成。
-
-| 门 | 内容 | 红灯形态 |
-|---|---|---|
-| **P1 面局部守恒** | 残差可写成 r=DᵀF̂；共享面单值、两胞反号，边界项明确 | 对全自由度恒等式验 cell balance；不能只在解上验 |
-| **P2 核/严格凸** | 核恰为常数（或凸稳定项填掉），常数对 h 一致 | kern_dim=1；λ_min>0（除常数模）；棋盘模搜索报红或被填 |
-| **P3 精度分项** | 复现、能量精确、单元残差精确、物理面通量精确、荷载/边界、误差阶分别声明 | 高阶阶数由 cell-balance consistency + 稳定性与误差分析支持；物理面通量精确是独立项，不默认是守恒的必要条件 |
-| **P4 参数** | 记录全部参数及其稳定性/几何定标依据 | 非零参数不自动使格式无效；但“零手调参数”目标未达须如实标记 |
-
-**核心守恒/可解/稳定性质被反例推翻，才判方法无效。精度目标未达要评估降阶或限域并升规格版本；不得混称无效，也不得把目标失败藏起来。** 完整项目目标仍需变异可红、数值与 Lean 互证和均匀性分析。
-
-## 4. 工作流：多子代理构造-验证流水线
-
-```
-Construct（2-4 个可证伪候选/角度）
-   └─► P0 规格锁（定义/自由度/荷载/边界/hash）
-          └─► per candidate：NumericalVerifier ∥ LeanVerifier（双通道并行）
-              ├─ 双绿 ─► pass
-              └─ 任一失败 ─► Refuter（Lean 证 ¬P，反例固化为回归件）
-                        └─► Judge（分别裁决 scheme validity 与 target attainment）
+```text
+face_flux = dE/dy
+residual  = dE/dx
+matrix    = Hessian(E)
 ```
 
-- **五个角色**：构造者（数学论证先于形式化）· 数值验证者 · Lean 验证者（0 sorry、公理仅标准三项、变异测试）·
-  证反者（反例必须写进 Lean）· 裁决者（只认磁盘证据）。
-- **候选堆机制**：多角度发散构造（目前 21 个点位：高阶环三角形 / 交叉项+面矩 / 增广凝聚 / mimetic /
-  反例推广 / 混合未知量 / 残差能量 / 结构网格 / 对偶 box / 反例修复），统一并行验证、统一裁决。
-- **反停滞纪律**：失败 A–E 分类；同错 3 次停、5 次出快照、10 次停止自主重试；开跑前查证明记忆
-  （`research/lean/proof_attempts.jsonl`），反例与失败一律记账。
-- 设计全文：`docs/energy-format-workflow.md`；脚本：`scripts/workflows/energy-format.js`。
+holds, and prove that the flux in this identity is the same single-valued flux used in the cell balances. If a valid FVE construction uses a different but consistent energy pairing, document it and compare it on its own terms; do not silently identify a mixed multiplier or cell residual with a physical face flux.
 
-### 推荐执行顺序（精简版）
+### Target scope
 
-1. **锁规格**：给候选编号/版本并记 SHA-256；一次写清自由度与单元矩、重构、能量、梯度导出的残差/面通量、荷载、边界、求积和适用域。数值与 Lean 只认同一 hash；改公式就升版本、旧 verdict 失效。
-2. **先做便宜的判死与去重**：在最小 patch 上用有理数检查自由度 unisolvence、面反号/局部平衡、对称性和核；再做矩阵基变换，筛掉与已知 DG/MFD/HDG 算子等价的候选（**参考基线：`research/energy/candidates/cm-sipg-p1/`——矩坐标=SIPG(P1) 等价性的活样本与筛除工具**）。核心守恒/稳定机制失败则停；只有目标精度项失败时，评估是否能形成更低阶或更窄域的新规格。
-3. **双通道验证**：通过前两步后，让数值与 Lean 并行验证同一规格。数值侧做逐断言变异、制造解和至少一族网格收敛；Lean 侧按依赖顺序证明实际算子的守恒、核/正定与复现，不用 binder 把待证性质当前提。
-4. **双轴按证据等级裁决**：E0 精确 patch 只支持有限实例，E1 网格实验只支持已测网格族；一般离散结论和收敛阶分别需要 E2 证明与误差分析。单项“复现通过”或“观测阶接近目标”都不能单独宣布格式完成，但核心性质成立、且适用域明确的低阶方案应标成可用基线，而非判死。
-5. **收口再迭代**：独立核对规格 hash、代码与 verdict；失败写入反例/账本，更新本节战役日志并提交。最终候选还要单独审查参数定标与相对文献的新颖性。
+- **Meshes:** at least one shape-regular family of non-structured polygonal meshes in 2D. Structured Cartesian grids are diagnostic controls. 3D polyhedral generality is a later extension unless directly proved.
+- **Boundary conditions:** Dirichlet, Neumann, mixed partitions, nonhomogeneous data, and pure-Neumann compatibility/kernel treatment. State exactly which subsets of the boundary carry each condition.
+- **Diffusion tensor:** start with a clearly declared uniformly elliptic class. If the first result only covers constant isotropic or piecewise-constant coefficients, say so and extend one class at a time.
+- **Polynomial degree and claimed order:** lock the degree, approximation space, error norm, and target rate before running convergence experiments.
 
-## 5. 当前进度（2026-12-15）
+## 2. Completion criteria
 
-| 线 | 状态 |
-|---|---|
-| round 1（3 候选） | ✅ 3/3 证伪，各固化 Lean 反例定理（死因均为 P3 复现桥） |
-| 候选堆 | 21 点位已登记（`research/energy/candidates/REGISTRY.md`） |
-| 统一验证波（10 候选） | ❌ 丢失（`wf_9d3cab7e7e5f` 从未产出，目录仅 spec.md）；不重跑 |
-| 修复件车道（divmatch-rt/hdg-schur/wg-stab） | divmatch-rt 有可复跑的限域数值通过和抽象代数 Lean 内核；真实 RT 几何桥与当前 Lean 重跑仍开放；wg-stab、hdg-schur 已证伪 |
-| 判前硬结论 | 残差能量结构性出局；矩全局=DG（构造级证明）；cart-1（4 阶 Cartesian，符号闭式 ρ>0）最强候选 |
+Report method validity and project-target attainment separately. A second-order or restricted method can be a useful `usable-in-scope` baseline while still failing the project target.
 
-### 现有能量格式与原型的潜在价值（按证据范围）
-
-目前尚无一个已验证的、适用于一般多边形网格且达到项目高阶目标的完整新 FVM 格式。已有工作的价值仍然具体：有一条通过证明的局部代数内核、一条可复跑的二阶参考基线，以及若干可组合进下一版规格的高阶构造与反例资产。它们应按各自适用域使用，而不应统称为“已完成方案”。
-
-| 资产 | 潜在用途 | 已有证据与边界 | 下一步可兑现的价值 |
-|---|---|---|---|
-| **divmatch-rt** | 高阶 RT 有限体积元法（FVE）；作守恒参考实现与 Lean 代数模板 | 本轮数值全量复跑通过（周期 quad/tri、常系数、r=1/2）；观测 L² 阶 r+1、守恒残差约 1e-13、无自由调参。混合弱形式是构造推导，不改变其 FVE 分类。当前互补能量梯度 `Wq=Bu`，物理通量为 KKT 极小元 q；尚未建立“面通量=面差能量梯度”。Lean 是 26 定理抽象代数内核，本轮 `lean_verify.py check` 超时；实际 RT 几何桥、边界和一般谱界未闭合。 | 保留为参考；主线从 SM-VFVM 顶点能量出发作高阶扩展，除非 RT 方案先得到符合面差能量梯度契约的重写。详见 `research/energy/divmatch-rt-closeout.md`。 |
-| **cm-sipg-p1** | 单元平均+一阶中心矩的坐标实现基线；用于装配回归、局部守恒/核检查，以及新能量的算子等价去重 | 周期 2×2 patch 有精确有理数证据，n=4..20 有二阶趋势数值证据；它只是 SIPG(P₁) 的基变换，惩罚参数的一般 coercivity、Lean 证明与新颖性均未解决 | 继续作为 Gate 0 对照：新方案若等价于它或已知 DG 算子，应及早识别；也可检查矩坐标的编码、边界与求积管线。详见 `research/energy/candidates/cm-sipg-p1/` |
-| **anq-1 的周期 Cartesian 子方案** | 验证“能量高阶精确”和“物理面通量高阶精确”是不同性质；为张量扩散及混合项提供结构网格原型 | 能量级 Q₂（全张量含混合块）、稳定性诊断与周期 MMS 观测阶有支持；原规格的 Q₂ 物理通量精确性与边界闭合被反例否定，不能把原规格称作完整可用高阶方法 | 新建并锁定周期专用规格，明确只主张已支持的能量/残差/误差性质；再完成其守恒、求解性、Lean 对应定义及独立重验。若通过，可作为结构网格限域方案，而非一般网格结论。证据见 `probe/energy/anq-1/`；接班构造登记为 `r3t-1` |
-| **wex-1 的面交叉能量与稳定证书** | 为单纯对角面跳能量的精度缺口提供交叉耦合方向；把“能量精确、胞残差精确、逐面物理通量精确”拆成独立约束；用广义特征值/SDP 检查均匀稳定性 | 能量与残差 P₂ 精确、核和均匀稳定性有证据；平衡类的逐面 P₂ 通量精确被反例否定，边界与一般几何仍未闭合 | 采用新规格试验 P₂ 能量/残差配 P₁ 面通量的限域变体；先对边界与几何 patch 做精确可行性检查，再决定是否值得证明。见 `probe/energy/wex-1/` |
-| **cart-1** | 结构网格上的高阶局部能量候选；可作能量与边界对照 | 目前证据支持 Cartesian 核心构造与符号闭式正性；荷载泛函、Dirichlet 边界闭合及相应完整离散问题尚未闭合，因此仍非完整边值问题格式 | 留作对照，不预设它比 SM-VFVM 顶点能量高阶扩展更直接。见 `research/energy/candidates/cart-1/` |
-
-**可复用的跨候选成果**：①守恒必须单独给出共享单值面通量分解 $r=D_h^T\widehat F$，不能从“残差是能量梯度”或“面方程在解上成立”直接推出；②能量 Hessian 的对称性不替代离散正定、核刻画或边界可解性证明；③精度至少分为重构、能量、胞平衡残差、物理面通量、荷载/边界与解误差；④用最小 patch、精确算术、变异和 Lean 反例能快速筛掉错误规格，反例也能约束后续版本；⑤规格 hash 与数值/Lean 双通道让证据能复跑、能追溯。失败候选因此仍有方法学价值，但反例只否定它实际击中的断言与声明域。
-
-**建议的推进顺序**：`divmatch-rt` 是有限体积元参考，混合弱形式推导本身不构成排除理由；但尚未建立“面通量=面差变量的能量梯度”，不能把 `Wq=Bu` 误称为该关系。主线回到 SM-VFVM 顶点能量的小步高阶扩展。`r3t-1b-v2` 关闭为周期原型：B1 Dirichlet 阶数未达预注册目标且边界通量脱离能量梯度；B2 在已测边界支持上不唯一。详见两个 closeout 报告与 `research/energy/reliable-construction.md`。
-
-### divmatch-rt 复核裁决（2026-12-15）
-
-本轮复跑 `probe.py --phase all` 退出 0（96.2 秒）；记录的 P1–P4 数值断言均通过，P₀ 乘子变异如预期回到 1/12 缺陷。测试仅覆盖周期三角形/四边形、常系数和 r=1/2；P2 是所测网格上的质量归一谱诊断，P3 收敛是数值观测，不是一般收敛定理。`python3 scripts/lean_verify.py check probe/energy/divmatch-rt/probe.lean` 超过工具 120 秒限时；先前 Lean 成功日志仅证明抽象代数内核，不包含 RT 参考元与物理网格装配桥。
-
-新颖性复核未支持“新方法族”主张：RT 混合方法、互补能量与从混合方法消元得到有限体积格式均已有文献。当前候选是对已知 RT/FVE 结构的高阶、散度匹配实现与反例驱动修复，可能有实现/认证贡献，不能据此宣称数学格式新颖。该 FVE 方法的弱形式推导不作为否决理由；它尚未完成的目标项是物理几何桥、边界/荷载和一般谱界。状态为 **usable-in-scope reference / target open**。证据和引用见 `research/energy/divmatch-rt-closeout.md`。
-
-## 6. 统一验收纪律
-
-- **每波验证完成后（固定动作）**：`README.md` §8 战役日志补失败经验 → 账本入库 → commit。
-- **Lean 判据**：项目目标 `pass` 要求 `lake build` 退出 0 ∧ `#print axioms` ⊆ 标准三项 ∧ 无 `sorry`/`admit`；新定理变异测试必红。受限方案可记 `partial + usable-in-scope`，但其数学结论必须按 E0/E1/E2 的适用范围标注，binder 不得冒充无条件证明。
-- **数值判据**：账本行「实验|配方|关键指标|与断言比较|红/绿|排除了什么」；一次只动一个变量；如实记账不裁剪。
-- **失败必记账**：`docs/FAILURES-hofvm.md` + `research/lean/proof_attempts.jsonl`；WRONG 反例必须写进 Lean。
-- **证明工程协议**：`AGENTS.md` §1（规则 1–9：先理解再证明 / 失败 A–E 分类 / 反停滞 / 交接九项）。
-
-## 7. 文档索引
-
-| 文档 | 内容 |
-|---|---|
-| `docs/agent-handoff.md` | 交接：决策链 + 进度快照 + 悬而未决 + 唯一下一步 |
-| `docs/energy-format-workflow.md` | 多子代理工作流设计（角色/契约/失败路由/调用） |
-| `research/energy/candidates/REGISTRY.md` | 能量格式堆总表（21 点位：定位/死穴/状态） |
-| `research/energy/{op1-hunt,smvfvm-recipe,mfd-survey}/` | 三条喂料车道成果（OP-1 证伪 / 高阶化配方 / 文献边界） |
-| `research/energy/smvfvm-q3-patch-design.md` | SM-VFVM 顶点能量的 Q3 patch 高阶扩展设计简报（尚未数值/Lean 验证） |
-| `docs/theorem-tree.md` / `docs/assumption-ledger.md` / `docs/FAILURES-hofvm.md` / `docs/numerical-experiments.md` | 旧主线资产台账 + 账本（保留） |
-| `docs/archive/README.md` | 旧方向全部文档归档索引 + 一句话结论（含审计与失败账本） |
-
-## 8. 战役日志（每波验证后更新：失败经验）
-
-### FVE 方向纠正与 r3t-1b-v2 收口（2026-12-15）
-
-| 方向 | 工作 | 结果 | 决策/教训 |
-|---|---|---|---|
-| divmatch-rt | 按用户澄清重新分类 | 有限体积元法（FVE）；混合弱形式是推导方式，不是排除理由 | 其方法类型合法，但目前未满足面通量等于面差能量梯度；保留参考，不把形式化投入误当成目标完成 |
-| r3t-1b-v2 | 锁定 SHA 下完整数值续跑；修复矩阵可变性崩溃、非周期多项式跨周期 seam、Dirichlet flux 缺 ghost affine 数据 | 局部 Q₂ 能量精确、采样核/谱通过、周期观测阶 2.007/2.004/1.998；B1 Dirichlet 最末阶 0.845/0.830/0.662；B2 2D 支持欠定 nullity=168 | 收口为周期原型，不满足完整目标：B1 边界通量不是能量梯度，且 Dirichlet 阶数不足；已测 B2 不能给零参数唯一闭合。原始汇总红项含未修复断言，详见 closeout，不能把 53/19 机械当成 53 个数学结论 |
-
-**沉淀**：有限体积元法可以从混合弱形式构造；方法分类与“面通量是否为面差能量梯度”是两件事，须逐项按代数定义核验。数值探针的域拓扑与 ghost 数据必须和多项式测试函数一致，否则 periodic seam 或丢失 affine 边界数据会制造假缺陷。完整项目目标仍未完成，主线恢复为 SM-VFVM 顶点能量高阶扩展，RT 物理桥暂列参考工作。
-
-### round-3（2026-12-14，`wf_9a83c8a96c6e`，双轴裁决首跑）：荷载配对障碍浮出水面
-
-| 候选 | scheme×target×E | 一句话 |
+| Gate | Required definition/evidence | A red result means |
 |---|---|---|
-| r3g-1 | invalid × not-met × E0 | 核心可解性被 W 无关代数矛盾证伪（调和 p=x 荷载恒 0 vs a(x,x)=1）；死因=ℓ 非矩行对偶——**对偶荷载实测 1e-15 翻绿**，可救（r3g-1′） |
-| r3g-2 | invalid × not-met × E0 | 对称 Gram W 与非自伴荷载配对不相容（anq-1 5/3 反例的荷载版）；W_∂ 边界能量项被证无用（F10） |
-| r3t-1 | **conditional × open × E2** | **核心未死**：P1 全链恒等式级证毕（43 定理三公理）；B2 唯一性子主张死但 spec 预授权降级 B1；数值通道中断待补 |
+| **D0: added solution DOFs** | List independent DOFs and counts per cell/face; prove the cell moments enter the assembled equations or energy; verify unisolvence for the claimed local polynomial space | Moments are only reconstructed after solving, are algebraically redundant, or do not support the claimed degree |
+| **P1: local conservation** | Cell-integrated balance; one oriented interior-face flux; opposite outward signs; explicit one-sided boundary flux and complete source/boundary accounting | Flux cancellation holds only at the computed solution, or a boundary/load term is missing |
+| **P2: SPD and kernel** | Symmetry of the actual operator; Dirichlet SPD; pure-Neumann PSD with exactly constants in the kernel; mesh-uniform stability lower bound in a stated reference norm | Hessian symmetry is mistaken for coercivity, a nonconstant null mode exists, or the lower bound decays under refinement |
+| **P3: consistency and accuracy** | Separate polynomial reproduction, energy consistency, cell-balance residual, physical face-flux accuracy, load/boundary accuracy, and solution-error estimate | Energy exactness or an observed slope alone is used to claim flux accuracy or convergence theorem |
+| **P4: no hand tuning** | Enumerate all numerical constants and provide the unique geometry/material scaling rule and stability argument | A free penalty/stabilization parameter remains or is selected empirically |
+| **B: boundary completeness** | Nonhomogeneous Dirichlet, Neumann, mixed boundary tests; pure-Neumann compatibility and constant kernel | Only periodic or only all-Dirichlet evidence exists |
+| **L: formal/physical bridge** | Lean proves the actual scheme's conservation, kernel/stability, and selected consistency results; definitions match the locked numerical spec | The Lean result is only an abstract algebraic template with no physical mesh/DOF/assembly bridge |
 
-**本轮最深教训**：wex-1/anq-1/cart-1 的"边界/荷载连环死"现在有了精确名字——**荷载配对障碍**：
-对称 Gram 能量 W 必须配对偶荷载（ℓ=T^{-T}ℓ₀），否则强制行组被 Farkas 证书判死。这是结构定理级的约束，
-不是调参问题。**P0 规格锁首跑未执行**（三 spec 均 UNLOCKED，构造先于补丁）——流程补丁待构造者下次上岗生效。
+Full completion requires all gates over the declared target scope, at least third-order solution convergence with a supporting error argument, a parameter audit, a completed Lean-to-operator bridge, and an independent literature comparison. Numerical evidence must not be reported as a general theorem.
 
-### 波 3（2026-12-14，`wf_5543abb6ee6f`）：首批 10 候选全数证伪——判死方法论成型
+## 3. Feasibility-ranked research directions
 
-**战绩**：10/10 refuted（域内反例/计数不可能性），唯 divmatch-rt 保持 pass。**四条跨候选教训**：
-①**计数不可能性是第一便宜判死**（fe-1 nullity≥2F−4C、hke-1 quad 12DOF rank9）——自由度/数据计数在写
-Lean 之前就能判死，Gate 0 漏斗价值实证；②「E_K=E_K(面变量)」是 P1 的**设计代价**（hke-2/fe-2/mim-1 三案同根）；
-③spec 字面语义歧义可致命（aug-1 的 ū_K−ū_K' 应为中点迹跳）；④**Lean 探针工程质量**（noncomputable/ring_nf/
-rewrite 模板）造成大量 C 类 gate 失败——需共享探针模板，这不是数学问题但烧了大量轮次。
-**salvage 趋势收敛**：收窄声明域（hke-1 三角形复活、aug-2 平衡网格类）/ 降级主张（通量 P2→P1、能量级）/
-面矩 enrichment——正是 round-3 三候选（r3g/r3t）的设计出发点。
+This is an initial work-order ranking, not a novelty ranking or a probability estimate. Detailed scoring and evidence paths are in [`research/energy/route-assessment.md`](research/energy/route-assessment.md). Re-score after exact patch evidence, then again after mesh-family and theorem evidence. A counterexample to a hard gate overrides a high score.
 
-### divmatch-rt 深复核与主线调整（2026-12-15）
+| Rank | Direction | Initial feasibility | Why it ranks here | Decisive first gate |
+|---:|---|---|---|---|
+| **1** | **Cell moments + shared face/trace moments in a hybrid FVE/HHO energy** | Highest path to a valid high-order conservative SPD method | Cell polynomial DOFs are intrinsic to the method; face DOFs give a natural common interface; local energy/reconstruction and static condensation have mature baselines. Standard HHO is not automatically the requested energy-gradient FVE and may use stabilization that misses P4. | Build one small non-structured patch and derive the numerical face flux from the same local energy used to assemble the symmetric operator; test mixed/nonhomogeneous boundary rows. |
+| **2** | **Div-matched mixed RT/FVE** | High for a scoped usable FVE; medium-low for the full energy-gradient and general-boundary target | `divmatch-rt` already has periodic triangle/quad results and abstract algebraic assets. RT face moments provide conservative fluxes, and cell balance multipliers can be matched to the divergence space. The physical RT geometry/Lean bridge and face-flux/energy-gradient identity remain open. | Connect physical RT basis, Piola map, DOF assembly, nonperiodic boundary/load treatment, and the exact numerical flux on one mesh. |
+| **3** | **Arbitrary-order mixed MFD/mimetic Gram** | High as a theory/reference method; medium for the full project contract | Published arbitrary-order polygonal/polyhedral constructions provide consistency, stability, and convergence theory. The project-specific gaps are exact DOF interpretation, canonical parameter-free metric selection, boundary contract, and Lean bridge. | Reproduce one published local product and DOF set from the paper; compare its matrix and flux directly with the project contract. |
+| **4** | **Incidence-coupled cell-moment Gram, `z=(D ū,m)`** | Medium-low; closest direct test of the cell-moment energy hypothesis | It makes the mean residual factor through face incidence and puts moments in the energy. Existing `r3g-1/r3g-2` exposed load-duality and forced-row incompatibilities, so a full implementation is premature. | Solve the smallest rational patch with complete load and boundary rows; require an exact feasible witness or a Farkas/rank obstruction before coding a solver. |
+| **5** | **SM-VFVM vertex-energy extension** | Useful energy template; low fit to the requested first direction | SM-VFVM is a proven second-order energy-gradient reference. Vertex-only enrichment does not test the cell-moment plan. | Keep as control unless a version introduces independent cell moments into the actual solution system. |
+| **Control only** | **Mean-only wide stencil / OP-1 examples** | Useful for comparison, not eligible as the requested target | Existing examples show that some mean-only high-order constructions are possible. They do not satisfy the user's requirement for genuinely added solution DOFs. | Use only as an ablation/control for measuring what cell moments contribute. |
 
-| 候选 | 本轮工作 | 结果 | 裁决/下一门 |
+The scorecard weights genuine cell DOFs, conservation, stability, accuracy, boundary/load completeness, parameter freedom, Lean/physical bridge, and reusable assets. See the detailed rubric and route-specific evidence in [`route-assessment.md`](research/energy/route-assessment.md). Novelty is judged separately and never inferred from a high feasibility score.
+
+## 4. Work plan and sub-agent coordination
+
+### 4.1 Ordered milestones
+
+| Milestone | Main work | Deliverable | Exit gate |
 |---|---|---|---|
-| divmatch-rt | 以项目 py312 环境全量重跑 patch、核/广义谱、P₂/P₃ 复现、周期制造解、参数和变异检查 | 数值脚本退出 0；r=1/2 在 quad/tri 网格末段 L² 观测阶约 2/3，守恒残差 ≤1e-13；将乘子降为 P₀ 的变异回到精确 1/12 缺陷并失去收敛 | 作为当前高阶构造底座优先推进；范围仍为常系数和已测网格族的 E1 证据。Lean 旧日志 26 定理全绿、标准三公理，但本轮脚本 120 秒超时，实际 RT 元素/几何装配桥尚未形式化；不升级成一般网格 E2/pass |
+| **M0: clean source map** | Identify canonical specs, results, literature, archived work, and current blockers; read relevant failure and proof ledgers before proposing another attempt | route assessment + source comparison notes | Each proposed direction points to exact primary sources and prior attempts; archived/superseded items are not described as current |
+| **M1: common problem contract** | Fix PDE sign, coefficient class, mesh family, load integration, all boundary types, DOF degree/count, target norms and rates | `problem-contract.md` | A manufactured solution, source and boundary data can be generated consistently for every planned boundary case |
+| **M2: literature and reference baseline** | Parallel extraction of HHO/FVE, MFD and RT/FVE papers; implement/reproduce one appropriate baseline | notes under `research/energy/literature/notes/`, reference probe | Actual DOFs, bilinear/energy form, flux, assumptions and boundary terms are traced to equations/theorems and page numbers |
+| **M3: independent candidate designs** | Construct (A) hybrid cell+face moment energy and (B) incidence cell-moment Gram independently | separate versioned candidate specs | Each spec is executable on a small patch and includes loads, boundaries, hashes and falsifiable claims |
+| **M4: exact feasibility and de-duplication** | Check dimension/rank/unisolvence, flux identities, load pairing, PSD/kernel, and matrix/Schur equivalence with HHO/MFD/DG/RT | exact patch reports and equivalence tables | No hard-gate contradiction; any failed candidate gets an exact counterexample/certificate and is stopped or explicitly re-specified |
+| **M5: parallel numerical and Lean validation** | Run independent channels against one locked spec hash | raw numerical artifacts + Lean proof/audit artifacts | Results match hash; assertions have red-light mutations; theorem assumptions and proof axioms are audited |
+| **M6: independent review and scope expansion** | Reviewer reconstructs mathematics; expand from patch to non-structured mesh families, boundary partitions, coefficient classes, then 3D | review handoff, convergence report, updated scorecard | No unresolved boundary/kernel/stability blocker; observed rates pass pre-registered checks; proof coverage stated honestly |
+| **M7: closeout** | Literature novelty review; update evidence ledgers and this README | final candidate report and commit | Separate scheme validity, target attainment, evidence level and remaining limitations |
 
-**构造策略更新**：先由通量空间定义 (Q_K=\operatorname{div}RT_r(K))，再用互补能量和全矩约束推导 Schur 算子；四边形必须使用张量空间 (Q_{r,r})，不能误写为总次数 (P_r)。这条路线把守恒和矩精度写入构造，避免再以能量精确推断逐面通量精确。详细方案、复跑记录与待证桥接见 `research/energy/reliable-construction.md`。
+### 4.2 Recommended parallel assignments
 
-### 修复件三候选终局（2026-12-14，judge-repair-trio 补缺位收口）
+Use at most three simultaneous workers when one coordinator occupies the fourth team slot. Keep tasks independent and outputs disjoint.
 
-| 候选 | 裁决 | 要点 | 教训 |
-|---|---|---|---|
-| divmatch-rt | 原裁决 **pass（历史口径，已复核收窄）** | 当时 P1–P4 域内数值检查通过；Lean 26 定理属于抽象内核。后续复核确认不覆盖 RT 几何装配，且 Lean 重跑超时 | FVE 分类成立；不将其当作完成的新方法族，几何桥与一般定理仍开放；详见 2026-12-15 复核 |
-| hdg-schur | refuted | τ 定标损阶（k=1 斜率≈0）+ 包络恒等式 Lean ¬P + "对称白送"实测 5.3e-3 | 鞍点≠最小值；**对称必须实测不能白送** |
-| wg-stab | refuted | P1 恒等式级反号为假（k=0 两胞反例，复跑仍红） | **W4 活标本**：数值误报绿=断言口径降格（恒等式见证被记 n.a.）——"解上成立"≠恒等式 |
+1. **Literature worker HHO/FVE:** extract local cell/face spaces, reconstructed gradient, energy/bilinear form, numerical flux, stabilization, boundary treatment, and theorem assumptions from the named papers.
+2. **Literature worker MFD:** extract actual flux/scalar DOFs, local mimetic product, consistency/stability conditions, parameter choice, and convergence theorem.
+3. **Literature worker RT/FVE or independent code audit:** trace `divmatch-rt` from physical basis and face DOFs to assembled equations, identify exactly which physical geometry and boundary bridges are absent.
+4. After M0–M2, assign **Candidate A** and **Candidate B** constructors to separate directories. A third worker may independently attack a locked prior blocker; do not ask it to review an unlocked draft.
+5. Only after the coordinator locks a specification/hash, launch **NumericalVerifier** and **LeanVerifier** in parallel. A separate **Refuter** starts from that same locked definition and independently checks core mathematics.
+6. The **Judge/coordinator** reads artifacts and updates shared files. No worker directly changes README, AGENTS, common registries, shared JSONL ledgers or another worker's spec.
 
-### 波 2（2026-12-14，`wf_c3fa29e8330e`）：wex-1/anq-1 双双证伪（域内 Lean 反例 ×5，salvage 明确）
+Every delegation follows the task card and write-isolation rules in [`docs/energy-format-workflow.md`](docs/energy-format-workflow.md) §10. Do not delegate broad tasks such as “prove stability”; specify one exact theorem, definition, scope, output path, success condition, and stop condition. Agents must read the handoff, registry, matching candidate reports, failure ledger, and proof-attempt memory before starting.
 
-| 候选 | 致死点（声明域内、可复现） | 存活部分 | 教训（以后不再踩） |
-|---|---|---|---|
-| wex-1 | ①边界通量公式符号滑移（r−D_h^TF̂=2φ_∂=−4/3，Lean ¬P；**修一符即闭合**）②「平衡类承载 P₂ 逐面通量精确」被 (xy,xy) 缺口 −h²/6 证否（任意 W 不可联立）③scope 红线画错（no-go 只属 γ 空间） | P2 核/均匀稳定全绿（广义特征值下界 1/3 与 N 无关）；能量+残差 P₂ 精确 | 通量行降级 P₂→P₁ 可活；rates 断言写清「斜率=−率」符号口径；边界项是 P1 的第一杀手 |
-| anq-1 | ①通量级 Q₂ 不成立（p=x²y² 残差 5/3 连符号反；Λ=I 同款 2/3）②k=3 求积规则 t⁶ 欠阶（族规则"同规则上推"为假） | **能量级 Q₂ 全张量 Λ（含混合块）精确**（81 对×3Λ ℚ）、核/均匀稳定/旋转扫描全绿、rates 2.007/2.004/1.998 命中预注册 | 通量精确与能量精确是**两个独立主张**，必须分开立项；求积阶要 deg≥2k |
+### 4.3 Candidate specification contract
 
-**跨候选**：「链式法则≠面通量分解」第二次实证（须显式构造 F̂ 并验 r=D_h^TF̂）；
-**W-11 工程教训**：SubagentWorkflow 的 args 两度被静默丢弃（16KiB 大载荷与 2.5KB 小载荷都丢），
-构造者回落 REGISTRY 优先项——下次必须走 scriptPath 内嵌候选；磁盘与摘要冲突以磁盘为准再次执行成功。
+Before numerical/Lean verification, every candidate must state:
 
-**裁决口径补充**：以上 `refuted` 指波 2 原规格中明确声称的全阶物理通量精确等性质被证伪；不能据此推出所有降阶/限域变体都不可用。wex-1/anq-1 的 salvage 仍需新 `spec_id`，并按新双轴流程分别验证其可用性与目标完成度；在重验前状态为“原规格证伪、变体开放”，不能写成“已有可用方案”。
+- `spec_id`, version and SHA-256;
+- PDE and sign convention, coefficient assumptions, mesh family and geometric regularity;
+- separate interior, Dirichlet, Neumann, and mixed-boundary definitions;
+- each independent cell/face/flux unknown, normalization, count, and polynomial unisolvence claim;
+- reconstruction and discrete energy/bilinear form, including the source/load functional;
+- exact map from energy derivatives to cell residuals and oriented physical face fluxes;
+- quadrature/integration order and all stabilization/scaling constants;
+- kernel, coercivity/stability claim and reference norm;
+- predicted orders by error norm, falsifiable claims, failure modes and mutation checks.
 
-### round 1（2026-12-14，`wf_c1d6b666f566`）：3/3 证伪，P3 复现桥统一断裂
+If a formula changes, create a new spec version and invalidate verdicts for the old hash. Do not “fix” a failing locked candidate in place.
 
-| 候选 | 死因 | 固化的 Lean 反例 | 教训（以后不再踩） |
-|---|---|---|---|
-| ring-hi1 | 均值反解退化：∫_T N_corner≡0 | `ring_hi1_p3_mean_backsolve_false` | 均值数据看不见角自由度——环劈分胞族的均值反解是死路；λ_min 归一化口径别写反 |
-| aug-cond | KKT 最小元 ≠ 多项式复现（E(q\*)=5/36<1/6） | `aug_cond_p3_reproduction_false` | 「最小元 ⟹ 复现」类跳步必须逐字推导；通量定标分母（|σ| vs |K|）是易错点 |
-| mimetic-flux | 乘子 P₀⊊div RT₁ 一致性坍塌（残差=1/12） | `mimetic-flux_p3_false` | 乘子空间必须与 div RT_r 对齐；OP-1 预言方向得旁证 |
+## 5. Python numerical-test architecture using abstract base classes
 
-**跨候选共性**：P1（守恒）/P4（零参数）基本全绿，死的都是「低维胞/面数据 → P₂ 复现」这座桥。
-salvage：aug-cond 定标修复+诚实 2 阶/EL 子空间；mimetic RT_r-P_r 升阶。
-**纪律验证**：变异先红 + 磁盘为准 + 裁决复跑全部兑现（抓出 3 处摘要/磁盘不一致并如实记红）。
+The goal of an abstract test harness is to write correctness tests **once** and run them against every candidate. Abstract base classes define a small, typed adapter boundary. They do not implement mathematics and should not hide candidate differences.
 
-### 修复件车道（2026-12-14/15）：1 proved + 2 证伪，守恒「恒等式级」口径立判
+### 5.1 Suggested layers
 
-round 1 的三个反例各派生一个修复件，并行走完数值 ∥ Lean 双通道：
+1. **`DiffusionProblem`**: exact `u`, coefficient `Lambda`, derived source `f=-div(Lambda grad u)`, boundary classification/data, exact gradient and flux. Use symbolic differentiation or independent manufactured formulas; verify `f` separately.
+2. **`MeshFamily`**: create a mesh at level `ell`, return actual `h`, shape metrics, boundary tags and a stable family identifier. Include at least one non-structured family.
+3. **`SchemeAdapter`**: adapt one concrete scheme to the tests. Return its DOF map, assembled system/energy, solution, reconstructed field, and one canonical oriented value per face flux.
+4. **`NumericalTestSuite`**: common test functions consume only the problem, mesh and adapter contracts. Candidate-specific code lives in a small adapter, not a copied test suite.
+5. **`ResultObserver`**: append per-level errors, rates, DOFs, solver residuals, spectrum diagnostics, spec hash and configuration to CSV/JSON without changing the numerical path.
 
-| 候选 | 结论 | 关键证据 | 教训 |
-|---|---|---|---|
-| divmatch-rt | ✅ **proved**（代数内核） | 26 定理 0 sorry、axioms 仅三公理；死因回归 p³ 缺陷 ∫₀¹(x−½)²=1/12 被 L² 正交精确归零；变异 2/2 KILLED | 乘子对齐 div RT_r=P_r 是 mimetic-flux 死因的正确修法；d 维 RT 单元理论 = D 类缺口如实标注，不冒充 |
-| wg-stab | ❌ **P1 证伪**（恒等式级） | 反例 u=e₃ ⇒ F̂_K+F̂_L=7/2、k=1 见证 115/16；但解上反号=0（面方程）仍绿 | 「交换只经面变量」只给解上面方程，不给守恒恒等式；恒等式级反号 ⟺ 能量与面矩无关，与 P2 核=常数自相矛盾。P2/P3/P4 全绿，填核机制可救，守恒门类退出 |
-| hdg-schur | ❌ **字面 P1 证伪** | 块解 q*=x−½ 非 E_K 驻值（∇ₓE≠0），字面 τ(w*−λ)=1/12 ≠ 真 ∂Ê/∂λ=−1/2；数值侧矩阵非对称 5.3e-3 | 「精确静态凝聚」必须=增广能量驻值系统（含 div 匹配面项），否则包络恒等式带缺陷项；投影→精确最小这个修法方向本身对，错在 spec 把 saddle 块与凸能量混配。复现/P4 活，Schur 机制可救 |
+The repository already uses this style in `py/smvfvm/assembler.py` (`SPDAssembler`), `py/smvfvm/solvers.py` (`LinearSolver`), `py/smvfvm/observers.py` (`ConvergenceObserver`) and `py/smvfvm/tensors.py` (`DiffusionTensor`). Reuse or extend these seams only where their vertex-based assumptions fit; do not force a cell-moment method into an incompatible interface.
 
-**跨车道共性**：P2（核/谱）与 P4（零参数）几乎全绿，死的都是 **P1 守恒的「恒等式级」读法** 与 **「最小元/凝聚 ⟹ 复现/包络」这类跳步**——与 round 1 的 P3 复现桥断裂同构。守恒口径（解上反号 vs 恒等式反号）必须作为候选 spec 的第一死穴显式写清。
+Illustrative contract (adapt names and return types to the actual mesh/data structures):
 
-### 单元矩坐标基线（2026-12-14，cm-sipg-p1-v1）：局部证据通过，非新格式
+```python
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+import numpy as np
 
-分片 P₁ 用单元平均与两个一阶中心矩参数化，能量恰为 SIPG(P₁) 的局部基变换。周期 2×2 有理 patch 上，对称、常数唯一核、均值零主子块正定、单元平均残差=面通量散度、面反向不变均精确成立；penalty=0 变异被断言杀死。周期正弦制造解 n=4..20 的 L² 观测阶由 1.15 升至 1.87，符合二阶趋势但只属数值证据。**新教训**：矩自由度本身不构成新颖性；先做基变换等价筛查，可以在一般性证明前淘汰已知方法。惩罚 4 的网格无关 coercivity、P4 参数定标、先验误差估计和 Lean 形式化仍开放。证据：`research/energy/candidates/cm-sipg-p1/report.md` 与 `verdict-num.json`。
+@dataclass(frozen=True)
+class ProblemCase:
+    name: str
+    exact_u: object        # callable x -> u(x)
+    exact_flux: object     # callable x -> -Lambda(x) grad(u)(x)
+    source: object         # callable x -> -div(Lambda grad u)(x)
+    tensor: object         # callable x -> SPD matrix
+    boundary_case: object  # Dirichlet / Neumann / mixed tags and data
+
+class MeshFamily(ABC):
+    @abstractmethod
+    def generate(self, level: int, seed: int = 0) -> tuple[object, float]:
+        """Return (mesh, actual maximum cell diameter h)."""
+        ...
+
+@dataclass(frozen=True)
+class DiscreteSystem:
+    matrix: object          # sparse Hessian/operator after documented constraints
+    rhs: np.ndarray
+    dof_map: object
+    spec_hash: str
+
+class SchemeAdapter(ABC):
+    @property
+    @abstractmethod
+    def spec_hash(self) -> str: ...
+
+    @abstractmethod
+    def assemble(self, mesh, problem, boundary_case) -> DiscreteSystem: ...
+
+    @abstractmethod
+    def solve(self, system: DiscreteSystem) -> np.ndarray: ...
+
+    @abstractmethod
+    def discrete_energy(self, mesh, dofs: np.ndarray, problem, boundary_case) -> float: ...
+
+    @abstractmethod
+    def energy_gradient(self, mesh, dofs: np.ndarray, problem, boundary_case) -> np.ndarray: ...
+
+    @abstractmethod
+    def reconstruct(self, mesh, dofs: np.ndarray, points: np.ndarray) -> np.ndarray: ...
+
+    @abstractmethod
+    def oriented_face_fluxes(self, mesh, dofs: np.ndarray) -> np.ndarray: ...
+
+    @abstractmethod
+    def cell_residuals(self, mesh, dofs: np.ndarray, problem, boundary_case) -> np.ndarray: ...
+```
+
+Keep generic interfaces narrow: `assemble`, `solve`, `reconstruct`, `oriented_face_fluxes`, and `cell_residuals`. Put optional diagnostics such as moment extraction, energy evaluation, Schur condensation and flux-moment projection in separate capability interfaces. Avoid a “universal scheme” class with dozens of optional methods or `hasattr` branches. A test that requires a capability should declare that requirement and skip/fail explicitly; it must not silently substitute a different quantity.
+
+Use parametrized tests over `(scheme adapter, mesh family, problem, boundary case, refinement level)`. Keep mesh/problem generation deterministic with recorded seeds. Cache exact polynomial moments and mesh geometry, but never cache an assembled matrix across a changed spec hash. Store raw per-level records; calculate rates in a separate report step.
+
+## 6. Tests that establish genuine high-order convergence
+
+An observed rate is evidence for the tested implementation and mesh family, not a convergence theorem. A credible high-order study needs all checks below, not only a final fitted slope.
+
+### 6.1 Before refinement: operator and patch tests
+
+1. **DOF count and unisolvence:** list cell means, each centered moment, face trace/flux moments, and constraints. Prove numerically/algebraically that the DOFs uniquely determine the declared local polynomial space. Verify moments are active by perturbing one moment while holding the mean fixed and confirming the assembled residual/energy changes.
+2. **Polynomial reproduction:** use a basis spanning `P_k` (or the declared tensor-product space) on every cell family. Check reconstructed values/gradients and cell balances against exact integrals. Run with exact/rational quadrature where possible.
+3. **Local conservation:** for arbitrary DOF vectors, not only solved vectors, compare the implemented cell residual with oriented face-flux sums and source integrals. Check each interior face appears once and cancels with opposite outward signs. Check boundary flux and global sum separately.
+4. **Energy identity and symmetry:** compare assembled matrix with the Hessian/derivative definition; finite-difference the energy gradient on small examples; measure `||A-A.T||`; verify the face-flux derivative identity using the exact variable definition.
+5. **Kernel and stability diagnostics:** check the expected nullity, test constant and high-frequency/checkerboard modes, and compute generalized eigenvalues against a mesh-scaled reference norm. Repeat over shapes and refinement levels; no one-mesh eigenvalue establishes a uniform bound.
+6. **Loads and boundaries:** check manufactured source integrals, nonhomogeneous Dirichlet lifting, Neumann flux signs and compatibility, and mixed boundary partitions. Confirm a boundary datum enters exactly once.
+
+### 6.2 Refinement study
+
+- Use **at least four, preferably five or six, nested or systematically refined levels** in the asymptotic regime. Record the actual maximum cell diameter `h`, minimum quality metrics, cell count, total DOFs, moment DOFs, and solver residual at every level.
+- Use at least **two geometrically distinct mesh families** for a general-mesh claim: e.g. triangles and perturbed/nonorthogonal polygons. Cartesian-only evidence supports only a Cartesian claim.
+- Use a polynomial manufactured solution at the claimed exactness boundary and multiple smooth non-polynomial solutions (trigonometric or exponential). Derive `f=-div(Lambda grad u)` independently and set boundary data consistently.
+- Test constant isotropic diffusion, rotated constant anisotropy, and smooth variable diffusion. Add an interface-aligned piecewise coefficient if it is within the claimed coefficient scope.
+- Run Dirichlet, Neumann, and mixed boundary cases. For pure Neumann impose a documented mean constraint/gauge and check source/flux compatibility.
+- Integrate errors with quadrature sufficiently higher order than the tested scheme. Repeat selected levels with raised quadrature order; error/rate changes must be negligible relative to discretization error.
+- Solve tightly enough that algebraic residual/error is at least two orders of magnitude below the discretization error on the finest level. Verify with a second solver or a residual-based bound on selected cases.
+
+### 6.3 Report orders by quantity
+
+For each level `i`, report the pairwise experimental order
+
+```text
+p_i = log(E_i / E_(i+1)) / log(h_i / h_(i+1))
+```
+
+and a least-squares slope of `log(E)` versus `log(h)` over the finest asymptotic levels. Report separately:
+
+- reconstructed solution `L2` and any claimed `L∞` error;
+- energy/broken-`H1` error;
+- cell-mean error and each cell-moment error (with the declared scaling);
+- flux `L2` error and face-normal flux-moment error;
+- cell-balance residual and global conservation defect;
+- smallest nonzero generalized eigenvalue and condition number.
+
+Pre-register the expected order for each quantity. To claim numerical evidence for target order `p`, require decreasing errors, no persistent sub-order pairwise rate on the final asymptotic levels, and a finest-level fitted slope consistent with `p` within a stated tolerance on each claimed mesh family/boundary class. Report every rate, including failures; do not select a favorable subset. Repeat with a refined quadrature and stricter linear-solver tolerance. **Only a stability/consistency/error proof establishes the order theorem.**
+
+### 6.4 Ablations and regression checks
+
+- Remove cell moments or set them to zero and rerun the same problem. This should expose whether the advertised high-order mechanism depends on those DOFs; if it does not, explain why they are present.
+- Remove or alter each stabilization/Gram block and confirm the intended stability or accuracy assertion becomes red.
+- Reverse one shared face orientation and confirm physical balances remain invariant after sign transformation.
+- Perturb one boundary/load datum and confirm only the mathematically connected rows change.
+- Keep reference baselines (SM-VFVM second order, `cm-sipg-p1` basis-equivalent SIPG, and selected HHO/MFD/RT reference) in the same harness.
+
+The current `py/tests/test_scheme.py` includes useful second-order SM-VFVM checks, but its three-level rate check is **not sufficient evidence for this project's high-order target**. Extend a shared harness rather than treating that existing test as the target acceptance suite.
+
+## 7. Current evidence and how to interpret it
+
+- No candidate currently satisfies the full target across general polygonal meshes and Dirichlet/Neumann/mixed boundaries with a third-order theorem and Lean-to-physical-operator bridge.
+- **`divmatch-rt`** is the strongest existing higher-order conservative FVE reference on its tested periodic triangle/quadrilateral, constant-coefficient, `r=1/2` scope. It does not yet satisfy the required face-flux/energy-gradient identity or general boundary/formalization goals. Details: [`research/energy/divmatch-rt-closeout.md`](research/energy/divmatch-rt-closeout.md).
+- **`cm-sipg-p1`** proves that cell-moment coordinates can be implemented and checked, but is a basis transform of SIPG(P1), uses a penalty parameter, and is not the requested energy-first high-order format. Keep it as a regression/equivalence baseline.
+- **`r3g-1/r3g-2`** are concrete incidence-coupled cell-moment proposals, not successful formats. Their load-pairing/forced-row obstructions are useful feasibility evidence. Read their specs and exact failure records before designing another Gram completion.
+- **SM-VFVM** is a valuable second-order energy-gradient reference. Vertex-only enrichment is not the current mainline.
+- **Old LS-reconstruction + penalty-SIPG work** is archived. Reuse its geometric, approximation, and Lean assets only when a current energy/FVE derivation uses them; do not restart that method as the project target.
+
+## 8. Supporting-material map for future feasibility studies
+
+Use this map instead of searching the entire tree without a question. Prefer these canonical records; archived or candidate files are supporting evidence, not current instructions.
+
+### Read first for every study
+
+| Material | Use |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Project invariants, Lean integrity, stop rules, verification commands, and required entry order |
+| [`docs/agent-handoff.md`](docs/agent-handoff.md) | Latest accepted direction, progress, active blockers and handoff |
+| [`docs/energy-format-workflow.md`](docs/energy-format-workflow.md) | P0 spec locking, evidence levels, verdict contract, failure routing, sub-agent task cards and write isolation |
+| [`research/energy/route-assessment.md`](research/energy/route-assessment.md) | Current feasibility scores, evidence behind scores, allocation decision and score-change template |
+| [`research/energy/candidates/REGISTRY.md`](research/energy/candidates/REGISTRY.md) | Candidate IDs and family/equivalence warnings; it is a dated historical registry, so current status must be checked against the latest verdict/closeout |
+| [`research/energy/candidates/README.md`](research/energy/candidates/README.md) | Candidate entry rules, minimum spec contents, and evidence locations |
+
+Recommended sequence: read the handoff and route assessment; search the registry and failure/proof ledgers for prior attempts; read the relevant primary paper and its candidate-specific closeout; only then create a new spec. For an active candidate, `research/energy/candidates/<id>/spec.md` is the construction record, `probe/energy/<id>/` holds validation/refutation artifacts, and the registry is the current status index. If two copies disagree, compare their spec IDs/hashes and use the locked version cited by the verdict; never merge results from different hashes.
+
+### Mathematical and numerical evidence
+
+| Material | Use it for | Authority/limitation |
+|---|---|---|
+| [`research/energy/literature/README.md`](research/energy/literature/README.md) and local PDFs | Primary-paper comparison for HHO, HHO–HDG fluxes, arbitrary-order mixed MFD, and mixed polyhedral formulations | Use paper equations/theorems and page numbers; do not infer details from abstracts |
+| [`research/energy/mfd-survey/report.md`](research/energy/mfd-survey/report.md) | MFD/DEC/SBP landscape and novelty boundary | Survey/planning note; verify each claim against primary papers |
+| [`research/energy/smvfvm-recipe/recipe.md`](research/energy/smvfvm-recipe/recipe.md) | SM-VFVM energy→flux→Hessian structure and high-order design issues | Second-order source model, not evidence that a high-order extension works |
+| [`research/energy/possible-energy-definitions.md`](research/energy/possible-energy-definitions.md) | Candidate energy menus, including incidence-coupled cell moments | Proposal menu; not a validated scheme |
+| [`research/energy/reliable-construction.md`](research/energy/reliable-construction.md) | Cross-candidate lessons and reliable mixed/FVE construction principles | Read with divmatch closeout and newer user direction |
+| [`research/energy/op1-hunt/report.md`](research/energy/op1-hunt/report.md) | Mean-only stencil counterexamples and exact limitations | A control result; not permission to omit required cell DOFs |
+| [`docs/numerical-experiments.md`](docs/numerical-experiments.md) | Chronological measured outcomes and precise test scopes | Historical ledger; the latest status is in the handoff/registry and route assessment |
+| [`docs/FAILURES-hofvm.md`](docs/FAILURES-hofvm.md), [`research/lean/proof_attempts.jsonl`](research/lean/proof_attempts.jsonl) | Known counterexamples, failed proof attempts and anti-repetition memory | Must be searched before another candidate or proof attempt |
+
+### Formalization and historical assets
+
+| Material | Use |
+|---|---|
+| [`docs/theorem-tree.md`](docs/theorem-tree.md) | Lean theorem status and missing bridge to physical scheme |
+| [`docs/assumption-ledger.md`](docs/assumption-ledger.md) | Exact theorem assumptions and unresolved binders |
+| [`docs/pi-lean-workflow.md`](docs/pi-lean-workflow.md) | Lean check, audit, gate and mutation-test commands |
+| [`docs/archive/README.md`](docs/archive/README.md) | Index of superseded LS/SIPG designs, audits and old plans |
+| [`probe/energy/`](probe/energy/) | Per-candidate specs/findings/refutations; use only with registry and verdict context |
+| [`research/energy/candidates/`](research/energy/candidates/) | Versioned construction specs; distinguish proposed specs from validated reports |
+
+**Do not use as current marching orders:** archived roadmap/design documents; old candidate specs marked refuted/invalid; any periodic-only result generalized to mixed boundaries; old workflow text that conflicts with this README or the latest handoff. Preserve these artifacts as audit evidence so future agents do not repeat failed approaches. The standalone scratch files formerly in `py/scratch/` were removed; reusable diagnostics belong in a named module/test with provenance.
+
+## 9. Python and numerical-code map
+
+- `py/smvfvm/`: current second-order energy-gradient reference implementation; useful patterns for assemblers, solver strategies, problem factories and observers.
+- `py/tests/`: existing unit/regression tests; current convergence test is second-order and three levels, so it is only a smoke/reference test.
+- `py/fvm_lab/`: reusable scheme/mesh/flux diagnostics framework; inspect API fit before extending.
+- `scripts/fvm_dev.py`: developer CLI for the older `fvm_lab` branch.
+- `py/cim_fvm/`, `scripts/audit/`, and many old experiments: archived LS/recovery/SIPG evidence and counterexamples; preserve for reproducibility, do not treat as the active candidate implementation.
+- New shared high-order tests should live under `py/tests/` or a clearly named `py/fvm_research/` package and depend on a small adapter ABC. Candidate implementations should not copy/paste test suites.
+- `scripts/workflows/` is the reviewable canonical source for workflow scripts; `.pi/workflows/` contains runner mirrors. Update the source first, synchronize the mirror, and compare hashes rather than editing both copies independently.
+
+## 10. Workspace hygiene and status updates
+
+- Keep one canonical current-status source per concern: `agent-handoff` for handoff, `route-assessment` for route ranking, `REGISTRY` for candidate status, numerical experiments for measured results, failure ledger for counterexamples, theorem tree and assumption ledger for Lean.
+- Do not duplicate full findings across README and ledgers. This README describes goals, workflow, and where to find evidence; detailed data belong in those canonical files.
+- Historical candidates and proofs stay available but must be visibly labelled `historical`, `refuted`, `limited`, or `open`. Never delete a failure artifact merely because its method is no longer active.
+- Every completed validation wave updates numerical/failure/theorem/assumption ledgers as applicable, the route scorecard, this README campaign log, then commits the reviewed changes.
+- Clean disposable debug/scratch files only after confirming they have no references and no unique evidence. Keep a cleanup note in the change summary.
+
+## 11. Campaign log
+
+| Date | Update | Outcome / lesson |
+|---|---|---|
+| 2026-12-15 | User clarified that cell moments are the first high-order DOF direction and FVE/mixed derivations remain in scope; boundary scope cannot be limited to periodic or all-Dirichlet cases | Vertex-only patch design downgraded to comparison material; cell-moment hybrid and incidence-Gram routes prioritized |
+| 2026-12-15 | Reviewed `divmatch-rt` as a finite-volume-element reference | Scoped numerical evidence exists; physical RT bridge, full boundary coverage, and face-flux/energy-gradient contract remain open |
+| 2026-12-15 | Round-3 incidence-Gram candidates reviewed | `r3g-1/r3g-2` are not validated formats; load duality and forced-row conflicts must be tested before further SDP/solver work |
+| 2026-12-15 | Downloaded five open papers and created local bibliography/checksums | HHO, HHO–HDG, arbitrary-order mixed MFD, and mixed polyhedral design references are now locally indexed |
+| 2026-12-15 | Workspace cleanup | Removed five unreferenced `py/scratch/dbg*.py` debug files and the unreferenced standalone `py/probe_p2.py`; retained archived methods and failed candidates because they are reproducibility evidence |

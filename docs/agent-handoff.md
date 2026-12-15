@@ -9,8 +9,7 @@
    W4 罚脆弱、W7 对偶被阻断（`docs/archive/hofvm2-design-study.md` §1）。
 2. 用户要求 **SPD 或保正**；裁决：SPD 可走（DG/矩全局）或能量路线；**保正**与高阶原理性冲突
    （Godunov 障碍：线性+单调 ⟹ ≤1 阶），SPD ≠ 保正。
-3. 用户选「矩全局未知换 SPD」→ 随后以 `~/AI/SM-VFVM-cm/` 的能量→通量→Hessian FVM 为参照；用户已澄清，RT 混合弱形式推导的方案仍可属于有限体积元法（FVE），不能因推导起点而排除。
-   （顶点型 FV，能量→通量=能量梯度→矩阵=Hessian，SPD+守恒+无参数，二阶）。
+3. 用户以 `~/AI/SM-VFVM-cm/` 的能量→通量→Hessian FVM 为参照，并明确高阶须由更多真实解自由度承载，首选单元矩；RT 混合弱形式推导的方案仍可属于有限体积元法（FVE），不能因推导起点而排除。
 4. 裁决：**高阶 + SPD + 面局部守恒 = 构造合理的能量/有限体积元算子**；真正卡人的是
    **P1 能量梯度=单值守恒面通量**（面基变量设计）与 **P2 核的均匀凸化**（谱界/OP-1 重影），
    SPD 本身最便宜。
@@ -21,14 +20,14 @@
 
 | 线 | 状态 |
 |---|---|
-| round 1 战役（`wf_c1d6b666f566`） | **已完成**：3/3 证伪（ring-hi1/aug-cond/mimetic-flux），各固化 Lean 反例定理；账本与 README §6 日志已入库（`e3614b4`/`a5a44aa`） |
+| round 1 战役（`wf_c1d6b666f566`） | **已完成**：3/3 证伪（ring-hi1/aug-cond/mimetic-flux），各固化 Lean 反例定理；账本与历史 README campaign log 已入库（`e3614b4`/`a5a44aa`） |
 | 能量格式堆 | **21 点位**：首批 10（hke/fe/aug/mim/seed 各 2）+ 第二批 8（mix/dual/lsf/cart 各 2）+ 反例修复 3（divmatch-rt/hdg-schur/wg-stab）；登记 `research/energy/candidates/REGISTRY.md` |
 | 统一验证波（`wf_9d3cab7e7e5f`） | **丢失（从未产出）**：首批 10 候选目录仅 spec.md，零验证产物；判丢失不重跑（审计 W7 禁新波） |
 | 修复件车道 | wg-stab **P1 证伪**；hdg-schur **字面 P1 证伪**；divmatch-rt 限域数值可复跑，抽象 Lean 内核有旧成功日志，但新 gate 超时、物理 RT 几何桥未形式化；完整审计见 `research/energy/divmatch-rt-closeout.md` |
 | 喂料车道 | 已全部入库（`ace7906`）：OP-1 证伪（反例可复跑）/ SM-VFVM 配方 / MFD 调研 |
-| 判前结论 | 残差能量与「F=∂E/∂u」结构性互斥（常数盲性）；矩全局=DG（构造级证明）；cart-1 为最强候选（符号闭式 ρ>0+自校验） |
+| 判前结论 | 残差能量与「F=∂E/∂u」结构性互斥（常数盲性）；矩全局=DG（构造级证明）；cell-moment hybrid FVE/HHO 是当前高可行基线方向，incidence-Gram 仍需先过精确荷载/边界可行性门 |
 
-**固定仪式（每波验证完成后）**：README §6 战役日志补失败经验 → 账本入库 → commit。
+**固定仪式（每波验证完成后）**：README §11 campaign log 补经验 → 更新相关账本与路线评分 → commit。
 
 ## 2.1 工作区与历史
 
@@ -51,9 +50,11 @@
 - Lean 侧素材复用点：`EnergyGram.lean`（对称+正定模板）、`sipgA_symm`、平均保持重构、
   强制性区间结论；`theorem-tree.md` 当**资产台账**读，不再推进 G1–G4。
 
-## 4. 当前裁决与下一步（2026-12-15）
+## 4. 当前裁决与下一步（2026-12-15；按最新用户目标更新）
 
-`divmatch-rt` 是有限体积元（混合 RT）参考方法，不能仅因弱形式推导而排除；但当前互补能量梯度 `Wq=Bu` 不是物理面通量 q，`∇_u Ê=Bᵀq` 是胞残差，因此尚未满足面差变量的能量梯度契约。保留为参考，主线回到 SM-VFVM 顶点能量的高阶扩展，设计简报为 `research/energy/smvfvm-q3-patch-design.md`。`r3t-1b-v2` 关闭为周期原型/Dirichlet 未达标路线（详见 `research/energy/r3t-1b-v2-closeout.md`）。新方向判词不预设格式族新颖性。
+`divmatch-rt` 是有限体积元（混合 RT）参考方法，不能仅因弱形式推导而排除；但当前互补能量梯度 `Wq=Bu` 不是物理面通量 q，`∇_u Ê=Bᵀq` 是胞残差，因此尚未满足面差变量的能量梯度契约。`r3t-1b-v2` 关闭为周期原型/Dirichlet 未达标路线（详见 `research/energy/r3t-1b-v2-closeout.md`）。
+
+最新目标纠正：**高阶必须增加并实际使用解自由度，cell moments 是首要构造方向；不得把研究限定为周期或全 Dirichlet。** README 已按这一要求重写，工作路线按可行性先比较 cell+face moments 的 hybrid FVE/HHO 基线，再并行检验 incidence-coupled cell-moment energy，保留 RT/MFD 为高阶守恒参考。所有候选都要覆盖声明的 Dirichlet、Neumann、混合边界，并验证面局部守恒、SPD/核、高阶误差与无手调参数。具体验收标准和分阶段计划以根 `README.md` 为当前权威；`smvfvm-q3-patch-design.md` 降为 vertex-only 比较资产，不作为主线限制。
 
 以下 2026-12-14 的 round-3/ cart-1 下一步记录保留为历史计划，不再视为最新快照。
 

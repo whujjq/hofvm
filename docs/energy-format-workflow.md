@@ -1,6 +1,6 @@
 # 能量格式多子代理验证工作流（energy-format）
 
-> **定位**：把「构造高阶 SPD 能量格式 → 数值验证 ∥ Lean 形式化验证 → 失败则 Lean 证反 → 裁决迭代」
+> **定位**：把「构造高阶、增加真实解 DOF 的 FVM/FVE → 数值验证 ∥ Lean 形式化验证 → 失败则证反 → 裁决迭代」
 > 做成**可复用的多子代理流水线**。工作流脚本：`.pi/workflows/energy-format.js`（SubagentWorkflow）。
 > **纪律来源**：`AGENTS.md` §0 门禁八步 + §1 Lean 证明工程协议（规则 1–9）+ `research/lean/` 证明记忆。
 > 本文件只描述编排；数学目标背景见本文 §2 引用的规格文档。
@@ -63,7 +63,7 @@ SM-VFVM 基线（`~/AI/SM-VFVM-cm`）四门全过，是候选的对照组；HOFV
 
 | 角色 | 职责 | 产出（落盘，不信 harness 返回值） | 关键纪律 |
 |---|---|---|---|
-| **Constructor 构造者** | 产出 2–4 个**可证伪**候选能量形式，角度互异（如：环三角形高阶梯度能量 / 增广能量+静态凝聚 / mimetic 基能量） | `probe/energy/<id>/spec.md`（含脱离 Lean 的数学论证、预期失败模式、变异点） | 规则 1：先写数学论证再写形式化；每候选给可证伪陈述 |
+| **Constructor 构造者** | 产出 1 个完整且可证伪的路线候选；首轮路线优先 hybrid cell+face moments 与 incidence-coupled cell-moment Gram，RT/MFD 先作为复现/对照路线 | `research/energy/candidates/<id>/spec.md`（含真实 cell/face DOF 计数、载荷/边界、脱离 Lean 的数学论证、失败模式） | 规则 1：先写数学论证再写形式化；cell moments 必须真实进入方程或能量；每候选给可证伪陈述 |
 | **NumericalVerifier 数值验证** | 按规格逐项测核心可用性、精度层级和目标差距；先便宜的精确检查，最后才跑收敛阶 | `probe/energy/<id>/probe.py` + `verdict-num.json` + CSV/日志 | 先在**故意改坏的变体**上见红；一次只动一个变量；物理通量阶与 cell residual 阶分开记 |
 | **LeanVerifier 形式化验证** | 形式化核心守恒、核/稳定性、所声称精度层级；未证明项明确留 binder/开放，不以强假设充 pass | `probe/energy/<id>/probe.lean` + `verdict-lean.json`（含 A–E 失败分类） | 规则 2 先搜索（`exact?`/Loogle）；规则 4 反停滞；规则 5 不洗白假设 |
 | **Refuter 证反者** | 核心方法主张被反例击中时，构造最小反例并尽可能在 Lean 证否；精度目标未达则给出可验证的降阶/限域版本建议 | `probe/energy/<id>/refute.lean` + `verdict-refute.json` 或 salvage 报告 | 反例必须机器可查；降低目标须升新规格版本，不抹除原规格反例 |
@@ -96,7 +96,7 @@ Construct ──► P0 spec lock ──► cheap exact checks / equivalence scre
 
 ```
 probe/energy/<id>/
-  spec.md          # 构造者：能量公式、面基变量、四义务论证、可证伪陈述、变异点
+  spec.md          # 锁定规格镜像：cell/face/flux DOFs、能量/双线性型、load/boundary、通量和残差
                    # （格式堆约定：构造期写 research/energy/candidates/<id>/spec.md，验证波拷入本路径）
   probe.py         # 数值验证：红灯断言 + 变异先行 + 收敛阶
   probe.lean       # Lean 验证：核心方法性质与锁定的精度主张；binder 显式，禁 sorry
@@ -157,7 +157,7 @@ SubagentWorkflow({ scriptPath: '.pi/workflows/energy-format.js', resumeFromRunId
 ```
 
 **主代理（人审）职责**——工作流产出后必须做：
-0. **固定动作（用户指令 2026-12-14）**：每波验证完成后更新 `README.md` §8 战役日志（失败经验总结）
+0. **固定动作（用户指令 2026-12-14）**：每波验证完成后更新 `README.md` §11 campaign log（失败经验总结）
    并 commit；后续波次照此循环；
 1. 抽查 verdict 与落盘证据是否一致（信任但要验证）；
 2. 把账本行并入 `docs/numerical-experiments.md`、失败并入 `docs/FAILURES-hofvm.md`、
@@ -167,3 +167,75 @@ SubagentWorkflow({ scriptPath: '.pi/workflows/energy-format.js', resumeFromRunId
 
 **运行前置**：`lake build` 基线全绿；数值用 `~/miniconda3/envs/py312/bin/python`；
 探针必须轻量（Mac 可跑的 2D 诊断级），重算力走 `ssh win`（AGENTS.md Tailscale 节）。
+
+## 10. 研究型子代理编排（cell moments / HHO-FVE / MFD / RT）
+
+本节把“并行研究”限定为**互不覆盖的证据任务**。主代理负责问题定义、规格锁、路线排序、公共账本和最终裁决；子代理不替代数学判断，也不直接改公共文档。
+
+### 10.1 哪些任务可以并行
+
+在最多 3 个 worker 同时运行（主代理占一个协作槽）的预算下，按下列阶段派工：
+
+| 阶段 | 可并行任务 | 必须等待的依赖 |
+|---|---|---|
+| Literature sprint | HHO/FVE 论文萃取；高阶 MFD 萃取；RT/div-match FVE 资产审查 | 无；给所有人同一研究目标和不同指定文献 |
+| Candidate design | Hybrid cell+face moment 能量构造；incidence-coupled cell-moment Gram 构造；第三 worker 做独立反例/可行性审查（仅针对已锁定旧 spec） | 两个新候选互不读取对方未锁定草稿；共享统一 PDE/网格/边界合同 |
+| Candidate verification | NumericalVerifier；LeanVerifier；Refuter/数学审查者 | 必须先锁定 spec hash；每角色写独立文件，不并行编辑同一源码 |
+| Integration | Judge 审证据，主代理合并路线评分和账本 | 所有指定 verdict 已落盘；Judge 只读，不修候选源码 |
+
+并行选择规则：文献阅读、独立推导、不同候选的最小 patch 和锁定规格的数值/Lean 通道可以并行；改同一个定义、同一个证明文件、同一个共享账本不能并行。规格未锁时只允许设计审查，不允许数值与 Lean 对外报“格式通过”。
+
+### 10.2 研究任务卡（每次委派必须完整填写）
+
+```text
+ROLE / WORKER:
+RESEARCH QUESTION (one sentence):
+WHY THIS TASK IS FEASIBLE NOW:
+INPUTS (exact files, paper pages/theorems, spec_id+hash if applicable):
+IN SCOPE:
+OUT OF SCOPE:
+OWNED OUTPUT PATH (worker-exclusive):
+REQUIRED METHOD / CHECKS:
+DELIVERABLES (files + exact tables/claims):
+SUCCESS GATE:
+STOP CONDITION (counterexample, infeasible system, missing source, retry limit):
+KNOWN PRIOR ATTEMPTS TO READ FIRST:
+REPORT FORMAT (finding, evidence, limitation, next action):
+```
+
+任务必须指向一个问题并给出可停止的出口门。禁止“研究 HHO”“证明稳定”这类无界任务；改写为“从指定论文提取局部未知量/双线性型/数值通量/边界条件并页码标注”或“在给定 patch 和 spec hash 上验证一个明确等式”。
+
+### 10.3 角色专属交付格式
+
+**文献审查者**输出 `research/energy/literature/notes/<family>.md`，逐篇记录 DOI/版本、页码/定理号、自由度表、局部矩阵/能量、通量定义、边界与载荷、网格/系数假设、稳定化尺度、可复现细节、对本项目契约的缺口。区分论文原文结论与审查者推断；不能只交摘要。
+
+**构造者**只写自己的候选目录和版本化 `spec.md`。先给脱离 Lean 的数学推导和未知量计数，再给可执行局部公式、载荷配对、边界行、预期失败模式、至少一个可红变异。不能修改另一候选或 `README.md` / registry。
+
+**数值验证者**只读锁定 spec，输出构造/装配代码、输入配置、原始 CSV/log、断言清单及 `verdict-num.json`。必须报告实际网格尺寸、DOF 数、积分规则、求解器残差、边界类别、所有相邻收敛率；不得在不升 spec 版本的情况下修公式。
+
+**Lean 验证者**从真实装配定义开始，写清精确 goal/context 与数学含义；开跑先查 `research/lean/proof_attempts.jsonl` 和 handoff；输出单文件证明、验证命令、axiom/placeholder 审计、规格 hash 和 blocker 分类。Lean 模块必须写入独占分支/文件，不与另一个 verifier 共改。
+
+**Refuter / 独立数学审查者**不重述实现者证明。独立从 PDE 与锁定定义重建：边界/载荷符号、自由度是否确定多项式、通量反号是恒等式还是仅解上成立、核、缩放常数、网格一致下界、静态凝聚算子等价。失败时给最小数值/有理反例或最小缺失引理。
+
+**Judge**只读取锁定规格和落盘报告，分别判 `scheme_status`、`target_status`、证据等级、适用域，并以 README §3.1 规则更新方向总分。Judge 每条路线只给一个下一步，禁止把候选重写成更容易“通过”的方法。
+
+### 10.4 写入隔离和合并顺序
+
+1. 主代理建立 `research/energy/work/<wave-id>/`，为 worker 分配不同子目录/文件；记录 worker、任务卡、状态、spec hash 和时间。
+2. 所有 worker 先读交接、失败记录、证明尝试账本和 candidate registry；有先前失败时必须说明本任务为何不是同一尝试。
+3. Worker 可提交本地报告和独占候选文件；不得追加公共 JSONL、改 README/AGENTS、改 route assessment、移动历史证据或覆盖别人的输出。
+4. 主代理在所有并行结果结束后检查文件 diff 和证据原件，再合并结论到路线评估、numerical ledger、failure ledger、theorem/assumption tree。
+5. 规格变化由主代理升版本、重新计算 hash；任何旧验证结果都不能自动继承。验证者对新 hash 重跑受影响断言。
+6. 重要定理需另一个未参与构造/证明的 reviewer 独立重建数学论证；只让第二代理看编译输出不算独立审查。
+
+### 10.5 反重复和资源规则
+
+- 文献审查按 DOI/arXiv id 去重；同一篇文章只保留一个 canonical note，其他路线链接它。
+- 候选开始前查 `research/energy/candidates/REGISTRY.md`、`probe/energy/`、`docs/numerical-experiments.md`、`docs/FAILURES-hofvm.md` 和 Lean proof memory。
+- 共用同一最小 patch、相同误差代码/网格时抽到公共 test harness；候选只实现 adapter，不复制整套测试。
+- 同一数学论证两次无进展就换路线；失败阈值和 A–E blocker 依 AGENTS.md。缺资料应形成信息请求或 blocker，不用猜测补齐。
+- 先分配便宜任务：秩/unisolvence、荷载 pairing、最小 patch、矩阵等价；通过后再分配长时间数值收敛、Lean 泛化或网格扩展任务。
+
+## 11. Canonical workflow source and runner mirror
+
+`scripts/workflows/` is the canonical, reviewable source for workflow scripts. `.pi/workflows/` contains byte-identical runner copies required by the local workflow runner. Edit the canonical file first, then synchronize the runner copy and compare hashes; do not independently edit both copies. Candidate-specific generators follow the same rule. The JavaScript workflow unit test in `scripts/workflows/energy-format.test.mjs` tests orchestration logic only; it is not a numerical-scheme or Lean verification result.

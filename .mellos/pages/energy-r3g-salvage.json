@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "能量格式构造者轮：把 round-3 荷载配对障碍的解药落成两个正式候选 spec（r3g-1p=对偶荷载 salvage，r3g-3=自伴化配对 salvage）。P0 规格锁强制（spec_id+版本+SHA-256）。只写 research/energy/candidates/r3g-1p/ 与 r3g-3/ 各一个 spec.md。",
+    "next": "①最小 patch ℚ 复算（对偶荷载翻绿重验 + W_h≻0 重验）②S_ac 48/48+69/69 复算 ③写两 spec.md + SHA 锁 ④回复 ≤300 字"
+  },
+  "title": "r3g-1p / r3g-3 salvage 候选构造（荷载配对障碍解药）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "recompute",
+      "name": "最小 patch ℚ 复算（先验证据）",
+      "rank": 0
+    },
+    {
+      "id": "specs",
+      "name": "候选 spec（P0 规格锁）",
+      "rank": 1
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dual-load-recheck",
+      "label": "对偶荷载 ℓ*=T^{-T}ℓ₀ 重推导+复算",
+      "layer": "recompute",
+      "status": "planned",
+      "detail": "1D 最小 patch ℚ：raw 荷载 Farkas 不可行 vs 对偶荷载精确可行；T 矩阵逐胞推导"
+    },
+    {
+      "id": "wh-positive-recheck",
+      "label": "W_h≻0 重验（M 块奇异雷）",
+      "layer": "recompute",
+      "status": "planned",
+      "detail": "前身：min-distance 解 M 块奇异。重验是否结构性（R_a(1,1) 钉 m2 对角）+ 零均值矩修复"
+    },
+    {
+      "id": "sac-recheck",
+      "label": "S_ac 48/48+69/69 复算（r3g-3）",
+      "layer": "recompute",
+      "status": "planned",
+      "detail": "2×2 Dirichlet 网格 R_c^∂(48 行) 与 R_a∪R_c^∂(69 行) 精确秩复算"
+    },
+    {
+      "id": "spec-r3g-1p",
+      "label": "spec r3g-1p（对偶荷载 salvage）",
+      "layer": "specs",
+      "status": "planned",
+      "detail": "P0 锁：自由度/重构/能量(含荷载)/残差与通量/求积/适用域/待证已证；边界+荷载一等公民；P3 三分立；P2 稳定证书强制"
+    },
+    {
+      "id": "spec-r3g-3",
+      "label": "spec r3g-3（自伴化配对 salvage）",
+      "layer": "specs",
+      "status": "planned",
+      "detail": "矩行限 trace-free/中心化子空间（P3b 降级）；强制行组 R_a∪R_c^∂；弃 W_∂；P0 锁同左"
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec-r3g-1p",
+      "to": "dual-load-recheck",
+      "label": "先验证据"
+    },
+    {
+      "from": "spec-r3g-1p",
+      "to": "wh-positive-recheck",
+      "label": "先验证据"
+    },
+    {
+      "from": "spec-r3g-3",
+      "to": "sac-recheck",
+      "label": "先验证据"
+    }
+  ]
+}

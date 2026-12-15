@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "context": {
+    "summary": "r3t-1b-v2 全量数值补跑已完成。P0 hash 一致；53 green / 19 red。周期二阶与采样核/谱通过；B1 Dirichlet 阶数未达标且边界通量不是能量梯度，B2 已测支持欠定。完整裁决见 research/energy/r3t-1b-v2-closeout.md。",
+    "next": "本候选关闭为周期原型；主线转向 divmatch-rt 有限体积元法的物理 RT 到 Lean 矩阵桥。"
+  },
+  "title": "NUM 验证 r3t-1/r3t-1b-v2（round-3 波补跑，B1 边界正式路线）",
+  "kind": "dev",
+  "layers": [
+    {
+      "id": "spec",
+      "name": "规格锁（P0）",
+      "rank": 0
+    },
+    {
+      "id": "probe",
+      "name": "数值探针",
+      "rank": 1
+    },
+    {
+      "id": "deliver",
+      "name": "证据交付",
+      "rank": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "spec-v2-lock",
+      "label": "spec-v2 规格锁 + SHA-256",
+      "layer": "spec",
+      "status": "done",
+      "evidence": "specHash=08e1fd0da8738e4d9d4dab478c192c07112afabb7755d03f932d91f473509e86，grep -v 复核一致",
+      "detail": "spec_id=r3t-1b-v2 v2；B1 正式边界方案（B2 Farkas 判死生效降级）；主张三分立照旧；预注册预测阶随锁冻结"
+    },
+    {
+      "id": "probe-patch",
+      "label": "probe.py 补丁（specHash/PART9/h 一致）",
+      "layer": "probe",
+      "status": "done",
+      "evidence": "py_compile OK；新增 M0/M-G2-hscale/M-binder-*/M-gamma 变异先行配对",
+      "detail": "spec_lock_check 自检+M0 变异；G2 (A_I,A_ref) 扩 (N,h) 集+变异；PART 9 binder discharge（ℚ 精确）；solve_lin 换 DomainMatrix 精确秩"
+    },
+    {
+      "id": "probe-run",
+      "label": "probe.py 全量补跑",
+      "layer": "probe",
+      "status": "done",
+      "evidence": "完整补跑约26秒；probe.log/results.csv/verdict-num.json 写入；最终状态 open / target not met。修复 mutable matrix crash、周期 seam 测试、ghost affine 数据漏项后复跑",
+      "detail": "53 green / 19 red 原始汇总；Dirichlet 末段 L2/H1/flux 阶 0.845/0.830/0.662；保留未解决断言见 closeout，不把聚合红项全部视为数学反例"
+    },
+    {
+      "id": "binder-discharge",
+      "label": "binder 清单裁决（discharge/留列）",
+      "layer": "deliver",
+      "status": "done",
+      "evidence": "W 对称、窗 Gram 正定与 gamma 身份通过有限精确实例；hX/hY discharge 检查未通过，按 closeout 留列",
+      "detail": "不是所有 binder 都 discharged；矛盾断言列为 harness 未解决，未作条件洗白"
+    },
+    {
+      "id": "findings-verdict",
+      "label": "findings 续写 + verdict-num.json",
+      "layer": "deliver",
+      "status": "done",
+      "evidence": "verdict-num.json 含锁定 hash、schemeStatus=open、targetStatus=not-met；findings.md 标记历史中断记录并链接 closeout",
+      "detail": "数值 closeout 已写入 README 战役日志、FAILURES 与独立报告"
+    }
+  ],
+  "edges": [
+    {
+      "from": "probe-patch",
+      "to": "spec-v2-lock",
+      "label": "执行锁口径"
+    },
+    {
+      "from": "probe-run",
+      "to": "spec-v2-lock",
+      "label": "按锁运行"
+    },
+    {
+      "from": "binder-discharge",
+      "to": "probe-run",
+      "label": "PART 9 证据"
+    },
+    {
+      "from": "findings-verdict",
+      "to": "probe-run",
+      "label": "落盘结果"
+    }
+  ]
+}
