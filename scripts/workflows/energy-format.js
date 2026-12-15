@@ -324,8 +324,8 @@ for (let bi = 0; bi < cands.length; bi += BATCH) {
       () => agent(numPrompt(c), { label: 'num:' + c.id, phase: 'Verify', schema: NUM_SCHEMA }),
       () => agent(leanPrompt(c), {
         label: 'lean:' + c.id, phase: 'Verify', schema: LEAN_SCHEMA,
-        // W4：编译 + 无占位符 双条件 gate
-        gate: 'cd ' + REPO + ' && lake env lean ' + PROBE + '/' + c.id + '/probe.lean && ! grep -nE "\\bsorry\\b|\\badmit\\b" ' + PROBE + '/' + c.id + '/probe.lean',
+        // W4（修正版）：编译 exit 0 + 编译器输出无 uses 'sorry'——禁 grep 源码文本（注释里的"无 sorry"字样会误杀，波 3 实证）
+        gate: 'cd ' + REPO + ' && lake env lean ' + PROBE + '/' + c.id + '/probe.lean > ' + PROBE + '/' + c.id + '/lean-gate.log 2>&1 && ! grep -qE "uses .sorry.|uses .admit." ' + PROBE + '/' + c.id + '/lean-gate.log',
       }),
     ]).then(function (vs) {
       return { c: c, num: vs[0], lean: vs[1] }

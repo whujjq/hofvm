@@ -108,7 +108,7 @@ const CAND = (id) => ({ id, name: id, energy: 'E', variables: 'z', fluxRule: 'F'
   check('S6 引用 docs/archive/ 标注历史', body.includes('docs/archive/'))
   check('S6 proof_attempts 本地化', body.includes('proof_attempts.local.jsonl'))
   check('S6 Refuter gate 条件化', body.includes('test ! -f'))
-  check('S6 Lean gate 含占位符检查', /grep -nE.*sorry/.test(body))
+  check('S6 Lean gate 查编译器输出而非源码文本', body.includes('uses .sorry.') && !body.includes('grep -nE'), '注释误杀已修')
   check('S6 数学契约口径', body.includes('r = ∇_u E = G_h^T φ') || body.includes('r=∇_u E=G_h^Tφ'))
 }
 
