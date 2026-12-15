@@ -1,0 +1,399 @@
+{
+  "status": "infeasible",
+  "scope": "E0 patch-level, exact rational (sympy)",
+  "patches": {
+    "1d_n1_dual": {
+      "n": 1,
+      "patch": "single interval [0,1], P2, Dirichlet both ends, lambda=1",
+      "blocks": {
+        "faces": 2,
+        "moments": 2,
+        "zdim": 4,
+        "unknowns": 10
+      },
+      "row_system": "Ra (6 pairs) + Rb1 (3) + Rb2 (6); Rc rows redundant",
+      "status": {
+        "rank": 9,
+        "rank_aug": 9,
+        "consistent": true,
+        "nullity": 1
+      },
+      "W_affine_family_tau=W[m1,m1]": [
+        [
+          "t7/144 + 4",
+          "2 - t7/144",
+          "t7/12",
+          "0"
+        ],
+        [
+          "2 - t7/144",
+          "t7/144 + 4",
+          "-t7/12",
+          "0"
+        ],
+        [
+          "t7/12",
+          "-t7/12",
+          "t7",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "free_parameters": 1,
+      "free_parameter_identification": "tau = W[(cell0,m1),(cell0,m1)]",
+      "forced_zero_entries": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "pd_certificate": "Ra(0,0) = (1/144) W[m2,m2] = 0 (and Rb2(K0,m1,p0) = (1/12) W[m2,m2] = 0), so W[m2,m2]=0 for every symmetric solution; a PD matrix needs W[m2,m2]>0.",
+      "only_linear_rows_consistent": true,
+      "psd_on_nonconstant_complement_witness": {
+        "tau": "1/100",
+        "leading_principal_minors_of_W_on_(faces,m1)": [
+          "57601/14400",
+          "14401/1200",
+          "3/25"
+        ],
+        "positive_definite_on_complement": true,
+        "kernel": "span{e_m2}; for n=1 this is the constant-polynomial data direction z_1=(0,0,0,1/12)"
+      },
+      "A_h_dirichlet_check": {
+        "nullity": 1,
+        "A_h_times_pure_m2_mode": [
+          "0",
+          "0",
+          "0"
+        ],
+        "conclusion": "ker(A_h) contains the pure m2 mode (0,0,1); Dirichlet SPD required by spec P2 fails."
+      }
+    },
+    "1d_n3_dual": {
+      "n": 3,
+      "patch": "three unit intervals [0,1], P2, Dirichlet both ends, h=1/3",
+      "status_Rc_false": {
+        "rank": 25,
+        "rank_aug": 25,
+        "consistent": true,
+        "nullity": 3
+      },
+      "status_Rc_true": {
+        "rank": 25,
+        "rank_aug": 25,
+        "consistent": true,
+        "nullity": 3
+      },
+      "summary": "linear R_a+R_b(+R_c) exact consistent; nullity 3; all m2 rows/cols forced zero (3 kernel directions)."
+    },
+    "2d_n1_dual": {
+      "n": "1x1 unit square [0,1]^2, P2 (6 basis), Dirichlet all 4 edges, lambda=1",
+      "blocks": {
+        "faces": 4,
+        "moments": 5,
+        "zdim": 9,
+        "unknowns": 45
+      },
+      "T_2d": [
+        [
+          "1",
+          "0",
+          "0",
+          "1/12",
+          "0",
+          "1/12"
+        ],
+        [
+          "0",
+          "1/12",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1/12",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "1/12",
+          "0",
+          "0",
+          "1/80",
+          "0",
+          "1/144"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "1/144",
+          "0"
+        ],
+        [
+          "1/12",
+          "0",
+          "0",
+          "1/144",
+          "0",
+          "1/80"
+        ]
+      ],
+      "loads_dual_2d": [
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "-2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "status": {
+        "Rc=False": {
+          "rank": 39,
+          "rank_aug": 40,
+          "consistent": false,
+          "nullity": 6
+        },
+        "Rc=True": {
+          "rank": 39,
+          "rank_aug": 40,
+          "consistent": false,
+          "nullity": 6
+        }
+      },
+      "verdict": "inconsistent: no symmetric W satisfies R_a + R_b(+R_c) with the dual load",
+      "farkas_certificate": {
+        "rows_and_coefficients": {
+          "Ra(0,4)": "1/4",
+          "Ra(1,4)": "-1/2",
+          "Ra(2,4)": "-1/2",
+          "Ra(4,4)": "1",
+          "Rb2(K0,m3,p4)": "-1/144"
+        },
+        "yA_zero_exact": true,
+        "yTb": "1/6",
+        "yA_zero_with_Rc_rows": true,
+        "yTb_with_Rc_rows": "1/6",
+        "interpretation": "q=(x-1/2)(y-1/2) has zero face average on all four edges, so z_q=G x_q; energy row z_q^T W z_{xy} minus residual rows paired with x_q cannot equal a(xy,q)=1/6 != 0. Independent of support and of the sign convention of the boundary rows."
+      }
+    }
+  },
+  "dual_load": {
+    "T_1d_n1": {
+      "matrix": [
+        [
+          "1",
+          "0",
+          "1/12"
+        ],
+        [
+          "0",
+          "1/12",
+          "0"
+        ],
+        [
+          "1/12",
+          "0",
+          "1/80"
+        ]
+      ],
+      "det": "1/2160",
+      "definition": "rows (ubar,m1,m2); cols Taylor (1,t,t^2); m_alpha=h^-alpha|K|^-1 int u t^alpha"
+    },
+    "1d_dirichlet_ranks": {
+      "n=1,Rc=False": {
+        "rank": 9,
+        "rank_aug": 9,
+        "consistent": true,
+        "nullity": 1
+      },
+      "n=1,Rc=True": {
+        "rank": 9,
+        "rank_aug": 9,
+        "consistent": true,
+        "nullity": 1
+      },
+      "n=2,Rc=False": {
+        "rank": 17,
+        "rank_aug": 17,
+        "consistent": true,
+        "nullity": 2
+      },
+      "n=2,Rc=True": {
+        "rank": 17,
+        "rank_aug": 17,
+        "consistent": true,
+        "nullity": 2
+      },
+      "n=3,Rc=False": {
+        "rank": 25,
+        "rank_aug": 25,
+        "consistent": true,
+        "nullity": 3
+      },
+      "n=3,Rc=True": {
+        "rank": 25,
+        "rank_aug": 25,
+        "consistent": true,
+        "nullity": 3
+      },
+      "n=4,Rc=False": {
+        "rank": 33,
+        "rank_aug": 33,
+        "consistent": true,
+        "nullity": 4
+      },
+      "n=4,Rc=True": {
+        "rank": 33,
+        "rank_aug": 33,
+        "consistent": true,
+        "nullity": 4
+      }
+    },
+    "forced_zero_structure": {
+      "n=1": {
+        "all_m2_rowcol_entries_forced_zero": true,
+        "n_m2_pairs": 4,
+        "n_forced_zero_pairs": 4,
+        "free_param_count": 1
+      },
+      "n=3": {
+        "all_m2_rowcol_entries_forced_zero": true,
+        "n_m2_pairs": 12,
+        "n_forced_zero_pairs": 12,
+        "free_param_count": 3
+      }
+    }
+  },
+  "prior_obstruction": {
+    "patch": "1D n=1 Dirichlet, raw (spec) load l=(b,l1,l2)=(-2,0,-1/6) for p=x^2",
+    "status": {
+      "rank": 9,
+      "rank_aug": 10,
+      "consistent": false,
+      "nullity": 1
+    },
+    "farkas_certificate": {
+      "rows_and_coefficients": {
+        "Ra(0,2)": "-12",
+        "Rb2(K0,m1,p2)": "1"
+      },
+      "yA_zero_exact": true,
+      "yTb": "-1/6"
+    },
+    "dual_load_contrast": {
+      "rank": 9,
+      "rank_aug": 9,
+      "consistent": true,
+      "nullity": 1
+    }
+  },
+  "red_light_mutations": {
+    "M1_raw_load_1d_n1": {
+      "baseline_dual_consistent": true,
+      "mutated_raw_consistent": false,
+      "flipped": true
+    },
+    "M2_drop_Rb2_m11_pxy_2d": {
+      "baseline_consistent": false,
+      "mutated_status": {
+        "rank": 39,
+        "rank_aug": 39,
+        "consistent": true,
+        "nullity": 6
+      },
+      "flipped": true
+    },
+    "M3_drop_all_Rb2_pxy_2d": {
+      "baseline_consistent": false,
+      "mutated_status": {
+        "rank": 36,
+        "rank_aug": 36,
+        "consistent": true,
+        "nullity": 9
+      },
+      "flipped": true
+    },
+    "M4_drop_m2_row_still_forced_zero": {
+      "Ra(0,0)_row_forces_W_m2m2_zero_independently": true,
+      "comment": "removing the residual m2 row does not remove the PD obstruction."
+    }
+  },
+  "limitations": [
+    "Patch-level E0 only; no convergence, stability, or full-mesh claim.",
+    "The 1D n=2..4 and 2D 1x1 checks use h_K=|K|^{1/d} (the h_K convention was not pinned by the prior spec; exactness verdicts are independent of per-cell scaling, but W_0-based canonical selection would depend on it).",
+    "A weak PSD witness with kernel equal to the constant-polynomial data direction exists on the 1D n=1 patch, but the locked spec requires W_h>0 and Dirichlet ker(A_h)=0; the forced zero m2 row gives ker(A_h) containing (0,0,1).",
+    "The 2D obstruction uses face-average boundary data (the locked Dirichlet row z_sigma=g_hat_sigma-ubar_K); integrated trace data or extra face-moment data would define a different constraint system and is not tested here."
+  ],
+  "next_gate": "Do not run a larger patch or build a solver. First change the energy coordinate/row definitions: exclude the constant from the moment coordinates (or use zero-mean moments of u-ubar) so a(1,1)=0 does not force a zero diagonal/zero row, and make the 2D boundary pairing consistent with the face-averaged Dirichlet data (e.g. include boundary trace moments or use an exact boundary functional). Re-test the smallest 1D and 2D patches with exact rational arithmetic.",
+  "status_meaning": {
+    "linear_rows_1d": "consistent (no Farkas) after dual load",
+    "W_positive_definite": "infeasible on every patch: exact zero-diagonal/zero-row certificate",
+    "linear_rows_2d": "infeasible: exact Farkas certificate y^Tb=1/6",
+    "overall": "infeasible for the locked E0 requirement (W PD / PSD on nonconstant modes)."
+  }
+}

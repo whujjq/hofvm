@@ -3,6 +3,17 @@
 > Purpose: provide a short, falsifiable menu for the next construction round. These are **candidate definitions**, not validated schemes. The leading option tries to retain cell moments, symmetric positive energy, and a face-incidence conservation law while avoiding a requirement that every numerical face flux reproduce the exact physical flux at the full polynomial degree.
 >
 > Current evidence to account for: [`wex-1`](../probe/energy/wex-1/findings-summary.md) found a P₂ incompatibility between its proposed energy and flux constraints; [`anq-1`](../probe/energy/anq-1/findings.md) retained energy-level Q₂ exactness but refuted its Q₂ physical-flux exactness. These are candidate-specific results, not a general impossibility theorem.
+>
+> **2026-12-15 E0 update (see [`probe/energy/r3g-salvage/report.md`](../probe/energy/r3g-salvage/report.md)):** for
+> this locked lead ansatz (`z=[D ū; m]` with moments of `u` including the constant, face-average Dirichlet
+> data and the locked `R_a/R_b` rows), the dual-load repair still fails: 1D n=1 rows are consistent but
+> `Ra(0,0)`/`Rb2(K0,m2,1)` force `W[m2,m2]=0`, so `W` is never positive definite and the Dirichlet
+> operator has a spurious pure-m2 kernel; the smallest 2D patch (unit square, P2, all Dirichlet) is
+> inconsistent with an exact Farkas certificate (`y^TA=0`, `y^Tb=1/6`). Do **not** run the SDP /
+> min-distance completion or larger patches on this definition. Only a definition repair (exclude the
+> constant from the moment coordinates, e.g. zero-mean/orthogonal moments of `u-ū`; and use face
+> moments or an exact boundary functional instead of one face average) followed by exact retest of the
+> smallest 1D/2D patches can reopen this route.
 
 ## Notation and target
 

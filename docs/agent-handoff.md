@@ -29,6 +29,8 @@
 | M1 通用问题契约（2026-12-15 本轮） | **已锁定** `hofvm-problem-contract-v1`：`research/energy/problem-contract.md` + `py/fvm_research/contract.py`；3 网格族×5 层、4 制造解×4 边界（Dirichlet/Neumann/mixed_lr/mixed_bl）、DOF/阶/范数/求预定标全定；19 个 harness 测试 + 12 既有测试全绿 |
 | M2 文献+资产审计（本轮） | **已完成**：`research/energy/literature/notes/{hho-fve,mfd,rt-divmatch}.md`（页码/公式/定理定位）；综合表见 `literature/README.md`。HHO：守恒只在解上、stabilization 形式非唯一、仅齐次 Dirichlet、无 dE/dy；MFD：D0 过、μ_E 自由/稳定假设、仅非齐次 Dirichlet、无凝聚/dE/dy；divmatch：**有界结构化**（非周期）全 Dirichlet 弱+齐次纯 Neumann、锁定 spec sha256 `c6de7013…` |
 | 审计修正（本轮） | ① SM-VFVM 的 per-cell flux **不是**共享面单值通量（`smvfvm-recipe/face-flux-audit.md`：interior mismatch ~ flux scale，解上也如此；仅 vertex-balance/telescoping），route P1 3→1（31→29）；② divmatch 记录中「周期」措辞全部改为有界结构化，候选 spec 与 probe spec 同步为同一 hash；③ divmatch Lean 物理 RT1 桥因界面基数不匹配（7/9 通量、2 乘子行 vs 8/12、3/4）必须先换接口 |
+| 标准 HHO 严格 P1 屏幕（本轮） | **E0 证否**：`probe/energy/hybrid-p1/`（精确 ℚ 两四边形 k=1 patch）标准 HHO 的 one-sided flux 离解不反号（witness `e[0]`: `S_K1=(6,0)`, `S_K2=(0,0)`），守恒/通量连续只是解上方程；face trace 梯度在解上=0 而 one-sided flux≠0；incidence-coupled face-difference 修改在 patch 上恢复 `r=D^T F` 恒等、W/H SPD/核=常数，但 W 非规范规则、荷载自伴配对与边界闭合未解。route 1 P1 3→1（46→44） |
+| incidence-Gram 可行性屏幕（本轮） | **E0 不可行**：`probe/energy/r3g-salvage/`（精确 ℚ）dual-load 在 1D n=1 行一致但强制 `W[m2,m2]=0`（永不正定；Dirichlet `A_h` nullity 1），2D 单位正方形 P2 全 Dirichlet 不一致（rank 39/40，Farkas `y^TA=0`,`y^Tb=1/6`）。route 4 P2 1→0、P3 2→1、B 1→0（31→24），按 allocation rule 停止；唯一定义修复：去掉常矩坐标 + 2D 边界用面矩/精确边界泛函，再用最小 patch 重测 |
 
 **固定仪式（每波验证完成后）**：README §11 campaign log 补经验 → 更新相关账本与路线评分 → commit。
 
@@ -60,18 +62,32 @@
 最新目标纠正：**高阶必须增加并实际使用解自由度，cell moments 是首要构造方向；不得把研究限定为周期或全 Dirichlet。** README 已按这一要求重写，工作路线按可行性先比较 cell+face moments 的 hybrid FVE/HHO 基线，再并行检验 incidence-coupled cell-moment energy，保留 RT/MFD 为高阶守恒参考。所有候选都要覆盖声明的 Dirichlet、Neumann、混合边界，并验证面局部守恒、SPD/核、高阶误差与无手调参数。具体验收标准和分阶段计划以根 `README.md` 为当前权威；`smvfvm-q3-patch-design.md` 降为 vertex-only 比较资产，不作为主线限制。
 
 **本轮之后的唯一下一步（下个代理从这里开始）**：
-1. **候选项 H1（hybrid cell-moment + shared face trace energy，HHO 型基线）P0 规格锁定**：
-   `research/energy/candidates/h1-hho-cm/spec.md`，用 M1 契约的 DOF 口径（cell mean + centered
-   moments，face trace moments），写清重建、对称能量、stabilization 定标（须选一个唯一几何/材料
-   定标规则并给稳定性论证）、**非齐次 Neumann / mixed 边界闭合与荷载 pairing**、pure-Neumann
-   gauge/核、以及「face flux 是否=∂E/∂y」的诚实口径（文献 HHO 只在解上给单值通量/守恒，
-   不提供面差能量 dE/dy；若宣称此契约须自己构造并证明）。给出 spec SHA-256 后，再开数值 ∥ Lean 双通道。
-2. 实现窄 adapter（只做 `py/fvm_research` 的 `SchemeAdapter`；不复制测试套件），先过 P0 patch
+> 本轮新增硬结论：标准 primal HHO **不满足严格离解 P1**（`probe/energy/hybrid-p1/`：one-sided flux
+> 离解不反号；守恒/通量连续只对离散解成立），不能直接作为满足 P1 的候选；incidence-Gram 的
+> dual-load salvage 在锁定定义下也已 E0 不可行（`probe/energy/r3g-salvage/`：1D 强制
+> `W[m2,m2]=0` 永不正定，2D rank 39/40 Farkas）。因此下一步**先选一个能结构性命中 P1 的能量/通量
+> 配对**，再锁 spec；不要先写一个标准 HHO 或旧 incidence-Gram 规格。
+1. **候选项设计的硬前置（P0 之前）**：二选一并给精确 patch 证据：
+   (a) **混合互补能量（shared face-flux moments + cell moment multipliers）**，如
+   $E(q,m)=\tfrac12 q^\top W q - q^\top B m + l^\top m$（`divmatch-rt`/MFD 结构，参数无自由时
+   $W=\int \Lambda^{-1}\varphi_i\cdot\varphi_j$）；在 M1 契约的三角形/非仿射四边形上用参考元
+   Piola（或明确的多边形局部乘积 + 唯一几何规则）组装，先验证：对任意 DOF `r_cell=-B^T q+f` 单值、
+   对称/PSD 约化算子、常数核、Dirichlet 强/弱与 Neumann 本质面矩/混合边界闭合、pure-Neumann
+   兼容与 gauge；或
+   (b) **修正后的 incidence-coupled face-difference 能量**（`z=[Dū;m]`）：先按
+   `probe/energy/r3g-salvage/report.md` §9 做定义修复——矩坐标去掉常数方向（零均值/正交矩），
+   2D 边界用面矩或精确边界泛函（不要 face-average 单值）——再在最小 1D/2D patch 上精确求解
+   consistency+load，拿可行 rational witness + PD 证书，或 Farkas 证书；没有 witness 不再升 patch。
+   注意两路都仍须处理：W 的**唯一几何/材料规则**（P4）与自伴荷载配对（`r3g` 旧死因）。
+2. **spec 锁定后**：写 `research/energy/candidates/<id>/spec.md`（含 spec_id/version/SHA-256、
+   M1 契约引用 `hofvm-problem-contract-v1` 与 manifest hash、DOF 计数/unisolvence、能量/通量/残差、
+   load/boundary、参数清单、预测阶、可证伪断言、红变异、与 MFD/RT/HHO 的等价/新颖性风险），
+   再开数值 ∥ Lean 双通道。
+3. 实现窄 adapter（只做 `py/fvm_research` 的 `SchemeAdapter`；不复制测试套件），先过 P0 patch
    精确检查（DOF 计数/unisolvence/moment activity、局部平衡恒等式、能量-Hessian 等价、SPD/核、
    Neumann 兼容），再跑 5 层 × 2 网格族 × 边界类的收敛实验；所有记录带 contract_id、spec_hash。
-3. 平行有界任务：incidence-coupled cell-moment Gram 的最小 rational patch 精确可行性（先荷载对偶
-   ℓ*=T^{-T}ℓ0，再检验强制行组；无可行 witness 即停并留 Farkas 证书）；以及 divmatch 的物理
-   RT1 Lean 参考元桥（按 `literature/notes/rt-divmatch.md` §6 步骤 2）。
+4. 平行有界任务：divmatch 的物理 RT1 Lean 参考元桥（按 `literature/notes/rt-divmatch.md` §6
+   步骤 2；先换接口：三角 8 通量 DOF/3 乘子行、矩形 12/4）可独立推进。
 
 以下 2026-12-14 的 round-3/ cart-1 下一步记录保留为历史计划，不再视为最新快照。
 

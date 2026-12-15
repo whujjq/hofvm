@@ -213,6 +213,14 @@ anq-1 | spec 记账：E 显示公式 vs ½z^TWz | −∂(Σ𝔊)/∂z ÷ (−p')
 | divmatch-rt 全量数值复跑 | py312；probe.py `--phase all`；有界结构化三角/四边形 r=1/2；patch、制造解（齐次 Dirichlet sin·sin）、纯 Neumann 去边界面 DOF、变异 | 组装有理 patch P1 恒等通过；纯 Neumann ker=1；质量归一谱隙约 9.87；P₂/P₃ 复现最大残差 ≤1.19e-10；r=1/2 末段 L² 率 2.000/3.000；守恒残差 ≤3.24e-13 | 全量脚本退出 0；P₀ 乘子变异精确回到 1/12 缺陷，降阶误差斜率 −0.001 | 绿（E0/E1） | 乘子必须覆盖完整 div RT 空间；有界结构化指定网格族上支持高阶实现，不能外推成一般网格定理；原记录误写「周期」已更正 |
 | divmatch-rt Lean 独立复跑 | `python3 scripts/lean_verify.py check probe/energy/divmatch-rt/probe.lean`，随后直接 `lake env lean` | 项目脚本在 120 秒超时；直接运行未在观察窗口内完成并已中断 | 不把旧通过记录冒充本轮通过 | OPEN（沿用历史 E2 证据） | 当前机器无法在本轮复跑 Lean；实际 RT 基函数/几何装配桥仍不在抽象 Lean 探针内 |
 
+### M1 契约/测试器与标准 HHO 严格 P1 屏幕（2026-12-15）
+
+| 实验 | 配方 | 关键指标 | 与断言比较 | 红/绿 | 排除了什么 |
+|---|---|---|---|---|---|
+| M1 契约测试器 | `py/fvm_research` + `py/tests/test_fvm_research.py`（3 网格族×5 层；4 制造解×4 边界；moment rank/activity、源项 FD 散度、散度定理、Neumann 符号恒等式） | 20 个 harness 测试 + 12 个既有测试全绿；契约 manifest SHA-256 `832791217f...` 锁定 | 契约条目与测试一致 | 绿（基础设施） | 排除契约参数/符号/边界标签/求积未验证；不构成任何候选格式证据 |
+| hybrid-p1 标准 HHO 严格 P1 屏幕 | 精确 ℚ 两四边形 patch（k=1, Λ=I，2017 Eq (16)(18)(22)/(23)(45)-(46)），`probe/energy/hybrid-p1/hho_patch.py` | 解上 46a/46b 精确 0；离解 witness `e[0]`：`S_K1,F1=(6,0)`、`S_K2,F1=(0,0)`；解上面 trace 梯度=0 而 one-sided flux≠0；incidence 修改 W_N/W_D SPD、H_N 核=常数 | 严格 P1 离解恒等式 | **红（标准 HHO）** | 标准 primal HHO 的守恒/通量连续只是解上性质，不能充当 P1 全自由度恒等式；`face_flux=dE/dy` 对面 trace 变量不成立；修改版结构恒等但 W 规则/荷载配对/边界仍开放 |
+| r3g-salvage 精确可行性屏幕 | 精确 sympy Q；1D n=1..4 Dirichlet P2、2D 单位正方形 P2 全 Dirichlet；dual load ℓ*=T^{-T}ℓ0；R_a+R_b(+R_c)；S_min 对称 W；`probe/energy/r3g-salvage/feas.py` | 1D n=1：rank 9=rank_aug 9、nullity 1，但 `Ra(0,0)`/`Rb2(K0,m2,1)` 强制 `W[m2,m2]=0` ⇒ 永不正定；PSD witness τ=1/100 的 Dirichlet `A_h` nullity 1；2D：rank 39、rank_aug 40，Farkas `y^TA=0`,`y^Tb=1/6`（p=xy, q=(x-1/2)(y-1/2), a=1/6）；raw load 1D 复现 `y^Tb=−1/6`；删 Rb2(K0,m11,xy) 行 2D 翻一致 | 1D 一致性经精确确认但 PD 不可能；2D 无对称 W | **红（E0 不可行）** | 排除「dual-load 修复已救活 incidence-Gram」；排除「1D 一致=一般可行」（1D 边界面是点、face average=trace 值，2D face-average Dirichlet 数据不能承载精确边界配对）；不据此声称任意支撑/任意定义都不可能 |
+
 
 ## 波 3（2026-12-14，wf_5543abb6ee6f）：10 候选全数证伪（含域内 Lean 反例与计数不可能性）
 

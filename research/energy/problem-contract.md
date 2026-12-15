@@ -4,6 +4,7 @@
 > records this contract id plus the candidate's own locked `spec_id`/SHA-256.
 > Machine-readable parameters live in `py/fvm_research/contract.py`
 > (`CONTRACT_ID`, `contract_hash()`); the harness must not cache across a changed candidate spec hash.
+> Manifest SHA-256: `832791217f202a5eb7eaf3b354541acccf85fde94a654a8597c22e1e805fe654`.
 > Changing any item below creates `hofvm-problem-contract-v2` and invalidates verdicts tied to v1.
 
 This document fixes the common PDE, coefficient class, mesh families, boundary partitions,

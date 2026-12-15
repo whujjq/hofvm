@@ -20,6 +20,18 @@
 
 ## 账本（倒序）
 
+### 标准 HHO 不满足严格离解 P1（2026-12-15，E0 精确筛选）
+
+| 节点 | 尝试 | 配方 | 关键指标 | 红/绿 | 失败类型 | 排除了什么 | 下一步 |
+|---|---|---|---|---|---|---|---|
+| 标准 HHO 离解单值通量 | 2017 Eq (16)(18)(22)/(23)(45)-(46)，两四边形 patch、k=1、Λ=I、精确 ℚ | `probe/energy/hybrid-p1/hho_patch.py`（约 5 s，sympy QQ） | 解上 46a/46b 残差 0；离解 witness `e[0]`：`S_K1,F1=(6,0)`、`S_K2,F1=(0,0)`，和 `(6,0)≠0`；同 witness 两稳定化都失败；解上 face-trace 能量梯度=0 而 one-sided flux≠0 | 红 | DESIGN（方法范围不满足项目 P1 口径；非实现 bug） | 排除「标准 primal HHO 满足项目严格 P1 全自由度单值面通量恒等式」以及「其 face flux = ∂E/∂face-trace」；HHO 的局部守恒/通量连续只对离散解成立（2017 Lemma 3/2016 Prop 3.1 原文即如此） | 若走 hybrid 路线：锁定新 P0 spec，把能量变量改为有向面差/共享面通量并配自伴荷载；先做最小 patch 的精确可行性（可行 witness 或 Farkas），再谈网格收敛；Lean 反例形式化列入待办（本轮仅 E0 精确有理可复跑） |
+
+### r3g salvage dual-load 精确可行性证否（2026-12-15，E0）
+
+| 节点 | 尝试 | 配方 | 关键指标 | 红/绿 | 失败类型 | 排除了什么 | 下一步 |
+|---|---|---|---|---|---|---|---|
+| r3g-1p/r3g-3 dual-load salvage | ℓ*=T^{-T}ℓ0 + R_a/R_b(+R_c) 行组，S_min 对称 W；1D n=1..4 与 2D 单位正方形 P2 全 Dirichlet，精确 sympy Q | `probe/energy/r3g-salvage/feas.py`（~40 s） | 1D n=1 行一致（rank 9/9）但 `W[m2,m2]=0` 被 `Ra(0,0)`/`Rb2(K0,m2,1)` 强制 ⇒ 永不正定、Dirichlet `A_h` nullity 1；2D rank 39/40 不一致，精确 Farkas `y^TA=0`,`y^Tb=1/6`；raw-load 1D 复现 `y^Tb=−1/6`；删 Rb2(K0,m11,xy) 行 2D 翻一致 | 红 | DESIGN（定义级不可行；非实现 bug） | 排除「dual-load 修复后对称 incidence-Gram 可行」；排除「1D 一致可外推 2D」——2D face-average Dirichlet 数据无法承载 `int_f q grad p·n` 的精确边界配对；不排除改矩坐标（去掉常矩）/改边界 functional 后的新定义 | 停止该锁定定义下的 SDP/大 patch/求解器；先做定义修复（矩坐标去掉常数方向；2D 边界用面矩或精确边界泛函），再用最小 1D/2D patch 精确重测；Lean Farkas 形式化列入待办（本轮仅 E0 精确有理可复跑） |
+
 ### divmatch-rt Lean gate 复核超时（2026-12-15）
 
 | 节点 | 尝试 | 配方 | 关键指标 | 红/绿 | 失败类型 | 排除了什么 | 下一步 |

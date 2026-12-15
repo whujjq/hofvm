@@ -1,0 +1,804 @@
+{
+  "patch": {
+    "cells": [
+      {
+        "vertices": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ],
+        "area": "1",
+        "hT2": "2"
+      },
+      {
+        "vertices": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "8/5",
+            "4/5"
+          ],
+          [
+            "8/5",
+            "9/5"
+          ],
+          [
+            "1",
+            "1"
+          ]
+        ],
+        "area": "3/5",
+        "hT2": "18/5"
+      }
+    ],
+    "interior_face": {
+      "id": 1,
+      "endpoints": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "1"
+        ]
+      ]
+    },
+    "degree": 1,
+    "stabilization": "2017 Eq. (22)",
+    "global_dofs": 20,
+    "free_dofs_dirichlet": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      9
+    ]
+  },
+  "checks": [
+    {
+      "name": "reconstruction_eq16",
+      "status": "pass",
+      "value": null,
+      "note": ""
+    },
+    {
+      "name": "mean_closure",
+      "status": "pass",
+      "value": null,
+      "note": ""
+    },
+    {
+      "name": "energy_matrix_symmetric",
+      "status": "pass",
+      "value": null,
+      "note": ""
+    },
+    {
+      "name": "local_balance_46a_at_solution",
+      "status": "pass",
+      "value": null,
+      "note": "[[0, 0, 0], [0, 0, 0]]"
+    },
+    {
+      "name": "flux_continuity_46b_at_solution",
+      "status": "pass",
+      "value": [
+        "0",
+        "0"
+      ],
+      "note": ""
+    },
+    {
+      "name": "stabilization_eq23_lemma3_at_solution",
+      "status": "pass",
+      "value": {
+        "local_balance_residuals": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "flux_sum_at_solution": [
+          "0",
+          "0"
+        ],
+        "one_sided_flux_K1_F1_at_solution": [
+          "221843/1217060",
+          "-13203/60853"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "name": "stabilization_eq23_off_solution_flux_cancellation",
+      "status": "FAIL / refuted",
+      "value": {
+        "counterexample_dof_index": 0,
+        "counterexample_value": 1,
+        "K1_one_sided_flux_coeffs_canonical": [
+          "6",
+          "0"
+        ],
+        "K2_one_sided_flux_coeffs_canonical": [
+          "0",
+          "0"
+        ],
+        "sum_coeffs_canonical": [
+          "6",
+          "0"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "name": "off_solution_flux_cancellation_identity",
+      "status": "FAIL / refuted",
+      "value": {
+        "counterexample_dof_index": 0,
+        "counterexample_value": 1,
+        "K1_one_sided_flux_coeffs_canonical": [
+          "6",
+          "0"
+        ],
+        "K2_one_sided_flux_coeffs_canonical": [
+          "0",
+          "0"
+        ],
+        "sum_coeffs_canonical": [
+          "6",
+          "0"
+        ]
+      },
+      "note": "standard HHO one-sided trace sum is nonzero for a valid non-solution DOF vector"
+    },
+    {
+      "name": "face_gradient_equals_negative_flux_sum",
+      "status": "pass (this is the face equation / transmission residual, not the flux)",
+      "value": {
+        "at_solution": [
+          "0",
+          "0"
+        ],
+        "at_counterexample": [
+          "-6",
+          "-3"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "name": "hho_face_flux_equals_dE_dy_face_trace",
+      "status": "FAIL / refuted",
+      "value": {
+        "at_discrete_solution_face_gradient": [
+          "0",
+          "0"
+        ],
+        "at_discrete_solution_one_sided_flux_K1_F1": [
+          "31283/169860",
+          "-615/2831"
+        ],
+        "note": "dE/dy_face=0 at the solution while the one-sided flux is generally nonzero"
+      },
+      "note": "HHO energy has cell coefficients and single-valued face-trace coefficients; no oriented face-difference variable"
+    },
+    {
+      "name": "hho_oriented_face_difference_energy_variable_exists",
+      "status": "no",
+      "value": "Delta^k_{TF}v_T = v_F - v_T|_F is only a cell-local residual inside the stabilization, not a global energy coordinate",
+      "note": ""
+    },
+    {
+      "name": "global_conservation_at_solution",
+      "status": "pass",
+      "value": {
+        "sum_sources": "8/5",
+        "cell_residual_sum_at_solution": "0"
+      },
+      "note": "interior one-sided fluxes cancel only because (46b) holds at the solution"
+    },
+    {
+      "name": "global_telescoping_off_solution",
+      "status": "FAIL / refuted",
+      "value": {
+        "cell_residual_sum_counterexample_f0": "24"
+      },
+      "note": "at e[0] with f=0, r_K1=24, r_K2=0; the interior face cancellation fails"
+    },
+    {
+      "name": "modified_incidence_cell_residual_identity",
+      "status": "pass (exact for arbitrary x)",
+      "value": "r_mean = D^T F - l_ubar with one scalar F per face; r_m = C^T D ubar + M m - l_m",
+      "note": ""
+    },
+    {
+      "name": "modified_W_N_SPD",
+      "status": "pass",
+      "value": {
+        "leading_minors": [
+          "1",
+          "7/4",
+          "59/18",
+          "59/9",
+          "227/18"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "name": "modified_W_D_SPD",
+      "status": "pass",
+      "value": {
+        "leading_minors": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "7/4",
+          "59/18",
+          "59/9",
+          "227/18"
+        ]
+      },
+      "note": ""
+    },
+    {
+      "name": "modified_H_N_PSD_kernel_constants",
+      "status": "pass",
+      "value": {
+        "nullspace_dim": 1,
+        "nullspace": [
+          [
+            "1",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "note": ""
+    },
+    {
+      "name": "modified_H_D_SPD",
+      "status": "pass",
+      "value": {
+        "nullspace_dim": 0
+      },
+      "note": ""
+    },
+    {
+      "name": "modified_moment_activity",
+      "status": "pass",
+      "value": {
+        "flux_original": [
+          "0",
+          "1/2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "flux_mutated_C0": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "cell_residual_original": [
+          "-1/2",
+          "-11/10"
+        ],
+        "cell_residual_mutated_C0": [
+          "-1",
+          "-3/5"
+        ]
+      },
+      "note": "red-light mutation C=0 changes flux and cell residual"
+    },
+    {
+      "name": "modified_red_light_one_sided_flux",
+      "status": "red-light confirmed",
+      "value": {
+        "witness_x": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "F_K1": "1",
+        "F_K2": "0",
+        "mismatch": "1"
+      },
+      "note": "dropping the shared incidence produces one-sided fluxes that do not cancel"
+    }
+  ],
+  "hho_counterexample_cell_decomposition_f0": {
+    "K1": {
+      "interior_face_integral": "6",
+      "boundary_face_integral_sum": "18",
+      "cell_mean_residual_f0": "24"
+    },
+    "K2": {
+      "interior_face_integral": "0",
+      "boundary_face_integral_sum": "0",
+      "cell_mean_residual_f0": "0"
+    }
+  },
+  "modification_screen": {
+    "D_full": [
+      [
+        "1",
+        "0"
+      ],
+      [
+        "1",
+        "-1"
+      ],
+      [
+        "1",
+        "0"
+      ],
+      [
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        "0",
+        "1"
+      ]
+    ],
+    "D_int": [
+      [
+        "1",
+        "-1"
+      ]
+    ],
+    "W_N": [
+      [
+        "1",
+        "1/2",
+        "1/3",
+        "0",
+        "1/4"
+      ],
+      [
+        "1/2",
+        "2",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "1/3",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "2",
+        "0"
+      ],
+      [
+        "1/4",
+        "0",
+        "0",
+        "0",
+        "2"
+      ]
+    ],
+    "W_D": [
+      [
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1/2",
+        "1/3",
+        "0",
+        "1/4"
+      ],
+      [
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1/2",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1/3",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "2",
+        "0"
+      ],
+      [
+        "0",
+        "1/4",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "2"
+      ]
+    ],
+    "W_N_leading_minors": [
+      "1",
+      "7/4",
+      "59/18",
+      "59/9",
+      "227/18"
+    ],
+    "W_D_leading_minors": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "7/4",
+      "59/18",
+      "59/9",
+      "227/18"
+    ],
+    "W_N_SPD": true,
+    "W_D_SPD": true,
+    "H_N": [
+      [
+        "1",
+        "-1",
+        "1/2",
+        "1/3",
+        "0",
+        "1/4"
+      ],
+      [
+        "-1",
+        "1",
+        "-1/2",
+        "-1/3",
+        "0",
+        "-1/4"
+      ],
+      [
+        "1/2",
+        "-1/2",
+        "2",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "1/3",
+        "-1/3",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0",
+        "2",
+        "0"
+      ],
+      [
+        "1/4",
+        "-1/4",
+        "0",
+        "0",
+        "0",
+        "2"
+      ]
+    ],
+    "H_D": [
+      [
+        "4",
+        "-1",
+        "1/2",
+        "1/3",
+        "0",
+        "1/4"
+      ],
+      [
+        "-1",
+        "4",
+        "-1/2",
+        "-1/3",
+        "0",
+        "-1/4"
+      ],
+      [
+        "1/2",
+        "-1/2",
+        "2",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "1/3",
+        "-1/3",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0",
+        "2",
+        "0"
+      ],
+      [
+        "1/4",
+        "-1/4",
+        "0",
+        "0",
+        "0",
+        "2"
+      ]
+    ],
+    "H_N_symmetric": true,
+    "H_D_symmetric": true,
+    "H_N_nullspace_dim": 1,
+    "H_N_nullspace": [
+      [
+        "1",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "H_D_nullspace_dim": 0,
+    "H_D_nullspace": [],
+    "H_N_all_principal_minors_nonnegative": true,
+    "H_N_negative_principal_minors": [],
+    "H_D_all_principal_minors_positive": true,
+    "H_D_nonpositive_principal_minors": [],
+    "H_N_PSD": true,
+    "H_D_SPD": true,
+    "modified_cell_residual_identity_visible": true,
+    "solution_x": [
+      "3068/9885",
+      "2204/9885",
+      "-72/3295",
+      "-48/3295",
+      "0",
+      "-36/3295"
+    ],
+    "solution_face_fluxes": [
+      "3068/9885",
+      "227/3295",
+      "3068/9885",
+      "3068/9885",
+      "2204/9885",
+      "2204/9885",
+      "2204/9885"
+    ],
+    "solution_cell_residual": [
+      "0",
+      "0"
+    ],
+    "solution_moment_residual": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "moment_activity_witness_x": [
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0"
+    ],
+    "moment_activity_flux_original": [
+      "0",
+      "1/2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "moment_activity_flux_mutated_C0": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "moment_activity_cell_residual_original": [
+      "-1/2",
+      "-11/10"
+    ],
+    "moment_activity_cell_residual_mutated_C0": [
+      "-1",
+      "-3/5"
+    ],
+    "moment_activity_flux_changed": true,
+    "moment_activity_cell_residual_changed": true,
+    "onesided_mutation_witness_x": [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "onesided_mutation_F_K1": "1",
+    "onesided_mutation_F_K2": "0",
+    "onesided_mutation_mismatch": "1",
+    "onesided_mutation_P1_red": true,
+    "hho_face_dof_kind": "single-valued trace polynomial P^1(F), 2 coeffs per face",
+    "hho_oriented_face_difference_energy_variable": "none (Delta^k_{TF}=v_F-v_T|_F only inside stabilization)"
+  }
+}

@@ -73,3 +73,4 @@
 | r3g-1 | incidence-coupled Gram·基线 | z=[Dū;m] 全局 Gram，r=D^TF̂ 构造恒等；z=Dū 逐字约定（边界行 ĝ−ū_K）消灭 wex-1 符号滑移类；两阶段凸规划补全+广义谱证书强制 | 强制行组（能量+残差+矩行）在最小稀疏/畸变 patch Farkas 不可行 | refuted**（invalid/E0：荷载非对偶，W 无关矛盾） |
 | r3g-2 | incidence-coupled Gram·边界能量项 | W=W_int+W_∂ | — | **refuted**（invalid/E0：对称 W×非自伴荷载不相容；W_∂ 被 F10 证无用）→ salvage r3g-3=自伴化配对 |
 | r3t-1 | Cartesian 全张量 Λ 张量积 | anq-1 正统接班（主张三分立+边界三分解+deg≥2k） | B1 边界通量脱离严格能量梯度；Dirichlet 末段阶数 0.845/0.830/0.662；B2 已测支持欠定 | **周期原型 / target not met**（局部 Q₂ 能量与采样核/谱通过；周期观测阶约 2；不宣称完成 Dirichlet FVM） |
+| r3g-1p/r3g-3（salvage 屏幕） | incidence-coupled Gram·dual-load 修复 | ℓ*=T^{-T}ℓ0 后 R_a/R_b 行组精确可行性（1D n=1..4、2D 1×1 全 Dirichlet P2） | 1D 一致但强制 `W[m2,m2]=0`（永不正定）；2D 不一致（rank 39/40，Farkas） | **refuted/infeasible at E0**（`probe/energy/r3g-salvage/report.md`；仅定义级：去掉常矩坐标 + 2D 面矩/精确边界泛函后再重测；不跑 SDP/大 patch） |

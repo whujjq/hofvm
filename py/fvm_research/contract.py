@@ -11,6 +11,9 @@ import json
 
 CONTRACT_ID = "hofvm-problem-contract-v1"
 CONTRACT_VERSION = "2026-12-15"
+#: Frozen SHA-256 of the v1 manifest; tests fail if any contract value changes
+#: without a version bump.
+CONTRACT_SHA256 = "832791217f202a5eb7eaf3b354541acccf85fde94a654a8597c22e1e805fe654"
 
 DOMAIN = (0.0, 0.0, 1.0, 1.0)
 PDE = "-div(Lambda grad u) = f"

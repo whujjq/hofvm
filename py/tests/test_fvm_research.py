@@ -29,6 +29,7 @@ from fvm_research import (
     problem_cases,
     boundary_condition,
 )
+from fvm_research.contract import CONTRACT_SHA256
 from fvm_research.meshes import Face
 from fvm_research.problems import ProblemCase, BoundaryCondition
 from fvm_research.schemes import DiscreteSystem
@@ -54,6 +55,7 @@ class TestContract(unittest.TestCase):
         self.assertEqual(m["flux"], "q = -Lambda grad u")
         self.assertEqual(contract_hash(), contract_hash())
         self.assertEqual(len(contract_hash()), 64)
+        self.assertEqual(contract_hash(), CONTRACT_SHA256)
         self.assertEqual(tuple(m["levels"]), LEVELS)
         self.assertEqual(tuple(m["mesh_families"]), MESH_FAMILIES)
         self.assertEqual(tuple(m["problem_ids"]), PROBLEM_IDS)
