@@ -1,7 +1,7 @@
 # divmatch-rt spec：div 匹配 RT 互补能量（mimetic-flux 反例驱动修复）
 
 > 构造角度：**反例驱动修复 + 混合/互补能量族**。修复对象 = `probe/energy/mimetic-flux/` 的死因
-> （乘子 P₀ 与 div RT_r = P_r 不匹配 ⇒ 复现缺陷恰 = 1/12，见其 `refute.lean`
+> （乘子 P₀ 与完整散度像 $Q_K=\mathrm{div}(RT_r(K))$ 不匹配 ⇒ 复现缺陷恰 = 1/12，见其 `refute.lean`
 > 『mimetic-flux_p3_false』：单胞 [0,1]²、RT₁、u_ex=x、见证 τ₀=((x²−x)/2, 0)）。
 > 证据基线：`../../research/energy/smvfvm-recipe/recipe.md`（能量→通量→Hessian 链）、
 > `../../research/energy/op1-hunt/report.md` §5（纯两点对角能量缺口 (h³/6)(p″)² ⇒ 本候选以
@@ -14,7 +14,7 @@
 
 ## name
 
-div 匹配 RT 互补能量（乘子空间 = P_r，约束 (div q, χ)_K = (f, χ)_K ∀χ ∈ P_r）——
+div 匹配 RT 互补能量（乘子空间 $Q_K=\mathrm{div}(RT_r(K))$）——
 mimetic-flux 的 1/12 死因修复版，守恒是硬约束、复现由 L² 正交性精确给出
 
 ## energy（互补能量，面基变量上的二次型）
@@ -31,9 +31,13 @@ $W_K$ **SPD**（$\Lambda\succ0$ ⇒ $\Lambda^{-1}\succ0$ ⇒ 积分型 Gram 正�
 **硬约束（守恒 + div 匹配，本候选的全部修复所在）**：
 
 $$
-\forall K,\ \forall \chi\in P_r(K):\quad (\nabla\!\cdot\! q,\chi)_K=(f,\chi)_K
-\qquad (r+1\ \text{条/胞}).
+\forall K,\ \forall \chi\in Q_K:=\operatorname{div}(RT_r(K)):\quad
+(\nabla\!\cdot\! q,\chi)_K=(f,\chi)_K.
 $$
+
+Here $Q_K=P_r(K)$ on simplices and $Q_K=Q_{r,r}(K)$ on tensor-product
+quadrilaterals with $RT_r(K)=Q_{r+1,r}\times Q_{r,r+1}$. The number of
+constraint rows per cell is therefore $\dim Q_K$ (not $r+1$ in 2D).
 
 mimetic-flux 只有 $\chi=1$ 一条；死因正是缺掉 $\chi\in P_r\setminus\{1\}$ 各条（见 §mathSketch）。
 
@@ -42,7 +46,7 @@ mimetic-flux 只有 $\chi=1$ 一条；死因正是缺掉 $\chi\in P_r\setminus\{
 - **面变量（能量的直接自变量）**：每面 $\sigma$ 的法向通量矩
   $q_\sigma^i=\int_\sigma q\cdot n_\sigma\,\phi_i$，$i=0..r$。
   $H(\mathrm{div})$ 共形 ⇒ 一面一套自由度、两胞**共享**；$n_K=-n_L$。
-- **胞变量（乘子 = 凝聚后的全局未知）**：胞压强矩 $u_K^j$（$P_r(K)$ 基系数）。
+- **胞变量（乘子 = 凝聚后的全局未知）**：胞压强矩 $u_K^j$（$Q_K$ 基系数）。
   凝聚消 $q$ 后全局系统 $A=B^{\mathsf T}W^{-1}B$，$A u=f_r$。
 - 与 OP-1 受限类的边界（诚实）：全局未知含**胞矩 $P_r$**（不止单元均值），
   故不属于 OP-1「仅单元平均」三分定理的类；若有人把乘子压回 P₀ 均值而仍复现 P₂，
@@ -164,6 +168,6 @@ $(u_{ex},\mathrm{div}\,\tau_0)=\int_0^1 x(x-\frac12)dx=\frac1{12}$ ⇒ 缺陷恰
 - **M4 求积**：$W_K$ 与 $(f,\chi)$ 的精确积分阶；求积不足会静默掉阶（hke 族同款死点）。
 - **M5 边界**：Dirichlet 面矩代入/消去、Neumann 自然；边界面单侧处理与
   `boundary-face-consistency` 页的类比未接线。
-- **M6 新颖性（诚实）**：= 混合 RT/BDM 的能量写法（设计研究 B 方向区分度 1/5，
+- **M6 新颖性（诚实）**：属于已知混合 RT/有限体积方法邻域（设计研究 B 方向区分度 1/5，
   「= 重标号 HHO/MFD」风险）；本候选价值 = 修死因 + P1 天花板对照 + OP-1 判决，
   不主张方法族新颖性。

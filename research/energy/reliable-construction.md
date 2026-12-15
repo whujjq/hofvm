@@ -35,7 +35,7 @@
 /Users/jage/miniconda3/envs/py312/bin/python probe/energy/divmatch-rt/probe.py --phase all
 ```
 
-全量脚本退出 0（总耗时约 66 秒），结果写入 `probe/energy/divmatch-rt/findings.csv`：
+本次记录脚本退出 0（约 66 秒）；2026-12-15 closeout 复跑同一命令也退出 0（96.2 秒）。结果写入 `probe/energy/divmatch-rt/findings.csv`：
 
 | 检查 | 实测结果 | 能支持的结论 |
 |---|---|---|
@@ -48,7 +48,17 @@
 
 ## 裁决与后续门槛
 
-当前裁决：**在探测的常系数周期三角形/四边形网格族上有 E1 可用性证据；高阶实测目标达到 (r+1)；不是已证明的一般网格新格式，也不主张新颖。** Lean 的 26 定理覆盖抽象矩阵、拓扑、正交投影与 (1/12) 回归，不覆盖 RT 元素空间到具体网格矩阵的桥接。形式化技能版本检查脚本在当前安装目录中不可定位；记录为工具版本核验未完成。
+当前裁决：**在探测的常系数周期三角形/四边形网格族上有 E1 可用性证据；高阶实测目标达到 (r+1)；不是已证明的一般网格新格式，也不主张新颖。** 它以混合弱形式为定义起点，因而不满足本项目非弱形式主线。Lean 的 26 定理覆盖抽象矩阵、拓扑、正交投影与 (1/12) 回归，不覆盖 RT 元素空间到具体网格矩阵的桥接；本轮 `lean_verify.py check` 超过 120 秒限时。形式化技能版本检查脚本在当前安装目录中不可定位；记录为工具版本核验未完成。
+
+## divmatch-rt closeout 与新颖性裁决
+
+本轮数值命令 `/Users/jage/miniconda3/envs/py312/bin/python probe/energy/divmatch-rt/probe.py --phase all` 退出 0，总耗时 96.2 秒。逐项输出仍在 `probe.log`/`findings.csv`：quad/tri 上 r=1/2 复现残差、P1 守恒/反号、P2 离散谱诊断、r+1 阶周期 L² 观测率和 P4 零自由参数检查通过；P₀ 乘子变异回到 1/12 缺陷并丢失二阶率。该证据只支持测试域的数值可用性。
+
+`python3 scripts/lean_verify.py check probe/energy/divmatch-rt/probe.lean` 在 120 秒被工具终止；不能沿用旧日志表述为本轮 Lean 复验成功。旧的 26 定理成功产物仍支持抽象代数内核，但没有参考 RT 基函数、单元几何映射、物理装配和该装配到 KKT 矩阵的证明。技能版本 checker `scripts/check_skill_version.py` 在已安装技能目录不存在，版本核验未完成。
+
+新颖性边界：已知文献明确建立混合有限元与有限体积格式之间的等价，并研究 Raviart–Thomas 混合方法消元所得的多点有限体积格式。因此当前 divmatch-rt 的 RT 空间、互补能量、散度矩和 Schur 消元组合本身不足以支撑“新方法族”主张。当前可主张的是项目内的散度匹配复现分析、`1/12` 反例修复与可复跑验证资产；是否有更窄的算法新颖性，仍需逐项对照具体高阶离散/局部消元文献。
+
+参考：Baranger–Maître–Oudin, [Connection between finite volume and mixed finite element methods](https://www.numdam.org/item/M2AN_1996__30_4_445_0/)；Vohralík, [Equivalence between lowest-order mixed finite element and multi-point finite volume methods on simplicial meshes](https://www.numdam.org/item/10.1051/m2an%3A2006013/)。
 
 下一版按 `divmatch-rt-v2` 锁定以下义务：
 

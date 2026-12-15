@@ -1,6 +1,6 @@
 # divmatch-rt — Lean 形式化验证 findings（P1–P4）
 
-**候选**：div 匹配 RT 互补能量（乘子空间 = P_r，约束 (div q, χ)_K = (f, χ)_K ∀χ∈P_r）——
+**候选**：div 匹配 RT 互补能量（乘子空间 $Q_K=\operatorname{div}(RT_r(K))$）——
 mimetic-flux 1/12 死因修复版。
 **裁决**：**proved**（代数内核层全部闭合；d 维 RT 单元理论缺口 = D 类，如实标注不计入本探针义务）。
 **验证命令**：`lake env lean probe/energy/divmatch-rt/probe.lean` → **exit 0**（输出落盘 `lean-output.txt`）。
@@ -11,7 +11,7 @@ mimetic-flux 1/12 死因修复版。
 r=1 规范形（死因回归配置 RT₁/P₁，矩空间 `Fin 2`）：面矩行 (σ,i) = 矩跳跃 `u_{L,i} − u_{R,i}`
 （div 匹配：两矩都可见）+ 气泡行 (K) = 线性矩 `u_{K,1}`（常数模正交补探测）；
 对照行集 `B0` = mimetic-flux 的 χ=1 均值跳跃行。抽象跳跃/气泡模型 **不是** RT 单元理论的
-形式化——`div RT_r = P_r`、`∇P_{r+1} ⊂ RT_r`、h 一致 λ₂ 界（M2）为 **D 类缺口**（继承
+形式化——实际 RT 空间上的 `div RT_r = Q_K`、`∇P_{r+1} ⊂ RT_r`、h 一致 λ₂ 界（M2）为 **D 类缺口**（继承
 mimetic-flux verdict），本探针证的是这些事实的代数内核。数学论证先行，已补写入
 `spec.md` §mathSketch 补全（含 P2『ker A = 常数』的边界行读法修正）。
 
@@ -70,7 +70,7 @@ mimetic-flux verdict），本探针证的是这些事实的代数内核。数学
 
 ## 失败分类备忘（规则 3）
 
-- **D 类（缺库引理，如实标注，不阻塞本探针）**：d 维 RT 单元理论（`div RT_r = P_r` 的
+- **D 类（缺库引理，如实标注，不阻塞本探针）**：d 维 RT 单元理论（`div RT_r = Q_K` 的
   拓扑化、`∇P_{r+1} ⊂ RT_r`）；h 一致 λ₂ 界（雾区 M2，binder 入假设账本，禁止 h 依赖常数洗白）；
   变系数 Λ（M3）、求积阶（M4）、一般多边形（M1）均在探针外。
 - **C 类（本轮工程，已闭环）**：Lean 4 绑定变量 ite 的 rw 匹配、`sum_eq_single` 侧条件绑定数、

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-probe.py — NUM 验证候选 divmatch-rt（div 匹配 RT 互补能量，乘子空间 = div RT_r = P_r）
+probe.py — NUM 验证候选 divmatch-rt（div 匹配 RT 互补能量，乘子空间 = div RT_r）
 ==========================================================================================
 被验格式（spec.md）：
   变量：面自由度 q_σ^i = ∫_σ q·n_σ L_i(2t−1) ds（RT_r，i=0..r；H(div) 共形一面一套），

@@ -1,4 +1,4 @@
-# 代理交接（energy-format 新主线，2026-12-14）
+# 代理交接（energy-format 新主线，2026-12-15 更新）
 
 > 进门顺序：`AGENTS.md` → 本文 → `docs/energy-format-workflow.md` → `README.md` §1。
 > 旧主线交接见 `docs/archive/agent-handoff-2026-12-14.md`（G1–G4，已封存）。
@@ -17,14 +17,14 @@
 5. 用户要求设计**多子代理可复用工作流**（构造 ∥ 数值验证 ∥ Lean 验证，失败 Lean 证反）——
    已交付 `docs/energy-format-workflow.md` + `scripts/workflows/energy-format.js`（语法通过，**未实跑**）。
 
-## 2. 当前状态（进度快照 2026-12-14，如实）
+## 2. 当前状态（2026-12-15 更新）
 
 | 线 | 状态 |
 |---|---|
 | round 1 战役（`wf_c1d6b666f566`） | **已完成**：3/3 证伪（ring-hi1/aug-cond/mimetic-flux），各固化 Lean 反例定理；账本与 README §6 日志已入库（`e3614b4`/`a5a44aa`） |
 | 能量格式堆 | **21 点位**：首批 10（hke/fe/aug/mim/seed 各 2）+ 第二批 8（mix/dual/lsf/cart 各 2）+ 反例修复 3（divmatch-rt/hdg-schur/wg-stab）；登记 `research/energy/candidates/REGISTRY.md` |
 | 统一验证波（`wf_9d3cab7e7e5f`） | **丢失（从未产出）**：首批 10 候选目录仅 spec.md，零验证产物；判丢失不重跑（审计 W7 禁新波） |
-| 修复件车道 | **已收口**：divmatch-rt **proved**（26 定理 0 sorry）；wg-stab **P1 证伪**（恒等式级反号反例 7/2、115/16）；hdg-schur **字面 P1 证伪**（包络恒等式反例，refute.lean 已修复编译通过） |
+| 修复件车道 | wg-stab **P1 证伪**；hdg-schur **字面 P1 证伪**；divmatch-rt 限域数值可复跑，抽象 Lean 内核有旧成功日志，但新 gate 超时、物理 RT 几何桥未形式化；完整审计见 `research/energy/divmatch-rt-closeout.md` |
 | 喂料车道 | 已全部入库（`ace7906`）：OP-1 证伪（反例可复跑）/ SM-VFVM 配方 / MFD 调研 |
 | 判前结论 | 残差能量与「F=∂E/∂u」结构性互斥（常数盲性）；矩全局=DG（构造级证明）；cart-1 为最强候选（符号闭式 ρ>0+自校验） |
 
@@ -51,7 +51,13 @@
 - Lean 侧素材复用点：`EnergyGram.lean`（对称+正定模板）、`sipgA_symm`、平均保持重构、
   强制性区间结论；`theorem-tree.md` 当**资产台账**读，不再推进 G1–G4。
 
-## 4. 下一步（唯一下一步，2026-12-14 审计后）
+## 4. 当前裁决与下一步（2026-12-15）
+
+`divmatch-rt` 数值全量复跑完成，属于周期常系数 quad/tri 网格上的 RT 混合参考方案；不主张格式族新颖性，且它以混合弱形式为定义起点，不满足“不走弱形式”的项目主线约束。下一步取决于项目是否将其保留为参考基线：若保留，补齐 RT 几何到 Lean 矩阵的桥、边界/荷载和一般网格谱界；若坚持非弱形式，继续 cart-1/r3t-1 的能量格式闭合。证据见 `research/energy/divmatch-rt-closeout.md`。
+
+以下 2026-12-14 的 round-3/ cart-1 下一步记录保留为历史计划，不再视为最新快照。
+
+## 4.1 历史计划（2026-12-14）
 
 **（更新 18:5x）** round-3 构造简报已定：`research/energy/possible-energy-definitions.md`（能量定义菜单，
 主推 incidence-coupled Gram 能量 z=[Dū;m]——r=D^TF̂ 为构造恒等）。开工前必须补两条：
