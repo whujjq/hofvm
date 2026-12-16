@@ -606,6 +606,16 @@ theorem twoCellKKTFull_bijective {a b c : ℝ} (ha : 0 < a)
   exact (LinearMap.injective_iff_surjective
     (f := twoCellKKTFullLinear a b c)).mp hinj
 
+theorem twoCellKKTFull_exists_unique {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    ∀ rhs, ∃! z, twoCellKKTFull a b c z = rhs := by
+  intro rhs
+  have hb := twoCellKKTFull_bijective ha hdet
+  obtain ⟨z, hz⟩ := hb.2 rhs
+  refine ⟨z, hz, ?_⟩
+  intro w hw
+  exact hb.1 (by rw [hw, hz])
+
 /-- Positive definiteness of the product-cell flux energy for two reference
 cells with the actual constant-tensor mass matrix. -/
 theorem twoCellEnergy_pos {a b c : ℝ} (ha : 0 < a)
@@ -637,3 +647,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.twoCellKKTFull_eq_zero
 #print axioms HOFVM.PFRTTri.twoCellKKTFull_injective
 #print axioms HOFVM.PFRTTri.twoCellKKTFull_bijective
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_exists_unique

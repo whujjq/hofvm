@@ -500,9 +500,20 @@ theorem twoCellRT2KKT_bijective {a b c : ℝ} (ha : 0 < a)
     twoCellRT2KKT_injective ha hdet
   exact (LinearMap.injective_iff_surjective (f := twoCellRT2KKTLinear a b c)).mp hinj
 
+theorem twoCellRT2KKT_exists_unique {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    ∀ rhs, ∃! z, twoCellRT2KKT a b c z = rhs := by
+  intro rhs
+  have hb := twoCellRT2KKT_bijective ha hdet
+  obtain ⟨z, hz⟩ := hb.2 rhs
+  refine ⟨z, hz, ?_⟩
+  intro w hw
+  exact hb.1 (by rw [hw, hz])
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.twoCellRT2KKT_eq_zero
 #print axioms HOFVM.PFRTTri.twoCellRT2KKT_injective
 #print axioms HOFVM.PFRTTri.twoCellRT2KKT_bijective
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_exists_unique
