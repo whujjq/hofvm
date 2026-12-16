@@ -1382,6 +1382,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实多胞/共享面全局装配、变系数、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b118 Goal Round 120 进展：RT2 弱散度常数核（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceWeakNeumannKernelRT2.lean` 并接入 `HOFVM.lean`：
+  - `pressureMassMatrixP2`、`weakConstraintMatrixRT2`；
+  - `freeFluxNRT2` 与 `freeWeakConstraintMatrixRT2`；
+  - `freeWeakConstraintMatrixRT2_eq` 与 `freeWeakConstraintMatrixRT2_kernel`：
+    零边界面矩下 RT2 自由弱散度约束的核恰为常数压力线；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT2 自由质量 SPD、RT2 gauge、实际多胞/共享面全局装配、变系数、
+  P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
