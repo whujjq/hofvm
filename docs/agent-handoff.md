@@ -204,6 +204,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 用途：为下一步一般常系数 `Λ`/仿射 Piola 的向量能量正定性提供标量 Gram 积木；
   目前尚未把它接到实际 `W_K` 或全局装配。
 
+### 0.9b7 Goal Round 9 进展：实标量矩矩阵与 SPD 证书链接（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ScalarMonomialEnergy.lean` 并接入 `HOFVM.lean`：
+  - `R2PolyR` 上的六标量单项式 `{1,x,y,x²,xy,y²}`；
+  - 实符号矩 `monomialIntegralR`、`polyMomentR`、`triIntegralR`；
+  - 证明 `scalarMomentMatrix_eq_monomialMassMatrix`；
+  - 证明 `scalarMomentMatrix_quadPosDef`（由显式 `L D Lᵀ` 证书转移）；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：标量平方展开 `triIntegralR (p*p)=dᵀGd`、一般常系数向量 `W_K` 的 SPD、
+  仿射 Piola、测度积分同一性和全局装配/边界/gauge/P2–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
