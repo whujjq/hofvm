@@ -52,6 +52,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/AffinePiolaKKT` | **P2 affine physical local KKT solvability (2026-12-16):** for `detJ>0` and SPD `LamInv`, the local KKT map with the physical affine-Piola mass matrix and reference constraint matrix is bijective. The physical constraint transform and global assembly remain open. |
 | `PFRTTri/ReferenceRT2` | **r=2 reference start (2026-12-16):** explicit 15-dimensional `RT_2` basis, divergence surjectivity onto `P_2`, and vector `P_2` polynomial reproduction. No r=2 DOF/mass/SPD or global verification yet. |
 | `PFRTTri/ReferenceRT2Constraint` | **r=2 reference constraint matrix (2026-12-16):** explicit 6×15 divergence matrix and 15×6 constraint matrix, analytic alignment, and full column rank. r=2 mass/DOF/SPD and global assembly remain open. |
+| `PFRTTri/ReferenceEdgeIntegral` | **analytic edge-integral bridge (2026-12-16):** Mathlib `intervalIntegral` proofs of the exact `L0,L1` monomial moment formulas on the reference bottom/left edges. Diagonal beta integral, 2D triangle measure and physical Piola remain open. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

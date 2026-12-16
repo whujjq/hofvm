@@ -464,6 +464,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：r=2 参考 DOF/质量矩阵/DOF unisolvence/能量 SPD、仿射 Piola、
   全局装配与 P3–P5。
 
+### 0.9b31 Goal Round 33 进展：参考边积分的解析桥梁（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceEdgeIntegral.lean` 并接入 `HOFVM.lean`：
+  - 用 Mathlib `intervalIntegral`/`integral_pow` 证明
+    `∫₀¹ t^a dt = 1/(a+1)`；
+  - 证明 `∫₀¹ t^a(2t-1) dt = a/((a+1)(a+2))`；
+  - 证明 left-edge 的 `∫₀¹ t^b(1-2t) dt` 公式；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是参考 bottom/left 两边的 1D 解析积分；对角边 beta 积分、
+  2D 三角形测度积分、物理 Piola 与全局收敛仍未完成。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
