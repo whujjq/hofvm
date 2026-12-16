@@ -23,3 +23,4 @@ import HOFVM.PFRTTri.ReferenceMonomialMass
 import HOFVM.PFRTTri.ScalarMonomialEnergy
 import HOFVM.PFRTTri.ReferenceTensorEnergy
 import HOFVM.PFRTTri.AffinePiolaEnergy
+import HOFVM.PFRTTri.LocalConstraintRT1

@@ -1,0 +1,68 @@
+/-
+Copyright (c) 2026 Jage. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic
+import HOFVM.PFRTTri.KktAlgebra
+
+/-!
+# Reference `RT_1` divergence-matrix and constraint full column rank
+
+In the scaled reference `RT_1` basis, with pressure basis `{1, x, y}`, the
+divergence map has the explicit matrix `divergenceMatrixRT1`.  Its transpose
+`constraintMatrixRT1` is the `8 × 3` matrix `B` appearing in the mixed KKT
+algebra `KktAlgebra.lean`.  This file proves that `B.mulVec` is injective
+(full column rank), discharging the reference-cell `B` injectivity obligation.
+-/
+
+namespace HOFVM.PFRTTri
+
+open Matrix
+open scoped BigOperators
+
+/-- Divergence matrix from reference `RT_1` coefficients to `P_1` coefficients
+`(1, x, y)`. -/
+noncomputable def divergenceMatrixRT1 : Matrix (Fin 3) (Fin 8) ℝ :=
+  !![
+    0, 1, 0, 0, 0, 1, 0, 0;
+    0, 0, 0, 0, 0, 0, 0, 1;
+    0, 0, 0, 0, 0, 0, 1, 0
+  ]
+
+/-- Mixed constraint matrix `B = (divergence matrix)ᵀ`, `8 × 3`. -/
+noncomputable def constraintMatrixRT1 : Matrix (Fin 8) (Fin 3) ℝ :=
+  divergenceMatrixRT1ᵀ
+
+theorem constraintMatrixRT1_mulVec_injective :
+    Function.Injective constraintMatrixRT1.mulVec := by
+  intro u v h
+  have h1 := congrFun h 1
+  have h6 := congrFun h 6
+  have h7 := congrFun h 7
+  simp [constraintMatrixRT1, divergenceMatrixRT1, Matrix.mulVec_apply_eq_sum,
+    Fin.sum_univ_three] at h1 h6 h7
+  ext i
+  fin_cases i <;> simp [h1, h6, h7]
+
+/-- Concrete reference `RT_1` Schur complement is SPD for every SPD flux mass
+matrix `W`, using the proved full column rank of `B`. -/
+theorem constraintMatrixRT1_schur_quadPosDef {W : Matrix (Fin 8) (Fin 8) ℝ}
+    (hW : QuadPosDef W) :
+    QuadPosDef (schur W constraintMatrixRT1) :=
+  schur_quadPosDef hW constraintMatrixRT1_mulVec_injective
+
+/-- Concrete reference `RT_1` mixed KKT map is injective for every SPD flux
+mass matrix `W`. -/
+theorem constraintMatrixRT1_kktMap_injective {W : Matrix (Fin 8) (Fin 8) ℝ}
+    (hW : QuadPosDef W) :
+    Function.Injective (kktMap W constraintMatrixRT1) :=
+  kktMap_injective hW constraintMatrixRT1_mulVec_injective
+
+end HOFVM.PFRTTri
+
+-- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.constraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.constraintMatrixRT1_schur_quadPosDef
+#print axioms HOFVM.PFRTTri.constraintMatrixRT1_kktMap_injective

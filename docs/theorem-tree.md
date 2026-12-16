@@ -56,6 +56,7 @@
 | `HOFVM/PFRTTri/ScalarMonomialEnergy.lean` | **P2 标量能量链接（2026-12-16）**：`R2PolyR`、六标量单项式、实符号矩 `triIntegralR`；`scalarPoly` 的乘法展开、平方展开 `triIntegralR (p*p)=dᵀGd`、`triIntegralR_scalarPoly_sq_pos`（非零系数向量给出正平方积分）与 `scalarMomentMatrix_quadPosDef`；标准三公理 | 标量平方积分正性已证；尚未接入一般常系数向量 `W_K`/仿射 Piola/全局装配 |
 | `HOFVM/PFRTTri/ReferenceTensorEnergy.lean` | **P2 常系数向量能量 SPD（2026-12-16）**：`RT_1` 系数向量到标量分量系数映射、标量双线性形式、`rt1Energy`；证明当 `a>0, ac-b²>0` 时 Reference `RT_1` 的常张量二次能量对所有非零系数严格正（`rt1Energy_pos`）；标准三公理 | 参考胞/常系数二次型正性已证；**尚非**一般变系数、仿射 Piola、测度积分或全局能量矩阵定理 |
 | `HOFVM/PFRTTri/AffinePiolaEnergy.lean` | **P2 仿射 Piola 常张量能量（2026-12-16）**：`affinePiolaM = Jᵀ Λ⁻¹ J`；`affinePiolaM_pos`（`J.det>0`、`Λ⁻¹` SPD ⇒ M SPD）；`affinePiolaEnergy_pos`（拉回常张量能量在非零参考系数上严格正）；标准三公理 | 仿射 Piola 的**代数拉回能量**正性已证；测度换元同一性、一般变系数、全局装配/边界/gauge 仍待补 |
+| `HOFVM/PFRTTri/LocalConstraintRT1.lean` | **P2 参考约束矩阵（2026-12-16）**：显式 `divergenceMatrixRT1`/`constraintMatrixRT1`；`constraintMatrixRT1_mulVec_injective`（B 列满秩）；对任意 SPD `W` 的 Schur SPD 与 KKT 单射推论；标准三公理 | 参考 `B` 满秩已证；实际参考 `W` 矩阵的 QuadPosDef（从 `rt1Energy` 极化）与全局装配仍待补 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。

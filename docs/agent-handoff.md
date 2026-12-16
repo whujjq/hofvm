@@ -251,6 +251,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是**仿射 Piola 的代数拉回**步骤；尚未证明与 Mathlib 测度积分/2D
   换元公式的同一性，也未做一般变系数、全局装配、边界/gauge 或 P3–P5。
 
+### 0.9b11 Goal Round 13 进展：参考约束矩阵 B 列满秩（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/LocalConstraintRT1.lean` 并接入 `HOFVM.lean`：
+  - `divergenceMatrixRT1`：`P_1` 基 `(1,x,y)` 下的 3×8 散度矩阵；
+  - `constraintMatrixRT1 = divergenceMatrixRT1ᵀ`（8×3 混合约束 B）；
+  - `constraintMatrixRT1_mulVec_injective`：B 列满秩；
+  - `constraintMatrixRT1_schur_quadPosDef` 与 `constraintMatrixRT1_kktMap_injective`：
+    对任意 SPD `W` 的 Schur SPD/KKT 单射推论；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：从 `rt1Energy` 构造实际参考质量矩阵 `W` 并证明其 `QuadPosDef`；
+  接入仿射 Piola/一般 Λ、全局装配、边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
