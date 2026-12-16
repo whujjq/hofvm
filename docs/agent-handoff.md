@@ -1472,6 +1472,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9129 jobs 成功；
 - 仍待：RT flux 版本、真实多胞/全局装配、变系数、P3/P4 收敛与 P5 完整桥。
 
+### 0.9b128 Goal Round 130 进展：状态报告同步 RT2 gauge 与弱核（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`：
+  - 登记 r=1/r=2 纯 Neumann gauge 双射与任意 RHS 有解唯一；
+  - 登记 r=2 弱散度常数核与自由内部通量质量 SPD；
+  - 保留完整 P3/P4/P5 未完成边界。
+- 最新 `lake build HOFVM` 为 9129 jobs 成功；
+- 仍待：RT flux 版本、真实多胞/全局装配、变系数、P3/P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

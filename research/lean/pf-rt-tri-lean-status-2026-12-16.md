@@ -81,8 +81,10 @@
 - `ReferencePiolaWeakDivergence.lean`：单胞/有限 patch 的 Piola 弱散度积分恒等式。
 - `ReferenceWeakNeumannKernel.lean`：零边界面矩下自由弱散度约束矩阵与常数核；
   自由内部通量质量矩阵 SPD。
-- `ReferencePureNeumannGauge.lean`：参考单胞纯 Neumann gauge 方阵 KKT 双射及任意 RHS
-  存在唯一解。
+- `ReferencePureNeumannGauge.lean`：参考单胞 r=1/r=2 纯 Neumann gauge 方阵 KKT
+  双射及任意 RHS 存在唯一解。
+- `ReferenceWeakNeumannKernelRT2.lean`：r=2 弱散度常数核与自由内部通量质量矩阵
+  SPD。
 - `ReferenceTriangleVolume.lean`：参考三角形体积 `1/2`、有限/紧性，仿射像体积
   `|det J|/2`。
 - `ReferenceTaylorTriangle.lean`：参考三角形 Taylor 逐点/标量 L2/向量 L2 余项界；
