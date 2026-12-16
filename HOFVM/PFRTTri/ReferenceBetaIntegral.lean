@@ -162,6 +162,107 @@ lemma diagonal_edge_L1_integral (a b : ℕ) :
   field_simp [hfac, hfac2, hfac3, hb1]
   ring
 
+lemma diagonal_edge_L2_integral (a b : ℕ) :
+    (∫ t in (0 : ℝ)..1,
+      (1 - t) ^ a * t ^ b * (6 * t ^ 2 - 6 * t + 1)) =
+      ((Nat.factorial a * Nat.factorial b : ℕ) : ℝ) *
+          ((a : ℝ) ^ 2 - 4 * (a : ℝ) * (b : ℝ) + (b : ℝ) ^ 2
+            - (a : ℝ) - (b : ℝ)) /
+        ((Nat.factorial (a + b + 3) : ℕ) : ℝ) := by
+  have h1 : (fun t : ℝ => (1 - t) ^ a * t ^ b * (6 * t ^ 2 - 6 * t + 1)) =
+      (fun t : ℝ => 6 * ((1 - t) ^ a * t ^ (b + 2))
+        - 6 * ((1 - t) ^ a * t ^ (b + 1))
+        + ((1 - t) ^ a * t ^ b)) := by
+    funext t
+    ring
+  let f1 : ℝ → ℝ := fun t => 6 * ((1 - t) ^ a * t ^ (b + 2))
+  let f2 : ℝ → ℝ := fun t => 6 * ((1 - t) ^ a * t ^ (b + 1))
+  let f3 : ℝ → ℝ := fun t => (1 - t) ^ a * t ^ b
+  have hf1 : IntervalIntegrable f1 volume 0 1 := by
+    exact (by continuity : Continuous f1).intervalIntegrable (μ := volume) 0 1
+  have hf2 : IntervalIntegrable f2 volume 0 1 := by
+    exact (by continuity : Continuous f2).intervalIntegrable (μ := volume) 0 1
+  have hf3 : IntervalIntegrable f3 volume 0 1 := by
+    exact (by continuity : Continuous f3).intervalIntegrable (μ := volume) 0 1
+  have hsplit : (∫ t in (0 : ℝ)..1,
+      (1 - t) ^ a * t ^ b * (6 * t ^ 2 - 6 * t + 1)) =
+      6 * (∫ t in (0 : ℝ)..1, (1 - t) ^ a * t ^ (b + 2)) -
+      6 * (∫ t in (0 : ℝ)..1, (1 - t) ^ a * t ^ (b + 1)) +
+      (∫ t in (0 : ℝ)..1, (1 - t) ^ a * t ^ b) := by
+    rw [h1]
+    change (∫ t in (0 : ℝ)..1, f1 t - f2 t + f3 t) = _
+    rw [intervalIntegral.integral_add (hf1.sub hf2) hf3]
+    rw [intervalIntegral.integral_sub hf1 hf2]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  rw [hsplit, diagonal_edge_L0_integral a (b + 2),
+    diagonal_edge_L0_integral a (b + 1), diagonal_edge_L0_integral a b]
+  have hfacb2 : Nat.factorial (b + 2) = (b + 2) * (b + 1) * Nat.factorial b := by
+    rw [show b + 2 = (b + 1) + 1 by omega, Nat.factorial_succ,
+      show b + 1 = b + 1 by rfl, Nat.factorial_succ]
+    ring
+  have hfacb1 : Nat.factorial (b + 1) = (b + 1) * Nat.factorial b :=
+    Nat.factorial_succ b
+  have hsum1 : a + (b + 2) + 1 = a + b + 3 := by omega
+  have hsum2 : a + (b + 1) + 1 = a + b + 2 := by omega
+  rw [hfacb2, hfacb1, hsum1, hsum2]
+  have hfac3 : Nat.factorial (a + b + 3) =
+      (a + b + 3) * (a + b + 2) * Nat.factorial (a + b + 1) := by
+    rw [show a + b + 3 = (a + b + 2) + 1 by omega, Nat.factorial_succ,
+      show a + b + 2 = (a + b + 1) + 1 by omega, Nat.factorial_succ]
+    ring
+  rw [hfac3]
+  have hfac2 : Nat.factorial (a + b + 2) =
+      (a + b + 2) * Nat.factorial (a + b + 1) :=
+    Nat.factorial_succ (a + b + 1)
+  rw [hfac2]
+  push_cast
+  have hfac : ((Nat.factorial (a + b + 1) : ℕ) : ℝ) ≠ 0 := by positivity
+  have hfacab : ((Nat.factorial a * Nat.factorial b : ℕ) : ℝ) ≠ 0 := by positivity
+  field_simp [hfac, hfacab]
+  ring
+
+lemma bottom_edge_L2_integral (b : ℕ) :
+    (∫ t in (0 : ℝ)..1, t ^ b * (6 * t ^ 2 - 6 * t + 1)) =
+      (b : ℝ) * ((b : ℝ) - 1) /
+        (((b : ℝ) + 1) * ((b : ℝ) + 2) * ((b : ℝ) + 3)) := by
+  have h := diagonal_edge_L2_integral 0 b
+  simp only [pow_zero, one_mul, Nat.factorial_zero, Nat.cast_one, Nat.cast_zero,
+    zero_mul, zero_add, add_zero, Nat.cast_add, Nat.cast_mul] at h
+  rw [h]
+  have hfacb : ((Nat.factorial b : ℕ) : ℝ) ≠ 0 := by positivity
+  have hb1 : ((b : ℝ) + 1) ≠ 0 := by positivity
+  have hb2 : ((b : ℝ) + 2) ≠ 0 := by positivity
+  have hb3 : ((b : ℝ) + 3) ≠ 0 := by positivity
+  have hfac3 : Nat.factorial (b + 3) = (b + 3) * (b + 2) * (b + 1) * Nat.factorial b := by
+    rw [show b + 3 = (b + 2) + 1 by omega, Nat.factorial_succ,
+      show b + 2 = (b + 1) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ]
+    ring
+  rw [hfac3]
+  push_cast
+  field_simp [hfacb, hb1, hb2, hb3]
+  ring
+
+lemma diagonal_left_L2_integral (b : ℕ) :
+    (∫ t in (0 : ℝ)..1, (1 - t) ^ b * (6 * t ^ 2 - 6 * t + 1)) =
+      (b : ℝ) * ((b : ℝ) - 1) /
+        (((b : ℝ) + 1) * ((b : ℝ) + 2) * ((b : ℝ) + 3)) := by
+  have h := diagonal_edge_L2_integral b 0
+  simp only [pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one, Nat.cast_zero,
+    zero_mul, zero_add, add_zero, Nat.cast_add, Nat.cast_mul] at h
+  rw [h]
+  have hfacb : ((Nat.factorial b : ℕ) : ℝ) ≠ 0 := by positivity
+  have hb1 : ((b : ℝ) + 1) ≠ 0 := by positivity
+  have hb2 : ((b : ℝ) + 2) ≠ 0 := by positivity
+  have hb3 : ((b : ℝ) + 3) ≠ 0 := by positivity
+  have hfac3 : Nat.factorial (b + 3) = (b + 3) * (b + 2) * (b + 1) * Nat.factorial b := by
+    rw [show b + 3 = (b + 2) + 1 by omega, Nat.factorial_succ,
+      show b + 2 = (b + 1) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ]
+    ring
+  rw [hfac3]
+  push_cast
+  field_simp [hfacb, hb1, hb2, hb3]
+  ring
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx

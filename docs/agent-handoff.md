@@ -628,6 +628,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   `basisRT2` 上符号 face/interior 矩泛函的矩阵，因此 r=2 unisolvence
   仍不能宣称闭合；下一步必须补矩泛函链接。
 
+### 0.9b46 Goal Round 48 进展：r=2 边 L2 解析矩公式（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceBetaIntegral.lean`：
+  - `diagonal_edge_L2_integral`：对角边 `L2` 精确积分；
+  - `bottom_edge_L2_integral` 与 `diagonal_left_L2_integral`；
+  - 标准三公理，`lake build HOFVM` 成功；
+- 这是 r=2 面矩朝向符号矩/解析矩链接的解析基础；r=2 DOF 矩阵目前仍只有
+  显式可逆性，尚未与符号矩泛函逐项同一。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
