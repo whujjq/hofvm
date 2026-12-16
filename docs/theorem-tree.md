@@ -60,6 +60,7 @@
 | `HOFVM/PFRTTri/ReferenceConservation.lean` | **P1 参考局部/双胞守恒（2026-12-16）**：`totalFaceFlux`、`divergenceIntegral`；`basis_local_flux_balance`、`local_flux_balance`；`two_cell_global_flux_balance`（共享面矩反号抵消后的双胞全局平衡）；标准三公理 | 单胞与双胞抽象守恒已证；尚需实际网格 incidence、物理 Piola 面矩、全局装配/边界/gauge |
 | `HOFVM/PFRTTri/ReferenceReproduction.lean` | **P3 参考多项式复现（2026-12-16）**：`referenceP1Vector`、`referenceP1Coeff`；`referenceP1Vector_reproduced`、`referenceP1_mem_RT1`、`referenceP1_flux_unique`（唯一 `RT_1` 系数复现）；配合 `basisLin_injective`；标准三公理 | 仅参考胞局部向量 `P_1` 唯一复现；尚无压力/通量误差估计、Piola 后物理复现或全局收敛定理 |
 | `HOFVM/PFRTTri/ReferenceDivergenceCompatibility.lean` | **P2 参考微分兼容（2026-12-16）**：`divergenceMatrixRT1_apply`：将 `divRT1` 作用于缩放 `RT_1` 基后实化，等于显式 `3×8` 散度矩阵给出的 `(1,X0,X1)` 系数组合；标准三公理 | 参考胞散度矩阵与解析散度已对齐；物理 Piola 散度、全局装配/边界与 P3–P5 仍待补 |
+| `HOFVM/PFRTTri/TwoCellKKT.lean` | **P2 双胞 KKT 装配测试（2026-12-16）**：两个参考 `RT_1` 胞 + 一个共享面对 `L₀` 矩约束；`twoCellKKT_eq_zero` 证明在 `a>0, ac-b²>0` 时齐次双胞 KKT 残差只有零解（用实际 `W`、`B` 与共享矩行）；标准三公理 | 单共享面矩的双胞代数测试已过；尚未含全 2 个面矩、实际网格 incidence、边界/gauge 与 P3–P5 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。

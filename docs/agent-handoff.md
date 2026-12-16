@@ -350,6 +350,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：压力/通量误差估计、物理 Piola 复现、全局装配、边界/gauge 与 P3–P5。
 
+### 0.9b20 Goal Round 22 进展：双胞混合 KKT 装配测试（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/TwoCellKKT.lean` 并接入 `HOFVM.lean`：
+  - `sharedMomentRow`：`dofMatrix` 的第 2 行（对角边 `L₀` 矩）的实向量；
+  - `TwoCellState` 与 `twoCellKKT`：两个参考 `RT_1` 胞 + 一个共享面标量矩的
+    23 维 KKT 系统；
+  - `twoCellKKT_eq_zero`：当 `a>0, ac-b²>0` 时，齐次双胞 KKT 残差只有零解；
+  - 证明使用了实际 `rt1MassMatrix` SPD、`constraintMatrixRT1` 列满秩、
+    共享面行的坐标 0 检测，以及共享面约束的能量抵消；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是**一个共享标量面矩的双胞代数装配测试**；尚未处理每个共享面的
+  全部 `r+1` 个矩、实际网格 incidence、物理 Piola、Dirichlet/Neumann/mixed/gauge。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

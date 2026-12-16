@@ -27,3 +27,4 @@ import HOFVM.PFRTTri.LocalConstraintRT1
 import HOFVM.PFRTTri.ReferenceConservation
 import HOFVM.PFRTTri.ReferenceReproduction
 import HOFVM.PFRTTri.ReferenceDivergenceCompatibility
+import HOFVM.PFRTTri.TwoCellKKT
