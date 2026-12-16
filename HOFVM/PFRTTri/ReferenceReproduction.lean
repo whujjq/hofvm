@@ -51,9 +51,24 @@ theorem referenceP1_flux_unique (a b c d e f : ℚ) :
   exact basisLin_injective
     (hcoeff.trans (referenceP1Vector_reproduced a b c d e f).symm)
 
+/-- Divergence compatibility of the reproduced linear vector field. -/
+theorem referenceP1Vector_div (a b c d e f : ℚ) :
+    divRT1 (basisLin (referenceP1Coeff a b c d e f)) = C (b + f) := by
+  rw [referenceP1Vector_reproduced]
+  simp [referenceP1Vector, divRT1, pderiv_X, pderiv_one]
+
+/-- Every `P_1` scalar pressure is the divergence of some reference `RT_1`
+flux (explicit pressure reproduction statement). -/
+theorem referenceP1Pressure_reproduced (a b c : ℚ) :
+    ∃ coeff : Fin 8 → ℚ,
+      divRT1 (basisLin coeff) = C a + C b * X 0 + C c * X 1 :=
+  div_surjective_on_P1 a b c
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.referenceP1Vector_reproduced
 #print axioms HOFVM.PFRTTri.referenceP1_mem_RT1
 #print axioms HOFVM.PFRTTri.referenceP1_flux_unique
+#print axioms HOFVM.PFRTTri.referenceP1Vector_div
+#print axioms HOFVM.PFRTTri.referenceP1Pressure_reproduced

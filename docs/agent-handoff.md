@@ -403,6 +403,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：测度积分、实际网格全局装配、一般变系数、边界/gauge 实例、r=2、
   P3 误差/P4 收敛/P5 物理桥。
 
+### 0.9b25 Goal Round 27 进展：线性场复现的散度兼容与压力复现（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceReproduction.lean`：
+  - `referenceP1Vector_div`：复现的线性向量场 `(a+bx+cy, d+ex+fy)`
+    的散度等于 `C (b+f)`；
+  - `referenceP1Pressure_reproduced`：任何 `P_1` 压力可写成某 `RT_1`
+    通量的散度（显式转述/复用 `div_surjective_on_P1`）；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：P3 误差阶、Piola 后物理复现、全局装配/边界/gauge 与 P4/P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
