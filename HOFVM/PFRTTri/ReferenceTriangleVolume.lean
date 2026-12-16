@@ -15,6 +15,7 @@ namespace HOFVM.PFRTTri
 
 open MvPolynomial
 open MeasureTheory
+open scoped ENNReal
 
 theorem volume_referenceTriangleSetFin_real :
     Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
@@ -28,7 +29,21 @@ theorem volume_referenceTriangleSetFin_real :
   rw [hfun, setIntegral_const, triIntegralR_one] at h
   simpa using h
 
+theorem volume_referenceTriangleSetFin_lt_top :
+    (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      referenceTriangleSetFin < ∞ := by
+  by_contra h
+  have htop : (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      referenceTriangleSetFin = ⊤ :=
+    le_antisymm le_top (le_of_not_gt h)
+  have hvol' : ((MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      referenceTriangleSetFin).toReal = 1 / 2 := by
+    simpa [Measure.real] using volume_referenceTriangleSetFin_real
+  rw [htop, ENNReal.toReal_top] at hvol'
+  norm_num at hvol'
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_real
+#print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_lt_top

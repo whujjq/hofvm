@@ -1156,6 +1156,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT 插值误差、共享面约束/全局 Schur/KKT、变系数、边界/gauge、P3
   误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b96 Goal Round 98 进展：有限测度与第二次 gate（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTriangleVolume.lean`：
+  - `volume_referenceTriangleSetFin_lt_top`：参考三角形体积有限；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 运行第二次 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS；`lake build` PASS；
+  - 16 files audited，106 theorems checked，0 failures，0 placeholder/axiom；
+  - 12 conditional/interface 记录与 98 cross-file orphans 为信息项。
+- 仍待：RT 插值误差、共享面约束/全局 Schur/KKT、变系数、边界/gauge、P3
+  误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
