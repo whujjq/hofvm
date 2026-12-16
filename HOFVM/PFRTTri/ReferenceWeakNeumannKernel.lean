@@ -74,8 +74,61 @@ theorem freeWeakConstraintMatrixRT1_kernel
   funext i
   fin_cases i <;> simp [hp1, hp2]
 
+theorem freeFluxN_mulVec_injective :
+    Function.Injective freeFluxN.mulVec := by
+  intro x y h
+  have h1 := congrFun h 1
+  have h5 := congrFun h 5
+  simp [freeFluxN, Matrix.mulVec, vecHead, vecTail] at h1 h5
+  have hx0 : x 0 = y 0 := by linarith
+  have hx1 : x 1 = y 1 := by linarith
+  funext i
+  fin_cases i
+  · exact hx0
+  · exact hx1
+
+noncomputable def freeMassMatrixRT1 (a b c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  freeFluxNᵀ * rt1MassMatrix a b c * freeFluxN
+
+theorem freeMassMatrixRT1_quadPosDef {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    QuadPosDef (freeMassMatrixRT1 a b c) := by
+  have hW : QuadPosDef (rt1MassMatrix a b c) := rt1MassMatrix_quadPosDef ha hdet
+  refine ⟨?_, ?_⟩
+  · simp [freeMassMatrixRT1, Matrix.transpose_mul, hW.1, Matrix.mul_assoc]
+  · intro x hx
+    have hNx : freeFluxN.mulVec x ≠ 0 := by
+      intro h0
+      apply hx
+      apply freeFluxN_mulVec_injective
+      simpa using h0
+    have hpos := hW.2 (freeFluxN.mulVec x) hNx
+    have hdot : dotProduct x ((freeMassMatrixRT1 a b c).mulVec x) =
+        dotProduct (freeFluxN.mulVec x)
+          ((rt1MassMatrix a b c).mulVec (freeFluxN.mulVec x)) := by
+      calc
+        dotProduct x ((freeMassMatrixRT1 a b c).mulVec x)
+            = dotProduct x ((freeFluxNᵀ *
+                (rt1MassMatrix a b c * freeFluxN)).mulVec x) := by
+          simp [freeMassMatrixRT1, Matrix.mul_assoc]
+        _ = dotProduct x (freeFluxNᵀ.mulVec
+              ((rt1MassMatrix a b c * freeFluxN).mulVec x)) := by
+          rw [← Matrix.mulVec_mulVec]
+        _ = dotProduct ((rt1MassMatrix a b c * freeFluxN).mulVec x)
+              (freeFluxN.mulVec x) := by
+          rw [Matrix.dotProduct_transpose_mulVec]
+        _ = dotProduct (freeFluxN.mulVec x)
+              ((rt1MassMatrix a b c * freeFluxN).mulVec x) := by
+          rw [dotProduct_comm]
+        _ = dotProduct (freeFluxN.mulVec x)
+              ((rt1MassMatrix a b c).mulVec (freeFluxN.mulVec x)) := by
+          rw [← Matrix.mulVec_mulVec]
+    rw [hdot]
+    exact hpos
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.freeWeakConstraintMatrixRT1_eq
 #print axioms HOFVM.PFRTTri.freeWeakConstraintMatrixRT1_kernel
+#print axioms HOFVM.PFRTTri.freeMassMatrixRT1_quadPosDef
