@@ -1491,6 +1491,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT flux 仿射 Taylor 版本、真实多胞/全局装配、变系数、P3/P4 收敛与
   P5 完整桥。
 
+### 0.9b130 Goal Round 132 进展：仿射像 RT1 flux Taylor 逼近（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceAffineRT1Taylor.lean` 并接入 `HOFVM.lean`：
+  - `piolaSmoothFlux`、`rt1FieldComponent`；
+  - `affineImage_RT1_taylor_L2_le`：参考 RT1 Taylor 场经 Piola 运输到仿射像后，
+    物理 L2 误差由参考 Taylor 误差与 Jacobian Frobenius 范数控制；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实多胞/共享面全局装配、变系数、P3 全局误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
