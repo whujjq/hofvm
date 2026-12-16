@@ -134,6 +134,27 @@ theorem affinePiolaEnergy_eq_physical_integral
   field_simp [hdetn]
   ring
 
+theorem piolaEnergyDensity_affineMap
+    {J LamInv : Matrix (Fin 2) (Fin 2) ℝ} (hJ : 0 < J.det)
+    (v : Fin 8 → ℝ) (x : Fin 2 → ℝ) :
+    piolaEnergyDensity J LamInv v (affineMapFin J 0 x) =
+      let q0 := MvPolynomial.eval (fun j : Fin 2 => x j)
+        (scalarPoly (rt1D0 v))
+      let q1 := MvPolynomial.eval (fun j : Fin 2 => x j)
+        (scalarPoly (rt1D1 v))
+      let M := affinePiolaM J LamInv
+      (1 / J.det ^ 2) *
+        (M 0 0 * q0 ^ 2 + 2 * M 0 1 * q0 * q1 + M 1 1 * q1 ^ 2) := by
+  let F : (Fin 2 → ℝ) → (Fin 2 → ℝ) := affineMapFin J 0
+  let M := affinePiolaM J LamInv
+  let q0 := MvPolynomial.eval (fun j : Fin 2 => x j) (scalarPoly (rt1D0 v))
+  let q1 := MvPolynomial.eval (fun j : Fin 2 => x j) (scalarPoly (rt1D1 v))
+  have hleft : Function.invFun F (F x) = x :=
+    Function.leftInverse_invFun (affineMapFin_injective J 0 (ne_of_gt hJ)) x
+  unfold piolaEnergyDensity
+  dsimp [F, M, q0, q1]
+  rw [hleft]
+
 theorem affinePiolaEnergy_eq_mass_quadratic
     (J LamInv : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 8 → ℝ) :
     affinePiolaEnergy J LamInv v =
@@ -149,3 +170,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.rt1Energy_eq_fin_integral
 #print axioms HOFVM.PFRTTri.affinePiolaEnergy_eq_physical_integral
 #print axioms HOFVM.PFRTTri.affinePiolaEnergy_eq_mass_quadratic
+#print axioms HOFVM.PFRTTri.piolaEnergyDensity_affineMap

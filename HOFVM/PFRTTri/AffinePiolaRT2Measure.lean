@@ -110,6 +110,27 @@ theorem affinePiolaRT2Energy_eq_mass_quadratic
   rw [Matrix.smul_mulVec, dotProduct_smul, rt2MassMatrix_dotProduct]
   simp [M, smul_eq_mul]
 
+theorem piolaEnergyDensityRT2_affineMap
+    {J LamInv : Matrix (Fin 2) (Fin 2) ℝ} (hJ : 0 < J.det)
+    (v : Fin 15 → ℝ) (x : Fin 2 → ℝ) :
+    piolaEnergyDensityRT2 J LamInv v (affineMapFin J 0 x) =
+      let qx := MvPolynomial.eval (fun j : Fin 2 => x j)
+        (scalarPoly3 (rt2XVec v))
+      let qy := MvPolynomial.eval (fun j : Fin 2 => x j)
+        (scalarPoly3 (rt2YVec v))
+      let M := affinePiolaM J LamInv
+      (1 / J.det ^ 2) *
+        (M 0 0 * qx ^ 2 + 2 * M 0 1 * qx * qy + M 1 1 * qy ^ 2) := by
+  let F : (Fin 2 → ℝ) → (Fin 2 → ℝ) := affineMapFin J 0
+  let M := affinePiolaM J LamInv
+  let qx := MvPolynomial.eval (fun j : Fin 2 => x j) (scalarPoly3 (rt2XVec v))
+  let qy := MvPolynomial.eval (fun j : Fin 2 => x j) (scalarPoly3 (rt2YVec v))
+  have hleft : Function.invFun F (F x) = x :=
+    Function.leftInverse_invFun (affineMapFin_injective J 0 (ne_of_gt hJ)) x
+  unfold piolaEnergyDensityRT2
+  dsimp [F, M, qx, qy]
+  rw [hleft]
+
 theorem affinePiolaRT2Energy_pos
     {J LamInv : Matrix (Fin 2) (Fin 2) ℝ} (hJ : 0 < J.det)
     (hLam : LamInv.PosDef) {v : Fin 15 → ℝ} (hv : v ≠ 0) :
@@ -121,4 +142,5 @@ end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.affinePiolaRT2Energy_eq_physical_integral
+#print axioms HOFVM.PFRTTri.piolaEnergyDensityRT2_affineMap
 #print axioms HOFVM.PFRTTri.affinePiolaRT2Energy_pos
