@@ -758,6 +758,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：r=2 参考局部守恒已证；真实网格/双胞共享面装配、物理 Piola、
   边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b58 Goal Round 60 进展：r=2 双胞守恒（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT2Conservation.lean`：
+  - `two_cell_global_flux_balanceRT2`：在两个参考 RT_2 胞共享对角面的
+    常数面矩反号抵消时，双胞外部通量和等于两胞散度积分之和；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格 incidence/共享面 DOF 编号、物理 Piola、边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

@@ -94,8 +94,22 @@ theorem local_flux_balanceRT2 (c : Fin 15 → ℚ) :
   intro j _
   rw [basis_local_flux_balanceRT2 j]
 
+/-- Two-cell global balance once the shared diagonal-face constant moments cancel. -/
+theorem two_cell_global_flux_balanceRT2 (c0 c1 : Fin 15 → ℚ)
+    (hshare : faceMomentRT2 1 0 (basisLinRT2 c0)
+      + faceMomentRT2 1 0 (basisLinRT2 c1) = 0) :
+    (totalFaceFluxRT2 (basisLinRT2 c0)
+        - faceMomentRT2 1 0 (basisLinRT2 c0))
+      + (totalFaceFluxRT2 (basisLinRT2 c1)
+        - faceMomentRT2 1 0 (basisLinRT2 c1))
+      = divergenceIntegralRT2 (basisLinRT2 c0)
+        + divergenceIntegralRT2 (basisLinRT2 c1) := by
+  rw [local_flux_balanceRT2 c0, local_flux_balanceRT2 c1]
+  linarith
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.basis_local_flux_balanceRT2
 #print axioms HOFVM.PFRTTri.local_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.two_cell_global_flux_balanceRT2
