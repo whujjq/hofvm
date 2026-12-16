@@ -83,6 +83,7 @@
 | id | 族 | 一句话定位 | 自报死穴（验证波靶点） | 状态 |
 |---|---|---|---|---|
 | pf-rt-tri | 混合 RT/FVE 互补能量（无参数） | 共享 RT_r 面通量矩 + 胞压力 P_r 矩 + 硬 div 匹配；W=∫Λ⁻¹φᵢ·φⱼ；完整 Dirichlet/Neumann/混合/pure-Neumann gauge；仿射三角形（含合同 kershaw/sine 对角三角化）；无任何罚/稳定化参数 | 一般非仿射四边形/多边形、误差定理、网格一致条件数、物理 Lean 桥、C4；新颖性不主张（标准 mixed RT/FVE） | **usable-in-scope / target limited**（spec sha256 `056d7308b43732d6d3a9e1fc0e3acb49ded7710a6f52f64dfecdba99574a544b`；r=1 观测二阶、r=2 观测三阶；所有 4 边界×poly2 精确通量复现；小 patch SPD/核；36 py tests 全绿；E0+E1；`probe/energy/pf-rt-tri/`） |
+| pf-rt-quad | 张量积 RT/FVE 互补能量（无参数，真四边形） | 参考正方形 RT_r(Q)=Q_{r+1,r}×Q_{r,r+1}、压力 Q_r=Q_{r,r}、bilinear Piola；W=∫Λ⁻¹φᵢ·φⱼ；真非仿射 kershaw/sine 四边形（无三角化）；完整四边界+pure-Neumann gauge；无 tuning 参数 | 一般多边形/曲边/3D/C4、误差/inf-sup/一致条件数定理、非仿射精确积分、物理 Lean 桥；新颖性不主张（标准张量积 RT/Piola） | **usable-in-scope / target limited**（spec sha256 `b48b1d086a9c92217c9fa93f5e78803b173dd1e4d516ee714e49d118487da70a`；r=1 约二阶、r=2 约三阶；E0+E1；四边界/C3；39 py tests 全绿；`probe/energy/pf-rt-quad/`） |
 
 **2026-12-16 多边形扩展 E0 审计：** 当前 `pf-rt-tri` 有三角形边数门禁；一般凸多边形
 多项式 `V_r` 约需 `n_e≤r+3`（五边形 r=1、六边形 r=1/2 面矩秩不足）。MFD 局部代数

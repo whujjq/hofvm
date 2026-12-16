@@ -1,0 +1,30 @@
+{
+  "candidateId": "pf-rt-quad",
+  "spec_id": "pf-rt-quad-v1",
+  "spec_hash": "b48b1d086a9c92217c9fa93f5e78803b173dd1e4d516ee714e49d118487da70a",
+  "contract_id": "hofvm-problem-contract-v2",
+  "channel": "NUM",
+  "schemeStatus": "usable-in-scope",
+  "scope": "genuine non-affine quadrilateral meshes (contract kershaw/sine quads, no triangulation) and affine square quads; bilinear Piola RT_1/Q_1 and RT_2/Q_2; C1/C2/C3; all four boundary partitions incl. nonhomogeneous data and pure-Neumann gauge",
+  "targetStatus": "limited",
+  "evidenceLevel": "E0+E1",
+  "parameterAudit": "empty; no penalty/stabilization/weight/threshold",
+  "mainResults": {
+    "r1_observed_pressure_and_flux_order": "~2 on non-affine quads (fitted tail range 2.001-2.009 pressure, 2.006-2.012 flux)",
+    "r2_observed_pressure_and_flux_order": "~3 on non-affine quads (fitted tail range 3.000-3.013 pressure, 3.004-3.016 flux)",
+    "exact_flux_reproduction_r1_r2": true,
+    "exact_pressure_reproduction_r2": true,
+    "conservation_symmetry_balance": true,
+    "max_kkt_relative_residual": 8.711018018026095e-13,
+    "max_cell_balance_residual": 7.4321333531912614e-09
+  },
+  "uncoveredObligations": [
+    "general polygonal / curved-geometry cells (v1 is straight-sided convex quads only)",
+    "proved high-order error / inf-sup / mesh-uniform condition-number theorems",
+    "C4 interface-discontinuous coefficients",
+    "exact integration on non-affine quads (rational 1/detJ integrand; fixed high-order Gauss used)",
+    "physical-operator Lean formalization",
+    "novelty comparison beyond standard tensor-product RT on quadrilaterals"
+  ],
+  "scopeNote": "Flux pair is mixed complementary energy Wq=Bu; physical flux is the Piola pullback q=W^{-1}(Bu-G), not a face-difference energy derivative. No diagonal triangulation is used anywhere in this probe."
+}

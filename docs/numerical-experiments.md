@@ -320,3 +320,23 @@ MFD 需要锁定唯一 `μ_E` 规则（例如 `μ_E=tr(M_0)`）并另证网格�
 `μ=tr(M_0)` 做 MFD r=1 装配，检查通量/压力复现、Dirichlet/Neumann/mixed/pure-Neumann
 与 gauge，并用 `μ` vs `2μ` 精确解差异证明必须锁定规则；Lean 侧先建多边形几何/精确矩、
 `V_r` 维数反例及 MFD DOF/DIV/N/R/M(μ) 定义，不能把抽象 incidence/Gram 当作多边形证明。
+
+### pf-rt-quad：真非仿射四边形上的无参数 mixed RT/FVE（2026-12-16）
+
+> 候选 `pf-rt-quad-v1`，spec SHA-256 `b48b1d086a9c92217c9fa93f5e78803b173dd1e4d516ee714e49d118487da70a`；
+> 合同 `hofvm-problem-contract-v2`；实现 `py/fvm_research/adapters/pf_rt_quad.py`；
+> 产物 `probe/energy/pf-rt-quad/{spec.md,probe.py,report.md,results.json,verdict-num.json,probe.log}`；
+> 候选摘要 `research/energy/candidates/pf-rt-quad/README.md`。证据等级 E0+E1；数值通道；无 Lean 证明。
+
+| 实验 | 配方 | 关键指标 | 与断言比较 | 红/绿 | 排除了什么 |
+|---|---|---|---|---|---|
+| 真四边形精确性 | kershaw/sine 真四边形（非三角化）level0；3 网格片 × 4 边界 × r=1,2 × poly2_iso/aniso | 通量 L2 ≤ `1.38e-11`；r=2 压力 L2 ≤ `4.97e-13`；r=1 压力 `5.63e-3–8.53e-3` 为允许 Q1 投影误差；KKT 对称 0；任意 DOF 平衡恒等式通过 | 全部通过 | 绿（E0） | 排除非仿射双线性 Piola/边界/守恒错误；排除必须三角化的误判 |
+| SPD/核/局部质量 | kershaw/sine level0/1；r=1,2；Dirichlet/mixed/Neumann | 逐胞 W SPD（min eig ≥`1.36e-2`）；Dirichlet/mixed 约化正定；Neumann 恰 1 零模，gauge `3.19e-16`/`1.92e-13`；条件数 98.98–1009.08 | SPD/核通过；网格一致条件数未证 | 绿（有界 patch） | 排除质量矩阵非 SPD/常数核缺失 |
+| 五层收敛（C2/C3） | 5 层 n=4..64；kershaw/sine 真四边形；r=1,2；trig_aniso 全 4 边界 + smooth_var C3 | r=1 末三层拟合压力/通量 2.001–2.012；r=2 3.000–3.016；例 r=2 kershaw trig dirichlet 压力 `2.378e-3→6.874e-7`、通量 `1.144e-2→3.402e-6` | 满足 r=2 目标 L2 阶 ≥3（E1 only） | 绿（E1） | 排除“r=2 三阶只在三角网格/三角化后成立”的假象（限直线边凸四边形） |
+| 求积/求解/变异 | 非仿射积分含 1/detJ；n=2r+8 vs n+4；稀疏直接 KKT；两项变异 | 求积差 ≤`5.44e-14`；最大 KKT 相对残差 `8.71e-13`；最大单元平衡 `7.43e-9`；两项变异均 red | 数值稳定；求积非精确但敏感度小 | 绿+红 | 排除求积选择/变异无效的假象 |
+
+**结论（如实）**：`schemeStatus=usable-in-scope`（直线边严格凸四边形、C1/C2/C3、r=1/2、四边界与
+pure-Neumann gauge），`targetStatus=limited`。r=2 在真非仿射 kershaw/sine 四边形上 **E1 观测三阶**
+（压力与通量 L2），但无误差/inf-sup/网格一致条件数定理、无物理 Lean 桥；一般多边形、曲边、
+3D、C4 未覆盖；本质是标准张量积 RT/Piola 混合法，新颖性未声张；非仿射积分用固定高阶 Gauss
+而非精确积分；能量配对仍是混合互补 `Wq=Bu`，不是 `face_flux=dE/dy`。

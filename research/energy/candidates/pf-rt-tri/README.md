@@ -75,6 +75,9 @@ Probe: [`probe/energy/pf-rt-tri/`](../../../../probe/energy/pf-rt-tri/report.md)
 - Energy pairing: mixed complementary energy `Wq = Bu`; physical flux
   `q = W^{-1}Bu`; **not** `face_flux = dE/dy`. Single-valued total face flux is
   `q_sigma^0`.
+- A true non-affine quadrilateral extension without triangulation is now tested
+  as separate candidate `pf-rt-quad` (tensor-product RT/Piola, r=1/2; E1 third
+  order at r=2); see `research/energy/candidates/pf-rt-quad/README.md`.
 
 ## Reproduce
 
@@ -85,4 +88,4 @@ cd py && ~/miniconda3/envs/py312/bin/python -m unittest discover -s tests -v
 ```
 
 The probe writes `results.json`, `report.md`, `verdict-num.json`, `probe.log`;
-the Python suite (36 tests, including 4 new adapter tests) is green.
+the Python suite (now 39 tests, including 4 pf-rt-tri adapter tests) is green.

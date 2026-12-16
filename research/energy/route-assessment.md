@@ -94,6 +94,27 @@ NEXT SINGLE GATE: 2-cell rational polygon MFD r=1 assembly with locked μ=tr(M0)
 ```
 
 ```text
+DATE / REVIEWER: 2026-12-16 / subagent polygon-quad-test + coordinator
+ROUTE + SPEC HASH: tensor-product RT/FVE candidate pf-rt-quad, spec sha256
+  b48b1d086a9c92217c9fa93f5e78803b173dd1e4d516ee714e49d118487da70a
+OLD SCORE -> NEW SCORE: candidate-level weighted 43/54 (D0 3, P1 3, P2 2, P3 2, B 2, P4 3, L 1, A 3);
+  route table not re-ranked until theorem/Lean evidence
+CHANGED DIMENSIONS: genuine non-affine quadrilateral E0/E1 evidence added (kershaw/sine true quads,
+  no diagonal triangulation), all four boundary partitions + pure-Neumann gauge, C1/C2/C3, r=1/2
+NEW EVIDENCE (paths, exact checks): probe/energy/pf-rt-quad/{spec.md,probe.py,report.md,results.json,verdict-num.json};
+  py/fvm_research/adapters/pf_rt_quad.py; py/tests/test_pf_rt_quad.py (39 py tests green);
+  exact flux reproduction all boundaries (~1e-11), r=2 pressure (~5e-13), W SPD min eig >=1.36e-2,
+  reduced SPD / Neumann one zero mode + gauge; five-level E1 fits r=1 2.001-2.012, r=2 3.000-3.016
+HARD GATES PASSED / FAILED: D0/P1/P4 pass in straight convex quad scope; P2 SPD/kernel on patch,
+  uniform stability unproved; P3 E1 only; B all four partitions in scope; L open
+UPDATED RANK AND WHY: fills the true quadrilateral gap; general polygons remain blocked by the E0
+  capacity/MFD-μ audit; route 2 has strong E1 quad+tri evidence but still no theorem/Lean bridge.
+NEXT SINGLE GATE: prove actual tensor-product RT/Piola/P_r stability+approximation+consistency
+  and convergence theorem in the clean parameter-free Lean tree; then compare with locked-μ MFD
+  for general polygons.
+```
+
+```text
 DATE / REVIEWER: 2026-12-15 / coordinator (literature + asset audits)
 ROUTE + SPEC HASH: divmatch-rt, spec c6de7013997452b9646765cad754725a707ca225f3ab9946e976df018150754b
 OLD SCORE -> NEW SCORE: 40/54 -> 40/54 (no score change; scope/evidence wording corrected)

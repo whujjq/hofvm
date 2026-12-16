@@ -42,7 +42,7 @@
   任意 DOF 平衡恒等式 ~7e-15）；小 patch SPD/核（Dirichlet/mixed 正定，Neumann 恰一零模，
   gauge ~2e-16）；5 层 E1：r=1 末段 ~2.00，r=2 末段 ~3.00，含 nonhomogeneous
   Neumann/mixed 与 C3 光滑变系数；稀疏直接求解残差 1.42e-13；4 个 adapter 测试 + 既有 32
-  个 = **36 py tests 全绿**。
+  个 = **36 py tests 全绿**（加入 `pf-rt-quad` 回归后共 **39 tests 全绿**）。
 - 结论：`schemeStatus=usable-in-scope`，`targetStatus=limited`；无一般非仿射四边形/
   多边形、无误差定理（E1 only）、无网格一致条件数证明、无物理 Lean 桥、新颖性不主张；
   能量配对是混合互补 `Wq=Bu`，不是 `face_flux=dE/dy`。
@@ -104,7 +104,25 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   P4 有剖分选择非 canonical、高阶是三角网格高阶；不能据此声称原多边形覆盖。
 - 下一步最小实验（尚未做）：2-cell 精确有理多边形 patch，锁定 `μ=tr(M_0)` 做 MFD
   r=1 装配，检查通量/压力复现、四边界与 pure-Neumann gauge，并比较 `μ` vs `2μ`
-  精确解差异。真四边形 ext 子代理（`polygon-quad-test`）仍在运行，结果另报。
+  精确解差异。真四边形扩展由 `polygon-quad-test` 完成，见 §0.8。
+
+### 0.8 真四边形扩展 `pf-rt-quad` 数值完成（2026-12-16）
+
+- 子代理 `polygon-quad-test` 完成真正非仿射四边形（`kershaw`/`sine` 真四边形，**无对角三角化**）
+  扩展：`py/fvm_research/adapters/pf_rt_quad.py` 新增；规格
+  `probe/energy/pf-rt-quad/spec.md`（sha256 `b48b1d08…870a`）；摘要
+  `research/energy/candidates/pf-rt-quad/README.md`；报告 `probe/energy/pf-rt-quad/report.md`。
+- 方法：张量积 `RT_r(Q)=Q_{r+1,r}×Q_{r,r+1}`、压力 `Q_r=Q_{r,r}`、bilinear map +
+  contravariant Piola、`W_K=∫Λ⁻¹φ_i·φ_j`、硬 div match；固定张量 Gauss `n=2r+8`
+  （仅 r 的函数）；无 penalty/stabilization/weight 参数；完整四边界与 pure-Neumann gauge。
+- 结果：E0 精确 flux 复现全通过（≤`1.38e-11`；r=2 压力 ≤`4.97e-13`）；守恒/KKT 对称/
+  任意 DOF 平衡恒等式通过；局部 W SPD（min eig ≥`1.36e-2`）；Dirichlet/mixed 约化正定；
+  pure Neumann 恰 1 零模、gauge `~3e-16`/`2e-13`；5 层真四边形收敛 r=1 拟合
+  `2.001–2.012`、r=2 `3.000–3.016`（kershaw/sine、全四边界、C3 smooth_var）；求积差
+  ≤`5.44e-14`；最大 KKT 残差 `8.71e-13`；39 py tests 全绿。
+- 限制：仅直线边凸四边形（无一般多边形/曲边/3D/C4）；非仿射积分含 `1/detJ` 为有理函数，
+  固定高阶 Gauss 非精确；无误差/inf-sup/网格一致条件数定理、无物理 Lean 桥；新颖性不主张
+  （标准张量积 RT/Piola 混合法）；能量配对仍不是 `face_flux=dE/dy`。
 
 
 ## 1. 方向切换的决策链（本次会话，按序）
