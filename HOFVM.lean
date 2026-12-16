@@ -39,3 +39,4 @@ import HOFVM.PFRTTri.ReferenceIntegralCast
 import HOFVM.PFRTTri.ReferenceEvalIntegral
 import HOFVM.PFRTTri.KktBijective
 import HOFVM.PFRTTri.GaugeBijective
+import HOFVM.PFRTTri.ReferenceMonomialMass3

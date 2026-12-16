@@ -563,6 +563,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：实际全局 `B` 的核刻画、边界 RHS 兼容条件、物理 Piola 与
   r=2 质量/DOF 及 P3–P5。
 
+### 0.9b40 Goal Round 42 进展：r=2 标量 degree≤3 Gram SPD（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMonomialMass3.lean` 并接入 `HOFVM.lean`：
+  - 十个标量单项式 `{1,x,y,x²,xy,y²,x³,x²y,xy²,y³}` 的精确参考质量矩阵；
+  - 显式有理 `L D Lᵀ` 证书与正对角 `D`；
+  - `monomialMassMatrix3_quadPosDef`：该标量 Gram 矩阵 SPD；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：只完成标量 Gram SPD；尚未构造 `RT_2` 向量局部质量矩阵并证明
+  SPD、仿射 Piola 能量、全局装配与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
