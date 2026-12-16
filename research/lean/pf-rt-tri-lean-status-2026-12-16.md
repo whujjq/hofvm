@@ -81,7 +81,8 @@
   一阶 Taylor 线性化。
 - `ReferenceRT1Taylor.lean`：参考三角形上光滑向量场的一阶 Taylor 多项式可由 RT_1
   系数场精确表示，并得到实际 L2 逼近界。
-- `ReferenceRT2Taylor.lean`：二阶 Taylor 二次型展开。
+- `ReferenceRT2Taylor.lean`：二阶 Taylor 二次型展开、Hessian 基展开、RT_2 系数
+  表示与实际 L2 二阶 Taylor 逼近界。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。

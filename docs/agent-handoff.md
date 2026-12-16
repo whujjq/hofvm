@@ -1224,6 +1224,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：参考三角形到真实仿射网格缩放、共享面约束/全局 Schur/KKT、变系数、
   边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b102 Goal Round 104 进展：状态报告同步 RT2 Taylor 逼近（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`：
+  - 登记 `ReferenceRT2Taylor.lean` 的 RT_2 系数表示与实际 L2 逼近界；
+  - 保持完整 P3/P4/P5 未完成边界。
+- 最新 `lake build HOFVM` 为 9122 jobs 成功；
+- 仍待：参考三角形到真实仿射网格缩放、共享面约束/全局 Schur/KKT、变系数、
+  边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
