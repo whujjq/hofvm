@@ -183,6 +183,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 下一步：证明参考积分与 Mathlib 测度积分的同一性；再做仿射三角形
   Piola/一般 `Λ` 的 `W_K`、全局装配、边界/gauge、P2–P5。
 
+### 0.9b5 Goal Round 7 进展：参考 DOF 线性与 unisolvence（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT1Integrals.lean`：
+  - `polyMoment_smul`（证明时需分 `a=0`，并用 `Finsupp.support_smul_eq` 处理标量乘的支撑）；
+  - `referenceMomentRow_add`、`referenceMomentRow_smul`；
+  - `referenceMomentRow_basisLin`：实际符号参考矩 `referenceMomentRow i (basisLin c)` 等于 `(dofMatrixMoments.mulVec c) i`；
+  - `referenceMomentFun_injective`：标准参考面/胞矩泛函在 `RT_1` 系数向量上单射；
+  - 标准三公理。
+- 这一步把“矩阵可逆”接到了“实际符号矩泛函单射”；与 `dofMatrixMoments_eq_dofMatrix` 和 `dofMatrix_isUnit` 形成闭合参考代数链。
+- 仍待：Mathlib 测度积分同一性、仿射 Piola/一般 `Λ` 的 `W_K` SPD、全局装配/边界/gauge、P2–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

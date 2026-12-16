@@ -68,6 +68,13 @@ theorem polyMoment_add (w : (Fin 2 →₀ ℕ) → ℚ) (p q : R2Poly) :
     polyMoment w (p + q) = polyMoment w p + polyMoment w q := by
   simp [polyMoment, Finsupp.sum_add_index, add_mul]
 
+theorem polyMoment_smul (w : (Fin 2 →₀ ℕ) → ℚ) (a : ℚ) (p : R2Poly) :
+    polyMoment w (a • p) = a * polyMoment w p := by
+  by_cases ha : a = 0
+  · simp [polyMoment, ha]
+  · simp [polyMoment, MvPolynomial.coeff_smul, Finsupp.sum,
+      Finset.mul_sum, mul_assoc, Finsupp.support_smul_eq ha]
+
 /-- Reference bottom-edge normal moment weight (normal `(0,-1)`). -/
 noncomputable def edgeBottomWeight (i : Fin 2) (s : Fin 2 →₀ ℕ) : ℚ :=
   if s 1 = 0 then
@@ -122,9 +129,45 @@ noncomputable def referenceMomentRow (i : Fin 8) (q : VecPoly) : ℚ :=
   else if i = 6 then interiorMoment 0 q
   else interiorMoment 1 q
 
+lemma referenceMomentRow_add (i : Fin 8) (q r : VecPoly) :
+    referenceMomentRow i (q + r) =
+      referenceMomentRow i q + referenceMomentRow i r := by
+  fin_cases i <;>
+    simp [referenceMomentRow, faceMoment, interiorMoment, polyMoment_add] <;>
+    ring
+
+lemma referenceMomentRow_smul (i : Fin 8) (a : ℚ) (q : VecPoly) :
+    referenceMomentRow i (a • q) = a * referenceMomentRow i q := by
+  fin_cases i <;>
+    simp [referenceMomentRow, faceMoment, interiorMoment,
+      polyMoment_add, polyMoment_smul] <;>
+    ring
+
 /-- Symbolic reference DOF matrix (rows = standard moments, columns = `basisRT1`). -/
 noncomputable def dofMatrixMoments : Matrix (Fin 8) (Fin 8) ℚ :=
   fun i j => referenceMomentRow i (basisRT1 j)
+
+/-- The row functional as a linear map on reference vector polynomials. -/
+noncomputable def referenceMomentRowLinear (i : Fin 8) :
+    VecPoly →ₗ[ℚ] ℚ where
+  toFun := referenceMomentRow i
+  map_add' := referenceMomentRow_add i
+  map_smul' := referenceMomentRow_smul i
+
+theorem referenceMomentRow_basisLin_sum (i : Fin 8) (c : Fin 8 → ℚ) :
+    referenceMomentRow i (basisLin c) =
+      ∑ j : Fin 8, c j * referenceMomentRow i (basisRT1 j) := by
+  let f := referenceMomentRowLinear i
+  change f (basisLin c) = _
+  simp [basisLin, map_sum, map_smul, f, referenceMomentRowLinear, smul_eq_mul]
+
+/-- The actual symbolic reference moments of a coefficient vector equal
+`dofMatrixMoments.mulVec c`. -/
+theorem referenceMomentRow_basisLin (i : Fin 8) (c : Fin 8 → ℚ) :
+    referenceMomentRow i (basisLin c) =
+      (dofMatrixMoments.mulVec c) i := by
+  rw [referenceMomentRow_basisLin_sum]
+  simp [Matrix.mulVec_apply_eq_sum, dofMatrixMoments, mul_comm]
 
 /-- Symbolic reference mass matrix (rows/columns = `basisRT1`). -/
 noncomputable def massMatrixMoments : Matrix (Fin 8) (Fin 8) ℝ :=
@@ -211,11 +254,27 @@ theorem massMatrixMoments_eq_massMatrixRT1 :
       MvPolynomial.C_mul_monomial, MvPolynomial.monomial_mul_monomial] <;>
     norm_num
 
+/-- The standard reference face/cell moments are injective on `RT_1`
+coefficient vectors. -/
+theorem referenceMomentFun_injective :
+    Function.Injective (fun c : Fin 8 → ℚ => fun i : Fin 8 =>
+      referenceMomentRow i (basisLin c)) := by
+  intro c d h
+  have h' : dofMatrixMoments.mulVec c = dofMatrixMoments.mulVec d := by
+    funext i
+    rw [← referenceMomentRow_basisLin i c, ← referenceMomentRow_basisLin i d]
+    exact congrFun h i
+  have h'' : dofMatrix.mulVec c = dofMatrix.mulVec d := by
+    simpa [dofMatrixMoments_eq_dofMatrix] using h'
+  exact dofMatrix_mulVec_injective h''
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.triIntegral_monomial
 #print axioms HOFVM.PFRTTri.polyMoment_monomial
+#print axioms HOFVM.PFRTTri.polyMoment_smul
 #print axioms HOFVM.PFRTTri.dofMatrixMoments_eq_dofMatrix
 #print axioms HOFVM.PFRTTri.massMatrixMoments_eq_massMatrixRT1
 #print axioms HOFVM.PFRTTri.polyMoment_one
+#print axioms HOFVM.PFRTTri.referenceMomentFun_injective
