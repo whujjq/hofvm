@@ -433,6 +433,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：双胞满射/可解性、真实网格 incidence/物理 Piola 约束、边界/gauge 与 P3–P5。
 
+### 0.9b28 Goal Round 30 进展：r=2 参考 RT_2 基与散度满射（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2.lean` 并接入 `HOFVM.lean`：
+  - `divRT2`；显式 15 维缩放参考 `RT_2` 基 `basisRT2`；
+  - `basisLinRT2` 与显式压力系数 `coeffP2`；
+  - `div_surjective_on_P2`：`divRT2` 从参考 `RT_2` 满射到 6 维 `P_2`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：仅 `r=2` 参考基与散度满射；`r=2` 的 DOF/积分/质量矩阵/约束、
+  能量 SPD、仿射 Piola 与全局 P3/P4/P5 尚未形式化。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
