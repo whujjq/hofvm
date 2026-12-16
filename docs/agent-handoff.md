@@ -1076,6 +1076,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：Piola 压力/散度约束弱形式桥、变系数、真实网格/边界/gauge、P3 误差、
   P4 收敛与 P5 完整桥。
 
+### 0.9b88 Goal Round 90 进展：仿射压力拉回复合律（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceAffinePullback.lean`：
+  - `affinePullback_comp`：
+    `affinePullback J1 v1 (affinePullback J2 v2 p) =
+     affinePullback (J2 * J1) (v2 + J2.mulVec v1) p`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：Piola 压力/散度弱形式约束、变系数、真实网格/边界/gauge、P3 误差、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

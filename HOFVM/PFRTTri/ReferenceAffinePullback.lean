@@ -86,8 +86,28 @@ theorem affinePullback_injective
   rw [hcoord]
   exact hx
 
+theorem affinePullback_comp
+    (J1 : Matrix (Fin 2) (Fin 2) ℝ) (v1 : Fin 2 → ℝ)
+    (J2 : Matrix (Fin 2) (Fin 2) ℝ) (v2 : Fin 2 → ℝ) (p : R2PolyR) :
+    affinePullback J1 v1 (affinePullback J2 v2 p) =
+      affinePullback (J2 * J1) (v2 + J2.mulVec v1) p := by
+  apply MvPolynomial.funext
+  intro x
+  rw [eval_affinePullback, eval_affinePullback, eval_affinePullback]
+  have hfun :
+      (fun i : Fin 2 =>
+        v2 i + ∑ j : Fin 2, J2 i j * (v1 j + ∑ j₁ : Fin 2, J1 j j₁ * x j₁)) =
+      (fun i : Fin 2 =>
+        (v2 + J2.mulVec v1) i + ∑ j : Fin 2, (J2 * J1) i j * x j) := by
+    funext i
+    simp [Matrix.mulVec_add, Matrix.mulVec, Matrix.mul_apply,
+      Fin.sum_univ_two]
+    ring
+  rw [hfun]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.eval_affinePullback
 #print axioms HOFVM.PFRTTri.affinePullback_injective
+#print axioms HOFVM.PFRTTri.affinePullback_comp
