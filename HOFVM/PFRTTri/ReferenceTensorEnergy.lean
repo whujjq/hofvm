@@ -33,6 +33,36 @@ vector in the scaled basis. -/
 noncomputable def rt1D1 (v : Fin 8 → ℝ) : Fin 6 → ℝ :=
   ![v 3, v 4, v 5, 0, v 7 / 3, v 6 / 3]
 
+theorem rt1D0_add (v w : Fin 8 → ℝ) :
+    rt1D0 (v + w) = rt1D0 v + rt1D0 w := by
+  ext i
+  fin_cases i <;> simp [rt1D0] <;> ring
+
+theorem rt1D0_smul (s : ℝ) (v : Fin 8 → ℝ) :
+    rt1D0 (s • v) = s • rt1D0 v := by
+  ext i
+  fin_cases i <;> simp [rt1D0] <;> ring
+
+theorem rt1D1_add (v w : Fin 8 → ℝ) :
+    rt1D1 (v + w) = rt1D1 v + rt1D1 w := by
+  ext i
+  fin_cases i <;> simp [rt1D1] <;> ring
+
+theorem rt1D1_smul (s : ℝ) (v : Fin 8 → ℝ) :
+    rt1D1 (s • v) = s • rt1D1 v := by
+  ext i
+  fin_cases i <;> simp [rt1D1] <;> ring
+
+noncomputable def rt1D0Linear : (Fin 8 → ℝ) →ₗ[ℝ] (Fin 6 → ℝ) where
+  toFun := rt1D0
+  map_add' := rt1D0_add
+  map_smul' := rt1D0_smul
+
+noncomputable def rt1D1Linear : (Fin 8 → ℝ) →ₗ[ℝ] (Fin 6 → ℝ) where
+  toFun := rt1D1
+  map_add' := rt1D1_add
+  map_smul' := rt1D1_smul
+
 /-- Explicit left inverse of the two component-coefficient maps. -/
 noncomputable def rt1CoeffOfD (d0 d1 : Fin 6 → ℝ) : Fin 8 → ℝ :=
   ![d0 0, d0 1, d0 2, d1 0, d1 1, d1 2, 3 * d0 4, 3 * d0 3]
@@ -74,6 +104,30 @@ theorem scalarBilin_smul_right (s : ℝ) (d e : Fin 6 → ℝ) :
     scalarBilin d (s • e) = s * scalarBilin d e := by
   rw [scalarBilin_comm, scalarBilin_smul_left, scalarBilin_comm]
 
+noncomputable def scalarBilinLeft (e : Fin 6 → ℝ) :
+    (Fin 6 → ℝ) →ₗ[ℝ] ℝ where
+  toFun := fun d => scalarBilin d e
+  map_add' := fun d1 d2 => scalarBilin_add_left d1 d2 e
+  map_smul' := fun s d => scalarBilin_smul_left s d e
+
+noncomputable def scalarBilinRight (d : Fin 6 → ℝ) :
+    (Fin 6 → ℝ) →ₗ[ℝ] ℝ where
+  toFun := fun e => scalarBilin d e
+  map_add' := fun e1 e2 => scalarBilin_add_right d e1 e2
+  map_smul' := fun s e => scalarBilin_smul_right s d e
+
+theorem scalarBilin_sum_left {ι : Type*} (s : Finset ι) (u : ι → Fin 6 → ℝ)
+    (e : Fin 6 → ℝ) :
+    scalarBilin (∑ i ∈ s, u i) e = ∑ i ∈ s, scalarBilin (u i) e := by
+  change scalarBilinLeft e (∑ i ∈ s, u i) = _
+  simp [scalarBilinLeft, map_sum]
+
+theorem scalarBilin_sum_right {ι : Type*} (s : Finset ι) (d : Fin 6 → ℝ)
+    (u : ι → Fin 6 → ℝ) :
+    scalarBilin d (∑ i ∈ s, u i) = ∑ i ∈ s, scalarBilin d (u i) := by
+  change scalarBilinRight d (∑ i ∈ s, u i) = _
+  simp [scalarBilinRight, map_sum]
+
 theorem scalarBilin_self_pos {d : Fin 6 → ℝ} (hd : d ≠ 0) :
     0 < scalarBilin d d := by
   simpa [scalarBilin] using triIntegralR_scalarPoly_sq_pos hd
@@ -87,6 +141,96 @@ noncomputable def rt1Energy (a b c : ℝ) (v : Fin 8 → ℝ) : ℝ :=
   a * scalarBilin (rt1D0 v) (rt1D0 v)
     + (2 * b) * scalarBilin (rt1D0 v) (rt1D1 v)
     + c * scalarBilin (rt1D1 v) (rt1D1 v)
+
+/-- Standard basis vector of the `8`-dimensional coefficient space. -/
+noncomputable def rt1BasisVec (i : Fin 8) : Fin 8 → ℝ :=
+  fun j => if j = i then 1 else 0
+
+theorem rt1BasisVec_sum (v : Fin 8 → ℝ) :
+    v = ∑ i : Fin 8, v i • rt1BasisVec i := by
+  ext j
+  simp [rt1BasisVec, Finset.sum_apply]
+
+theorem rt1D0_eq_sum_basis (v : Fin 8 → ℝ) :
+    rt1D0 v = ∑ i : Fin 8, v i • rt1D0 (rt1BasisVec i) := by
+  conv_lhs => rw [rt1BasisVec_sum v]
+  change rt1D0Linear (∑ i : Fin 8, v i • rt1BasisVec i) = _
+  simp [rt1D0Linear, map_sum, map_smul]
+
+theorem rt1D1_eq_sum_basis (v : Fin 8 → ℝ) :
+    rt1D1 v = ∑ i : Fin 8, v i • rt1D1 (rt1BasisVec i) := by
+  conv_lhs => rw [rt1BasisVec_sum v]
+  change rt1D1Linear (∑ i : Fin 8, v i • rt1BasisVec i) = _
+  simp [rt1D1Linear, map_sum, map_smul]
+
+noncomputable def rt1MassMatrix (a b c : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
+  fun i j =>
+    a * scalarBilin (rt1D0 (rt1BasisVec i)) (rt1D0 (rt1BasisVec j))
+      + b * (scalarBilin (rt1D0 (rt1BasisVec i)) (rt1D1 (rt1BasisVec j))
+        + scalarBilin (rt1D1 (rt1BasisVec i)) (rt1D0 (rt1BasisVec j)))
+      + c * scalarBilin (rt1D1 (rt1BasisVec i)) (rt1D1 (rt1BasisVec j))
+
+theorem rt1MassMatrix_dotProduct (a b c : ℝ) (v : Fin 8 → ℝ) :
+    dotProduct v ((rt1MassMatrix a b c).mulVec v) = rt1Energy a b c v := by
+  have hsum : ∀ (f g : Fin 8 → Fin 6 → ℝ),
+      scalarBilin (∑ i : Fin 8, v i • f i)
+          (∑ j : Fin 8, v j • g j) =
+        ∑ i : Fin 8, ∑ j : Fin 8,
+          v i * v j * scalarBilin (f i) (g j) := by
+    intro f g
+    rw [scalarBilin_sum_left]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [scalarBilin_smul_left, scalarBilin_sum_right]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [scalarBilin_smul_right]
+    ring
+  have h00 := hsum (fun i => rt1D0 (rt1BasisVec i))
+    (fun i => rt1D0 (rt1BasisVec i))
+  have h01 := hsum (fun i => rt1D0 (rt1BasisVec i))
+    (fun i => rt1D1 (rt1BasisVec i))
+  have h10 := hsum (fun i => rt1D1 (rt1BasisVec i))
+    (fun i => rt1D0 (rt1BasisVec i))
+  have h11 := hsum (fun i => rt1D1 (rt1BasisVec i))
+    (fun i => rt1D1 (rt1BasisVec i))
+  have hcross :
+      ∑ x : Fin 8, ∑ y : Fin 8,
+          b * (v x * (v y * scalarBilin (rt1D1 (rt1BasisVec x))
+            (rt1D0 (rt1BasisVec y)))) =
+        ∑ x : Fin 8, ∑ y : Fin 8,
+          b * (v x * (v y * scalarBilin (rt1D0 (rt1BasisVec x))
+            (rt1D1 (rt1BasisVec y)))) := by
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro x _
+    apply Finset.sum_congr rfl
+    intro y _
+    rw [scalarBilin_comm (rt1D1 (rt1BasisVec y)) (rt1D0 (rt1BasisVec x))]
+    ring
+  have hdouble :
+      ∑ x : Fin 8, ∑ y : Fin 8,
+          b * (v x * (v y * (2 * scalarBilin (rt1D0 (rt1BasisVec x))
+            (rt1D1 (rt1BasisVec y))))) =
+        2 * ∑ x : Fin 8, ∑ y : Fin 8,
+          b * (v x * (v y * scalarBilin (rt1D0 (rt1BasisVec x))
+            (rt1D1 (rt1BasisVec y)))) := by
+    simp only [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro x _
+    apply Finset.sum_congr rfl
+    intro y _
+    ring
+  unfold rt1Energy
+  rw [rt1D0_eq_sum_basis v, rt1D1_eq_sum_basis v]
+  rw [h00, h01, h11]
+  simp only [dotProduct, Matrix.mulVec_apply_eq_sum, rt1MassMatrix]
+  simp only [Finset.mul_sum, Finset.sum_mul, mul_add, add_mul,
+    Finset.sum_add_distrib]
+  simp only [mul_assoc, mul_left_comm, mul_comm]
+  rw [hcross, hdouble]
+  ring
 
 noncomputable def rt1Dr (a b : ℝ) (v : Fin 8 → ℝ) : Fin 6 → ℝ :=
   rt1D0 v + (b / a) • rt1D1 v
@@ -137,6 +281,21 @@ theorem rt1Energy_pos {a b c : ℝ} (ha : 0 < a) (hdet : 0 < a * c - b ^ 2)
     have hright : 0 < ((a * c - b ^ 2) / a) *
         scalarBilin (rt1D1 v) (rt1D1 v) := mul_pos hdet_div hS
     linarith
+
+theorem rt1MassMatrix_quadPosDef {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    QuadPosDef (rt1MassMatrix a b c) := by
+  refine ⟨?_, ?_⟩
+  · ext i j
+    simp only [Matrix.transpose_apply, rt1MassMatrix]
+    rw [scalarBilin_comm (rt1D0 (rt1BasisVec j)) (rt1D0 (rt1BasisVec i))]
+    rw [scalarBilin_comm (rt1D1 (rt1BasisVec j)) (rt1D1 (rt1BasisVec i))]
+    rw [scalarBilin_comm (rt1D0 (rt1BasisVec j)) (rt1D1 (rt1BasisVec i))]
+    rw [scalarBilin_comm (rt1D1 (rt1BasisVec j)) (rt1D0 (rt1BasisVec i))]
+    ring
+  · intro v hv
+    rw [rt1MassMatrix_dotProduct a b c v]
+    exact rt1Energy_pos ha hdet hv
 
 end HOFVM.PFRTTri
 

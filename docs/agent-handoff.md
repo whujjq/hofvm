@@ -263,6 +263,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：从 `rt1Energy` 构造实际参考质量矩阵 `W` 并证明其 `QuadPosDef`；
   接入仿射 Piola/一般 Λ、全局装配、边界/gauge 与 P3–P5。
 
+### 0.9b12 Goal Round 14 进展：实际参考质量矩阵 W 与局部 KKT 闭合（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTensorEnergy.lean`：
+  - 定义标准系数基 `rt1BasisVec`、`rt1MassMatrix a b c`；
+  - 证明 `rt1MassMatrix_dotProduct`：`v ⬝ᵥ (W *ᵥ v) = rt1Energy a b c v`；
+  - 证明 `rt1MassMatrix_quadPosDef`：`a>0, ac-b²>0` ⇒ 实际 `W` 对称正定。
+- 扩展 `HOFVM/PFRTTri/LocalConstraintRT1.lean`：
+  - 将实际 `rt1MassMatrix` 接入 P0 结果；
+  - `referenceRT1_schur_quadPosDef`：实际参考 `B` 与 `W` 的 Schur 补 SPD；
+  - `referenceRT1_kktMap_injective`：参考胞常张量实际混合 KKT 单射；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：仿射 Piola 下的物理 `W` 矩阵（不仅是二次型拉回）、一般变系数、
+  测度换元同一性、全局装配、Dirichlet/Neumann/mixed/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

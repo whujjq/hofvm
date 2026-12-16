@@ -6,6 +6,7 @@ import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic
 import HOFVM.PFRTTri.KktAlgebra
+import HOFVM.PFRTTri.ReferenceTensorEnergy
 
 /-!
 # Reference `RT_1` divergence-matrix and constraint full column rank
@@ -60,9 +61,25 @@ theorem constraintMatrixRT1_kktMap_injective {W : Matrix (Fin 8) (Fin 8) ℝ}
     Function.Injective (kktMap W constraintMatrixRT1) :=
   kktMap_injective hW constraintMatrixRT1_mulVec_injective
 
+/-- The concrete constant-tensor reference flux matrix `W = rt1MassMatrix a b c`
+is SPD and therefore its mixed Schur complement is SPD. -/
+theorem referenceRT1_schur_quadPosDef {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    QuadPosDef (schur (rt1MassMatrix a b c) constraintMatrixRT1) :=
+  constraintMatrixRT1_schur_quadPosDef (rt1MassMatrix_quadPosDef ha hdet)
+
+/-- The concrete constant-tensor reference mixed KKT map is injective. -/
+theorem referenceRT1_kktMap_injective {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    Function.Injective (kktMap (rt1MassMatrix a b c) constraintMatrixRT1) :=
+  constraintMatrixRT1_kktMap_injective (rt1MassMatrix_quadPosDef ha hdet)
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.constraintMatrixRT1_mulVec_injective
 #print axioms HOFVM.PFRTTri.constraintMatrixRT1_schur_quadPosDef
 #print axioms HOFVM.PFRTTri.constraintMatrixRT1_kktMap_injective
+#print axioms HOFVM.PFRTTri.rt1MassMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.referenceRT1_schur_quadPosDef
+#print axioms HOFVM.PFRTTri.referenceRT1_kktMap_injective
