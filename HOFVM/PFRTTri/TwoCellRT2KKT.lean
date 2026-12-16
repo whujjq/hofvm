@@ -207,7 +207,125 @@ theorem twoCellRT2KKT_eq_zero {a b c : ℝ} (ha : 0 < a)
     simpa using hBu1
   exact TwoCellRT2State.ext hc0 hu0 hc1 hu1 hm0 hm1 hm2
 
+instance : Add TwoCellRT2State where
+  add z w :=
+    { c0 := z.c0 + w.c0, u0 := z.u0 + w.u0,
+      c1 := z.c1 + w.c1, u1 := z.u1 + w.u1,
+      mu0 := z.mu0 + w.mu0, mu1 := z.mu1 + w.mu1, mu2 := z.mu2 + w.mu2 }
+
+instance : Zero TwoCellRT2State where
+  zero := { c0 := 0, u0 := 0, c1 := 0, u1 := 0, mu0 := 0, mu1 := 0, mu2 := 0 }
+
+instance : SMul ℝ TwoCellRT2State where
+  smul s z :=
+    { c0 := s • z.c0, u0 := s • z.u0,
+      c1 := s • z.c1, u1 := s • z.u1,
+      mu0 := s * z.mu0, mu1 := s * z.mu1, mu2 := s * z.mu2 }
+
+@[simp] theorem TwoCellRT2State.add_c0 (z w : TwoCellRT2State) :
+    (z + w).c0 = z.c0 + w.c0 := rfl
+@[simp] theorem TwoCellRT2State.add_u0 (z w : TwoCellRT2State) :
+    (z + w).u0 = z.u0 + w.u0 := rfl
+@[simp] theorem TwoCellRT2State.add_c1 (z w : TwoCellRT2State) :
+    (z + w).c1 = z.c1 + w.c1 := rfl
+@[simp] theorem TwoCellRT2State.add_u1 (z w : TwoCellRT2State) :
+    (z + w).u1 = z.u1 + w.u1 := rfl
+@[simp] theorem TwoCellRT2State.add_mu0 (z w : TwoCellRT2State) :
+    (z + w).mu0 = z.mu0 + w.mu0 := rfl
+@[simp] theorem TwoCellRT2State.add_mu1 (z w : TwoCellRT2State) :
+    (z + w).mu1 = z.mu1 + w.mu1 := rfl
+@[simp] theorem TwoCellRT2State.add_mu2 (z w : TwoCellRT2State) :
+    (z + w).mu2 = z.mu2 + w.mu2 := rfl
+@[simp] theorem TwoCellRT2State.smul_c0 (s : ℝ) (z : TwoCellRT2State) :
+    (s • z).c0 = s • z.c0 := rfl
+@[simp] theorem TwoCellRT2State.smul_u0 (s : ℝ) (z : TwoCellRT2State) :
+    (s • z).u0 = s • z.u0 := rfl
+@[simp] theorem TwoCellRT2State.smul_c1 (s : ℝ) (z : TwoCellRT2State) :
+    (s • z).c1 = s • z.c1 := rfl
+@[simp] theorem TwoCellRT2State.smul_u1 (s : ℝ) (z : TwoCellRT2State) :
+    (s • z).u1 = s • z.u1 := rfl
+@[simp] theorem TwoCellRT2State.smul_mu0 (s : ℝ) (z : TwoCellRT2State) :
+    (s • z).mu0 = s * z.mu0 := rfl
+@[simp] theorem TwoCellRT2State.smul_mu1 (s : ℝ) (z : TwoCellRT2State) :
+    (s • z).mu1 = s * z.mu1 := rfl
+@[simp] theorem TwoCellRT2State.smul_mu2 (s : ℝ) (z : TwoCellRT2State) :
+    (s • z).mu2 = s * z.mu2 := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem twoCellRT2KKT_add (a b c : ℝ) (z w : TwoCellRT2State) :
+    twoCellRT2KKT a b c (z + w) =
+      twoCellRT2KKT a b c z + twoCellRT2KKT a b c w := by
+  apply TwoCellRT2State.ext <;>
+    simp [twoCellRT2KKT, Matrix.mulVec_add, add_smul, sub_eq_add_neg,
+      add_assoc, add_left_comm, add_comm] <;>
+    abel
+
+set_option maxHeartbeats 1000000 in
+theorem twoCellRT2KKT_smul (a b c : ℝ) (s : ℝ) (z : TwoCellRT2State) :
+    twoCellRT2KKT a b c (s • z) = s • twoCellRT2KKT a b c z := by
+  apply TwoCellRT2State.ext <;>
+    simp [twoCellRT2KKT, Matrix.mulVec_smul, smul_sub, smul_add, mul_smul,
+      mul_add] <;>
+    abel
+
+noncomputable def twoCellRT2StateSub (z w : TwoCellRT2State) : TwoCellRT2State :=
+  z + (-1 : ℝ) • w
+
+theorem twoCellRT2KKT_sub (a b c : ℝ) (z w : TwoCellRT2State) :
+    twoCellRT2KKT a b c (twoCellRT2StateSub z w) =
+      twoCellRT2StateSub (twoCellRT2KKT a b c z) (twoCellRT2KKT a b c w) := by
+  unfold twoCellRT2StateSub
+  rw [twoCellRT2KKT_add, twoCellRT2KKT_smul]
+
+theorem twoCellRT2KKT_injective {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    Function.Injective (twoCellRT2KKT a b c) := by
+  intro z w h
+  have hsub : twoCellRT2KKT a b c (twoCellRT2StateSub z w) =
+      { c0 := 0, u0 := 0, c1 := 0, u1 := 0, mu0 := 0, mu1 := 0, mu2 := 0 } := by
+    rw [twoCellRT2KKT_sub, h]
+    apply TwoCellRT2State.ext <;>
+      simp [twoCellRT2StateSub]
+  have hd := twoCellRT2KKT_eq_zero ha hdet (twoCellRT2StateSub z w) hsub
+  have hc0 : z.c0 = w.c0 := by
+    have h' := congrArg TwoCellRT2State.c0 hd
+    have : z.c0 + (-1 : ℝ) • w.c0 = 0 := by simpa [twoCellRT2StateSub] using h'
+    have htmp : z.c0 - w.c0 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hu0 : z.u0 = w.u0 := by
+    have h' := congrArg TwoCellRT2State.u0 hd
+    have : z.u0 + (-1 : ℝ) • w.u0 = 0 := by simpa [twoCellRT2StateSub] using h'
+    have htmp : z.u0 - w.u0 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hc1 : z.c1 = w.c1 := by
+    have h' := congrArg TwoCellRT2State.c1 hd
+    have : z.c1 + (-1 : ℝ) • w.c1 = 0 := by simpa [twoCellRT2StateSub] using h'
+    have htmp : z.c1 - w.c1 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hu1 : z.u1 = w.u1 := by
+    have h' := congrArg TwoCellRT2State.u1 hd
+    have : z.u1 + (-1 : ℝ) • w.u1 = 0 := by simpa [twoCellRT2StateSub] using h'
+    have htmp : z.u1 - w.u1 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hm0 : z.mu0 = w.mu0 := by
+    have h' := congrArg TwoCellRT2State.mu0 hd
+    have : z.mu0 + (-1 : ℝ) * w.mu0 = 0 := by simpa [twoCellRT2StateSub] using h'
+    have htmp : z.mu0 - w.mu0 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hm1 : z.mu1 = w.mu1 := by
+    have h' := congrArg TwoCellRT2State.mu1 hd
+    have : z.mu1 + (-1 : ℝ) * w.mu1 = 0 := by simpa [twoCellRT2StateSub] using h'
+    have htmp : z.mu1 - w.mu1 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hm2 : z.mu2 = w.mu2 := by
+    have h' := congrArg TwoCellRT2State.mu2 hd
+    have : z.mu2 + (-1 : ℝ) * w.mu2 = 0 := by simpa [twoCellRT2StateSub] using h'
+    have htmp : z.mu2 - w.mu2 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  exact TwoCellRT2State.ext hc0 hu0 hc1 hu1 hm0 hm1 hm2
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.twoCellRT2KKT_eq_zero
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_injective

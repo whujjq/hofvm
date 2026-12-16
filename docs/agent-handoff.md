@@ -786,6 +786,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：r=2 双胞代数 KKT 测试已过；仍缺真实网格 incidence、共享面
   DOF 编号、物理 Piola 约束、边界/gauge 与 P3–P5。
 
+### 0.9b61 Goal Round 63 进展：r=2 双胞 KKT 单射（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/TwoCellRT2KKT.lean`：
+  - 加法/零/数乘实例与分量引理；
+  - `twoCellRT2KKT_add`、`twoCellRT2KKT_smul`、`twoCellRT2KKT_sub`；
+  - `twoCellRT2KKT_injective`：由齐次核为零推出完整双胞 r=2 KKT 映射单射；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：双胞满射/可解性、真实网格 incidence/物理 Piola 约束、边界/gauge、
+  P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
