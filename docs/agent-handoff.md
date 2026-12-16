@@ -277,6 +277,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：仿射 Piola 下的物理 `W` 矩阵（不仅是二次型拉回）、一般变系数、
   测度换元同一性、全局装配、Dirichlet/Neumann/mixed/gauge 与 P3–P5。
 
+### 0.9b13 Goal Round 15 进展：仿射 Piola 物理质量矩阵 SPD（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/AffinePiolaEnergy.lean`：
+  - `quadPosDef_smul`：正数标量乘 SPD 矩阵仍 SPD；
+  - 定义 `affinePiolaMassMatrix J LamInv = (1/J.det) • rt1MassMatrix (M00)(M01)(M11)`；
+  - 证明 `affinePiolaMassMatrix_quadPosDef`：`0<J.det`、`LamInv` SPD 时，物理局部质量矩阵 SPD；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是物理局部质量矩阵的代数拉回/显式矩阵定理；尚未证明其与
+  Mathlib 测度积分换元的同一性，也未做一般变系数、全局装配与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
