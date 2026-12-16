@@ -1412,6 +1412,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：实际多胞/共享面全局装配、变系数、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b121 Goal Round 123 进展：r=1/r=2 局部 KKT 有解唯一（2026-12-17）
+
+- 扩展 `LocalConstraintRT1.lean` 与 `ReferenceRT2KKT.lean`：
+  - `referenceRT1_kktMap_exists_unique`；
+  - `referenceRT2_kktMap_exists_unique`；
+  - 任意 RHS 下参考 r=1/r=2 局部混合 KKT 有唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实多胞/共享面全局装配、一般变系数、P3 误差阶、P4 收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

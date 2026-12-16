@@ -64,8 +64,20 @@ theorem referenceRT2_kktMap_bijective {a b c : ℝ} (ha : 0 < a)
   kktMap_bijective (rt2MassMatrix_quadPosDef ha hdet)
     constraintMatrixRT2R_mulVec_injective
 
+theorem referenceRT2_kktMap_exists_unique {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2)
+    (rhs : (Fin 15 → ℝ) × (Fin 6 → ℝ)) :
+    ∃! z : (Fin 15 → ℝ) × (Fin 6 → ℝ),
+      kktMap (rt2MassMatrix a b c) constraintMatrixRT2R z = rhs := by
+  have hb := referenceRT2_kktMap_bijective ha hdet
+  obtain ⟨z, hz⟩ := hb.2 rhs
+  refine ⟨z, hz, ?_⟩
+  intro w hw
+  exact hb.1 (by rw [hw, hz])
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.referenceRT2_kktMap_bijective
+#print axioms HOFVM.PFRTTri.referenceRT2_kktMap_exists_unique
 #print axioms HOFVM.PFRTTri.constraintMatrixRT2R_mulVec_injective

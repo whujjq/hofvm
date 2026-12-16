@@ -100,6 +100,17 @@ theorem referenceRT1_kktMap_bijective {a b c : ℝ} (ha : 0 < a)
     referenceRT1_kktMap_injective ha hdet
   exact (LinearMap.injective_iff_surjective.mp hinj)
 
+theorem referenceRT1_kktMap_exists_unique {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2)
+    (rhs : (Fin 8 → ℝ) × (Fin 3 → ℝ)) :
+    ∃! z : (Fin 8 → ℝ) × (Fin 3 → ℝ),
+      kktMap (rt1MassMatrix a b c) constraintMatrixRT1 z = rhs := by
+  have hb := referenceRT1_kktMap_bijective ha hdet
+  obtain ⟨z, hz⟩ := hb.2 rhs
+  refine ⟨z, hz, ?_⟩
+  intro w hw
+  exact hb.1 (by rw [hw, hz])
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -110,3 +121,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.referenceRT1_schur_quadPosDef
 #print axioms HOFVM.PFRTTri.referenceRT1_kktMap_injective
 #print axioms HOFVM.PFRTTri.referenceRT1_kktMap_bijective
+#print axioms HOFVM.PFRTTri.referenceRT1_kktMap_exists_unique
