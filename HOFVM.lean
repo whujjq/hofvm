@@ -14,3 +14,4 @@ import HOFVM.LineRestriction
 import HOFVM.TaylorGeneric
 import HOFVM.BrambleHilbert
 import HOFVM.GaussQuadrature
+import HOFVM.PFRTTri.KktAlgebra

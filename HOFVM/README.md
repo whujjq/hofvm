@@ -31,10 +31,13 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PkReconstruction` | Polynomial reconstruction basis/unisolvence helpers. |
 | `Taylor`, `LineRestriction`, `TaylorGeneric`, `BrambleHilbert` | Taylor remainder and Bramble–Hilbert-style approximation tools. |
 | `GaussQuadrature` | Exact three-point Gauss–Legendre quadrature for degree ≤ 5 on [-1,1]. |
+| `PFRTTri/KktAlgebra` | **P0 algebra (2026-12-16):** symmetric PD `W` + injective `B` ⇒ `A=BᵀW⁻¹B` symmetric PD; KKT map kernel zero. `W` PD and `B` injectivity are still explicit future obligations, not discharged geometry. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any
 new theorem statement (P4 hard rule).
+
+Study note: `research/lean/paramfree-tree-assumptions-study-2026-12-16.md`.
 
 ## Target for the next Lean work
 

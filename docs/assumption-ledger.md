@@ -82,3 +82,21 @@ cell pressure `P_r` moments (optional policy; not a mandatory requirement), its 
 parameter list is empty, and its next Lean obligation is to instantiate the actual
 RT_r/Piola face-moment/assembly/boundary operator and prove the scheme-level
 stability/approximation/consistency/convergence result without assuming LP.
+
+## E. P0 代数层（`HOFVM/PFRTTri/KktAlgebra.lean`，2026-12-16）
+
+本层新增显式假设（**必须由后续 RT 几何层 discharge，不能作为根定理已证事实**）：
+
+| 编号 | Lean 名称 | 精确含义 | 状态 |
+|---|---|---|---|
+| P0-W | `QuadPosDef W` | `Wᵀ = W` 且 `∀ x≠0, 0 < x ⬝ᵥ (W x)` | 抽象假设；实际需证明 `W_K = ∫ Λ⁻¹ φᵢ·φⱼ` 对称 PD |
+| P0-B | `Function.Injective B.mulVec` | 通量约束矩阵列满秩（Dirichlet/mixed 情形；pure Neumann 需 gauge 后另行证明） | 抽象假设；实际需从 `div RT_r = P_r` 与边界条件证明 |
+
+已证结论（仅标准三公理）：
+
+- `QuadPosDef.isUnit`, `QuadPosDef.mulVec_eq_zero`；
+- `schur_quadPosDef`：上述假设 ⇒ `A = Bᵀ W⁻¹ B` 对称正定；
+- `kktMap_eq_zero_iff`, `kktMap_injective`：KKT 映射的核为零、单射。
+
+本层**不含**：网格/积分/RT 基/Piola/边界/逼近/离散 inf–sup/误差方程/收敛阶。
+下一层目标是参考三角形 RT_1 局部代数与实际几何/装配，逐条 discharge P0-W/P0-B。

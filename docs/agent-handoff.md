@@ -69,6 +69,23 @@ v1→v2 只更新 D0/P4/LP/守恒口径文字（cell moments 可选、零调参�
 cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/阶数公式不变。
 旧 v1 记录保留其历史 manifest 语义；新运行记录 v2。
 
+### 0.6 Lean 学习与 P0 首步（2026-12-16）
+
+- 已逐模块阅读当前 16 个 Lean 模块的定理/定义/假设，学习笔记：
+  `research/lean/paramfree-tree-assumptions-study-2026-12-16.md`。
+  结论：当前树只有通用代数/分析工具；没有网格/积分/RT/Piola/边界或离散 inf–sup；
+  `EnergyInfSup` 的单空间标量模板不直接匹配两变量混合鞍点；`RecoverySpectral` 是 LS 恢复，
+  不是 RT 稳定性；`BoundaryFace/GlobalConsistency` 仅标量面/平均模型；`GaussQuadrature`
+  仅 1D 3 点；Taylor/Bramble–Hilbert 可复用但需 RT/压力投影的专门逼近引理。
+- 首个 Lean 文件已加入：`HOFVM/PFRTTri/KktAlgebra.lean`（P0 代数核心）：
+  定义 `QuadPosDef`，在显式假设 `W` 对称正定、`B.mulVec` 单射下证明
+  `schur W B = Bᵀ W⁻¹ B` 对称正定，KKT 映射核为零并单射；直接编译通过，`#print axioms`
+  仅标准三公理；`lake build HOFVM` 成功；`lean_verify.py mutate` 对
+  `QuadPosDef (schur W B)` 结论的破坏变异已 KILLED（红）。**`W` 正定与 `B` 列满秩
+  尚未 discharge**，本文件不是收敛根定理。
+- 下一步：P1 参考三角形 `RT_1` 局部代数（8 维基、面矩/内部矩 unisolvence、
+  `div RT_1 = P_1`、局部 W 对称 PD），再向仿射三角形网格/边界装配和误差分析推进。
+
 
 ## 1. 方向切换的决策链（本次会话，按序）
 

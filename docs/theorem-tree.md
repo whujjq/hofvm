@@ -47,6 +47,7 @@
 | `HOFVM/TaylorGeneric.lean` | 泛型 Taylor 余项 | 通用分析 |
 | `HOFVM/BrambleHilbert.lean` | Bramble–Hilbert 型逼近工具 | 通用分析 |
 | `HOFVM/GaussQuadrature.lean` | [-1,1] 上 3 点 Gauss–Legendre 对次数 ≤5 多项式精确 | 通用求积 |
+| `HOFVM/PFRTTri/KktAlgebra.lean` | **P0 新增（2026-12-16）**：对称正定 `W` + 列满秩 `B` ⇒ 约化 `A = Bᵀ W⁻¹ B` 对称正定；KKT 映射 `(c,u) ↦ (W c - B u, -Bᵀ c)` 核为零、单射；`#print axioms` 仅标准三公理 | **代数中间层，不是收敛根定理**；`W` 正定与 `B` 列满秩是显式假设，尚待实际 RT 几何/边界层 discharge |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。
@@ -71,6 +72,11 @@
 数值证据；下一步需要在当前干净 Lean 树中接入真实 RT_r/Piola/面矩/压力/装配/边界，并直接
 证明稳定性 + 逼近 + 一致性收敛阶（不以 LP 为假设）。其数值结论见
 `research/energy/candidates/pf-rt-tri/README.md`。
+
+**2026-12-16 学习与 P0：** 已读当前 16 模块全部假设并落盘
+`research/lean/paramfree-tree-assumptions-study-2026-12-16.md`；首批 Lean 结果为
+`HOFVM/PFRTTri/KktAlgebra.lean` 的 P0 代数核心（`W` PD + `B` 单射 ⇒ Schur/KKT
+可逆），但不把 `W/B` 几何义务当已证，也不声称任何收敛阶。
 
 ## 旧树的根节点（仅归档引用，非当前）
 
