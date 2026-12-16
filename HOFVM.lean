@@ -69,3 +69,4 @@ import HOFVM.PFRTTri.FinitePatchEnergy
 import HOFVM.PFRTTri.ReferenceReproductionNorms
 import HOFVM.PFRTTri.ReferenceAffinePullback
 import HOFVM.PFRTTri.ReferenceTriangleVolume
+import HOFVM.PFRTTri.ReferenceTaylorTriangle

@@ -1106,6 +1106,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是 P3 逼近误差积分所需的体积因子；全局网格、边界/gauge、
   P3 误差、P4 收敛与 P5 完整物理桥仍未完成。
 
+### 0.9b91 Goal Round 93 进展：参考三角形 Taylor 余项（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceTaylorTriangle.lean` 并接入 `HOFVM.lean`：
+  - `referenceTriangleSetFin_starConvex`、`referenceTriangleSetFin_norm_le_one`；
+  - `referenceTriangle_taylor_remainder_le`：在 `Fin 2 → ℝ` 参考三角形上复用
+    `HOFVM.BrambleHilbert` 的 `bh_taylor_remainder_on_le`，得到
+    `|u x - taylorPolyAt u k 0 x| ≤ M h^{k+1}/(k+1)!`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：把逐点 Taylor 误差积分成实际 L2 误差、接入 RT 插值误差、全局网格
+  与 P3/P4/P5 完整收敛。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
