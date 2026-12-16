@@ -137,6 +137,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 常系数局部 `W_K` 对称正定证明。
 - 下一步：在 `HOFVM/PFRTTri/ReferenceRT1.lean` 或新文件中定义参考面/胞矩泛函、DOF 矩阵并证明可逆；然后证明 `W` SPD。
 
+### 0.9b Goal Round 3 进展：P1b DOF 矩阵可逆（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT1DOF.lean` 并接入 `HOFVM.lean`：
+  - `dofMatrix : Matrix (Fin 8) (Fin 8) ℚ`：标准参考面矩（3 边×2 Legendre 模态）+ 内部 `∫q_x,∫q_y` 的精确有理矩阵；
+  - `dofLeftInverse`：显式有理左逆；
+  - `dofLeftInverse_mul : dofLeftInverse * dofMatrix = 1`：用 `ext` + `simp` + `norm_num` 证明（**不用 `native_decide`**，避免自定义 axiom）；
+  - `dofMatrix_mulVec_injective`、`dofMatrix_isUnit`；
+  - 编译通过，`#print axioms` 仅标准三公理。
+- **仍需补的文件内缺口**：把“面/内部矩泛函”从符号积分公式明确定义，并证明它们作用于 `basisRT1` 得到的矩阵正是 `dofMatrix`；目前文件把矩阵项作为“由精确参考矩计算”的显式常量，不能把这部分说成已完成的积分链接。
+- 下一步：完成上述泛函链接，然后证明参考 `W_K`（Λ=I 或常系数）对称正定。
+
 ### 0.9 排队任务（用户指令 2026-12-16，自动接续）
 
 **先完成 `pf-rt-tri` 完全验证并记录报告，完成后自动开始任意多边形新格式研究。**
