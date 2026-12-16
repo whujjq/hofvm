@@ -176,6 +176,46 @@ structure TwoCellStateFull where
   mu0 : ℝ
   mu1 : ℝ
 
+instance : Add TwoCellStateFull where
+  add z w :=
+    { c0 := z.c0 + w.c0, u0 := z.u0 + w.u0,
+      c1 := z.c1 + w.c1, u1 := z.u1 + w.u1,
+      mu0 := z.mu0 + w.mu0, mu1 := z.mu1 + w.mu1 }
+
+instance : Zero TwoCellStateFull where
+  zero := { c0 := 0, u0 := 0, c1 := 0, u1 := 0, mu0 := 0, mu1 := 0 }
+
+instance : SMul ℝ TwoCellStateFull where
+  smul s z :=
+    { c0 := s • z.c0, u0 := s • z.u0,
+      c1 := s • z.c1, u1 := s • z.u1,
+      mu0 := s * z.mu0, mu1 := s * z.mu1 }
+
+@[simp] theorem TwoCellStateFull.add_c0 (z w : TwoCellStateFull) :
+    (z + w).c0 = z.c0 + w.c0 := rfl
+@[simp] theorem TwoCellStateFull.add_u0 (z w : TwoCellStateFull) :
+    (z + w).u0 = z.u0 + w.u0 := rfl
+@[simp] theorem TwoCellStateFull.add_c1 (z w : TwoCellStateFull) :
+    (z + w).c1 = z.c1 + w.c1 := rfl
+@[simp] theorem TwoCellStateFull.add_u1 (z w : TwoCellStateFull) :
+    (z + w).u1 = z.u1 + w.u1 := rfl
+@[simp] theorem TwoCellStateFull.add_mu0 (z w : TwoCellStateFull) :
+    (z + w).mu0 = z.mu0 + w.mu0 := rfl
+@[simp] theorem TwoCellStateFull.add_mu1 (z w : TwoCellStateFull) :
+    (z + w).mu1 = z.mu1 + w.mu1 := rfl
+@[simp] theorem TwoCellStateFull.smul_c0 (s : ℝ) (z : TwoCellStateFull) :
+    (s • z).c0 = s • z.c0 := rfl
+@[simp] theorem TwoCellStateFull.smul_u0 (s : ℝ) (z : TwoCellStateFull) :
+    (s • z).u0 = s • z.u0 := rfl
+@[simp] theorem TwoCellStateFull.smul_c1 (s : ℝ) (z : TwoCellStateFull) :
+    (s • z).c1 = s • z.c1 := rfl
+@[simp] theorem TwoCellStateFull.smul_u1 (s : ℝ) (z : TwoCellStateFull) :
+    (s • z).u1 = s • z.u1 := rfl
+@[simp] theorem TwoCellStateFull.smul_mu0 (s : ℝ) (z : TwoCellStateFull) :
+    (s • z).mu0 = s * z.mu0 := rfl
+@[simp] theorem TwoCellStateFull.smul_mu1 (s : ℝ) (z : TwoCellStateFull) :
+    (s • z).mu1 = s * z.mu1 := rfl
+
 @[ext]
 theorem TwoCellStateFull.ext {z w : TwoCellStateFull}
     (hc0 : z.c0 = w.c0) (hu0 : z.u0 = w.u0)
@@ -318,6 +358,78 @@ theorem twoCellKKTFull_eq_zero {a b c : ℝ} (ha : 0 < a)
     simpa using hBu1
   exact TwoCellStateFull.ext hc0 hu0 hc1 hu1 hm0 hm1
 
+theorem twoCellKKTFull_add (a b c : ℝ) (z w : TwoCellStateFull) :
+    twoCellKKTFull a b c (z + w) =
+      twoCellKKTFull a b c z + twoCellKKTFull a b c w := by
+  apply TwoCellStateFull.ext <;>
+    simp [twoCellKKTFull, Matrix.mulVec_add, add_smul, sub_eq_add_neg, add_assoc,
+      add_left_comm, add_comm] <;>
+    abel
+
+theorem twoCellKKTFull_smul (a b c : ℝ) (s : ℝ) (z : TwoCellStateFull) :
+    twoCellKKTFull a b c (s • z) = s • twoCellKKTFull a b c z := by
+  apply TwoCellStateFull.ext <;>
+    simp [twoCellKKTFull, Matrix.mulVec_smul, smul_sub, smul_add, mul_smul,
+      mul_add] <;>
+    abel
+
+noncomputable def twoCellStateSub (z w : TwoCellStateFull) : TwoCellStateFull :=
+  z + (-1 : ℝ) • w
+
+theorem twoCellKKTFull_sub (a b c : ℝ) (z w : TwoCellStateFull) :
+    twoCellKKTFull a b c (twoCellStateSub z w) =
+      twoCellStateSub (twoCellKKTFull a b c z) (twoCellKKTFull a b c w) := by
+  unfold twoCellStateSub
+  rw [twoCellKKTFull_add, twoCellKKTFull_smul]
+
+theorem twoCellKKTFull_injective {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    Function.Injective (twoCellKKTFull a b c) := by
+  intro z w h
+  have hsub : twoCellKKTFull a b c (twoCellStateSub z w) =
+      { c0 := 0, u0 := 0, c1 := 0, u1 := 0, mu0 := 0, mu1 := 0 } := by
+    rw [twoCellKKTFull_sub, h]
+    apply TwoCellStateFull.ext <;>
+      simp [twoCellStateSub]
+  have hd := twoCellKKTFull_eq_zero ha hdet (twoCellStateSub z w) hsub
+  have hc0 : z.c0 = w.c0 := by
+    have h' := congrArg TwoCellStateFull.c0 hd
+    have : z.c0 + (-1 : ℝ) • w.c0 = 0 := by
+      simpa [twoCellStateSub] using h'
+    have htmp : z.c0 - w.c0 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hu0 : z.u0 = w.u0 := by
+    have h' := congrArg TwoCellStateFull.u0 hd
+    have : z.u0 + (-1 : ℝ) • w.u0 = 0 := by
+      simpa [twoCellStateSub] using h'
+    have htmp : z.u0 - w.u0 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hc1 : z.c1 = w.c1 := by
+    have h' := congrArg TwoCellStateFull.c1 hd
+    have : z.c1 + (-1 : ℝ) • w.c1 = 0 := by
+      simpa [twoCellStateSub] using h'
+    have htmp : z.c1 - w.c1 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hu1 : z.u1 = w.u1 := by
+    have h' := congrArg TwoCellStateFull.u1 hd
+    have : z.u1 + (-1 : ℝ) • w.u1 = 0 := by
+      simpa [twoCellStateSub] using h'
+    have htmp : z.u1 - w.u1 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hm0 : z.mu0 = w.mu0 := by
+    have h' := congrArg TwoCellStateFull.mu0 hd
+    have : z.mu0 + (-1 : ℝ) * w.mu0 = 0 := by
+      simpa [twoCellStateSub] using h'
+    have htmp : z.mu0 - w.mu0 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  have hm1 : z.mu1 = w.mu1 := by
+    have h' := congrArg TwoCellStateFull.mu1 hd
+    have : z.mu1 + (-1 : ℝ) * w.mu1 = 0 := by
+      simpa [twoCellStateSub] using h'
+    have htmp : z.mu1 - w.mu1 = 0 := by simpa [sub_eq_add_neg] using this
+    exact sub_eq_zero.mp htmp
+  exact TwoCellStateFull.ext hc0 hu0 hc1 hu1 hm0 hm1
+
 /-- Positive definiteness of the product-cell flux energy for two reference
 cells with the actual constant-tensor mass matrix. -/
 theorem twoCellEnergy_pos {a b c : ℝ} (ha : 0 < a)
@@ -347,3 +459,4 @@ end HOFVM.PFRTTri
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.twoCellKKT_eq_zero
 #print axioms HOFVM.PFRTTri.twoCellKKTFull_eq_zero
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_injective

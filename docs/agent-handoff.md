@@ -423,6 +423,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：实际网格共享面 DOF 装配、物理 Piola 约束/压力变换、Dirichlet/
   Neumann/mixed/pure-Neumann 边界、一般变系数与 P3–P5。
 
+### 0.9b27 Goal Round 29 进展：双胞完整 KKT 单射（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/TwoCellKKT.lean`：
+  - 为 `TwoCellStateFull` 定义加法/零/数乘运算及分量引理；
+  - `twoCellKKTFull_add`、`twoCellKKTFull_smul`；
+  - `twoCellStateSub` 与 `twoCellKKTFull_sub`；
+  - `twoCellKKTFull_injective`：由齐次核为零 + 线性性推出完整双胞 KKT 映射单射；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：双胞满射/可解性、真实网格 incidence/物理 Piola 约束、边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
