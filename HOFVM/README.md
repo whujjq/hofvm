@@ -53,6 +53,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceRT2` | **r=2 reference start (2026-12-16):** explicit 15-dimensional `RT_2` basis, divergence surjectivity onto `P_2`, and vector `P_2` polynomial reproduction. No r=2 DOF/mass/SPD or global verification yet. |
 | `PFRTTri/ReferenceRT2Constraint` | **r=2 reference constraint matrix (2026-12-16):** explicit 6×15 divergence matrix and 15×6 constraint matrix, analytic alignment, and full column rank. r=2 mass/DOF/SPD and global assembly remain open. |
 | `PFRTTri/ReferenceEdgeIntegral` | **analytic edge-integral bridge (2026-12-16):** Mathlib `intervalIntegral` proofs of the exact `L0,L1` monomial moment formulas on the reference bottom/left edges. Diagonal beta integral, 2D triangle measure and physical Piola remain open. |
+| `PFRTTri/ReferenceBetaIntegral` | **diagonal beta integral (2026-12-16):** integration-by-parts proof of `∫₀¹ t^a(1-t)^b` and exact diagonal-edge `L0,L1` moment formulas. All three reference edge families now have analytic 1D moment formulas; 2D triangle measure and Piola remain open. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

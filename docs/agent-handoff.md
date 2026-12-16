@@ -475,6 +475,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是参考 bottom/left 两边的 1D 解析积分；对角边 beta 积分、
   2D 三角形测度积分、物理 Piola 与全局收敛仍未完成。
 
+### 0.9b32 Goal Round 34 进展：对角边 beta 积分（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceBetaIntegral.lean` 并接入 `HOFVM.lean`：
+  - `betaInt` 与 `beta_succ`：积分分部分递推；
+  - `betaInt_formula`：
+    `∫₀¹ t^a(1-t)^b = a!b!/(a+b+1)!`；
+  - `diagonal_edge_L0_integral` / `diagonal_edge_L1_integral`：
+    对角边 `(1-t)^a t^b` 与 `(1-t)^a t^b(2t-1)` 的精确积分；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：参考三边（bottom/left/diagonal）的 1D 解析矩都已证；但 2D
+  三角形测度积分、与符号 `triIntegral` 的整体同构和物理 Piola 面矩桥仍未完成。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
