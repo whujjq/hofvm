@@ -52,3 +52,4 @@ import HOFVM.PFRTTri.TwoCellRT2
 import HOFVM.PFRTTri.ReferenceRT1PolynomialAnalytic
 import HOFVM.PFRTTri.ReferenceRT2Conservation
 import HOFVM.PFRTTri.TwoCellRT2KKT
+import HOFVM.PFRTTri.ReferenceRT2PolynomialMoments

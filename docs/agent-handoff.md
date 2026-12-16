@@ -806,6 +806,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：Mathlib 2D Lebesgue/Fubini、物理 Piola、全局装配/边界/gauge、P3–P5。
 
+### 0.9b63 Goal Round 65 进展：r=2 整体面/内部矩解析链接（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2PolynomialMoments.lean` 并接入 `HOFVM.lean`：
+  - `actualFaceMomentRT2`、`actualInteriorMomentRT2`；
+  - `faceMomentRT2_cast_eq_actual`、`interiorMomentRT2_cast_eq_actual`：
+    r=2 整体 face/interior 矩泛函与 `mapRatToReal` 后的实多项式 eval 积分一致；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：Mathlib 二维 Lebesgue/Fubini、物理 Piola 约束/压力变换、全局装配/
+  边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
