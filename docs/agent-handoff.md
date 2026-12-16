@@ -1043,6 +1043,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：误差界、插值估计、P4 收敛、Piola 约束/压力桥、真实网格/边界/gauge。
 
+### 0.9b85 Goal Round 87 进展：完整 Lean gate 审计通过（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS；
+  - `lake build` PASS；
+  - 16 files audited；
+  - placeholders/axioms 0；
+  - 106 theorems checked，0 failures；
+  - 94 unconditional，12 conditional；
+  - cross-file orphans 98（报告为信息项）；
+  - theorem-tree sync 报告有 unmatched theorem 名称（非失败项）。
+- 审计确认当前 106 条 #print axioms 无失败；完整 P3/P4/P5 目标仍未完成。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
