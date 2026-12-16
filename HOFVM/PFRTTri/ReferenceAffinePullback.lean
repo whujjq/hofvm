@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import HOFVM.PFRTTri.ReferenceAffineChange
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.MvPolynomial.Funext
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Affine pullback of scalar polynomials
@@ -105,9 +106,39 @@ theorem affinePullback_comp
     ring
   rw [hfun]
 
+theorem affinePullback_id (p : R2PolyR) :
+    affinePullback (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 p = p := by
+  apply MvPolynomial.funext
+  intro x
+  rw [eval_affinePullback]
+  have hx : (fun i : Fin 2 => (0 : Fin 2 → ℝ) i + ∑ j : Fin 2,
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) i j * x j) = x := by
+    funext i
+    simp [Matrix.one_apply, Fin.sum_univ_two]
+  rw [hx]
+
+theorem affinePullback_surjective
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0) :
+    Function.Surjective (affinePullback J v) := by
+  intro p
+  refine ⟨affinePullback (J⁻¹) (-((J⁻¹).mulVec v)) p, ?_⟩
+  rw [affinePullback_comp]
+  have hdetu : IsUnit J.det := isUnit_iff_ne_zero.mpr hdet
+  have hmul : J⁻¹ * J = 1 := Matrix.nonsing_inv_mul J hdetu
+  have htrans : -((J⁻¹).mulVec v) + (J⁻¹).mulVec v = 0 := by
+    simp
+  rw [hmul, htrans, affinePullback_id]
+
+theorem affinePullback_bijective
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0) :
+    Function.Bijective (affinePullback J v) :=
+  ⟨affinePullback_injective J v hdet, affinePullback_surjective J v hdet⟩
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.eval_affinePullback
 #print axioms HOFVM.PFRTTri.affinePullback_injective
 #print axioms HOFVM.PFRTTri.affinePullback_comp
+#print axioms HOFVM.PFRTTri.affinePullback_surjective
+#print axioms HOFVM.PFRTTri.affinePullback_bijective
