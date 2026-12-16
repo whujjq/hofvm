@@ -1096,6 +1096,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：Piola 压力/散度弱形式约束、变系数、真实网格/边界/gauge、P3 误差、
   P4 收敛与 P5 完整桥。
 
+### 0.9b90 Goal Round 92 进展：参考三角形体积（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceTriangleVolume.lean` 并接入 `HOFVM.lean`：
+  - `volume_referenceTriangleSetFin_real`：二维参考三角形 Lebesgue 测度为
+    `1/2`；
+  - 由二维积分桥和 `triIntegralR 1` 得出；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是 P3 逼近误差积分所需的体积因子；全局网格、边界/gauge、
+  P3 误差、P4 收敛与 P5 完整物理桥仍未完成。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
