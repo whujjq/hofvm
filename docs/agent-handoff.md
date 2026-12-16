@@ -845,6 +845,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是 r=2 参考复现陈述；没有一般误差界、P4 收敛、P5 物理桥或
   全局网格/边界。
 
+### 0.9b67 Goal Round 69 进展：有限 patch 全局守恒（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/FinitePatchConservation.lean` 并接入 `HOFVM.lean`：
+  - `finite_patch_flux_balance`：有限 cell 集 + 内面配对 involution + 配对通量反号
+    ⇒ 全部胞散度之和等于边界面通量之和；
+  - `finite_patch_flux_balanceRT2`：r=2 参考系数实例；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：仍是抽象有限 patch 组合定理；真实网格几何/incidence、Piola、
+  边界/gauge 与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

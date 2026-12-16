@@ -54,3 +54,4 @@ import HOFVM.PFRTTri.ReferenceRT2Conservation
 import HOFVM.PFRTTri.TwoCellRT2KKT
 import HOFVM.PFRTTri.ReferenceRT2PolynomialMoments
 import HOFVM.PFRTTri.ReferenceRT2Reproduction
+import HOFVM.PFRTTri.FinitePatchConservation
