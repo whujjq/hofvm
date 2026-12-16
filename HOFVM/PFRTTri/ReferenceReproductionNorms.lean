@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceActualNorms
 import HOFVM.PFRTTri.ReferenceRT2Reproduction
+import HOFVM.PFRTTri.ReferenceReproduction
+import HOFVM.PFRTTri.ReferenceIntegralCast
 
 /-!
 # Actual L2 exactness of reference polynomial reproduction
@@ -68,8 +70,36 @@ theorem referenceP2_l2_error_zero
   rw [rt2Field_referenceP2VectorR]
   simp [referenceL2Sq]
 
+theorem referenceP1Pressure_l2_error_zero (a b c : ℚ) :
+    ∃ coeff : Fin 8 → ℚ,
+      referenceScalarL2Sq
+        (mapRatToReal
+          (divRT1 (basisLin coeff) -
+            (MvPolynomial.C a + MvPolynomial.C b * MvPolynomial.X 0
+              + MvPolynomial.C c * MvPolynomial.X 1))) = 0 := by
+  obtain ⟨coeff, h⟩ := referenceP1Pressure_reproduced a b c
+  refine ⟨coeff, ?_⟩
+  simp [referenceScalarL2Sq, h]
+
+theorem referenceP2Pressure_l2_error_zero
+    (a b c d e f : ℚ) :
+    ∃ coeff : Fin 15 → ℚ,
+      referenceScalarL2Sq
+        (mapRatToReal
+          (divRT2 (basisLinRT2 coeff) -
+            (MvPolynomial.C a + MvPolynomial.C b * MvPolynomial.X 0
+              + MvPolynomial.C c * MvPolynomial.X 1
+              + MvPolynomial.C d * MvPolynomial.X 0 ^ 2
+              + MvPolynomial.C e * (MvPolynomial.X 0 * MvPolynomial.X 1)
+              + MvPolynomial.C f * MvPolynomial.X 1 ^ 2))) = 0 := by
+  obtain ⟨coeff, h⟩ := div_surjective_on_P2 a b c d e f
+  refine ⟨coeff, ?_⟩
+  simp [referenceScalarL2Sq, h]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.referenceP1_l2_error_zero
 #print axioms HOFVM.PFRTTri.referenceP2_l2_error_zero
+#print axioms HOFVM.PFRTTri.referenceP1Pressure_l2_error_zero
+#print axioms HOFVM.PFRTTri.referenceP2Pressure_l2_error_zero

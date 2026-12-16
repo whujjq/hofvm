@@ -1096,6 +1096,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：Piola 压力/散度弱形式约束、变系数、真实网格/边界/gauge、P3 误差、
   P4 收敛与 P5 完整桥。
 
+### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
+  - `referenceP1Pressure_l2_error_zero`；
+  - `referenceP2Pressure_l2_error_zero`；
+  - 将 P1/P2 压力复现与实际二维 L2 误差联系；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：变系数、真实全局网格/边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
