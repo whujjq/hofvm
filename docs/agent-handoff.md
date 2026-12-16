@@ -683,6 +683,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   `1,x,y` 矩都完成了**单项式层面**的符号—解析链接；任意多项式 eval 面矩、
   物理 Piola、全局装配/边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b51 Goal Round 53 进展：r=2 多项式对角面矩（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2PolynomialEdge.lean` 并接入 `HOFVM.lean`：
+  - `continuous_legendre2`、`monoExponent_finsupp`；
+  - `diagEdgeEvalMoment`；
+  - `diagonal_weightRT2_polyMoment_eq_eval`：把对角边单项式恒等式提升到
+    任意实参考多项式 eval 积分；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：底边/左边的任意多项式 eval 面矩链接、物理 Piola、全局装配/边界/gauge
+  与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
