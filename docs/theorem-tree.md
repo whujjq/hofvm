@@ -57,6 +57,7 @@
 | `HOFVM/PFRTTri/ReferenceTensorEnergy.lean` | **P2 常系数向量能量 SPD（2026-12-16）**：`RT_1` 系数向量到标量分量系数映射、标量双线性形式、`rt1Energy`；构造实际参考质量矩阵 `rt1MassMatrix`，证明 `rt1MassMatrix_dotProduct`（与二次型一致）及 `rt1MassMatrix_quadPosDef`（当 `a>0, ac-b²>0` 时 SPD）；标准三公理 | 参考胞/常系数实际 `W` SPD 已证；**尚非**一般变系数、仿射 Piola 一般化、测度积分或全局能量矩阵定理 |
 | `HOFVM/PFRTTri/AffinePiolaEnergy.lean` | **P2 仿射 Piola 常张量能量/质量矩阵（2026-12-16）**：`affinePiolaM = Jᵀ Λ⁻¹ J`；`affinePiolaM_pos`；`affinePiolaEnergy_pos`；`affinePiolaMassMatrix = (1/J.det) • rt1MassMatrix` 与 `affinePiolaMassMatrix_quadPosDef`（物理局部质量矩阵 SPD）；标准三公理 | 仿射 Piola 的代数物理质量矩阵 SPD 已证；测度换元同一性、一般变系数、全局装配/边界/gauge 仍待补 |
 | `HOFVM/PFRTTri/LocalConstraintRT1.lean` | **P2 参考约束矩阵 + 实际 W KKT（2026-12-16）**：显式 `divergenceMatrixRT1`/`constraintMatrixRT1`；`constraintMatrixRT1_mulVec_injective`；`rt1MassMatrix_quadPosDef` 接入 `referenceRT1_schur_quadPosDef` 与 `referenceRT1_kktMap_injective`（参考胞、常张量、实际 `W` 与 `B`）；标准三公理 | 参考胞局部混合 KKT/Schur SPD 已闭合；全局装配、边界/gauge、一般变系数与测度积分仍待补 |
+| `HOFVM/PFRTTri/ReferenceConservation.lean` | **P1 参考局部守恒（2026-12-16）**：`totalFaceFlux`、`divergenceIntegral`；`basis_local_flux_balance` 与 `local_flux_balance`（任意参考 `RT_1` 系数向量：总外边通量 = 散度积分）；标准三公理 | 参考胞单胞守恒已证；尚未做共享面反号抵消的全局装配/边界条件 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。

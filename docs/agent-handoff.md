@@ -287,6 +287,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是物理局部质量矩阵的代数拉回/显式矩阵定理；尚未证明其与
   Mathlib 测度积分换元的同一性，也未做一般变系数、全局装配与 P3–P5。
 
+### 0.9b14 Goal Round 16 进展：参考局部通量平衡（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceConservation.lean` 并接入 `HOFVM.lean`：
+  - `totalFaceFlux`：三边常数法向矩之和；
+  - `divergenceIntegral = triIntegral (divRT1 q)`；
+  - `basis_local_flux_balance` 与 `local_flux_balance`：
+    任意参考 `RT_1` 系数向量的总外边通量等于其散度积分；
+  - `faceMoment`/`totalFaceFlux`/`divergenceIntegral` 的线性引理；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 这是**单胞参考局部守恒**；共享面反号抵消、全局装配、Dirichlet/Neumann/mixed/gauge
+  仍未形式化。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

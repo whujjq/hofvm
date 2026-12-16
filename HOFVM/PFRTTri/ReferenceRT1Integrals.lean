@@ -64,6 +64,17 @@ theorem triIntegral_monomial (s : Fin 2 →₀ ℕ) (c : ℚ) :
     triIntegral (monomial s c) = c * monomialIntegral s := by
   exact polyMoment_monomial monomialIntegral s c
 
+theorem triIntegral_one : triIntegral (1 : R2Poly) = 1 / 2 := by
+  change polyMoment monomialIntegral (1 : R2Poly) = 1 / 2
+  rw [polyMoment_one]
+  norm_num [monomialIntegral]
+
+theorem triIntegral_X (i : Fin 2) : triIntegral (X i) = 1 / 6 := by
+  have hx : (X i : R2Poly) = monomial (Finsupp.single i 1) 1 := by
+    simp [MvPolynomial.X]
+  rw [hx, triIntegral_monomial]
+  fin_cases i <;> norm_num [monomialIntegral]
+
 theorem polyMoment_add (w : (Fin 2 →₀ ℕ) → ℚ) (p q : R2Poly) :
     polyMoment w (p + q) = polyMoment w p + polyMoment w q := by
   simp [polyMoment, Finsupp.sum_add_index, add_mul]
@@ -74,6 +85,17 @@ theorem polyMoment_smul (w : (Fin 2 →₀ ℕ) → ℚ) (a : ℚ) (p : R2Poly) 
   · simp [polyMoment, ha]
   · simp [polyMoment, MvPolynomial.coeff_smul, Finsupp.sum,
       Finset.mul_sum, mul_assoc, Finsupp.support_smul_eq ha]
+
+theorem triIntegral_add (p q : R2Poly) :
+    triIntegral (p + q) = triIntegral p + triIntegral q := by
+  simp [triIntegral, polyMoment_add]
+
+theorem triIntegral_smul (a : ℚ) (p : R2Poly) :
+    triIntegral (a • p) = a * triIntegral p := by
+  simp [triIntegral, polyMoment_smul]
+
+theorem triIntegral_zero : triIntegral (0 : R2Poly) = 0 := by
+  simp [triIntegral, polyMoment]
 
 /-- Reference bottom-edge normal moment weight (normal `(0,-1)`). -/
 noncomputable def edgeBottomWeight (i : Fin 2) (s : Fin 2 →₀ ℕ) : ℚ :=
