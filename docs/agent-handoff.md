@@ -901,6 +901,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：组合式有限 patch 的测度级守恒已证；真实网格几何/incidence、
   物理 Piola、边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b72 Goal Round 74 进展：仿射测度换元（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceAffineChange.lean` 并接入 `HOFVM.lean`：
+  - `referenceTriangleSetFin` 与 `eval_integral_referenceTriangleSetFin`；将
+    参考三角形传到 `Fin 2 → ℝ` 并有二维 Lebesgue 标量积分桥；
+  - `affineMapFin`、`affine_change_of_variables`：对任意可逆 2×2 `J` 和
+    `x ↦ v + J x`，`∫_{F(T)} g(y) dy = |det J| ∫_T g(F x) dx`；
+  - 使用 Mathlib `integral_image_eq_integral_abs_det_fderiv_smul`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：仿射测度换元桥已证；尚未完成具体 Piola 物理通量/质量矩阵的
+  变分连接、边界/gauge、真实全局装配与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
