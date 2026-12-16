@@ -913,6 +913,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：仿射测度换元桥已证；尚未完成具体 Piola 物理通量/质量矩阵的
   变分连接、边界/gauge、真实全局装配与 P3–P5。
 
+### 0.9b73 Goal Round 75 进展：r=1 仿射 Piola 物理能量测度桥（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/AffinePiolaMeasure.lean` 并接入 `HOFVM.lean`：
+  - `rt1Energy_eq_fin_integral`：r=1 参考能量在 `Fin 2 → ℝ` 坐标下的二维
+    Lebesgue 积分表达；
+  - `piolaEnergyDensity`：利用 `Function.invFun` 定义物理仿射像上的 Piola
+    能量密度；
+  - `affinePiolaEnergy_eq_physical_integral`：r=1 常张量参考能量等于仿射像
+    三角形上该物理能量密度的二维 Lebesgue 积分；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：r=1 局部物理能量测度桥已证；Piola 压力/散度约束、r=2、变系数、
+  边界/gauge、真实全局装配与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
