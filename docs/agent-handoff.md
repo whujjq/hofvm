@@ -1509,6 +1509,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实多胞/共享面全局装配、变系数、P3 全局误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b132 Goal Round 134 进展：有限 patch Taylor 误差和（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceFinitePatchTaylor.lean` 并接入 `HOFVM.lean`：
+  - `finite_patch_RT1_taylor_L2_le`；
+  - `finite_patch_RT2_taylor_L2_le`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格拓扑、共享面约束、变系数、P3 全局误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
