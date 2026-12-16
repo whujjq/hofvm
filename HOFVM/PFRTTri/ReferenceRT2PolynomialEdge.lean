@@ -165,7 +165,81 @@ theorem bottom_weightRT2_polyMoment_eq_eval (i : Fin 3) (p : R2PolyR) :
           legendre2 i t) := by
       rw [heval_int, hInt]
 
+theorem left_weightRT2_polyMoment_eq_eval (i : Fin 3) (p : R2PolyR) :
+    polyMomentR (fun s => ((edgeLeftWeightRT2 i s : ℚ) : ℝ)) p =
+      leftEdgeEvalMoment i p := by
+  unfold polyMomentR leftEdgeEvalMoment
+  have heval_int : (∫ t in (0 : ℝ)..1,
+      (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then 0 else 1 - t) p) *
+        legendre2 i t) =
+      ∫ t in (0 : ℝ)..1,
+        (∑ s ∈ p.support,
+          p.coeff s * ((1 - t) ^ (s 1) * (0 : ℝ) ^ (s 0))) * legendre2 i t := by
+    congr 1
+    funext t
+    rw [eval_eq_sum_coeff p 0 (1 - t)]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro s hs
+    ring
+  have hInt : (∫ t in (0 : ℝ)..1,
+      (∑ s ∈ p.support,
+        p.coeff s * ((1 - t) ^ (s 1) * (0 : ℝ) ^ (s 0))) * legendre2 i t) =
+      ∑ s ∈ p.support,
+        p.coeff s * (-((edgeLeftWeightRT2 i s : ℚ) : ℝ)) := by
+    have hfun : (fun t : ℝ =>
+        (∑ s ∈ p.support,
+          p.coeff s * ((1 - t) ^ (s 1) * (0 : ℝ) ^ (s 0))) * legendre2 i t) =
+        (fun t : ℝ => ∑ s ∈ p.support,
+          p.coeff s * ((1 - t) ^ (s 1) * (0 : ℝ) ^ (s 0) * legendre2 i t)) := by
+      funext t
+      simp [Finset.sum_mul, mul_assoc]
+    rw [hfun, intervalIntegral.integral_finsetSum]
+    · apply Finset.sum_congr rfl
+      intro s hs
+      rw [intervalIntegral.integral_const_mul]
+      congr 1
+      have hw := left_weightRT2_eq_integral i (s 0) (s 1)
+      rw [monoExponent_finsupp] at hw
+      by_cases hs0 : s 0 = 0
+      · have hpow : (0 : ℝ) ^ (s 0) = 1 := by simp [hs0]
+        rw [hpow]
+        have hcongr : (∫ x in (0 : ℝ)..1,
+            (1 - x) ^ (s 1) * (1 : ℝ) * legendre2 i x) =
+            ∫ x in (0 : ℝ)..1, (1 - x) ^ (s 1) * legendre2 i x := by
+          congr 1
+          funext x
+          ring
+        rw [hcongr, hw]
+        simp [hs0]
+      · have hpow : (0 : ℝ) ^ (s 0) = 0 := zero_pow (by omega)
+        simp [hpow, edgeLeftWeightRT2, hs0]
+    · intro s hs
+      have hcont : Continuous fun t : ℝ =>
+          p.coeff s * ((1 - t) ^ (s 1) * (0 : ℝ) ^ (s 0) * legendre2 i t) := by
+        exact continuous_const.mul
+          ((((continuous_const.sub continuous_id).pow (s 1)).mul
+            continuous_const).mul (continuous_legendre2 i))
+      exact hcont.intervalIntegrable (μ := volume) (0 : ℝ) 1
+  calc
+    p.coeff.sum (fun s a => a * ((edgeLeftWeightRT2 i s : ℚ) : ℝ)) =
+        ∑ s ∈ p.support,
+          p.coeff s * ((edgeLeftWeightRT2 i s : ℚ) : ℝ) := by
+      simp [Finsupp.sum, MvPolynomial.support]
+    _ = -∑ s ∈ p.support,
+          p.coeff s * (-((edgeLeftWeightRT2 i s : ℚ) : ℝ)) := by
+      rw [← Finset.sum_neg_distrib]
+      apply Finset.sum_congr rfl
+      intro s hs
+      ring
+    _ = -(∫ t in (0 : ℝ)..1,
+        (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then 0 else 1 - t) p) *
+          legendre2 i t) := by
+      rw [heval_int, hInt]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.diagonal_weightRT2_polyMoment_eq_eval
+#print axioms HOFVM.PFRTTri.bottom_weightRT2_polyMoment_eq_eval
+#print axioms HOFVM.PFRTTri.left_weightRT2_polyMoment_eq_eval
