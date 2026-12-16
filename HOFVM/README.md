@@ -39,6 +39,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceMonomialMass` | **P2 energy ingredient (2026-12-16):** explicit 6×6 reference mass matrix for `{1,x,y,x²,xy,y²}` with rational `L D Lᵀ` certificate and `monomialMassMatrix_quadPosDef`; general tensor/affine `W_K` still open. |
 | `PFRTTri/ScalarMonomialEnergy` | **P2 scalar energy link (2026-12-16):** real symbolic monomial moments, square expansion `triIntegralR (p*p)=dᵀGd`, strict positivity for nonzero coefficient vectors, and link to the SPD-certified `monomialMassMatrix`; vector constant-tensor/affine assembly remains open. |
 | `PFRTTri/ReferenceTensorEnergy` | **P2 constant-tensor vector energy SPD (2026-12-16):** `RT_1` coefficient-to-scalar component maps, scalar bilinear form, and proof that `a∫q_x²+2b∫q_xq_y+c∫q_y²` is strictly positive for every nonzero coefficient vector when `a>0` and `ac-b²>0`. Reference cell/constant tensor only. |
+| `PFRTTri/AffinePiolaEnergy` | **P2 affine-Piola constant-tensor pullback (2026-12-16):** `M=JᵀΛ⁻¹J` is SPD when `det J>0` and `Λ⁻¹` is SPD, and the pulled-back energy `(1/detJ)*rt1Energy(M₀₀,M₀₁,M₁₁,v)` is positive on nonzero reference coefficients. Measure-theoretic change of variables and global assembly remain later layers. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

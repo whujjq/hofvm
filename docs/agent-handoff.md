@@ -239,6 +239,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是**参考胞、常系数对称张量**的二次型正性；尚未做仿射 Piola、
   一般变系数、Mathlib 测度积分同一性、全局矩阵 SPD/边界/gauge，也不是收敛定理。
 
+### 0.9b10 Goal Round 12 进展：仿射 Piola 常张量拉回能量（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/AffinePiolaEnergy.lean` 并接入 `HOFVM.lean`：
+  - `affinePiolaM J LamInv = Jᵀ * LamInv * J`；
+  - `posDef_fin2_entries`：实对称 SPD 2×2 矩阵的对角元/行列式正性；
+  - `affinePiolaM_pos`：`0 < J.det` 与 `LamInv.PosDef` ⇒ `M.PosDef`；
+  - `affinePiolaEnergy J LamInv v = (1/J.det) * rt1Energy (M₀₀) (M₀₁) (M₁₁) v`；
+  - `affinePiolaEnergy_pos`：非零参考系数上拉回能量严格正；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是**仿射 Piola 的代数拉回**步骤；尚未证明与 Mathlib 测度积分/2D
+  换元公式的同一性，也未做一般变系数、全局装配、边界/gauge 或 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
