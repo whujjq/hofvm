@@ -395,6 +395,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   尚未形式化 Piola 后的压力基/散度约束变换、测度换元、全局装配、边界/gauge
   或 P3–P5。
 
+### 0.9b24 Goal Round 26 进展：Lean 验证状态汇总（2026-12-16）
+
+- 新增 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`，
+  汇总当前 r=1 参考/局部/双胞 Lean 定理和新旧模块，并逐项列出 P2–P5 未闭合义务；
+- 不改任何 Lean 定义/定理；保持 `lake build HOFVM` 9080 jobs 成功状态。
+- 仍待：测度积分、实际网格全局装配、一般变系数、边界/gauge 实例、r=2、
+  P3 误差/P4 收敛/P5 物理桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

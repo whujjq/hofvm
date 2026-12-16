@@ -304,6 +304,7 @@ Use this map instead of searching the entire tree without a question. Prefer the
 | [`research/energy/candidates/pf-rt-quad/README.md`](research/energy/candidates/pf-rt-quad/README.md) | New parameter-free true-quadrilateral RT/FVE candidate: spec, E0/E1 results, SPD and limitations |
 | [`probe/energy/pf-rt-quad/report.md`](probe/energy/pf-rt-quad/report.md) | Numerical report for `pf-rt-quad` (true non-affine quads, five levels, no triangulation) |
 | [`research/energy/compatible-flux-spaces/FINAL_RECOMMENDATION.md`](research/energy/compatible-flux-spaces/FINAL_RECOMMENDATION.md) | Final research recommendation on compatible local flux spaces for arbitrary polygons (01–06 integrated; no new validated format claimed) |
+| [`research/lean/pf-rt-tri-lean-status-2026-12-16.md`](research/lean/pf-rt-tri-lean-status-2026-12-16.md) | Current `pf-rt-tri` Lean verification inventory and remaining P2–P5 obligations (reference r=1/algebraic local closure; no full convergence claim) |
 
 Recommended sequence: read the handoff and route assessment; search the registry and failure/proof ledgers for prior attempts; read the relevant primary paper and its candidate-specific closeout; only then create a new spec. For an active candidate, `research/energy/candidates/<id>/spec.md` is the construction record, `probe/energy/<id>/` holds validation/refutation artifacts, and the registry is the current status index. If two copies disagree, compare their spec IDs/hashes and use the locked version cited by the verdict; never merge results from different hashes.
 
