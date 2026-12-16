@@ -1306,6 +1306,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：共享面/全局耦合约束、变系数、边界/gauge、P3 误差阶、P4 收敛与
   P5 完整桥。
 
+### 0.9b110 Goal Round 112 进展：Piola 场点值公式（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePiolaWeakDivergence.lean`：
+  - `eval_piolaFlux`：物理 Piola 通量在 `F x` 处的值等于
+    `(det J)⁻¹ ∑ₗ J_jl q_ref,l(x)`；
+  - `eval_piolaPressure`：拉回压力点值公式；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：实际共享面/全局耦合、变系数、边界/gauge、P3 误差阶、P4 收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

@@ -99,6 +99,25 @@ theorem affinePullback_piolaPressure
     affinePullback J v (piolaPressure J v hdet pref) = pref :=
   Classical.choose_spec (affinePullback_surjective J v hdet pref)
 
+theorem eval_piolaFlux
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v x : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (qref : Fin 2 → R2PolyR) (j : Fin 2) :
+    MvPolynomial.eval (affineMapFin J v x) (piolaFlux J v hdet qref j) =
+      (J.det)⁻¹ * ∑ l : Fin 2,
+        J j l * MvPolynomial.eval (fun i : Fin 2 => x i) (qref l) := by
+  rw [eval_affineMapFin_eq_eval_affinePullback,
+    affinePullback_piolaFlux]
+  simp [piolaReferenceFluxComponent, MvPolynomial.eval_C,
+    MvPolynomial.eval_mul, MvPolynomial.eval_sum, mul_assoc]
+
+theorem eval_piolaPressure
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v x : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (pref : R2PolyR) :
+    MvPolynomial.eval (affineMapFin J v x) (piolaPressure J v hdet pref) =
+      MvPolynomial.eval (fun i : Fin 2 => x i) pref := by
+  rw [eval_affineMapFin_eq_eval_affinePullback,
+    affinePullback_piolaPressure]
+
 theorem piola_weak_divergence_transport_eq
     (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ)
     (hpos : 0 < J.det) (qref : Fin 2 → R2PolyR) (pref : R2PolyR) :
@@ -143,3 +162,5 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.piola_weak_divergence_eq
 #print axioms HOFVM.PFRTTri.piola_weak_divergence_transport_eq
 #print axioms HOFVM.PFRTTri.finite_patch_piola_weak_divergence_eq
+#print axioms HOFVM.PFRTTri.eval_piolaFlux
+#print axioms HOFVM.PFRTTri.eval_piolaPressure
