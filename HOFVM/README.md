@@ -54,7 +54,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceRT2Constraint` | **r=2 reference constraint matrix (2026-12-16):** explicit 6×15 divergence matrix and 15×6 constraint matrix, analytic alignment, and full column rank. r=2 mass/DOF/SPD and global assembly remain open. |
 | `PFRTTri/ReferenceEdgeIntegral` | **analytic edge-integral bridge (2026-12-16):** Mathlib `intervalIntegral` proofs of the exact `L0,L1` monomial moment formulas on the reference bottom/left edges. Diagonal beta integral, 2D triangle measure and physical Piola remain open. |
 | `PFRTTri/ReferenceBetaIntegral` | **diagonal beta integral (2026-12-16):** integration-by-parts proof of `∫₀¹ t^a(1-t)^b` and exact diagonal-edge `L0,L1` moment formulas. All three reference edge families now have analytic 1D moment formulas; 2D triangle measure and Piola remain open. |
-| `PFRTTri/ReferenceTriangleIntegral` | **iterated reference triangle integral (2026-12-16):** Mathlib iterated `intervalIntegral` proof of `∫₀¹∫₀^{1-x} x^a y^b dy dx = a!b!/(a+b+2)!`. Full Mathlib 2D measure/Fubini and Piola remain open. |
+| `PFRTTri/ReferenceTriangleIntegral` | **iterated reference triangle integral (2026-12-16):** Mathlib iterated integral formula for monomials and coefficient-level equality of the symbolic `triIntegralR` with actual iterated monomial integrals. Full Mathlib 2D measure/Fubini, eval-integral and Piola remain open. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

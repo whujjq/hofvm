@@ -3,6 +3,7 @@ Copyright (c) 2026 Jage. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceBetaIntegral
+import HOFVM.PFRTTri.ScalarMonomialEnergy
 
 /-!
 # Iterated reference-triangle monomial integrals
@@ -61,7 +62,24 @@ lemma iterated_triangle_monomial (a b : ℕ) :
   have hfacb : ((Nat.factorial a * Nat.factorial b : ℕ) : ℝ) ≠ 0 := by positivity
   field_simp [hb, hfac2, hfacb]
 
+/-- Actual iterated interval integral of a reference monomial `x^a y^b`. -/
+noncomputable def actualMonomialIntegralR (s : Fin 2 →₀ ℕ) : ℝ :=
+  ∫ x in (0 : ℝ)..1,
+    ∫ y in (0 : ℝ)..(1 - x), x ^ (s 0) * y ^ (s 1)
+
+lemma actualMonomialIntegralR_eq (s : Fin 2 →₀ ℕ) :
+    actualMonomialIntegralR s = monomialIntegralR s := by
+  unfold actualMonomialIntegralR monomialIntegralR
+  exact iterated_triangle_monomial (s 0) (s 1)
+
+/-- The symbolic polynomial moment functional equals the coefficientwise
+linear combination of actual iterated monomial integrals. -/
+theorem triIntegralR_eq_actualMonomialPolyMoment (p : R2PolyR) :
+    triIntegralR p = polyMomentR actualMonomialIntegralR p := by
+  simp [triIntegralR, polyMomentR, actualMonomialIntegralR_eq]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.iterated_triangle_monomial
+#print axioms HOFVM.PFRTTri.triIntegralR_eq_actualMonomialPolyMoment

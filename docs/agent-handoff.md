@@ -498,6 +498,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   `MeasureTheory` 二维 Lebesgue 测度/Fubini 的同一性，也尚未连接到符号
   `triIntegral` 或物理 Piola 积分。
 
+### 0.9b34 Goal Round 36 进展：符号矩与实际迭代单项式积分的系数级连接（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTriangleIntegral.lean`：
+  - `actualMonomialIntegralR s`：参考单项式的实际迭代区间积分；
+  - `actualMonomialIntegralR_eq`：等于符号 `monomialIntegralR`；
+  - `triIntegralR_eq_actualMonomialPolyMoment`：
+    `triIntegralR p = polyMomentR actualMonomialIntegralR p`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：两边的多项式泛函目前是按系数求和连接的系数级迭代积分；尚缺
+  Mathlib 2D Lebesgue/Fubini 下的 `eval` 整体积分同一性、符号 `triIntegral`
+  （ℚ）到实解析的完整 cast 桥、物理 Piola 与全局 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
