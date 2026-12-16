@@ -363,6 +363,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是**一个共享标量面矩的双胞代数装配测试**；尚未处理每个共享面的
   全部 `r+1` 个矩、实际网格 incidence、物理 Piola、Dirichlet/Neumann/mixed/gauge。
 
+### 0.9b21 Goal Round 23 进展：双胞完整 r=1 面矩 KKT（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/TwoCellKKT.lean`：
+  - `sharedMomentRows : Fin 2 → Fin 8 → ℝ`：对角边 `L_0,L_1` 两行参考矩；
+  - `TwoCellStateFull`、`twoCellKKTFull`：含两个共享面矩乘子的双胞 KKT；
+  - `twoCellKKTFull_eq_zero`：`a>0, ac-b²>0` 时齐次双胞 KKT 残差只有零解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：参考双胞、完整 r=1 共享面矩的代数 KKT 测试；真实网格 incidence、
+  物理 Piola、边界/gauge、一般变系数与 P3–P5 仍待完成。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

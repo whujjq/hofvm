@@ -47,7 +47,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceConservation` (update) | **two-cell global conservation:** with shared face moments anti-cancelling, the sum of local balances gives the two-cell global divergence balance; actual mesh incidence and boundary conditions remain next. |
 | `PFRTTri/ReferenceReproduction` | **P3 local vector polynomial reproduction (2026-12-16):** explicit P1 vector fields, unique `RT_1` coefficient reproduction, and basis injectivity. No error estimate or global convergence theorem yet. |
 | `PFRTTri/ReferenceDivergenceCompatibility` | **P2 reference differential compatibility (2026-12-16):** realified `divRT1` on the scaled `RT_1` basis is exactly the linear combination prescribed by `divergenceMatrixRT1` in the `(1,x,y)` pressure basis. Physical Piola/global layers remain open. |
-| `PFRTTri/TwoCellKKT` | **P2 two-cell KKT assembly test (2026-12-16):** two reference `RT_1` cells sharing one scalar face moment; homogeneous two-cell KKT residual has only the zero solution for `a>0, ac-b²>0`. Full face-moment set, actual mesh incidence and boundary/gauge remain open. |
+| `PFRTTri/TwoCellKKT` | **P2 two-cell KKT assembly test (2026-12-16):** two reference `RT_1` cells sharing the full `r=1` pair of face moments; homogeneous two-cell KKT residual has only the zero solution for `a>0, ac-b²>0`. Real mesh incidence, physical Piola and boundary/gauge remain open. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any
