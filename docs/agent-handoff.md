@@ -309,6 +309,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是**抽象双胞守恒**，尚未构造实际网格 incidence、物理 Piola 面矩、
   全局装配矩阵或 Dirichlet/Neumann/mixed/gauge 条件。
 
+### 0.9b16 Goal Round 18 进展：参考 RT_1 的 P1 向量复现（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceReproduction.lean` 并接入 `HOFVM.lean`：
+  - `referenceP1Vector a b c d e f`：显式线性分量向量场；
+  - `referenceP1Coeff`：对应 `RT_1` 系数；
+  - `referenceP1Vector_reproduced` 与 `referenceP1_mem_RT1`：
+    `(P_1)^2` 向量场包含于参考 `RT_1` 张成；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是**局部参考胞的向量 `P_1` 复现**，不是 P3 误差阶、物理 Piola 后
+  复现或全局收敛定理；压力/通量误差分析仍未开始。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

@@ -25,3 +25,4 @@ import HOFVM.PFRTTri.ReferenceTensorEnergy
 import HOFVM.PFRTTri.AffinePiolaEnergy
 import HOFVM.PFRTTri.LocalConstraintRT1
 import HOFVM.PFRTTri.ReferenceConservation
+import HOFVM.PFRTTri.ReferenceReproduction
