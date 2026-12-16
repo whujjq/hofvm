@@ -453,6 +453,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：r=2 参考 DOF/积分/质量矩阵 SPD、仿射 Piola、全局装配/边界/gauge 与 P3–P5。
 
+### 0.9b30 Goal Round 32 进展：r=2 向量 P₂ 复现（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT2.lean`：
+  - `referenceP2Vector`：显式二次分量向量场；
+  - `referenceP2Coeff`：在 15 维参考 `RT_2` 基中的显式系数；
+  - `referenceP2Vector_reproduced` 与 `referenceP2_mem_RT2`：`(P_2)^2` 含于
+    参考 `RT_2` 张成；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：r=2 参考 DOF/质量矩阵/DOF unisolvence/能量 SPD、仿射 Piola、
+  全局装配与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

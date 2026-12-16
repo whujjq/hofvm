@@ -94,7 +94,38 @@ theorem div_surjective_on_P2 (a b c d e f : ℚ) :
   simp [C_inv_four_mul_four, C_inv_four_mul_right, mul_assoc]
   ring
 
+/-- Explicit vector field with quadratic components. -/
+noncomputable def referenceP2Vector
+    (a b c d e f g h i j k l : ℚ) : VecPoly :=
+  (C a + C b * X 0 + C c * X 1 + C d * X 0 ^ 2 + C e * (X 0 * X 1)
+      + C f * X 1 ^ 2,
+    C g + C h * X 0 + C i * X 1 + C j * X 0 ^ 2 + C k * (X 0 * X 1)
+      + C l * X 1 ^ 2)
+
+/-- Coefficient vector in the `RT_2` basis for a quadratic vector field. -/
+noncomputable def referenceP2Coeff
+    (a b c d e f g h i j k l : ℚ) : Fin 15 → ℚ :=
+  ![a, b, c, d, e, f, g, h, i, j, k, l, 0, 0, 0]
+
+theorem referenceP2Vector_reproduced
+    (a b c d e f g h i j k l : ℚ) :
+    basisLinRT2 (referenceP2Coeff a b c d e f g h i j k l) =
+      referenceP2Vector a b c d e f g h i j k l := by
+  simp [basisLinRT2, referenceP2Coeff, referenceP2Vector, basisRT2,
+    Fin.sum_univ_succ, smul_eq_C_mul, add_assoc]
+
+/-- Every vector field with `P_2` components lies in the reference `RT_2`
+span. -/
+theorem referenceP2_mem_RT2
+    (a b c d e f g h i j k l : ℚ) :
+    ∃ coeff : Fin 15 → ℚ,
+      basisLinRT2 coeff = referenceP2Vector a b c d e f g h i j k l :=
+  ⟨referenceP2Coeff a b c d e f g h i j k l,
+    referenceP2Vector_reproduced a b c d e f g h i j k l⟩
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.div_surjective_on_P2
+#print axioms HOFVM.PFRTTri.referenceP2Vector_reproduced
+#print axioms HOFVM.PFRTTri.referenceP2_mem_RT2
