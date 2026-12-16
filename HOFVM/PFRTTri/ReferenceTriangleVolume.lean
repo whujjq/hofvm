@@ -42,8 +42,31 @@ theorem volume_referenceTriangleSetFin_lt_top :
   rw [htop, ENNReal.toReal_top] at hvol'
   norm_num at hvol'
 
+theorem volume_affineImage_referenceTriangleSetFin_real
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0) :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      (affineMapFin J v '' referenceTriangleSetFin)
+      = |J.det| * (1 / 2) := by
+  have h := affine_change_of_variables J v hdet
+    (fun _ : Fin 2 → ℝ => (1 : ℝ))
+  have hleft : (∫ y in affineMapFin J v '' referenceTriangleSetFin,
+      (1 : ℝ) ∂volume)
+      = Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+        (affineMapFin J v '' referenceTriangleSetFin) := by
+    rw [setIntegral_const]
+    simp
+  have hright : (∫ x in referenceTriangleSetFin,
+      |J.det| • (1 : ℝ) ∂volume)
+      = |J.det| * (1 / 2) := by
+    rw [setIntegral_const, volume_referenceTriangleSetFin_real]
+    simp [smul_eq_mul]
+    ring
+  rw [hleft, hright] at h
+  exact h
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_real
 #print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_lt_top
+#print axioms HOFVM.PFRTTri.volume_affineImage_referenceTriangleSetFin_real
