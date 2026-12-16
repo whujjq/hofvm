@@ -855,6 +855,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：仍是抽象有限 patch 组合定理；真实网格几何/incidence、Piola、
   边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b68 Goal Round 70 进展：二维 Lebesgue 三角形积分桥（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceLebesgueTriangle.lean` 并接入 `HOFVM.lean`：
+  - `referenceTriangleSet` 的 closed/compact/subset rectangle 证明；
+  - `eval_integral_referenceTriangleSet`：任意标量多项式 eval 的
+    `volume.prod volume` 三角形积分等于迭代区间积分（使用 `setIntegral_prod`,
+    indicator, Icc/Ioc 转换与 `intervalIntegral`）；
+  - `eval_integral_referenceTriangleSet_triIntegralR` 与
+    `eval_integral_referenceTriangleSet_volume` 连到 `triIntegralR` / 2D `volume`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：标量多项式 eval 的二维 Lebesgue/Fubini 桥已闭合；向量/物理
+  Piola、变系数、全局网格/边界/gauge 与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
