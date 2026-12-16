@@ -43,3 +43,4 @@ import HOFVM.PFRTTri.ReferenceMonomialMass3
 import HOFVM.PFRTTri.ReferenceRT2Energy
 import HOFVM.PFRTTri.ReferenceRT2KKT
 import HOFVM.PFRTTri.AffinePiolaRT2
+import HOFVM.PFRTTri.ReferenceRT2DOF

@@ -617,6 +617,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：仍用参考约束矩阵；物理压力基/约束变换、测度换元、r=2
   DOF/unisolvence、全局装配/边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b45 Goal Round 47 进展：r=2 显式 DOF 矩阵可逆（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2DOF.lean` 并接入 `HOFVM.lean`：
+  - `dofMatrixRT2`：按 bottom/diagonal/left 三面 L0,L1,L2 与 interior
+    `1,x,y` 矩排列的显式 15×15 有理矩阵；
+  - `dofMatrixRT2_mulVec_injective` 与 `dofMatrixRT2_isUnit`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是显式矩阵的可逆性；尚未证明 `dofMatrixRT2` 等于
+  `basisRT2` 上符号 face/interior 矩泛函的矩阵，因此 r=2 unisolvence
+  仍不能宣称闭合；下一步必须补矩泛函链接。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
