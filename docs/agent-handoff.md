@@ -606,6 +606,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：r=2 参考 DOF/unisolvence、仿射 Piola 约束/质量、全局装配、
   边界/gauge 与 P3–P5。
 
+### 0.9b44 Goal Round 46 进展：r=2 仿射 Piola 局部 KKT（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/AffinePiolaRT2.lean` 并接入 `HOFVM.lean`：
+  - `affinePiolaRT2MassMatrix` 与缩放恒等式；
+  - `affinePiolaRT2MassMatrix_quadPosDef`：`detJ>0`、`LamInv` SPD 时物理
+    r=2 局部质量矩阵 SPD；
+  - `affinePiolaRT2KKT_bijective`：与参考实约束矩阵组成局部 KKT 双射；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：仍用参考约束矩阵；物理压力基/约束变换、测度换元、r=2
+  DOF/unisolvence、全局装配/边界/gauge 与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

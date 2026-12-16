@@ -252,6 +252,10 @@ theorem rt2MassMatrix_quadPosDef {a b c : ℝ} (ha : 0 < a)
   rw [rt2MassMatrix_dotProduct]
   exact rt2Energy_pos ha hdet hv
 
+theorem rt2MassMatrix_scale (s a b c : ℝ) :
+    s • rt2MassMatrix a b c = rt2MassMatrix (s * a) (s * b) (s * c) := by
+  simp [rt2MassMatrix, smul_add, smul_smul, add_assoc, add_left_comm, add_comm]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
