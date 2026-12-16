@@ -47,3 +47,4 @@ import HOFVM.PFRTTri.ReferenceRT2DOF
 import HOFVM.PFRTTri.ReferenceRT2Moments
 import HOFVM.PFRTTri.ReferenceRT2AnalyticMoments
 import HOFVM.PFRTTri.ReferenceRT2PolynomialEdge
+import HOFVM.PFRTTri.ReferenceRT2PolynomialInterior

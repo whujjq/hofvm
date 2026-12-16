@@ -714,6 +714,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：边面矩多项式层已连接；内部 `1,x,y` 的多项式 eval 版本、物理
   Piola、全局装配/边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b54 Goal Round 56 进展：r=2 多项式内部矩链接（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2PolynomialInterior.lean` 并接入 `HOFVM.lean`：
+  - `interiorTestPoly` 与 `eval_interiorTestPoly`；
+  - `triIntegralR_mul_X0` / `triIntegralR_mul_X1`；
+  - `interior_weightRT2_polyMoment_eq_eval`：内部 `1,x,y` 符号矩等于任意
+    实参考多项式 eval 的 Mathlib 迭代积分；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：至此 r=2 的**面矩与内部矩**在任意多项式 eval 层都完成了
+  符号—Mathlib 迭代区间积分链接；物理 Piola、全局装配/边界/gauge 与 P3–P5
+  仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
