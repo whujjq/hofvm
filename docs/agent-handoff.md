@@ -573,6 +573,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：只完成标量 Gram SPD；尚未构造 `RT_2` 向量局部质量矩阵并证明
   SPD、仿射 Piola 能量、全局装配与 P3–P5。
 
+### 0.9b41 Goal Round 43 进展：r=2 常张量二次能量正定（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2Energy.lean` 并接入 `HOFVM.lean`：
+  - `rt2XVec`/`rt2YVec`：把 15 维参考 `RT_2` 系数嵌入十维标量 degree≤3
+    单项式空间；
+  - `quadForm3_cross`：标量三次 Gram 的交叉二次型公式；
+  - `rt2Energy_pos`：`a>0, ac-b²>0`、`v≠0` 时
+    `a<u,u> + b(<u,w>+<w,u>) + c<w,w> > 0`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：目前是二次型正定；尚未定义显式 15×15 `rt2MassMatrix` 并证明
+  `QuadPosDef`，也尚未接入仿射 Piola/全局装配与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

@@ -40,3 +40,4 @@ import HOFVM.PFRTTri.ReferenceEvalIntegral
 import HOFVM.PFRTTri.KktBijective
 import HOFVM.PFRTTri.GaugeBijective
 import HOFVM.PFRTTri.ReferenceMonomialMass3
+import HOFVM.PFRTTri.ReferenceRT2Energy
