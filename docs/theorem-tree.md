@@ -50,6 +50,7 @@
 | `HOFVM/PFRTTri/KktAlgebra.lean` | **P0 新增（2026-12-16）**：对称正定 `W` + 列满秩 `B` ⇒ 约化 `A = Bᵀ W⁻¹ B` 对称正定；KKT 映射 `(c,u) ↦ (W c - B u, -Bᵀ c)` 核为零、单射；`#print axioms` 仅标准三公理 | **代数中间层，不是收敛根定理**；`W` 正定与 `B` 列满秩是显式假设，尚待实际 RT 几何/边界层 discharge |
 | `HOFVM/PFRTTri/ReferenceRT1.lean` | **P1a 新增（2026-12-16）**：参考三角形 `RT_1=(P_1)^2+xH_1` 的 8 维缩放单项式基、`div` 线性化、`div RT_1` 对 `a+bξ₀+cξ₁` 的显式满射；标准三公理 | 局部代数第一步；**尚无**面/胞 DOF 矩阵 unisolvence 与局部 `W` SPD 证明，也非收敛根定理 |
 | `HOFVM/PFRTTri/ReferenceRT1DOF.lean` | **P1b 部分（2026-12-16）**：显式参考 `RT_1` 面/内部矩 8×8 DOF 矩阵 `dofMatrix`、显式左逆 `dofLeftInverse`，`dofLeftInverse * dofMatrix = 1`（ext+simp+norm_num，无 native_decide）、`dofMatrix_isUnit`；标准三公理 | 矩阵可逆已证；**面/内部矩泛函与矩阵项的具体链接**、局部 `W` SPD 仍待补；不是收敛根定理 |
+| `HOFVM/PFRTTri/ReferenceRT1Mass.lean` | **P1b 部分（2026-12-16）**：参考 `RT_1` `Λ=I` 的显式 8×8 质量矩阵 `massMatrixRT1`、有理 `L D Lᵀ` 分解、`massL` 左逆、`massMatrixRT1_quadPosDef` 证明对称正定；标准三公理 | SPD 仅针对显式有理参考矩阵；符号面/内部矩泛函链接与一般常系数/变系数 `W` 仍待补；不是收敛根定理 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。

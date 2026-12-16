@@ -148,6 +148,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - **仍需补的文件内缺口**：把“面/内部矩泛函”从符号积分公式明确定义，并证明它们作用于 `basisRT1` 得到的矩阵正是 `dofMatrix`；目前文件把矩阵项作为“由精确参考矩计算”的显式常量，不能把这部分说成已完成的积分链接。
 - 下一步：完成上述泛函链接，然后证明参考 `W_K`（Λ=I 或常系数）对称正定。
 
+### 0.9b2 Goal Round 4 进展：参考 `RT_1` 质量矩阵 SPD（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT1Mass.lean` 并接入 `HOFVM.lean`：
+  - `massMatrixRT1`：参考三角形 `RT_1` 在 `Λ=I` 下的显式 8×8 质量矩阵；
+  - 显式有理 `massL`、`massLinv`、`massD` 与 `mass_decomp : massMatrixRT1 = massL * diag massD * massLᵀ`；
+  - `massMatrixRT1_quadPosDef : QuadPosDef massMatrixRT1`（对称正定，利用 `Lᵀ` 单射与正对角和平方和）；
+  - 直接编译通过，`#print axioms` 仅标准三公理。
+- 仍待：从符号面/内部矩泛函到 `dofMatrix`/`massMatrixRT1` 的积分定义链接；
+  一般常系数/变系数 `W_K` 的 SPD/求积证明；P2–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

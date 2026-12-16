@@ -34,6 +34,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/KktAlgebra` | **P0 algebra (2026-12-16):** symmetric PD `W` + injective `B` ⇒ `A=BᵀW⁻¹B` symmetric PD; KKT map kernel zero. `W` PD and `B` injectivity are still explicit future obligations, not discharged geometry. |
 | `PFRTTri/ReferenceRT1` | **P1a algebra (2026-12-16):** reference `RT_1=(P_1)^2+xH_1` scaled monomial basis, divergence linear map, explicit surjectivity onto `P_1`; DOF unisolvence and local `W` SPD are still next obligations. |
 | `PFRTTri/ReferenceRT1DOF` | **P1b partial (2026-12-16):** explicit exact 8×8 reference DOF matrix and left inverse; matrix unit proven by kernel-checked arithmetic (no `native_decide`). Link to symbolic face/cell moment functionals and local `W` SPD are next. |
+| `PFRTTri/ReferenceRT1Mass` | **P1b partial (2026-12-16):** explicit reference `RT_1` mass matrix for `Λ=I`, rational `L D Lᵀ` certificate, SPD proof (`massMatrixRT1_quadPosDef`); symbolic functional/integral link and general coefficient `W` are next. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any
