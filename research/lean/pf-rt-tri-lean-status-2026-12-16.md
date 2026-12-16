@@ -77,7 +77,11 @@
 - `ReferenceReproductionNorms.lean`：实系数 P1/P2 向量场与 P1/P2 压力的实际二维 L2 复现误差为零。
 - `ReferenceAffinePullback.lean`：仿射压力基 pullback 的 eval、复合、双射性。
 - `ReferenceTriangleVolume.lean`：参考三角形体积 `1/2`。
-- `ReferenceTaylorTriangle.lean`：参考三角形 Taylor 逐点/L2 余项界。
+- `ReferenceTaylorTriangle.lean`：参考三角形 Taylor 逐点/标量 L2/向量 L2 余项界；
+  一阶 Taylor 线性化。
+- `ReferenceRT1Taylor.lean`：参考三角形上光滑向量场的一阶 Taylor 多项式可由 RT_1
+  系数场精确表示，并得到实际 L2 逼近界。
+- `ReferenceRT2Taylor.lean`：二阶 Taylor 二次型展开。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。
