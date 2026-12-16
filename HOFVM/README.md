@@ -77,7 +77,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceMatrixNorm` | **2×2 matrix norm estimate (2026-12-17):** a Frobenius-norm-squared bound for the squared Euclidean norm of a 2×2 matrix-vector product. |
 | `PFRTTri/ReferenceAffineRT1Taylor` | **affine-image RT1 flux Taylor approximation (2026-12-17):** an actual-L2 physical error bound for the Piola-transformed RT1 Taylor field on an affine element, controlled by the reference Taylor error and the Jacobian Frobenius norm. |
 | `PFRTTri/ReferenceAffineRT2Taylor` | **affine-image RT2 flux Taylor approximation (2026-12-17):** the corresponding actual-L2 physical error bound for the Piola-transformed second-order RT2 Taylor field. |
-| `PFRTTri/ReferenceFinitePatchTaylor` | **finite-patch Taylor error sums (2026-12-17):** local affine RT1/RT2 Taylor L2 bounds sum over any finite cell collection. |
+| `PFRTTri/ReferenceFinitePatchTaylor` | **finite-patch Taylor error sums (2026-12-17):** local affine RT1/RT2 flux and P1/P2 pressure Taylor L2 bounds sum over any finite cell collection. |
 | `PFRTTri/AffinePiolaMeasure` / `AffinePiolaRT2Measure` | **Piola energy densities (2026-12-17):** pointwise formulas at affine images are exported alongside the integral and mass-matrix identities. |
 | `PFRTTri/ReferenceTriangleVolume` | **reference triangle volume (2026-12-17):** the reference triangle is compact with measure `1/2` and finite measure, and its affine image has measure `|det J|/2`. |
 | `PFRTTri/ReferenceTaylorTriangle` | **reference triangle Taylor remainder (2026-12-17):** pointwise, scalar-L2 and vector-L2 `C^{k+1}` Taylor remainder bounds, plus the first-order linearization `taylorPolyAt_one_eq_linear`. RT interpolation and global estimates remain open. |

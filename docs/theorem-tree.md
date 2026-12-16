@@ -93,7 +93,7 @@
 | `HOFVM/PFRTTri/ReferenceMatrixNorm.lean` | **P3 矩阵范数估计（2026-12-17）**：`matrixNormSq2_mulVec_sq_le`：二维矩阵乘向量的欧氏平方范数由 Frobenius 范数平方控制；标准三公理 | 2×2 矩阵范数估计已证；可作为后续仿射 RT flux 逼近的度量因子 |
 | `HOFVM/PFRTTri/ReferenceAffineRT1Taylor.lean` | **P3 仿射像 RT1 flux Taylor 逼近（2026-12-17）**：`affineImage_RT1_taylor_L2_le`：光滑参考向量场的 RT1 Taylor 场均经仿射 Piola 运输后，物理 L2 误差由参考 Taylor 误差乘矩阵度量因子控制；标准三公理 | 单胞仿射像 RT1 flux 局部逼近界已证；全局网格耦合、变系数、P3/P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceAffineRT2Taylor.lean` | **P3 仿射像 RT2 flux Taylor 逼近（2026-12-17）**：`affineImage_RT2_taylor_L2_le`：光滑参考向量场的 RT2 二阶 Taylor 场经仿射 Piola 运输后的物理 L2 误差界；标准三公理 | 单胞仿射像 RT2 flux 局部逼近界已证；全局网格耦合、变系数、P3/P4 收敛仍待完成 |
-| `HOFVM/PFRTTri/ReferenceFinitePatchTaylor.lean` | **P3 有限 patch Taylor 误差和（2026-12-17）**：`finite_patch_RT1_taylor_L2_le`、`finite_patch_RT2_taylor_L2_le`：仿射 RT1/RT2 Taylor 局部 L2 误差界对有限胞集合求和；标准三公理 | 有限胞误差求和已证；真实网格拓扑、共享面约束、变系数与 P3/P4 全局收敛仍待完成 |
+| `HOFVM/PFRTTri/ReferenceFinitePatchTaylor.lean` | **P3 有限 patch Taylor 误差和（2026-12-17）**：RT1/RT2 flux 与 P1/P2 pressure 的局部仿射 Taylor L2 误差界求和；标准三公理 | 有限胞 flux/pressure 误差求和已证；真实网格拓扑、共享面约束、变系数与 P3/P4 全局收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTriangleVolume.lean` | **P1b/P3 参考三角形测度（2026-12-17）**：参考三角形体积 `1/2`、有限性、紧性，以及仿射像体积 `|det J|/2`；标准三公理 | 参考与仿射像体积/紧性已证；Taylor/逼近积分与全局 P3–P5 仍待补 |
 | `HOFVM/PFRTTri/ReferenceTaylorTriangle.lean` | **P3 Taylor 余项（2026-12-17）**：逐点、标量 L2、向量 L2 Taylor 余项界，以及一阶 Taylor 多项式线性化 `taylorPolyAt_one_eq_linear`；标准三公理 | 参考三角形逐点/L2 Taylor 余项与一阶线性化已证；还需接入 RT 插值误差与全局收敛 |
 | `HOFVM/PFRTTri/ReferenceRT1Taylor.lean` | **P3 参考 RT1 Taylor 逼近（2026-12-17）**：`referenceP1TaylorCoeffR` 用一阶 Taylor 导数给出 RT1 系数；`referenceP1_taylor_L2_le` 给出参考三角形上对光滑向量的实际 L2 逼近误差界；标准三公理 | 参考 RT1 局部 Taylor 逼近界已证；全局网格缩放、RT2 与 P3/P4 收敛仍待完成 |

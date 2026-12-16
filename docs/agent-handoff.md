@@ -1555,6 +1555,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
   P4 收敛与 P5 完整桥。
 
+### 0.9b137 Goal Round 139 进展：有限 patch 压力 Taylor 误差和（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceFinitePatchTaylor.lean`：
+  - `finite_patch_P1_pressure_taylor_L2_le`；
+  - `finite_patch_P2_pressure_taylor_L2_le`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
