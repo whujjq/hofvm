@@ -1619,6 +1619,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
   P4 收敛与 P5 完整桥。
 
+### 0.9b143 Goal Round 145 进展：均匀缩放局部收敛率（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceUniformScaling.lean` 并接入 `HOFVM.lean`：
+  - `scaledReferenceField`、`contDiff_scaledReferenceField`、
+    `iteratedFDeriv_scaledReferenceField` 与范数估计；
+  - `uniformScaling_RT1_taylor_L2_le`：对固定光滑物理通量、均匀仿射缩放
+    `J=hI`，Piola RT1 物理 L2 平方误差 `≤ (h^6/4)(M0²+M1²)`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
