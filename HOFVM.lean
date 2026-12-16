@@ -79,3 +79,4 @@ import HOFVM.PFRTTri.ReferenceWeakNeumannKernel
 import HOFVM.PFRTTri.ReferencePureNeumannGauge
 import HOFVM.PFRTTri.ReferenceWeakNeumannKernelRT2
 import HOFVM.PFRTTri.ReferenceAffineTaylorApprox
+import HOFVM.PFRTTri.ReferenceMatrixNorm

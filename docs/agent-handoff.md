@@ -1481,6 +1481,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9129 jobs 成功；
 - 仍待：RT flux 版本、真实多胞/全局装配、变系数、P3/P4 收敛与 P5 完整桥。
 
+### 0.9b129 Goal Round 131 进展：2×2 矩阵范数估计（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMatrixNorm.lean` 并接入 `HOFVM.lean`：
+  - `matrixNormSq2`；
+  - `matrixNormSq2_mulVec_sq_le`：
+    `∑ j, (J.mulVec x j)² ≤ ||J||_F² (x₀²+x₁²)`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT flux 仿射 Taylor 版本、真实多胞/全局装配、变系数、P3/P4 收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
