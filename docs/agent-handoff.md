@@ -1244,6 +1244,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：用链式法则完成 Piola 压力/散度弱形式约束变换、变系数、真实网格/
   边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b104 Goal Round 106 进展：状态报告同步仿射链式法则（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`：
+  - 登记 `ReferenceAffineDerivative.lean` 的仿射 pullback 多项式链式法则；
+  - 仍保持完整 P3/P4/P5 未完成边界。
+- 最新 `lake build HOFVM` 为 9123 jobs 成功；
+- 仍待：Piola 压力/散度弱形式变换、变系数、真实网格/边界/gauge、P3 误差阶、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
