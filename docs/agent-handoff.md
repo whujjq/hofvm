@@ -585,6 +585,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：目前是二次型正定；尚未定义显式 15×15 `rt2MassMatrix` 并证明
   `QuadPosDef`，也尚未接入仿射 Piola/全局装配与 P3–P5。
 
+### 0.9b42 Goal Round 44 进展：r=2 显式 15×15 质量矩阵 SPD（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT2Energy.lean`：
+  - `rt2XMap`/`rt2YMap` 与 `rt2MassMatrix`（15×15）；
+  - `rt2MassMatrix_dotProduct`：矩阵二次型等于先前已证的 `rt2Energy`；
+  - `rt2MassMatrix_quadPosDef`：`a>0, ac-b²>0` 时 `rt2MassMatrix` SPD；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：r=2 参考向量质量矩阵 SPD 已证；仍缺 r=2 DOF/unisolvence、
+  仿射 Piola 物理能量、全局装配/边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
