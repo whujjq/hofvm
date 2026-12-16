@@ -926,6 +926,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：r=1 局部物理能量测度桥已证；Piola 压力/散度约束、r=2、变系数、
   边界/gauge、真实全局装配与 P3–P5 仍待补。
 
+### 0.9b74 Goal Round 76 进展：r=1 测度级有限 patch 守恒与报告同步（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/FinitePatchConservation.lean`：
+  - `finite_patch_measure_balanceRT1`：r=1 测度级有限 patch 守恒；
+- 同步 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`，更新二维 Lebesgue
+  桥、仿射换元、r=1 Piola 物理能量桥及剩余义务；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：r=2 物理 Piola 能量/约束桥、变系数、真实网格 incidence/边界/gauge、
+  P3 误差/P4 收敛/P5 完整桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

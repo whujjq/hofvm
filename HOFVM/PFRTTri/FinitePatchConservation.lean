@@ -175,6 +175,32 @@ theorem finite_patch_measure_balanceRT2 {Cell : Type*} [Fintype Cell]
     boundary mate hboundary hmate hanti
   exact h
 
+theorem finite_patch_measure_balanceRT1 {Cell : Type*} [Fintype Cell]
+    (coeff : Cell → Fin 8 → ℚ)
+    (boundary : Finset (Cell × Fin 3))
+    (mate : Cell × Fin 3 → Cell × Fin 3)
+    (hboundary : ∀ x, x ∈ boundary ↔ mate x = x)
+    (hmate : ∀ x, mate (mate x) = x)
+    (hanti : ∀ x, x ∉ boundary →
+      actualFaceMoment (mate x).2 0 (basisLin (coeff (mate x).1))
+        = - actualFaceMoment x.2 0 (basisLin (coeff x.1))) :
+    (∑ c : Cell,
+        ∫ z in referenceTriangleSet,
+          MvPolynomial.eval (fun j : Fin 2 => if j = 0 then z.1 else z.2)
+            (mapRatToReal (divRT1 (basisLin (coeff c)))) ∂volume)
+      = ∑ x ∈ boundary,
+          actualFaceMoment x.2 0 (basisLin (coeff x.1)) := by
+  have h := finite_patch_flux_balance_real
+    (fun c f => actualFaceMoment f 0 (basisLin (coeff c)))
+    (fun c => ∫ z in referenceTriangleSet,
+      MvPolynomial.eval (fun j : Fin 2 => if j = 0 then z.1 else z.2)
+        (mapRatToReal (divRT1 (basisLin (coeff c)))) ∂volume)
+    (by
+      intro c
+      simpa using (actual_local_flux_balanceRT1_volume (coeff c)).symm)
+    boundary mate hboundary hmate hanti
+  exact h
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -182,3 +208,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.finite_patch_flux_balanceRT2
 #print axioms HOFVM.PFRTTri.finite_patch_flux_balance_real
 #print axioms HOFVM.PFRTTri.finite_patch_measure_balanceRT2
+#print axioms HOFVM.PFRTTri.finite_patch_measure_balanceRT1

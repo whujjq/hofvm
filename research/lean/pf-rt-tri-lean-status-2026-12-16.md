@@ -1,4 +1,4 @@
-# `pf-rt-tri` Lean verification status (2026-12-16 update)
+# `pf-rt-tri` Lean verification status (2026-12-17 update)
 
 本报告记录当前 Lean 形式化进展；结论只覆盖列出的定理本身。证据分级：
 
@@ -9,12 +9,14 @@
 
 ## 0. 当前边界（先读）
 
-1. **没有**完成完整 `pf-rt-tri` 的 P3 误差估计、P4 收敛定理或 P5 物理算子桥。
-2. 已形式化的 2D 积分桥是 `intervalIntegral` / 迭代区间积分，不是 Mathlib
-   `MeasureTheory` 二维 Lebesgue 测度下的三角形 set integral/Fubini 同一性。
-3. 已形式化的能量是参考胞/常系数张量/仿射 Piola 的代数拉回；没有一般变系数
-   `Λ(x)`、真实网格全局装配、共享面 DOF 编号或全局 Schur/KKT 双射。
-4. 已形式化的约束仍是参考约束矩阵；仿射 Piola 后的压力基/约束变换尚未证明。
+1. **没有**完成完整 `pf-rt-tri` 的 P3 误差估计、P4 收敛定理或完整 P5 物理算子桥。
+2. 已完成的二维测量桥覆盖标量多项式 eval、向量模平方、参考三角形上的
+   r=1/r=2 测度级局部守恒、r=1 能量、抽象有限 patch 测度守恒及仿射换元
+   `∫_{F(T)}g=|det J|∫_T g∘F`；r=1 的仿射 Piola 物理能量已等于像三角形上的
+   Lebesgue 积分；未覆盖 r=2 物理能量、变系数或一般非欧几何。
+3. 已形式化的能量包括常张量参考能量、仿射 Piola 能量及 r=1 局部物理能量
+   测度表达；没有一般变系数 `Λ(x)`、真实网格全局装配或共享面 DOF 编号。
+4. 约束矩阵仍是参考约束矩阵；仿射 Piola 后的压力基/散度约束变换尚未证明。
 5. 已形式化的边界/gauge 是抽象代数定理；没有 Dirichlet/Neumann/mixed/
    pure-Neumann 的实际全局 `B`、右端兼容条件与边界 RHS 装配。
 
@@ -67,24 +69,30 @@
   （仍使用参考约束矩阵）。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
+- `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。
+- `TwoCellRT2KKT.lean`：r=2 双胞完整共享面矩 KKT 零核、单射、双射。
+- `ReferenceRT2Reproduction.lean`：r=2 通量/压力精确复现。
+- `FinitePatchConservation.lean`：有限 patch 组合守恒与其 r=1/r=2 测度级实例。
 
 ## 4. 仍未闭合的根义务
 
 ### P2 几何/全局
 
-1. Mathlib 二维 Lebesgue 测度/Fubini 与迭代积分的严格同一性；
+1. 标量/向量-平方/仿射换元的二维 Lebesgue 桥已完成；但 r=2 物理 Piola
+   能量、变量系数与一般非仿射几何未完成；
 2. 真实网格 cell/face incidence、共享面 DOF 编号与方向符号；
 3. 仿射 Piola 后压力基与散度约束矩阵的严格推导；
 4. 一般变系数 `Λ(x)` 的积分/求积、SPD 与稳定性；
 5. Dirichlet/Neumann/mixed/pure-Neumann 的具体全局 `B`、边界 RHS、
    兼容条件与 gauge 实例；
-6. 全局 Schur/KKT 双射、全局守恒/装配与 `r=2` 双胞完整共享面 KKT。
+6. 全局 Schur/KKT 双射、真实网格全局装配与完整边界条件；抽象 r=1/r=2 双胞
+   代数 KKT 已证。
 
 ### P3/P4/P5
 
 1. 通量/压力局部和全局 L² 误差估计、插值误差、inf-sup 与网格一致常数；
 2. 直接收敛定理（不把 LP 当根假设）；
-3. 物理算子桥、散度—拉格朗日乘子桥与最终 `pf-rt-tri` 完整验证报告；
+3. r=1 局部仿射 Piola 能量测度桥已证；仍需 r=2、压力/散度约束桥与完整 P5；
 4. 独立审查、变异测试与最终 goal 完成证据。
 
 ## 5. 复现/检查
