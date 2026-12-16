@@ -1,0 +1,109 @@
+\section{Historical and archived schemes}\label{sec:historical}
+
+The repository's earlier generations are archived under \file{docs/archive/};
+they are not current candidates, but they contain the origin of the
+methodology and reusable Lean/geometry assets.
+
+\subsection{Standard P2-SIPG/DG baseline and early cell-moment prototype}
+
+The standard P2-SIPG/DG baseline is an external method reimplemented for
+comparison (criss-cross triangulation, six Lagrange DOFs per cell: three
+vertices and three edge midpoints, penalty
+$\eta\,\sigma_{\max}(\Lambda)/h_\sigma$, three-point Gauss edges).  After
+fixing a manufactured-source bug
+($f=-(\partial_{xx}+\partial_{yy})u$, not the anisotropic expression when
+$\Lambda=I$), the regression gives $L^2$ order 3.00, $H^1$ order 2.00,
+symmetry $1.8\times10^{-15}$ and conservation residual $4.3\times10^{-14}$.
+It is a benchmark, not a repository innovation.  The early HOFVM CellMom SIPG
+prototype used six moment scalars per cell $(\ubar,m,H)$ and a single-valued
+SIPG flux; abstract Lean modules proved symmetry, coercivity reduction and a
+Lax-type convergence theorem, but the geometry audit found that the
+``nstar'' object was not a true edge normal (a counterexample was frozen in
+\file{NstarCounterexample.lean}); this became a permanent geometry lesson.
+
+\subsection{Route A: internal-moment FVM with LS recovery and penalty-SIPG flux}
+
+Route A is the main developed scheme of the archived paper \emph{A Compact
+High-Order Finite Volume Method for Anisotropic Elliptic Equations on
+Polygonal Meshes}.  Each cell carries the conserved average $u_K$ plus
+internal Taylor moments: for degree 2, six scalars $(\ubar,m_K,H_K)$; degree 3
+has ten and degree 4 has fifteen.  The reconstruction is mean-preserving,
+$p_K(x)=u_K-\frac12\operatorname{tr}(H_K\Sigma_K)+m_K\cdot\xi+\frac12\xi^\top H_K\xi$,
+with $\nabla p_K=m_K+H_K\xi$.  Only $u_K$ is a global unknown; the moments are
+recovered independently by weighted least squares on adjacent cell-average
+patches (one ring for $k\le2$, enlarged/adaptive for higher degrees).  The
+face flux is the single-valued interior-penalty SIPG flux
+$\hat F_{K,\sigma}=-|\sigma|\{\Lambda\nabla p\}_\sigma\cdot n_\sigma
++|\sigma|\eta_\sigma[p]_\sigma$ with
+$\eta_\sigma=\eta_0\sigma_{\max}(\Lambda)/h_\sigma$,
+$h_\sigma=\max(h_K,h_L)$; boundary faces use a one-sided flux with
+$[p]=p_K-g$.  The cell balance is
+$\sum_{\sigma\subset\partial K}\hat F_{K,\sigma}=|K|f_K$.  Because recovery
+and flux are linear in the cell averages, the scheme is one sparse linear
+system.  Parameters: $\eta_0=10$ in the main tables (later diagnostics
+recommended $\eta_0=1$ for P4 accuracy), which is a hand-tuned penalty and P4
+is not met; the error analysis is conditional on stability/regularity
+assumptions and G1--G4 were not all closed.
+
+The measured behavior on four families (structured quads, criss-cross
+triangles, perturbed quads, Kershaw) is: P2 $L^2/H^1$ orders about
+$1.95$--$2.42/1.95$--$2.57$; a P1 ablation (Hessian moments zeroed) drops the
+gradient order from about 2 to about 1 while keeping $L^2$ about 2, so the
+Hessian moments improve the gradient, not the $L^2$ rate.  P3 and P4 attain
+roughly orders $3.65/4.33/4.31$ and $3.18/3.85/3.60$ (quad $u_1$ with
+three-point Gauss; at $\eta_0=1$, P4 reaches $4.77/4.55/4.34$ on
+quad/tri/Kershaw).  Face antisymmetry is exact; local/global residual levels
+are $9\times10^{-14}$--$3.1\times10^{-10}$; the number of nonzeros per row
+saturates at 21 (quad) and 25 (tri) for P2.  Diagnostics also documented
+substantial defects: a missing mixed Hessian term for rotated anisotropy
+(causing a false convergence plateau), a midpoint face quadrature that capped
+P4 at $\sim2.8$ (fixed by three-point Gauss), an A6 assertion with no
+discriminating power (retracted in favor of an explicit ablation mutation),
+ring/conditioning problems for P4, a non-interface-aware recovery that
+degrades to about first order for a $10^4$-contrast piecewise tensor, a
+sine-mesh anomaly, negative coercivity at large $\eta_0$ on bounded domains,
+and no Neumann/mixed numerical evidence.  The method was archived because of
+structural weaknesses W1--W10 (recovery dependence, non-symmetric eliminated
+operator, penalty fragility, norm/quadrature mismatches, interface-blind
+recovery) and because the template ``cell average + LS recovery + single
+conservative flux'' was already published (Blanc et al., 2024).  Its Lean
+assets (mean-preserving reconstruction, energy/inf-sup templates, spectral and
+quadrature modules) are retained for reuse.
+
+\subsection{Earlier single-sided CIM-FVM and legacy CMath attempts}
+
+The earlier CIM-FVM design used the same P2 internal-moment content but a
+single-sided compact flux
+$F_{K,\sigma}=-|\sigma|\nabla p_K(\text{mid}_\sigma)\cdot n_\sigma$
+with no neighbor data and no penalty.  Its Python runs gave $L^2$ rates
+$1.928$ (triangles) and $2.029$ (quadrilaterals), but the flux is not
+antisymmetric across an interior face; its ``conservation'' is only a
+single-cell mass balance, not a shared-face cancellation.  It lacks a general
+stability mechanism and an anisotropic/variable-coefficient theory, and is
+superseded by route A.  The CMath/HighOrder attempt used Hermite/Taylor
+reconstruction and a single-sided flux; its conservation proof assumed
+adjacent cells have identical moments, which is hollow, and its main theorem
+treated consistency/coercivity as independent binders; the ``reproduction''
+theorem was a trivial coefficient identity.  The CMath/CIMFVM attempt is
+recorded as hollow conservation with 42 \texttt{sorry} placeholders.  Source
+files for these legacy attempts are absent from the current tree; the
+archive's verdict is the accepted record.  A later five-file snippet claimed
+compactness and conditional $O(h^3)$ identities, but the archive verdict
+supersedes it.
+
+\subsection{HOFVM-2 design study and carried assets}
+
+The HOFVM-2 study (2026-12-13) proposed three directions: (A) a symmetric
+cell-average energy, (B) a mixed flux-equilibrium/RT--BDM moment method, and
+(C) a certified adaptive mean-preserving recovery method.  None was
+implemented; the study concluded that the three-ingredient template was
+already published (Blanc et al., 2024), recommended direction C on novelty
+grounds, and treated OP-1 as a gate on direction A.  Later current-campaign
+work refuted OP-1, so the symmetric-energy route is not blocked by it.
+The archived HOFVM directory contains the retained Lean assets (energy Gram
+and positivity templates, inf-sup/error templates, Fourier symbol, quadrature
+and geometric consistency modules); the current campaign reuses them only as
+formal infrastructure, not as evidence for a current scheme.  \file{py/cim_fvm/}
+is kept as negative/control evidence; \file{py/smvfvm/} is the second-order
+reference with the face-flux caveat; \file{py/fvm_research/} is the current
+contract harness.

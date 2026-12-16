@@ -28,8 +28,8 @@
 | 判前结论 | 残差能量与「F=∂E/∂u」结构性互斥（常数盲性）；矩全局=DG（构造级证明）；cell-moment hybrid FVE/HHO 是当前高可行基线方向，incidence-Gram 仍需先过精确荷载/边界可行性门 |
 | M1 通用问题契约（2026-12-15 本轮） | **已锁定** `hofvm-problem-contract-v1`：`research/energy/problem-contract.md` + `py/fvm_research/contract.py`（manifest SHA-256 `832791217f…`）；3 网格族×5 层、4 制造解×4 边界（Dirichlet/Neumann/mixed_lr/mixed_bl）、DOF/阶/范数/求预定标全定；Neumann 弱形式符号 `-∫g_N v` 已修正并有恒等式测试；20 个 harness 测试 + 12 既有测试全绿（32 total） |
 | M2 文献+资产审计（本轮） | **已完成**：`research/energy/literature/notes/{hho-fve,mfd,rt-divmatch}.md`（页码/公式/定理定位）；综合表见 `literature/README.md`。HHO：守恒只在解上、stabilization 形式非唯一、仅齐次 Dirichlet、无 dE/dy；MFD：D0 过、μ_E 自由/稳定假设、仅非齐次 Dirichlet、无凝聚/dE/dy；divmatch：**有界结构化**（非周期）全 Dirichlet 弱+齐次纯 Neumann、锁定 spec sha256 `c6de7013…` |
-| 审计修正（本轮） | ① SM-VFVM 的 per-cell flux **不是**共享面单值通量（`smvfvm-recipe/face-flux-audit.md`：interior mismatch ~ flux scale，解上也如此；仅 vertex-balance/telescoping），route P1 3→1（31→29）；② divmatch 记录中「周期」措辞全部改为有界结构化，候选 spec 与 probe spec 同步为同一 hash；③ divmatch Lean 物理 RT1 桥因界面基数不匹配（7/9 通量、2 乘子行 vs 8/12、3/4）必须先换接口 |
-| 标准 HHO 严格 P1 屏幕（本轮） | **E0 证否**：`probe/energy/hybrid-p1/`（精确 ℚ 两四边形 k=1 patch）标准 HHO 的 one-sided flux 离解不反号（witness `e[0]`: `S_K1=(6,0)`, `S_K2=(0,0)`），守恒/通量连续只是解上方程；face trace 梯度在解上=0 而 one-sided flux≠0；incidence-coupled face-difference 修改在 patch 上恢复 `r=D^T F` 恒等、W/H SPD/核=常数，但 W 非规范规则、荷载自伴配对与边界闭合未解。route 1 P1 3→1（46→44） |
+| 审计修正（本轮） | ① SM-VFVM 的 per-cell flux **不是**共享面单值通量（`smvfvm-recipe/face-flux-audit.md`：interior mismatch ~ flux scale，解上也如此；仅 vertex-balance/telescoping），route P1 3→1（31→25）；② divmatch 记录中「周期」措辞全部改为有界结构化，候选 spec 与 probe spec 同步为同一 hash；③ divmatch Lean 物理 RT1 桥因界面基数不匹配（7/9 通量、2 乘子行 vs 8/12、3/4）必须先换接口 |
+| 标准 HHO 严格 P1 屏幕（本轮） | **E0 证否**：`probe/energy/hybrid-p1/`（精确 ℚ 两四边形 k=1 patch）标准 HHO 的 one-sided flux 离解不反号（witness `e[0]`: `S_K1=(6,0)`, `S_K2=(0,0)`），守恒/通量连续只是解上方程；face trace 梯度在解上=0 而 one-sided flux≠0；incidence-coupled face-difference 修改在 patch 上恢复 `r=D^T F` 恒等、W/H SPD/核=常数，但 W 非规范规则、荷载自伴配对与边界闭合未解。route 1 P1 3→1（46→40） |
 | incidence-Gram 可行性屏幕（本轮） | **E0 不可行**：`probe/energy/r3g-salvage/`（精确 ℚ）dual-load 在 1D n=1 行一致但强制 `W[m2,m2]=0`（永不正定；Dirichlet `A_h` nullity 1），2D 单位正方形 P2 全 Dirichlet 不一致（rank 39/40，Farkas `y^TA=0`,`y^Tb=1/6`）。route 4 P2 1→0、P3 2→1、B 1→0（31→24），按 allocation rule 停止；唯一定义修复：去掉常矩坐标 + 2D 边界用面矩/精确边界泛函，再用最小 patch 重测 |
 
 **固定仪式（每波验证完成后）**：README §11 campaign log 补经验 → 更新相关账本与路线评分 → commit。
@@ -56,6 +56,12 @@
   强制性区间结论；`theorem-tree.md` 当**资产台账**读，不再推进 G1–G4。
 
 ## 4. 当前裁决与下一步（2026-12-15；按最新用户目标更新）
+
+> **2026-12-16 deliverable:** the comprehensive numerical-analysis-style scheme report is at
+> `reports/hofvm-scheme-report-2026-12-16.pdf` (LaTeX source `reports/hofvm-scheme-report-2026-12-16.tex`
+> with `horeport-{results,history,discussion}.tex`; extraction notes under `reports/paper-notes/`).
+> It catalogs every scheme, exact screen, baseline and archived historical method, and records the
+> corrected route-score arithmetic (route 1 40/54, route 5 25/54, route 4 24/54).
 
 `divmatch-rt` 是有限体积元（混合 RT）参考方法，不能仅因弱形式推导而排除；但当前互补能量梯度 `Wq=Bu` 不是物理面通量 q，`∇_u Ê=Bᵀq` 是胞残差，因此尚未满足面差变量的能量梯度契约。`r3t-1b-v2` 关闭为周期原型/Dirichlet 未达标路线（详见 `research/energy/r3t-1b-v2-closeout.md`）。
 

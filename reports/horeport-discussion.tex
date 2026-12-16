@@ -1,0 +1,441 @@
+\section{Failure taxonomy and design lessons}\label{sec:lessons}
+
+The refutations are not a collection of isolated implementation bugs.  They
+fall into recurring structural classes, and the exact patches make the
+mechanism visible.
+
+\subsection{Counting, rank and unisolvence obstructions}
+
+The cheapest and most decisive checks are dimension and rank counts.
+\texttt{hke-1} over-parameterizes a quadrilateral with $k=3$: 12 data slots
+for a 9-dimensional space force a nullspace of dimension 3, so the cell Gram
+matrix cannot be positive definite; the minimum-norm left inverse hides the
+excess modes in the kernel.  \texttt{fe-1} has the sharp counting bound
+$\operatorname{nullity}\ge2F-4C$ with three slots per face, attained exactly
+on a $2\times2$ patch (nullity 8).  \texttt{fe-1}'s reproduction rows are
+jointly unsolvable, and \texttt{hke-1}'s claimed unisolvence independent of
+geometry is false once the number of moment data exceeds the polynomial
+dimension.  The lesson is to check the data count, unisolvence rank and kernel
+dimension on affine-independent patches before deriving an energy or a flux.
+
+\subsection{Energy localization and the single-flux identity}
+
+The P1 identity $r=D_h^\top\hat F$ is a structural property of the energy, not
+a consequence of symmetry.  Any local energy depending on reconstruction
+scratch data outside the cell's own face variables fails the face
+factorization: \texttt{hke-2} has a non-face-local leak $20011/519840$ and 80
+remote Hessian entries; \texttt{seed-2}'s geometry rule has leak $0.654$ and a
+far entry at cell distance 4, so no block-local flux exists; \texttt{mim-1}
+and \texttt{mim-2} write a chain-rule formula that suggests single-valuedness
+but the two cell-side fluxes are not equal; \texttt{wg-stab}'s stabilization
+argument only produces a face equation at the solution, not an identity.
+Standard HHO is the sharpest example: its one-sided traces $(6,0)$ and
+$(0,0)$ fail to cancel off-solution, and the face-trace gradient is zero at
+the solution while the physical one-sided flux is nonzero.  The same phenomenon
+explains why SM-VFVM's per-cell flux is not a shared face flux: its vertex
+balance telescopes, but adjacent cells compute different face fluxes.
+Conversely, an energy explicitly written on shared face variables (the
+incidence-coupled construction, or mixed RT face moments) satisfies the
+identity algebraically for all DOFs.  The design rule is therefore to put
+conservation into the energy's variable structure, not to expect it from a
+chain rule.
+
+\subsection{Consistency, reproduction and flux versus energy}
+
+Several proposals separated polynomial reproduction, residual consistency and
+physical flux accuracy incorrectly:
+\begin{itemize}
+\item \textbf{Wrong multiplier space.} \texttt{mimetic-flux} uses $P_0$ cell
+  pressures while $\operatorname{div}RT_1=P_1$; the missing interior moment
+  direction gives the exact defect $1/12$, and RT$_1$ convergence stalls at a
+  plateau.  Replacing $P_0$ by $Q_K=\operatorname{div}RT_r$ removes the defect
+  and produces \texttt{divmatch-rt}.
+\item \textbf{Minimizer is not the target polynomial.} In \texttt{aug-cond}, the
+  constrained energy minimizer $q^*$ over the same data class has strictly
+  smaller energy than $p^*=x^2$: $5/36<1/6$.  Minimization reproduces the
+  elliptic-projection subspace, not every polynomial unless a compatibility
+  condition holds.
+\item \textbf{Energy exactness does not imply flux exactness.}
+  \texttt{wex-1} pins a $P_2$ energy while its flux rows force a mismatch
+  $-h^2/6$ for $xy$; \texttt{anq-1} has exact $Q_2$ energy but only 7 of 9
+  monomial flux modes exact; \texttt{seed-1} is exact at the energy level but
+  its pointwise flux in 2D has error $2.292\times10^2$.  The three levels must
+  be verified separately.
+\item \textbf{Quadrature and geometric identities.} \texttt{aug-2} fails the
+  affine patch test on a skew grid because the geometric identity
+  $\sum_{\sigma}|\sigma|d_\sigma\otimes\hat n_\sigma=2|K|I$ used for the
+  continuum-energy match fails there; \texttt{anq-1} and \texttt{seed-1} lose
+  order when a literal low-order Gauss rule is used ($-1/2800$, $O(h^{2k-2})$
+  rather than $O(h^{2k})$); route A's midpoint face quadrature capped P4 at
+  about $2.8$ until three-point Gauss restored quartic reproduction.
+\end{itemize}
+
+\subsection{Self-adjoint loading and moment coordinates}
+
+The incidence-coupled family exposes a symmetric-matrix versus non-self-adjoint
+load obstruction.  The moment load must be dual to the chosen moment
+coordinates, $\ell^*=T^{-\top}\ell_0$; the raw load can be inconsistent with
+reproduction.  After the dual-load correction the 1D system becomes
+consistent, but the inclusion of the constant polynomial in the moment
+coordinates forces the $m_2$ moment of $1$ to be nonzero ($1/12$), which in
+turn forces the diagonal block entry $W[m_2,m_2]=0$ and destroys positive
+definiteness.  In 2D the face-average Dirichlet data cannot carry the exact
+term $\int_F q\nabla p\cdot n$ when the normal derivative varies along the
+edge; the exact Farkas certificate has right-hand side $1/6$.  The repair is
+conceptual and local: use moments orthogonal to constants (zero-mean or
+orthogonal coordinates), and represent boundary data by face moments or an
+exact boundary functional rather than a single face average.  No SDP or
+larger-patch computation should precede that repair.
+
+\subsection{Parameter freedom, artificial stabilization and scaling}
+
+Every hand-tuned parameter is a target liability.  \texttt{aug-1} has a free
+$\hat\eta$ and a threshold ($\hat\eta\approx2$) separating an order loss from
+the nominal rate; \texttt{aug-2} has free $\hat\omega,H_K$; \texttt{hdg-schur}
+uses the natural geometric scale $\tau=(\hat n\cdot\Lambda\hat n)/|\sigma|$
+which is dimensionally plausible but kills the $L^2$ order ($k=1$ rate
+$\approx0$), while the unscaled control restores 3.99; the archived route A
+budget has a coercivity interval $\eta_0\in[0.62,10]$ and negative energy
+modes at large penalty; the baseline \texttt{cm-sipg-p1} fixes a penalty 4
+without a proof.  Parameter-free does not mean ``hide the choice'': the
+geometry/material rule must be stated, and the uniform spectral or coercivity
+bound must be proved or honestly listed as an open binder.  The MFD free
+$\mu_E$ and the HHO stabilization family are the literature counterparts of
+the same issue.
+
+\subsection{Boundary and load completeness}
+
+Boundary closure is consistently the weakest gate.  HHO papers treat only
+homogeneous Dirichlet; MFD treats Dirichlet only; route A has no Neumann or
+mixed numerical evidence; \texttt{cart-1} and \texttt{cart-2} leave the
+finite-domain boundary and load as open sections; \texttt{anq-1}'s Dirichlet
+row is off by $4441.8$; \texttt{r3t-1b-v2}'s boundary-energy system is
+Farkas-infeasible or underdetermined (nullity 168 in a 2D strip) and its
+backup boundary rule degrades the Dirichlet rate to $0.845$; \texttt{divmatch-rt}
+has weak all-Dirichlet and homogeneous pure Neumann only, not nonzero Neumann
+or mixed partitions.  A method claiming complete boundaries must state the
+Dirichlet lifting, the Neumann weak term (with the sign convention of
+\eqref{eq:weak}), the compatibility condition~\eqref{eq:compat}, the
+pure-Neumann gauge, and one-sided boundary flux accounting, and test all four
+contract boundary cases.
+
+\subsection{Verification engineering and the formalization boundary}
+
+Three process lessons recur:
+\begin{enumerate}
+\item \textbf{Assertion strength.} A solution-level conservation assertion is
+  weaker than an identity-level assertion.  The \texttt{wg-stab} probe
+  initially passed the weak reading while the identity-level assertion was
+  red; the aggregate judge overruled the self-report on the exact Lean
+  counterexample.  Every P1 assertion must be an identity-level red-light row
+  for arbitrary DOFs.
+\item \textbf{Run provenance.} Several runs lack a sealed exit code, and some
+  CSV/log timestamps disagree with the current script.  The judge must read
+  the raw artifact and re-run decisive probes; self-reported pass is not a
+  verdict.
+\item \textbf{Abstract Lean versus the physical operator.} The abstract
+  incidence/Gram kernel of \texttt{divmatch-rt} proves useful algebraic
+  identities, but its interface has 7/9 flux incidences and 2 multiplier rows
+  versus physical $\mathrm{RT}_1$'s 8/12 and 3/4.  No proof can bridge that
+  cardinality mismatch; the physical RT basis, Piola map, face-moment
+  assembly and arithmetic must be formalized, and a single-file gate that
+  times out cannot be reported as a pass.  The HOFVM archive's 63/67 modules
+  are reusable assets (energy Gram, inf-sup/error templates, Fourier symbol,
+  quadrature) but did not provide a completed theorem for the archived method
+  either.
+\end{enumerate}
+
+\subsection{Novelty and equivalence checks}
+
+Several proposals are exact-equivalent to known methods:
+\texttt{mix-1}/\texttt{mix-2} are SIPG-DG of degree 1/2 up to a local basis
+change; \texttt{cm-sipg-p1} is SIPG($P_1$) in moment coordinates;
+\texttt{divmatch-rt} is the standard mixed RT/complementary-energy pattern
+(established in the mixed-to-FV literature); route A's three-ingredient
+template (cell average + LS recovery + conservative flux) was already
+published by Blanc et al.\ (2024).  These are still useful baselines, but a
+novelty claim must be made only after an explicit comparison of DOFs,
+elimination, boundary closure and assembled operator.  The project's
+distinctive requirements are the cell-moment DOF contract, the strict
+off-solution single-flux identity (or an honestly documented alternative
+pairing), the full boundary partition, and the certified Lean/physical
+operator bridge.
+
+\section{Current status and the open problem}\label{sec:conclusion}
+
+\subsection{What has been achieved}
+
+The repository contains a complete, falsifiable evaluation of the
+energy-format design space.  For each scheme the report records its
+formulation, actual verdict and decisive evidence; the majority of the 26
+energy-format candidate specifications are refuted or limited at an exact
+identity, with only \texttt{divmatch-rt} usable in a declared limited scope.
+Seven second-batch specifications remain unverified and are explicitly marked
+as such, not as passes.  The common contract
+$\texttt{hofvm-problem-contract-v1}$ and the harness
+\file{py/fvm_research/} are locked, and the exact rational patch machinery has
+produced durable certificates (rank deficits, Farkas systems, zero diagonals,
+off-solution flux witnesses, and quadrature defects).  The
+\texttt{divmatch-rt} reference is reproducible in its bounded structured
+scope; the cell-moment SIPG baseline and SM-VFVM are second-order references;
+the MFD/HHO literature baselines are fully extracted with page-level
+locators.  The historical route A/P2-SIPG/CIM-FVM record preserves the
+methodological lessons and reusable Lean assets.
+
+Table~\ref{tab:routes} reproduces the current feasibility scorecard from
+\file{research/energy/route-assessment.md} after the exact screens (the
+weighted total is out of 54; the ranking is a planning estimate, not a
+theorem).
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Current route feasibility scores (out of 54).
+Weights: D0/P1/P2 $\times3$, P3/B/P4/L $\times2$, A $\times1$; each dimension
+is scored 0--3.}
+\label{tab:routes}
+\begin{tabular}{@{}p{0.05\textwidth}p{0.25\textwidth}ccccccccc@{}}
+\toprule
+Rank & Route & D0 & P1 & P2 & P3 & B & P4 & L & A & Total \\
+\midrule
+1 & Hybrid cell+face moments, HHO/FVE energy & 3 & 1 & 3 & 3 & 2 & 1 & 2 & 3 & 40/54 \\
+2 & Div-matched mixed RT/FVE & 2 & 3 & 2 & 3 & 1 & 3 & 1 & 3 & 40/54 \\
+3 & Arbitrary-order mixed MFD & 2 & 3 & 3 & 3 & 2 & 1 & 0 & 3 & 39/54 \\
+4 & Incidence-coupled cell-moment Gram & 3 & 2 & 0 & 1 & 0 & 2 & 1 & 1 & 24/54 \\
+5 & SM-VFVM vertex-energy extension & 0 & 1 & 2 & 1 & 1 & 3 & 2 & 2 & 25/54 \\
+-- & Mean-only wide stencil / OP-1 & 0 & 2 & 1 & 2 & 1 & 2 & 1 & 2 & 23/54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What is still missing}
+
+No scheme satisfies all of the target clauses (T1)--(T7).  In particular:
+\begin{itemize}
+\item no scheme has a \emph{proved} third-order-or-higher solution error
+  estimate over the declared polygonal mesh family, coefficient classes and
+  boundary partitions; the largest observed high-order rates are E1 evidence
+  on restricted grids (route A P3/P4 on Cartesian/quads, \texttt{divmatch-rt}
+  $r=2$ on bounded structured affine grids, \texttt{r3t-1b-v2} periodic
+  second order);
+\item strict off-solution P1 with a single shared face flux is satisfied
+  structurally by mixed complementary/incidence-type pairings, but the
+  incidence Gram is exact-infeasible in its locked definition and the mixed
+  RT implementation lacks general boundaries, general meshes and a physical
+  Lean bridge;
+\item the canonical parameter-free local metric (P4) is unproved for MFD and
+  HHO and absent or free for many candidates;
+\item complete Dirichlet/Neumann/mixed boundary tests with nonzero data and
+  pure-Neumann compatibility are absent from every validated method except
+  the M1 harness itself;
+\item the physical Lean bridge exists only for abstract algebraic kernels
+  (\texttt{divmatch-rt}) or archived route-A assets; no current assembled
+  scheme with cell moments has a complete operator-level formalization.
+\end{itemize}
+
+\subsection{Next verification gate}
+
+The next construction should begin from a pairing that makes strict P1
+structural before any mesh convergence is attempted.  Two concrete,
+falsifiable options are recorded in the handoff:
+\begin{enumerate}
+\item \textbf{Mixed complementary energy with shared face-flux moments and
+  cell-moment multipliers.}  Take
+  $E(q,m)=\frac12q^\top Wq-q^\top Bm+\ell^\top m$, with a canonical
+  parameter-free local mass $W=\int\Lambda^{-1}\varphi_i\cdot\varphi_j\dd x$ on
+  a declared local flux space and $Q_K=\operatorname{div}V_K$.  The cell
+  residual is a single-valued incidence $-B^\top q+\ell$ for all states; the
+  reduced operator is $B^\top W^{-1}B$.  The candidate must be specified on
+  the contract's triangle and non-affine quadrilateral families (reference
+  Piola or a declared polygonal local product with a unique geometric rule),
+  with nonhomogeneous Dirichlet lifting, nonzero Neumann essential face
+  moments, mixed partitions, pure-Neumann compatibility/gauge, and a physical
+  Lean bridge.  The energy pairing must be described honestly: the physical
+  flux is the constrained minimizer, not $\nabla_qE$ and not $dE/dy$ for a
+  face difference, unless a separate orientation-difference energy is built.
+\item \textbf{Repaired incidence-coupled face-difference energy.}  Remove the
+  constant polynomial from the moment coordinates (zero-mean or orthogonal
+  moments), and replace the single face-average Dirichlet data by face
+  moments or an exact boundary functional for $\int_F q\nabla p\cdot n$.
+  Re-test the smallest 1D and 2D patches exactly to obtain a rational feasible
+  $W$ with a positive-definite certificate, or an exact Farkas certificate.
+  Any feasible $W$ still needs a canonical geometry/material rule and a
+  self-adjoint load pairing; the two-stage SDP rule is an optimization
+  convention, not a proof of existence.
+\end{enumerate}
+For either option the protocol is: lock a versioned \texttt{spec.md} with
+SHA-256 and the contract manifest hash, run exact patch feasibility and
+unisolvence/moment-activity checks, then implement only the narrow
+\texttt{SchemeAdapter} in \file{py/fvm_research/}, run the 5-level $\times$
+2-mesh-family $\times$ boundary-case convergence study with solver residual
+control, and keep the Lean operator bridge as a separate verifier channel.
+No candidate should be reported as meeting the target until all gates D0,
+P1--P4, B and L have evidence in the declared scope, with an independent
+review and a novelty comparison.
+
+\section{Conclusion}
+
+HOFVM has produced a large, well-documented design space of high-order
+conservative finite-volume-element methods, but no single method has yet
+achieved the full project goal.  The most defensible achievements are the
+rigorous falsification of many plausible constructions, the exact rational
+certificates that identify structural obstructions (counting, face
+factorization, consistency, self-adjoint loading, neighbor/flux mismatch,
+boundary closure and verification strength), the locked common problem
+contract and harness, and the limited-scope mixed RT/FVE reference
+\texttt{divmatch-rt}.  The next step is not another hand-tuned energy matrix;
+it is a construction that puts strict conservation, genuine cell moments, a
+canonical parameter-free metric and complete boundary handling into the same
+discrete object, followed by matched numerical and formal verification.  The
+existing negative results narrow that search substantially and should be used
+as hard constraints by the next candidate.
+
+\appendix
+\section{Reproducibility and artifact map}\label{app:repro}
+
+All Python commands below use the project environment
+\file{/Users/jage/miniconda3/envs/py312/bin/python} unless noted.
+\begin{itemize}
+\item \textbf{Common harness tests:}
+  \file{cd py && python -m unittest discover -s tests -v}
+  (20 harness tests + 12 existing regression tests = 32, all green).
+\item \textbf{Contract manifest:} \file{py/fvm_research/contract.py}
+  (\texttt{contract\_hash()} returns the SHA-256; the manifest hash is also
+  recorded in \file{research/energy/problem-contract.md}).
+\item \textbf{\texttt{cm-sipg-p1}:}
+  \file{research/energy/candidates/cm-sipg-p1/verify_patch.py} and
+  \file{convergence.py}.
+\item \textbf{\texttt{divmatch-rt}:}
+  \file{probe/energy/divmatch-rt/probe.py --phase all}
+  (about 96 seconds; results in \file{findings.csv} and \file{probe.log}).
+\item \textbf{Standard HHO strict-P1 screen:}
+  \file{probe/energy/hybrid-p1/hho_patch.py}
+  (exact rational arithmetic; results in \file{results.json} and \file{report.md}).
+\item \textbf{Incidence-Gram salvage screen:}
+  \file{probe/energy/r3g-salvage/feas.py}
+  (exact rational arithmetic; about 40 seconds).
+\item \textbf{SM-VFVM face-flux audit:}
+  \file{research/energy/smvfvm-recipe/audit_face_flux.py}.
+\item \textbf{Lean single-file gate:}
+  \file{python3 scripts/lean_verify.py check probe/energy/<id>/probe.lean}
+  or \file{refute.lean}; a timeout or empty build log is recorded as a
+  verification blocker, never as a pass.
+\end{itemize}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Artifact map for the report.}
+\label{tab:artifacts}
+\begin{tabular}{@{}L{0.24\textwidth}L{0.64\textwidth}@{}}
+\toprule
+Evidence concern & Canonical repository locations \\
+\midrule
+Goals, gates, status & \file{README.md}; \file{research/energy/route-assessment.md} \\
+Common contract & \file{research/energy/problem-contract.md}; \file{py/fvm_research/} \\
+Verification workflow & \file{docs/energy-format-workflow.md} \\
+Candidate specifications & \file{research/energy/candidates/<id>/spec.md} (and probe mirrors) \\
+Raw probes, certificates, Lean & \file{probe/energy/<id>/} (see \file{probe/energy/README.md}) \\
+Numerical ledger & \file{docs/numerical-experiments.md} \\
+Failure ledger & \file{docs/FAILURES-hofvm.md} \\
+Theorem/assumption ledgers & \file{docs/theorem-tree.md}; \file{docs/assumption-ledger.md} \\
+Literature extraction & \file{research/energy/literature/notes/} and the five PDFs in \file{research/energy/literature/papers/} \\
+Archived history and old paper & \file{docs/archive/README.md}; \file{docs/archive/paper/main.tex} \\
+SM-VFVM recipe and references & \file{research/energy/smvfvm-recipe/}; \file{research/energy/op1-hunt/} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Contract manifest summary}\label{app:manifest}
+
+The locked contract \texttt{hofvm-problem-contract-v1} (manifest SHA-256
+\texttt{832791217f202a5e}\allowbreak\texttt{b7eaf3b354541acc}\allowbreak\texttt{cf85fde94a654a85}\allowbreak\texttt{97c22e1e805fe654})
+specifies:
+\begin{itemize}
+  \item domain $(0,1)^2$, PDE $-\nabla\cdot(\Lambda\nabla u)=f$, flux
+        $q=-\Lambda\nabla u$; boundary data $u=g_D$ on $\Gamma_D$ and
+        $q\cdot n=g_N$ on $\Gamma_N$; weak form~\eqref{eq:weak};
+        compatibility~\eqref{eq:compat} and zero-mean gauge for pure Neumann;
+  \item coefficient classes C1 (constant isotropic), C2 (rotated anisotropic
+        with nonzero off-diagonal), C3 (smooth variable SPD), C4 (optional
+        interface-aligned piecewise constant);
+  \item mesh families \texttt{triangular}, \texttt{kershaw}, \texttt{sine};
+        levels $0,\dots,4$ with $n=4\cdot2^\ell$; boundary tags by geometry;
+        quality ratio $h_K^2/|K|$ bounded in the tested families;
+  \item problems \texttt{poly2\_iso}, \texttt{poly2\_aniso},
+        \texttt{trig\_aniso}, \texttt{smooth\_var}; boundary cases
+        \texttt{dirichlet}, \texttt{neumann}, \texttt{mixed\_lr},
+        \texttt{mixed\_bl};
+  \item degree $k\ge2$, cell DOF count $\binom{k+2}{2}$ (mean plus
+        $\frac{k(k+3)}{2}$ centered moments), mandatory unisolvence and
+        moment-activity checks;
+  \item pre-registered orders: solution $L^2$ $k+1$ (target $\ge3$),
+        energy/broken $H^1$ $k$, cell mean $k+1$, flux $L^2$ $k+1$;
+        acceptance tolerance $\pm0.25$ on the finest-level fitted slope;
+  \item narrow adapter methods, single canonical face flux convention, and
+        cell residual $r_K=\sum_{\sigma\in\partial K}s_{K\sigma}F_\sigma-\int_Kf\dd x$;
+  \item evidence levels E0--E3 and separate \texttt{schemeStatus} and
+        \texttt{targetStatus}.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{dpe2015}
+D. A. Di Pietro and A. Ern, ``Hybrid high-order methods for variable-diffusion
+problems on general meshes,'' \emph{Comptes Rendus Mathématique} 353 (2015),
+31--34. DOI: 10.1016/j.crma.2014.10.013.
+
+\bibitem{cde2016}
+B. Cockburn, D. A. Di Pietro, and A. Ern, ``Bridging the Hybrid High-Order and
+Hybridizable Discontinuous Galerkin methods,'' \emph{ESAIM: M2AN} 50 (2016),
+635--650. DOI: 10.1051/m2an/2015051.
+
+\bibitem{dt2017}
+D. A. Di Pietro and R. Tittarelli, ``An introduction to Hybrid High-Order
+methods,'' arXiv:1703.05136v2 (2017).
+
+\bibitem{glm2016}
+V. Gyrya, K. Lipnikov, and G. Manzini, ``The arbitrary order mixed mimetic
+finite difference method for the diffusion equation,'' \emph{ESAIM: M2AN} 50
+(2016), 851--877. DOI: 10.1051/m2an/2015088.
+
+\bibitem{lm2016}
+K. Lipnikov and G. Manzini, ``Discretization of mixed formulations of elliptic
+problems on polyhedral meshes,'' \emph{Lecture Notes in Computational Science
+and Engineering} 114 (2016), 309--340; arXiv:1610.05850.
+
+\bibitem{smvfvm}
+T. Cheng, J. Wu, and X. Zhang, ``A parameter-free symmetric positive definite
+vertex-centred finite volume scheme for anisotropic diffusion on polygonal
+meshes and its error analysis.'' Reimplemented in \file{py/smvfvm/}; the
+precise bibliographic citation is recorded in the local SM-VFVM source
+repository.
+
+\bibitem{blanc2024}
+X. Blanc, F. Hermeline, E. Labourasse, and J. Patela, ``Arbitrary order
+positivity preserving finite-volume schemes for 2D elliptic problems,''
+\emph{J. Comput. Phys.} 518 (2024), 113325. DOI: 10.1016/j.jcp.2024.113325.
+
+\bibitem{bmo1996}
+J. Baranger, J.-F. Maître, and F. Oudin, ``Connection between finite volume
+and mixed finite element methods,'' \emph{ESAIM: M2AN} 30 (1996), 445--465.
+
+\bibitem{vohralik2004}
+M. Vohralík, ``Equivalence between mixed finite element and multi-point finite
+volume methods,'' \emph{C. R. Math.} 339 (2004), 525--528.
+
+\bibitem{vohralik2006}
+M. Vohralík, ``Equivalence between lowest-order mixed finite element and
+multi-point finite volume methods on simplicial meshes,'' \emph{ESAIM: M2AN}
+40 (2006), 367--391.
+
+\bibitem{hofvmrepo}
+HOFVM repository documentation: \file{README.md};
+\file{research/energy/problem-contract.md};
+\file{research/energy/route-assessment.md};
+\file{research/energy/candidates/REGISTRY.md};
+\file{docs/energy-format-workflow.md};
+\file{docs/numerical-experiments.md};
+\file{docs/FAILURES-hofvm.md};
+\file{docs/agent-handoff.md}; and the per-candidate artifacts under
+\file{probe/energy/} and \file{research/energy/candidates/}.
+
+\end{thebibliography}

@@ -1,0 +1,1079 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{url}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\bhat}[1]{\widehat{#1}}
+\newcommand{\ubar}{\bar u}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left(#1,#2\right)}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{etoolbox}
+\usepackage{float}
+\AtBeginEnvironment{longtable}{\footnotesize}\AtBeginEnvironment{tabular}{\footnotesize}
+
+\title{HOFVM Scheme Report:\\[2pt]
+Design, Numerical Verification, and Refutation of\\
+High-Order Conservative Finite-Volume-Element Methods}
+\author{HOFVM Project}
+\date{Technical Report, 16 December 2026}
+
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report is a numerical-analysis-style account of every finite-volume (FV) and
+finite-volume-element (FVE) scheme designed or developed in the HOFVM repository up to
+16 December 2026.  The project target is a high-order, locally conservative, symmetric
+positive definite (SPD) diffusion method that uses genuine added cell-moment degrees of
+freedom, contains no hand-tuned stabilization parameters, covers Dirichlet, Neumann and
+mixed boundary partitions, and connects a formal Lean proof to the actual assembled
+physical operator.  We collect the 26 energy-format candidates of the current campaign,
+the three earlier counterexample/repair probes, two exact screening studies, the
+reference baselines (SM-VFVM, cell-moment SIPG, standard HHO, MFD and mixed RT),
+and the archived historical methods.  Each scheme is reported with its formulation,
+degrees of freedom, parameters, numerical outcome or exact certificate, Lean status,
+and a verdict that separates \emph{scheme validity in its declared scope} from
+\emph{attainment of the project target}.  Evidence is graded E0 (exact algebra or
+minimal counterexample), E1 (mesh numerical family), E2 (discrete theorem) and E3
+(convergence theorem).  The report contains exact rational certificates (rank deficits,
+Farkas obstructions, off-solution flux witnesses), convergence tables, red-light
+mutation outcomes, and the structural classification of the failures.  No scheme meets
+the full target.  The strongest reference is \texttt{divmatch-rt}, usable in a bounded
+structured-grid scope; standard primal HHO fails strict off-solution local conservation;
+the incidence-coupled cell-moment Gram constructions are exact-infeasible in their
+locked definitions; and several second-batch proposals remain unverified.  We conclude
+with the open construction problem and a locked verification protocol for the next
+candidate.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Objective and scope}
+
+The HOFVM repository studies high-order conservative discretizations of the elliptic
+diffusion problem
+\begin{equation}\label{eq:pde}
+  -\nabla\cdot(\Lambda\nabla u)=f \quad\text{in }\Omega=(0,1)^2,
+\end{equation}
+with symmetric uniformly elliptic coefficient $\Lambda$ and mixed boundary data.
+The project target, stated in the repository README, asks for a method that
+simultaneously satisfies:
+\begin{enumerate}[label=(T\arabic*),leftmargin=3.2em]
+  \item genuine additional solution degrees of freedom (cell means plus independent
+        cell moments, not reconstruction scratch data);
+  \item local conservation across each interior face with one single-valued flux and
+        opposite outward signs in the two adjacent cell balances;
+  \item a symmetric positive (semi)definite energy/operator, with constants as the
+        only Neumann kernel;
+  \item a proved high-order error estimate, with at least third-order solution
+        convergence in a predeclared norm and with polynomial degree reported separately;
+  \item no hand-tuned stabilization or penalty parameters;
+  \item complete treatment of Dirichlet, Neumann and mixed boundary partitions,
+        including nonhomogeneous data and a pure-Neumann compatibility condition;
+  \item a Lean formalization connected to the actual finite-volume DOFs, geometric
+        maps, loads, boundary rows and assembled matrix.
+\end{enumerate}
+The repository's verification protocol groups these obligations into gates
+D0 (added DOFs), P1 (local conservation), P2 (SPD and kernel), P3 (consistency and
+accuracy), P4 (no tuning), B (boundary completeness) and L (formal/physical bridge).
+Method validity and target attainment are reported separately: a method can be
+usable in a declared scope while still failing the project target, for example by
+being second order, restricted to a structured grid, or incomplete at the boundary.
+
+This report documents \emph{all} schemes developed in the repository, including
+refuted candidates, unverified proposals, reference baselines and archived historical
+methods.  It is deliberately conservative about evidence: an observed convergence
+slope is labelled E1 and is not presented as a theorem; a finite-patch identity is
+labelled E0; Lean statements about an abstract algebraic kernel are kept separate
+from a formalization of the physical scheme.  The report is self-contained but cites
+the repository artifacts that hold the raw scripts, logs and certificates.
+
+\subsection{What is new in this report}
+
+The repository has grown through several generations of methods: early SIPG and
+least-squares recovery schemes, internal-moment finite-volume schemes, two waves of
+energy-format candidates, mixed RT/FVE references, incidence-coupled Gram proposals,
+and, most recently, exact screening studies.  The contributions of this report are:
+\begin{itemize}
+  \item a unified formulation of the common problem contract and the verification
+        methodology, including a sign-correct weak form for the flux convention
+        $q=-\Lambda\nabla u$;
+  \item a complete catalog of the schemes, with their DOF layouts, energies or flux
+        rules, parameters, actual verdicts and decisive evidence;
+  \item a consolidated presentation of the exact rational refutations that determine
+        the current state: rank deficits and zero diagonals in 1D/2D incidence Gram
+        systems, an exact two-cell off-solution flux witness for standard HHO, and an
+        audit showing that SM-VFVM's per-cell flux is not a single-valued face flux;
+  \item the convergence tables and Lean status of the surviving and refuted methods;
+  \item a structural taxonomy of the failure modes, separating mathematical
+        obstruction, implementation/check issues, optimization-freedom issues and
+        formalization gaps;
+  \item the remaining open problem: no scheme currently satisfies all of
+        (T1)--(T7), and the next construction must begin from a pairing that
+        satisfies strict P1 structurally.
+\end{itemize}
+
+\subsection{Organization}
+
+Section~\ref{sec:contract} states the common problem contract and verification
+methodology.  Section~\ref{sec:catalog} gives the catalog overview.  Sections
+\ref{sec:firstwave}--\ref{sec:repairs} present the schemes in detail: first-wave
+cell-moment candidates, second-generation candidates, incidence/face-difference
+constructions, and repair candidates with mixed/reference methods.  Section
+\ref{sec:results} collects numerical results, exact certificates, gate scorecards and
+Lean status.  Section~\ref{sec:historical} covers archived historical methods.
+Section~\ref{sec:lessons} extracts the failure taxonomy and lessons, and Section
+\ref{sec:conclusion} states the conclusion and the next verification gate.
+
+\section{Common problem contract and verification methodology}\label{sec:contract}
+
+\subsection{Problem setting}
+
+We use the flux convention $q:=-\Lambda\nabla u$ from the locked contract
+$\texttt{hofvm-problem-contract-v1}$ (\file{research/energy/problem-contract.md};
+manifest SHA-256
+\texttt{832791217f202a5e}\allowbreak\texttt{b7eaf3b354541acc}\allowbreak\texttt{cf85fde94a654a85}\allowbreak\texttt{97c22e1e805fe654}).
+The strong form is~\eqref{eq:pde}.  On a boundary partition
+$\partial\Omega=\Gamma_D\cup\Gamma_N$ (sides of the unit square, disjoint up to the
+measure-zero corners) we impose
+\begin{equation}
+  u=g_D \text{ on }\Gamma_D,\qquad
+  q\cdot n=-\Lambda\nabla u\cdot n=g_N \text{ on }\Gamma_N .
+\end{equation}
+For a pure Neumann problem the compatibility condition is
+\begin{equation}\label{eq:compat}
+  \int_\Omega f\dd x-\int_{\Gamma_N}g_N\dd s=0,
+  \qquad\text{equivalently}\qquad
+  \int_\Omega f\dd x+\int_{\Gamma_N}\Lambda\nabla u\cdot n\dd s=0,
+\end{equation}
+and the gauge is $\int_\Omega u\dd x=0$ (or an equivalent single constraint).
+The weak form with Dirichlet data lifted is
+\begin{equation}\label{eq:weak}
+  \int_\Omega\Lambda\nabla u\cdot\nabla v\dd x
+  =\int_\Omega f v\dd x-\int_{\Gamma_N}g_N v\dd s
+  \qquad\forall v\in H^1_{\Gamma_D}(\Omega).
+\end{equation}
+The sign in front of the Neumann term is forced by Green's identity:
+$\int_\Omega f v=\int_\Omega\Lambda\nabla u\cdot\nabla v-\int_{\partial\Omega}(q\cdot n)v$,
+so the flux datum $g_N=q\cdot n$ enters~\eqref{eq:weak} with a minus sign
+(equivalently, with $h_N:=\Lambda\nabla u\cdot n=-g_N$ the term is
+$+\int_{\Gamma_N}h_N v$).  The contract fixes this convention explicitly and tests it
+with the exact divergence identity
+$\int_\Omega\Lambda\nabla u\cdot\nabla v+\int_{\Gamma_N}g_N v=\int_\Omega f v$.
+
+Manufactured data are always generated from one exact pair $(u,\Lambda)$:
+$f=-\nabla\cdot(\Lambda\nabla u)=\nabla\cdot q$, $g_D=u|_{\Gamma_D}$, and
+$g_N=q\cdot n|_{\Gamma_N}$.  The contract's four problem classes are:
+\begin{itemize}
+  \item \texttt{poly2\_iso}: quadratic polynomial $u$, constant isotropic $\Lambda=2I$
+        (C1), exactness test;
+  \item \texttt{poly2\_aniso}: quadratic polynomial $u$, rotated constant anisotropic
+        tensor with nonzero off-diagonal $\Lambda=\begin{psmallmatrix}5/2&7/10\\7/10&1\end{psmallmatrix}$
+        (C2), exactness test;
+  \item \texttt{trig\_aniso}: smooth trigonometric/exponential $u$, the same rotated
+        constant tensor (C2);
+  \item \texttt{smooth\_var}: smooth $u$, smooth uniformly elliptic tensor
+        $\Lambda(x)=\begin{psmallmatrix}2+\frac{3}{10}\cos(\pi x)&\frac14 e^{x-y}\\
+        \frac14 e^{x-y}&\frac32+\frac15\sin(\pi y)\end{psmallmatrix}$ (C3).
+\end{itemize}
+The four boundary partitions are \texttt{dirichlet} (all sides D),
+\texttt{neumann} (all sides N), \texttt{mixed\_lr} (left/right D, bottom/top N), and
+\texttt{mixed\_bl} (left/bottom D, right/top N).  All data are nonhomogeneous unless
+the exact solution vanishes on the relevant side.  The full test matrix is four
+problems times four boundary partitions.
+
+The mesh families are two non-orthogonal smooth quadrilateral families
+(\texttt{kershaw} sheared quasi-parallelograms and \texttt{sine}-distorted
+quadrilaterals) and a structured triangular diagnostic family, at five nested or
+systematically refined levels $n=4,8,16,32,64$.  Each mesh stores actual
+$h=\max_K\operatorname{diam}(K)$, cell areas, quality ratios $h_K^2/|K|$, canonical
+faces and boundary tags.  In the verification studies reported below, however, many
+of the repository's earlier candidates used their own restricted grids (Cartesian
+uniform, periodic, structured affine or one-patch geometries); their scope is stated
+with each scheme.
+
+\subsection{DOF, order and boundary contract}
+
+For polynomial degree $k\ge2$, the cell space has dimension $\binom{k+2}{2}$:
+one mean and $\frac{k(k+3)}{2}$ centered moments
+$m_{K,\alpha}=|K|^{-1}\int_K ((x-x_K)/h_K)^\alpha u\dd x$ for $1\le|\alpha|\le k$.
+At $k=2$ this is six scalars per cell (mean plus five first/second moments); at $k=3$
+it is ten.  Face trace/flux moments are candidate-specific and must be counted and
+explicitly declared.  Every cell moment must enter the assembled equations or energy
+as an independent unknown (retained or exactly condensed); post-processing moments do
+not pass D0.  Required D0 checks include the count table, an exact or numerical
+unisolvence rank test on sampled cells, a moment-activity perturbation (fix the mean,
+perturb one moment, require the residual or energy to change), and a moment-removal
+ablation.
+
+The contract pre-registers expected orders for degree $k$: solution $L^2$ order
+$k+1$ (target at least 3 for $k\ge2$), energy/broken-$H^1$ order $k$, cell-mean order
+$k+1$, and physical flux $L^2$ order $k+1$.  Acceptance requires decreasing errors on
+at least five levels, no persistent sub-order pairwise rate on final asymptotic
+levels, and a finest-level least-squares slope within a stated tolerance (default
+$\pm0.25$).  An observed rate is E1 evidence for the tested implementation and mesh
+family, never a convergence theorem.  Quadrature must be at least $2k+3$ in error
+evaluations and solver residuals must be at least two orders below the
+discretization error on the finest level.
+
+The adapter boundary is deliberately narrow:
+\begin{itemize}
+  \item \texttt{assemble(mesh, problem, boundary)} returns the constrained matrix,
+        right-hand side, DOF map, specification hash and constraint type;
+  \item \texttt{solve(system)} returns the solution DOF vector;
+  \item \texttt{reconstruct(mesh, dofs, points)} evaluates the discrete solution;
+  \item \texttt{oriented\_face\_fluxes(mesh, dofs)} returns one total flux per unique
+        face in the canonical orientation ($a\to b$ with $a<b$; normal is the right
+        normal of $a\to b$);
+  \item \texttt{cell\_residuals(mesh, dofs, problem, boundary)} returns
+        $r_K=\sum_{\sigma\in\partial K}s_{K\sigma}F_\sigma-\int_K f\dd x$, with
+        $s_{K\sigma}=+1$ if the cell's counter-clockwise edge traversal is $a\to b$
+        and $-1$ otherwise.
+\end{itemize}
+Optional capability interfaces declare energy, cell-moment, face-flux, stability and
+gradient diagnostics explicitly; a test requiring a capability must fail or skip, not
+silently substitute another quantity.  In particular, the identity
+$r_K=\sum_{\sigma\in\partial K}s_{K\sigma}F_\sigma-\int_K f$ must hold for arbitrary
+DOF vectors, not only at the discrete solution.  This is the strict reading of P1
+used throughout this report.  Flux cancellation that holds only at the computed
+solution is recorded as a P1 failure.
+
+\subsection{Specification locking and evidence levels}
+
+Every candidate has a locked specification with \texttt{spec\_id}, version and
+SHA-256 of the specification text.  Numerical and Lean reports record the same hash.
+A changed formula produces a new version and invalidates verdicts tied to the old
+hash.  The workflow distinguishes four evidence levels:
+\begin{description}[leftmargin=4.2em,style=nextline]
+  \item[E0] exact algebra, minimal counterexample or exact finite-patch certificate;
+  \item[E1] mesh numerical family: observed rates and spectral diagnostics for the
+        stated implementation and mesh family;
+  \item[E2] proved discrete theorem (conservation, kernel, reproduction, norm
+        equivalence) for the stated discrete objects;
+  \item[E3] convergence theorem under explicit assumptions, plus literature
+        comparison.
+\end{description}
+Numerical and Lean evidence are not merged into a single ``scheme passed'' label.
+Each verdict reports two orthogonal fields: \emph{schemeStatus} (usable-in-scope,
+conditional, invalid/refuted, or open) and \emph{targetStatus} (met, limited, not-met,
+or open).  A single finite patch can only certify patch-level E0 facts; it cannot
+certify a mesh family or a convergence rate.  Red-light mutations (changing a sign,
+deleting a term, setting a parameter to zero, dropping a coupling) are required so
+that each assertion can be seen to fail on a deliberately broken variant.
+
+\subsection{The common harness}
+
+The M1 milestone implemented the contract in the package \file{py/fvm_research/}
+with modules for the contract manifest, quadrature, mesh families, manufactured
+problems, adapter interfaces, test-kit functions and CSV/JSON-lines observers.  The
+mesh generator validates tiling (total area one), positive cell areas, manifoldness,
+orientation consistency and boundary tags.  Quadrature rules are exact for polynomial
+degree at least the requested order; polynomial moment matrices are tested for full
+rank (unisolvence); sources are independently verified by finite-difference
+divergence of the flux and by the divergence theorem.  At the time of writing the
+test suite has 20 harness tests plus the 12 existing regression tests, all green.
+This infrastructure is E0-level supporting software and does not by itself provide
+scheme evidence.  Only a mock adapter in the tests exercises the full adapter
+interface; no current candidate has been implemented against the harness.
+
+\section{Catalog overview}\label{sec:catalog}
+
+The repository contains several generations of designs.  In the current
+energy-format campaign there are \textbf{26 candidate specifications} plus one
+baseline (\texttt{cm-sipg-p1}), and in addition \textbf{three early
+counterexample probes} from the first refinement/repair wave
+(\texttt{ring-hi1}, \texttt{aug-cond}, \texttt{mimetic-flux}) and \textbf{two
+exact screening studies} (\texttt{hybrid-p1}, \texttt{r3g-salvage}).
+Section~\ref{sec:historical} covers the archived historical methods: the
+least-squares recovery/penalty-SIPG family (route A, including its P2/P3/P4
+variants), the earlier single-sided CIM-FVM design, the legacy CMath attempts,
+the standard P2-SIPG baseline, and the HOFVM-2 design study.  External reference
+methods reimplemented or studied locally include SM-VFVM, standard HHO, MFD,
+mixed RT and the mean-only OP-1 counterexample family.
+
+Table~\ref{tab:catalog1}--\ref{tab:catalog3} summarize the status of every scheme.
+The symbols follow the project vocabulary: \emph{refuted/invalid} means a core
+claim of the locked specification was disproved; \emph{partial} means some claims
+were verified and a higher-layer claim failed or remains open (the table states
+which); \emph{unverified} means no probe artifact exists on disk and no verdict is
+implied; \emph{open} means evidence is insufficient; \emph{usable-in-scope}
+means the method has matched evidence in a declared scope; \emph{baseline}
+denotes a validated comparator that does not claim the target or novelty.  A
+scheme may be usable in a limited scope while still failing the project target.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{First-wave energy-format candidates and early counterexample probes.
+``Decisive evidence'' abbreviates exact rational values, ranks, or rate outcomes;
+details and artifact paths are given in Section~\ref{sec:firstwave}.}
+\label{tab:catalog1}
+\begin{tabular}{@{}L{0.11\textwidth}L{0.18\textwidth}L{0.17\textwidth}L{0.12\textwidth}L{0.26\textwidth}@{}}
+\toprule
+ID & Family / key feature & Claimed scope/order & Verdict & Decisive evidence (level) \\
+\midrule
+\texttt{hke-1} & Ring-triangle VEM moment matching; edge+bubble moments, zero parameters & arbitrary $k\ge3$ polygons; $P_k$ exact; $L^2$ $k+1$ & refuted & quad $k=3$ DOF 12, rank 9, nullity 3 (E0+E2) \\
+\texttt{hke-2} & Ring-triangle two-ring patch LSQ; vertex-only & $k\ge3$ polygons; global conservation & refuted & non-face-local leak $20011/519840$; 80 remote Hessian pairs (E0+E2) \\
+\texttt{fe-1} & Face-moment enrichment; 3 slots/face; Gram+cross terms & $P_2$ energy/flux, kernel constants & refuted & counting bound $\mathrm{nullity}\ge2F-4C$; $2\times2$ quad nullity 8 (E0+E2) \\
+\texttt{fe-2} & Regularized $5\times5$ face cross terms & $P_2$ flux, symmetry, zero parameters & refuted & Cartesian asymmetry $A_{01}-A_{10}=2987602/175660315$ (E0+E2) \\
+\texttt{aug-1} & SIPG augmented energy, static condensation & kernel constants, $P_k$ exact, single flux & refuted (literal) & box flux $-2h$ vs true $-h$; free $\hat\eta$; $\hat\eta=1$ loses order (E0+E1+E2) \\
+\texttt{aug-2} & LS recovery + convex stabilization & kernel constants; second order & partial/refuted & skew patch rel.\ $1.636\times10^{-2}$; $\kappa$ growth $\sim h^{-4.1}$; $\hat\omega$ free (E1+E2) \\
+\texttt{mim-1} & Condensed DDR $k=2$; face moments only & kernel constants, $P_2$ exact & refuted & one-sided flux not single-valued; telescoping defect $-12$ (E0+E2) \\
+\texttt{mim-2} & MFD spectral certificate + argmax $\tau$ & rational spectrum bounds, $P_2$ exact & refuted & P1 2-cell difference $3/2$; 562/302 R2 bound failures; $L^2$ rate 0.054 (E0+E1+E2) \\
+\texttt{seed-1} & TensorQ; wide-difference + curvature correction & $Q_k$ tensor energy; $L^2=3$ at $k=2$ & partial/refuted & 2D residual $2.29\times10^2$; $k=2$ 1D rates $2.006/1.997/2.006$ (E1+E2) \\
+\texttt{seed-2} & GeoRule-5 local geometry rule & $Q_2$ flux, kernel constants & refuted & leak $0.654$; far entry $0.393$; $\ker A=5$ (three affine modes) (E0+E2) \\
+\texttt{ring-hi1} & Ring-triangle $P_2$ gradient energy (control) & kernel constants, $P_2$ inverse, third order & refuted & $\partial u_K/\partial b_K\equiv0$; $\lambda_2\sim h^{1.919}$ (E0+E1+E2) \\
+\texttt{aug-cond} & Penalty-free augmented energy + condensation & $P_r$ reproduction, 3rd order at $r=2$ & refuted & $p=x^2$: $E(q^*)=5/36<1/6$; rates $1.999/1.998$ (E0+E1+E2) \\
+\texttt{mimetic-flux} & RT face-flux energy, hard conservation & $r=1$ third order; $P_2$ reproduction & refuted & RT$_1$ residual $1/12$; rates $\approx-0.002$ plateau $0.42$ (E0+E1+E2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{longtable}{@{}L{0.11\textwidth}L{0.15\textwidth}L{0.18\textwidth}L{0.11\textwidth}L{0.29\textwidth}@{}}
+\caption{Second/third-wave candidates, repair candidates, incidence constructions,
+screens and the cell-moment baseline.}\label{tab:catalog2}\\
+\toprule
+ID & Family / key feature & Claimed scope/order & Verdict & Decisive evidence (level) \\
+\midrule
+\endfirsthead
+\toprule
+ID & Family / key feature & Claimed scope/order & Verdict & Decisive evidence (level) \\
+\midrule
+\endhead
+\texttt{mix-1} & 3 DOFs/cell (mean+gradient); SIPG terms & $P_1$; equivalent to SIPG-DG(1) & unverified & spec only; $P_2$ reproduction impossible ($\dim P_2=6>3$) \\
+\texttt{mix-2} & 6 DOFs/cell; broken $P_2$ SIPG & $P_2$ exact, $L^2=3$ & unverified & spec only; equivalent to SIPG-DG($P_2$); novelty none \\
+\texttt{dual-1} & Delaunay--Voronoi box + curvature moment & P1 energy, P2 energy after enrichment & unverified & spec only; Delaunay assumption; 1D anchor gap $-h^2/12$ \\
+\texttt{dual-2} & Median-dual box + cross terms & P1 flux, P2 energy conjecture & unverified & spec only; cross-term positive definiteness open \\
+\texttt{lsf-1} & Strong-form residual energy + face jumps & $P_k$ residual exactness & unverified (design refuted) & constant blindness; defect flux zero at exact data; fat kernel \\
+\texttt{lsf-2} & Residual energy + face flux + hard balance & physical flux in constraint layer & unverified (design refuted) & $\partial E/\partial\ubar\equiv0$; u-layer nullity $=N_{\rm cell}$ \\
+\texttt{cart-1} & Cartesian compact 4th-order, 5-point kernel & Q4 exact, zero parameters & partial & exact spot check: 15/15 P4 pairs zero, flux identity, symbol positive (E0); boundary/load/$\Lambda$ open \\
+\texttt{cart-2} & Cartesian compact 6th-order, 7-point kernel & Q6 exact, zero parameters & unverified & spec only; no spot check/rates \\
+\texttt{wex-1} & Face-jump cross energy in $W$ space (SDP) & P2 energy/flux, uniform stability & refuted & boundary flux sign gap $2\phi_\partial$; $(xy,xy)$ flux--energy gap $-h^2/6$ (E0+E1+E2) \\
+\texttt{anq-1} & $Q_k$ tensor energy, full tensor $\Lambda$ & $Q_2$ energy/flux/residual, $k\ge3$ & refuted/partial & $Q_2$ flux 7/9 (defects $5/6,15/2$); boundary row $4441.8$; $k=3$ defect $-1/2800$ (E0+E1+E2) \\
+\texttt{r3g-1} & Incidence-coupled Gram $z=[D\ubar;m]$ & P2/P3 $L^2=2$, $H^1=2$ & refuted & periodic harmonic defect 1; Dirichlet Farkas $w^\top b=-1/6$ (E0) \\
+\texttt{r3g-2} & Incidence Gram + boundary energy $W_\partial$ & P3c-b boundary flux exact & refuted & $R_b$ Farkas $y^\top b=-1/6$; $\bar W_\partial$ found useless; $S_{ac}$ green (E0) \\
+\texttt{r3g-salvage} & Dual-load / self-adjoint screen & feasibility of repaired rows & infeasible & 1D forced $W[m_2,m_2]=0$, no PD; 2D rank 39/40, Farkas $y^\top b=1/6$ (E0) \\
+\texttt{hybrid-p1} & Standard HHO strict-P1 screen & off-solution single flux & P1-limited & $e[0]$: $S_{K_1,F_1}=(6,0)$, $S_{K_2,F_1}=(0,0)$; face gradient $=0$ at solution (E0) \\
+\texttt{r3t-1}/\texttt{1b-v2} & Full-$\Lambda$ $Q_k$ Cartesian tensor; boundary redesign & periodic/Dirichlet second order & open/target not-met & periodic rates $2.007/2.004/1.998$; Dirichlet $0.845/0.830/0.662$; B2 underdetermined (E0+E1+E2) \\
+\texttt{divmatch-rt} & Div-matched RT/FVE complementary energy & usable in bounded structured scope; $r+1$ order & usable-in-scope / target not met & reproduction $\le1.192\times10^{-10}$; rates $2.000/3.000$; pure-Neumann $\ker=1$; physical Lean bridge open (E0+E1+abstract E2) \\
+\texttt{hdg-schur} & HDG trace energy + exact Schur condensation & $P_k$ exact, $L^2\ge k+1$ & refuted & envelope $-1/2$ vs literal $1/12$ (defect $-7/12$); matrix asym $5.3\times10^{-3}$; $k=1$ rate $\approx0$ (E0+E1+E2) \\
+\texttt{wg-stab} & Weak-Galerkin weak gradient + convex stabilization & P1 identity-level antisymmetry & refuted & $k=0$ witness $\hat F_0+\hat F_1=7/2$; $k=1$ witness $115/16$ (E0+E1+E2) \\
+\texttt{cm-sipg-p1} & Cell-moment coordinate SIPG($P_1$) baseline & baseline; penalty 4 & validated baseline & exact patch rank 11/12, min pivot $273/544$; rates $1.150\to1.873$ (E0+E1) \\
+\bottomrule
+\end{longtable}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Reference baselines and controls (not project candidates), and archived
+historical methods.}
+\label{tab:catalog3}
+\begin{tabular}{@{}L{0.12\textwidth}L{0.24\textwidth}L{0.30\textwidth}L{0.16\textwidth}@{}}
+\toprule
+Name & Type / formulation & Key result / limitation & Status \\
+\midrule
+SM-VFVM & External second-order vertex-centred energy FVM; vertex-only DOFs & Energy$\to$Hessian SPD, parameter-free; per-cell flux not single-valued across faces (mismatch ratio 1.8--2.0, also at solution); D0 fails & reference / target not met \\
+MFD & Literature mixed mimetic; cell moments + face flux moments & D0 pass; free $\mu_E$, stability assumed, Dirichlet only, no condensation, no $dE/dy$ & literature baseline \\
+HHO & Literature hybrid high order; cell+face $P^k$ traces & Solution-level flux continuity only; no $dE/dy$; homogeneous Dirichlet only; non-unique stabilization form & literature baseline \\
+OP-1 hunt & Mean-only linear SPD conservative stencil test & Hypothesis refuted: 1D two-point $P_2$ exact; 2D non-orthogonal $5\times5$ feasible+PD, $3\times3$ infeasible & control (excluded D0) \\
+P2-SIPG/DG & Standard 6-DOF $P_2$ Lagrange DG baseline & $L^2=3.00$, $H^1=2.00$, symmetry $1.8\times10^{-15}$, conservation $4.3\times10^{-14}$; external method & historical baseline \\
+HOFVM CellMom SIPG & Early 6-scalar cell-moment SIPG prototype & Abstract Lean symmetry/Lax; `nstar` was not a true edge normal & superseded \\
+Route A / HOFVM & Internal-moment FVM, LS recovery + penalty SIPG & P2 $L^2/H^1\sim2$; P3 $\sim4$; P4 $3.6$--$4.8$; conservation machine precision; penalty/non-symmetry/interface failure; conditional theory & archived/superseded \\
+CIM-FVM & Internal-moment FVM, single-sided compact flux & Tri $1.928$/quad $2.029$ $L^2$; breaks face antisymmetry; single-cell balance & archived/superseded \\
+CMath/HighOrder & Early single-sided arbitrary-order attempt & Hollow same-moment conservation; tautological main theorem; files absent & archived/replaced \\
+CMath/CIMFVM & Early five-file Lean moment FVM & Archive verdict: hollow conservation, 42 `sorry` placeholders; files absent & archived/replaced \\
+HOFVM-2 A/B/C & Design study directions & Never implemented; template priority Blanc et al.\ 2024; recommendation C & design only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{First-wave cell-moment and energy candidates}\label{sec:firstwave}
+
+This section reports the ten first-wave candidates and the three early
+counterexample probes.  All thirteen were checked at least at the level of an
+exact rational patch or an explicit algebraic identity, and all have Lean
+counterexample files in their probe directories (with the caveats noted in
+Section~\ref{sec:results}).
+
+\subsection{Moment-matching and least-squares ring-triangle energies}
+
+\paragraph{\texttt{hke-1} (ring-triangle VEM moment matching).}
+The global unknowns are vertex values, edge interior moments
+$a_\sigma^{(m)}=\int_\sigma\partial_t u\,q_m$ ($m=1,\dots,k-1$) and cell bubble
+moments.  A local polynomial $p_K\in P_k/\R$ is reconstructed from the matching
+conditions, and the energy is the ring-triangle quadrature quadratic form
+$E_K=\frac12\sum_{\tau,q}\omega_{\tau q}\nabla p_K^\top\Lambda\nabla p_K$.
+The edge moments are intended to replace stabilization (unisolvency
+independent of geometry), with no free parameter.  The claimed scope is
+$k\ge3$ on shape-regular polygons with $P_k$ reproduction and $L^2$ order $k+1$.
+The construction fails P2: on a quadrilateral with $k=3$ there are 12 data slots
+for only 9 modes; with the minimum-norm left inverse the exact rank is 9 and the
+nullity is 3 (another quadrilateral gives nullity 2, a pentagon nullity 6),
+so $M_K$ cannot be positive definite.  Triangles survive (nullity 1), yielding a
+salvage only by restricting the declared domain to triangles at $k\ge3$.  The
+Lean refutation records the nullity and rank theorems
+(\file{hke-1_p2_false} etc.).
+
+\paragraph{\texttt{hke-2} (ring-triangle patch least squares).}
+Only vertex values are global unknowns; cell polynomials of degree $k$ are fitted
+by weighted least squares on a two-ring patch, and the same ring-triangle energy
+form is used.  Because the energy couples remote vertices, the single-valued
+per-face flux decomposition fails already at the exact level: the
+non-face-local leak is $\partial E_{K_0}/\partial u_w=20011/519840$ on a
+cross-shaped five-quadrilateral patch ($k=3$, anisotropic tensor), and 80
+excluded remote Hessian entries are nonzero (e.g. $A_{02}=7363/51984$).
+The vertex-only design also has no added cell-moment DOFs in the target sense.
+The Lean theorem \file{no_factorization_of_pair} records that a cell energy
+not decomposed through face variables cannot yield a canonical face flux.
+
+\paragraph{\texttt{ring-hi1} (ring-triangle $P_2$ gradient energy, control).}
+This is the strict SM-VFVM elevation on the split triangulation with vertex,
+edge-midpoint and cell-center data, intended to replace the cell-center value
+$b_K$ by the finite-volume cell mean $u_K$.  The replacement is degenerate:
+$\partial u_K/\partial b_K$ is $1.1\times10^{-16}$ (quad), $1.2\times10^{-16}$
+(triangle) and $-1.1\times10^{-16}$ (pentagon), zero by the affine identity
+$\int_T N_{\rm corner}=|T|/6-|T|/3=0$; the mean constraint cannot recover
+$b_K$.  Independently, the raw eigenvalue $\lambda_2$ decays like $h^{1.919}$,
+opposite to the claimed $\lambda_{\min}\ge c h^{-2}$ scaling; the latter
+behaviour appears only at the $\lambda_{\max}$ end (the generalized spectrum is
+$h$-consistent).  The reproduction residual itself is machine-zero and the
+reported $L^2$ rates are about $2.99$--$3.00$, so the scheme is a useful
+control but cannot be an FVE method with cell means as unknowns.  Gates P2
+(normalization) and P3 (cell-mean inversion) fail.
+
+\subsection{Face-moment enrichment and geometric regularization}
+
+\paragraph{\texttt{fe-1} (face-moment enrichment).}
+Cell means are the only cell unknowns.  Per face, a jump variable
+$j_\sigma=\ubar_L-\ubar_K$ and $k$ independent face moments
+$m_\sigma^0,\dots,m_\sigma^{k-1}$ are introduced (three slots per face in the
+written energy for $k=2$).  The cell energy is a Gram form in these face
+variables with face--face cross blocks
+$G^K_{\sigma\tau}=\int_K\nabla\varphi_{K,\sigma}^\top\Lambda\nabla\varphi_{K,\tau}$,
+and the 1D anchor coefficient is $-1/(12h)$.  The scheme is not well posed by
+counting: with three slots per face the energy matrix on a mesh with $F$ faces
+and $C$ cells has nullity at least $2F-4C$; on a $2\times2$ quadrilateral patch
+the exact nullity is 8 (the lower bound), and triangles/pentagons have nullity
+2/6.  The claimed $P_2$ reproduction also fails (12/12 unsolvable exact rows;
+energy defects 3.82/30.67, flux 6.66/12).  P1 is constructively green; P2 and
+P3 fail.
+
+\paragraph{\texttt{fe-2} (geometric regularization of the $5\times5$ coefficients).}
+The global unknowns are cell means only; the face flux is a linear rule
+$F_\sigma=\sum_{K'\in S_\sigma}\gamma_{K'}\ubar_{K'}$ whose coefficients are
+obtained by a minimum-norm formula
+$\gamma_\sigma=W^{-1}M_\sigma^\top(M_\sigma W^{-1}M_\sigma^\top)^+b_\sigma$
+from $P_2$ exactness and conservation rows.  The rule violates symmetry: even
+on the Cartesian control mesh ($\epsilon=0$),
+$A_{01}-A_{10}=2987602/175660315$, with maximum asymmetry
+$12057524/175660315$; on non-orthogonal meshes the asymmetry grows to
+$0.12$--$0.13$.  The exactness rule $F_\sigma$ also fails the P1 decomposition
+$r=D_h^\top\hat F$ (39 nonzero cell-mean coefficients), and symmetrizing
+$A\mapsto(A+A^\top)/2$ destroys the P1 identity.  Track-2 anchor claims
+contradict the minimum-norm solution (25/25 nonzero entries).  The scheme is
+refuted at P1/P2; the $P_2$ exactness of the local rule remains a useful
+partial result.
+
+\subsection{Augmented broken-space energies and static condensation}
+
+\paragraph{\texttt{aug-1} (SIPG-type augmented energy).}
+After condensation the global unknowns are cell means; each cell also carries
+an auxiliary first moment $g_K\in\R^2$ and higher moments.  The energy is
+$\hat E(\ubar,g)=\sum_K\frac12|K|g_K^\top\Lambda g_K+\frac12\sum_\sigma(\eta_\sigma/h_\sigma)\int_\sigma[v]_\sigma^2
++\sum_\sigma\int_\sigma\{\Lambda\nabla v\cdot n\}_\sigma[v]_\sigma$
+with $v|_K=\ubar_K+g_K\cdot(x-x_K)$ and a free penalty scale
+$\eta_\sigma=\hat\eta C_{\rm inv}$.  The literal flux rule omits a lever-arm
+term: on two cells with $u=x$ and $\hat\eta=1$, the box flux is $-2h$ while the
+true and exact fluxes are $-h$ ($100\%$ relative error, independent of $h$),
+and the flux exactness check fails for $p=x$ and $p=y$.  With the corrected
+trace-jump flux, P1/P2/P3 identities pass, but the free $\hat\eta$ violates P4
+and $\hat\eta=1$ loses the nominal order ($L^2$ rate $1.02$ versus
+$1.82$--$1.95$ for $\hat\eta\ge2$); the true-flux rate is only $1.40$.
+
+\paragraph{\texttt{aug-2} (LS-recovery energy with face-fitting defects).}
+Cell means are global; auxiliary gradient/moments are condensed from an energy
+combining $\frac12|K|g_K^\top\Lambda g_K$, face-fit defects
+$\frac12 w_\sigma(\delta_\sigma-\bar g_\sigma\cdot d_\sigma)^2$ with
+$w_\sigma=\hat\omega\Lambda_\sigma h_\sigma^{-2}$, and a convex stabilizer
+$z_K^\top H_Kz_K$.  The numbered tests show $P_1$ green on seven exact patches,
+$P_2$ green with $A_{zz}\succ0$, kernel 1 and a generalized lower bound
+$\approx0.98$, and second-order rates on orthogonal
+(L2/energy/flux $1.983/2.002/1.997$) and distorted
+($1.989/2.008/2.000$) families.  However, the exact skew-grid affine patch test
+fails with relative error $1.636\times10^{-2}$, the Euclidean condition number
+grows like $h^{-4.1}$ rather than the predicted $O(h^{-2})$, and the free
+parameters $\hat\omega,H_K$ leave P4 open.  The author downgraded the skew
+failure to an ``exact patch-test casualty'' because distorted-family rates
+remain second order; under the locked protocol the scheme is partial/refuted.
+
+\paragraph{\texttt{aug-cond} (penalty-free augmented energy + condensation).}
+Global unknowns are cell means and single-valued face trace means; the cell
+polynomial $p\in P_r(K)$ minimizes
+$E_K(p)=\frac12\int_K\nabla p^\top\Lambda\nabla p$ subject to the mean and face
+averages.  No penalty is used.  The claimed $P_r$ reproduction fails because the
+minimizer over the data class is not the candidate polynomial: on a unit right
+triangle with $r=2$, $\Lambda=I$ and $p^*=x^2$, the same-data minimizer is
+$q^*=(x-y)/3+(x^2+y^2)/2$ with $E(q^*)=5/36<1/6=E(p^*)$ (Lean
+\file{pstar_not_minimizer}).  Numerically the $P_2/Q_2$ reconstruction residual
+is $9.5\times10^{-4}$ (triangle) and the observed $L^2$ rates are $1.999/1.998$,
+not third order.  The literal flux scaling $-\lambda_\sigma/|K|$ also fails
+two-cell antisymmetry on unequal areas (gap $-2/3$); the corrected
+$-\lambda_\sigma/|\sigma|$ version passes P1/P2.  P3 fails, P4 is green.
+
+\subsection{Condensed mimetic/DDR and spectral certificates}
+
+\paragraph{\texttt{mim-1} (condensed DDR $k=2$).}
+Face moments $u_\sigma^0=|\sigma|^{-1}\int_\sigma u$ and
+$u_\sigma^1=\int_\sigma(s-s_\sigma)u\dd s$ are global unknowns; the cell mean
+$c_K$ is condensed, and the energy is the local $P_2$ gradient energy plus a
+canonical kernel-complement Gram.  The chain-rule flux is claimed single-valued
+by writing $D=-M_c^{-1}G^\top M_f$, but the two cell-side fluxes do not cancel:
+on a two-cell patch the constant-term difference is $13435/2738$, the
+telescoping defect is $-12$ (both channels/grids), and the reconstructed
+physical flux is not single-valued ($183/37$).  The root cause is the structural
+mismatch between the face-basis unknown vector $u\in\R^{2F}$ and the contract's
+cell-residual gradient $r=\nabla_uE$; local matrix checks are green, so this is
+not an implementation bug.  P1 fails.
+
+\paragraph{\texttt{mim-2} (MFD spectral certificate).}
+The same face-moment variables are equipped with a refactorization
+$A_K=N_K+\tau S_0$ and a deterministic canonical rule
+$\tau_K=\arg\max_{\tau\in\{2^j:\,j=-10,\dots,10\}}$ of a certified rational
+$(\sigma_*,\sigma^*)$ bracket via exact LDL$^\top$ factorization.  Three
+independent failures occur: P1 single-valuedness fails already on a two-cell
+square (channel differences $3/2$ and $12249/2738$; telescoping defects
+$3/2$, $1983872/231361$, $649668166393/350847720976$); the rational uniform
+bound fails on 562 rows/302 cells (kite 100/100, trapezoid 97/100, hexagon
+81/100; the $\delta=1$ kite has an exactly singular certified matrix); and the
+$L^2$ manufactured-solution rates are $0.054$/energy $0.031$/flux
+$-1.216,-1.425$, with a patch residual $72/37$.  A useful exact certificate
+mechanism survives, but the scheme is refuted at P1/P2/P3.
+
+\paragraph{\texttt{mimetic-flux} (RT face-flux energy, hard conservation).}
+Face moments $q_\sigma^i=\int_\sigma q\cdot n_\sigma\phi_i$ ($i=0,\dots,r$) are
+shared $H(\mathrm{div})$-conforming unknowns; the cell pressure $u_K$ is the
+Lagrange multiplier.  The complementary energy
+$E(q)=\frac12\sum_K\int_K(\Lambda^{-1}q)\cdot q$ is minimized under the hard
+constraint $B^\top q=f$.  P1--P2 work, but P3 fails: the multiplier space
+$P_0\subsetneq\operatorname{div}RT_1=P_1$ misses the interior moment direction
+detected by $\tau_0=((x^2-x)/2,0)\in RT_1$ with zero normal trace; on the unit
+square with $u_{\rm ex}=x$, the residual pairing is
+$\int q^*\cdot\tau_0=1/12\ne0$.  Numerically RT$_1$ reproduces only $P_0$;
+$P_1$ flux errors are $1.25$/1.15 (quad/tri), the $L^2$ rates are
+$-0.002/-0.001$ with error plateaus $0.42/0.37$, and RT$_0$ reproduces $P_2$
+exactly on quadrilaterals but fails on triangles ($9.9\times10^{-3}/4.4\times10^{-2}$).
+The repair (div-matched multiplier space $Q_K=\operatorname{div}RT_r$) becomes
+\texttt{divmatch-rt} in Section~\ref{sec:repairs}.
+
+\subsection{Tensor-product and geometry-rule seeding}
+
+\paragraph{\texttt{seed-1} (TensorQ).}
+A 1D wide-difference/curvature-correction energy is promoted to a
+$Q_k\times Q_k$ tensor form on rectangular grids with cell averages only.
+P1 ($r=G^\top\varphi$), P2 (constant kernel, PSD, uniform generalized
+$\lambda_{\min}$ $0.33$--$0.80$), energy-level exactness on full polynomial
+bases, and P4 pass.  Pointwise operator/flux/residual exactness holds only for
+the uniform 1D case; on non-uniform 1D grids the residual is $5.600$ ($k=2$)
+and $3.059\times10^1$ ($k=3$), and in 2D the flux error reaches $2.292\times10^2$.
+Observed rates ($k=2$ uniform 1D $2.006/1.997/2.006$; $k=3$
+$1.647/1.653/1.911$; 2D $k=2$ $2.141/2.048/3.241$) miss the declared $L^2=3$ or
+$4$.  The stabilizer advertised in the spec is identically zero on $P_k$
+($D_{k+1}\equiv0$), and the truncation is measured $O(h^{2k-2})$, not
+$O(h^{2k})$.  The scheme is partial/refuted at P3.
+
+\paragraph{\texttt{seed-2} (GeoRule-5).}
+Cell averages are global; each face flux is a 25-coefficient stencil
+$t_\sigma=t^{\rm ex}_\sigma+N_\sigma c^{\rm sym}_\sigma$ whose coefficients
+solve a local symmetry-matching system.  The 2D face-local P1 requirement fails:
+the non-face-local leak is $0.654$ and a far energy entry $0.393$ at cell-index
+distance 4 exceeds the block-local row support, so no block-local single-valued
+flux exists for any $t$.  The candidate flux rule mismatches the cell residual
+by up to $15.986$.  For the candidate flux form, the kernel is five-dimensional
+(three independent affine modes are exact witnesses), not constants.  P3's
+local $Q_2$ exactness and 1D $D_1$ anchor pass, but cannot rescue P1/P2.
+
+\section{Second-wave, tensor and incidence constructions}\label{sec:secondwave}
+
+\subsection{Unverified second-wave proposals and the partial Cartesian result}
+
+Seven specifications from the second batch have no probe directory on disk:
+\texttt{mix-1}, \texttt{mix-2}, \texttt{dual-1}, \texttt{dual-2},
+\texttt{lsf-1}, \texttt{lsf-2} and \texttt{cart-2}.  Their registry status is
+``to be verified''; the energy-workflow audit records the whole batch as
+unverified.  Absence of a probe is not evidence of validity, and the claims
+below remain prospective.
+
+\paragraph{\texttt{mix-1} and \texttt{mix-2} (mixed cell-moment unknowns).}
+\texttt{mix-1} uses three DOFs per cell: the mean $\ubar_K$ and the first
+gradient moment $g_K$, reconstructing a discontinuous $P_1$ polynomial, with
+SIPG-type face terms and penalty $\eta_\sigma=\hat h\,C_{\rm inv}\sigma_{\max}(\Lambda)$.
+It is designed to be algebraically equivalent to SIPG-DG(1); the spec itself
+notes that $P_2$ reproduction is impossible because $\dim P_2=6>3$.  \texttt{mix-2}
+adds the three second-moment DOFs for a six-DOF composition and is equivalent to
+SIPG-DG($P_2$), claiming $P_2$ exactness and $L^2$ order 3.  Both have a free
+penalty $\hat h$ (P4 open) and do not specify boundary/load closure; their
+method novelty is explicitly not claimed.  No numerical result exists.
+
+\paragraph{\texttt{dual-1} and \texttt{dual-2} (dual-box energies).}
+\texttt{dual-1} uses one unknown per Delaunay--Voronoi box and the cotangent
+energy $E=\frac12\sum_e\tau_\delta\delta_e^2$ with
+$\tau_\delta=\lambda_e\frac12(\cot\alpha_e+\cot\beta_e)$, augmented by a
+curvature moment with coefficient $1/(12h)$; the 1D anchor gap
+$-h^2/12$ is claimed to be closed by the enrichment.  \texttt{dual-2} replaces
+the Delaunay restriction by median-dual boxes on general polygons, with a
+single-valued jump $\Delta_\sigma=\ubar_L-\ubar_K$, series resistance
+$T_\sigma=\lambda_\sigma|\sigma|/d_n$ and cross terms
+$\gamma=\gamma^\perp+\gamma^{\rm curv}$.  The positive definiteness of the
+cross-term perturbation is an open conjecture in the spec, boundary/load
+constructions are missing, and the 2D closure of $\gamma$ is unfinished.
+
+\paragraph{\texttt{lsf-1} and \texttt{lsf-2} (residual-squared energies).}
+Both families define the energy as a minimum of a PDE-residual-squared
+functional rather than a gradient energy.  In \texttt{lsf-1},
+$\hat E=\sum_K\int_K(\nabla\cdot(\Lambda\nabla p_K)-f)^2+\sum_\sigma a_\sigma\int_\sigma[p]_\sigma^2+\cdots$,
+and the flux via the envelope multiplier is a defect flux: at exact data the
+jump term vanishes, so the flux is zero while the physical flux is not.  In
+\texttt{lsf-2}, a shared face flux and a hard cell balance are added in a saddle
+layer, which restores physical conservation in that layer but leaves the
+u-derivative identically zero (constant-blindness lemma in the spec).  The
+audit records a construction-level structural objection to both
+(constant blindness, fat kernel, or an inactive u-layer); it is not yet
+machine-confirmed, and no probe exists.  These schemes are excluded from the
+energy-gradient class unless the residual pairing is fundamentally changed.
+
+\paragraph{\texttt{cart-1} and \texttt{cart-2} (compact Cartesian energies).}
+\texttt{cart-1} uses only cell averages on equidistant Cartesian tensor grids.
+Its 1D energy has a symmetric five-point integer kernel
+$\tilde A_{st}$ and its 2D form is $S_x\otimes M_y+M_x\otimes S_y$; the face
+flux is $F_{i+1/2}=\frac1h\sum_{m=0}^3c_m(\ubar_{i-m}-\ubar_{i+m+1})$ with
+$c=(259/288,5/32,-119/1440,13/2016)$.  The symbol
+$\rho(\theta)=t(1260+420t-189t^2-65t^3)/630$, $t=1-\cos\theta$, is positive on
+$[0,2]$; all coefficients are unique rational solutions with no parameter.
+An independent exact rational spot check verified symmetry, the symbol,
+the flux-divergence identity, $Q_4$ per-cell exactness (15/15 monomial pairs)
+and sharpness, but the finite-domain boundary/load construction is an open
+section, the coefficient class is $\Lambda=I$ only, and there is no
+convergence run.  Thus \texttt{cart-1} is E0-partial.  \texttt{cart-2} is the
+analogous $P_6$/7-point construction with $Q_6$ exactness claimed; it has no
+spot check or numerical validation.  Both fail the project D0 requirement
+(cell averages only) unless moments are added, and both are restricted to
+Cartesian grids.
+
+\subsection{Face-jump and full-tensor tensor-product candidates}
+
+\paragraph{\texttt{wex-1} (face-jump cross energy in $W$ space).}
+With cell averages as unknowns and oriented face jumps
+$z=G_hu$ (with Dirichlet boundary jumps $z_\sigma=\ubar_K-\hat g_\sigma$), the
+energy is $E=\frac12z^\top Wz$, so $\phi=\partial E/\partial z=Wz$, $\hat F=-\phi$ and
+$r=G_h^\top\phi$ are designed to give the P1 identity.  Instead of
+hand-writing $W$, a two-stage convex program selects $W$: first enforce energy
+rows for all $P_2$ pairs plus flux rows where feasible, then maximize $c$ in
+$W\succeq cW_{\rm ref}$ and take the minimum Frobenius distance.  The exact
+assessment (64 green / 24 red checks) finds: (i) the literal boundary flux
+formula has the wrong sign, giving
+$r-D_h^\top\hat F=\pm2\phi_\partial\ne0$ (1D witness value $-4/3$), while the
+corrected sign restores the identity; (ii) $P_2$ flux exactness is incompatible
+with the $P_2$ energy rows on width-balanced Cartesian grids: for $p=xy$ the
+energy is pinned to $\int|\nabla xy|^2-h^2/6$, with mismatch
+$-0.010416667$ ($n=4$) and $-0.002604167$ ($n=8$); (iii) the degraded design
+(energy $P_2$ + residual $P_2$ + flux $P_1$) is feasible with $c^*=0.879$--$0.957$
+and $\operatorname{cond}(W)=2.7$--$3.5$; (iv) 1D anchor reproduction fails
+(maximum error $1.0,1.0,0.833$ at $n=4$) and the 1D manufactured $L^2$ rate is
+$-1.065$; (v) $P_2$ generalized stability is $h$-independent on the tested
+families (equidistant $1/3$, narrow-strip $0.2917$ and $0.1458$).  The scheme
+is refuted as a full $P_2$-flux construction; its feasible degraded design is
+an asset.
+
+\paragraph{\texttt{anq-1} (full-tensor $Q_k$ tensor energy).}
+Cell averages are reconstructed by a tensor $Q_2$ polynomial on a $3\times3$
+window per direction; the energy
+$E=\sum_K\mathfrak G_K[(\nabla R_Ku)^\top\Lambda\nabla R_Ku]$ expands as
+$aE_{xx}+2bE_{xy}+cE_{yy}$, so the mixed block $W^{xy}$ arises automatically
+for rotated anisotropy.  P1, the exact $Q_2$ energy rows (81 pairs times three
+tensors), periodic kernel/nullity, uniform generalized bounds
+$[1/3,\dots]$ and periodic rates $L^2=2.007$, energy $2.004$, flux $1.998$
+pass.  The claimed $Q_2$ flux exactness fails for 2 of 9 monomials: the defects
+for the $x^a y^2$ modes ($a=1,2$) are $5/6$ and $15/2$ for $\Lambda=(2,1,3)$, and $12$ for
+$\Lambda=(3,-2,5)$; residual consistency defects are $5/3$ or $2/3$.
+The Dirichlet boundary closure is not viable as written: the boundary row
+value is $4441.8$, the boundary reaction flux is missing $5804.5$, and
+even with an oracle ghost the boundary row is short by $4103$.  At $k=3$ the
+literal $k$-point Gauss rule gives an energy defect $-1/2800$ for $xy^3$,
+which is fixed by raising the rule to exact degree $2k$.  The scheme is
+partial/refuted: energy-level $Q_2$ and P1/P2 survive, flux/boundary and $k=3$
+claims fail.
+
+\subsection{Full-tensor Cartesian candidate with boundary redesign (\texttt{r3t-1})}
+
+\texttt{r3t-1} (locked implementation \texttt{r3t-1b-v2}, spec hash
+\texttt{08e1fd0da8738e4d}\allowbreak\texttt{9d4dab478c192c07}\allowbreak\texttt{112afabb7755d03f}\allowbreak\texttt{932d91f473509e86})
+uses cell averages and face variables $z=G_hu$ on Cartesian tensor grids with
+full constant tensor $\Lambda$.  Its energy is
+\[
+E=\frac12z^\top Wz=\frac12\sum_K\mathfrak G_K[(\nabla R_Ku)^\top\Lambda\nabla R_Ku],
+\]
+the quadrature is $k+1$-point Gauss--Legendre per direction (exact degree
+$2k$), and all coefficients are determined by rational anchors
+$W^{1D}=(6h)^{-1}\operatorname{tridiag}(1,4,1)$ and
+$\hat M=(h/120)[[148,-41,13],[-41,202,-41],[13,-41,148]]$.  The boundary
+redesign chose a backup rule B1 after the boundary-energy B2 system was found
+underdetermined: in 1D minimal support a Farkas certificate has
+$\operatorname{rank}(A)=3<\operatorname{rank}([A|b])=4$, $y^\top b=1/2$;
+enlarged 1D support has nullity 5, and the 2D $3\times3$ strip has 300
+unknowns with nullity 168.  B1 is unique at the definition level but its
+boundary flux is independently reconstructed, not the boundary component of
+the energy gradient (a defect $2\times$one-sided minus exact $=(2/3)a_2h\ne0$).
+Measured periodic rates for $\Lambda=(2,1,3)$ on $N=8,\dots,64$ are
+$L^2=2.007$, energy $2.004$, flux RMS $1.998$; the Dirichlet B1 rates are
+$L^2=0.845$, energy $0.830$, flux $0.662$ (gradient $0.414$), missing the
+pre-registered second order.  The locked status is \emph{open}, \texttt{target}
+not met, and the candidate is retained as a periodic Cartesian energy
+prototype / boundary-obstruction record.  Lean contains 43 theorems with
+standard axioms; the B2 non-uniqueness/failure theorems and mutation tests are
+recorded.
+
+\subsection{Incidence-coupled Gram energy and exact screens}
+
+\paragraph{Common construction.}
+The incidence-coupled family uses $x=(\ubar,m)$ with the mean and centered
+moments of degree $1\le|\alpha|\le2$ (six DOFs per cell in 2D), the incidence
+$D$ of oriented cell faces, and $z=[D\ubar;m]$, $G=\operatorname{blkdiag}(D,I)$.
+The energy is $E=\frac12z^\top W_hz$, $W_h=W_h^\top=\begin{psmallmatrix}H&C\\C^\top&M\end{psmallmatrix}$,
+and the flux is $\hat F=\partial E/\partial(D\ubar)=HD\ubar+Cm$, so the mean
+residual is the construction identity $r_{\rm mean}=D^\top\hat F$; the moment
+residual is $\partial E/\partial m=C^\top D\ubar+Mm$.  The free matrix $W_h$ is
+selected by forced exactness rows $R_a$ (energy), $R_b$ (mean and moment
+residual), optional $R_c$ (flux), plus a two-stage convex program
+$t^*=\max\{t:W_h\succeq tW_0\}$ and minimum Frobenius distance.  The 26
+candidate status includes this family but its exact infeasibility is a decisive
+result of the campaign.
+
+\paragraph{\texttt{r3g-1} (baseline).}
+The raw-load moment pairing is not dual to the coordinates: for periodic
+$p=x$ (harmonic) the load is zero while $a(x,x)=1$, an exact $W$-independent
+contradiction; in 1D with one cell a Farkas certificate gives
+$w^\top A=0$, $w^\top b=-1/6$.  The dual-load repair $\ell^*=T^{-\top}\ell_0$
+fixes the Dirichlet 1D residual from $5.5\times10^{-2}$ to
+$1.3\times10^{-15}$ but does not rescue the periodic contradiction
+($1.98\to1.97$).  P2 stability, P3 rates and the convex completion were blocked
+by the infeasibility.  Lean files are present but the build log is empty and no
+verified Lean pass is on disk.
+
+\paragraph{\texttt{r3g-2} (boundary energy $W=W_{\rm int}+W_\partial$).}
+The boundary-energy variant inherits the $R_b$ obstruction: the 1D one-cell
+forced rows $R_b$ have a 4-row Farkas certificate $y^\top b=-1/6$; for symmetric
+$W$ and reproduction the necessary skew condition gives
+$\operatorname{Skew}(x^2,x)=145/36,145/16,145/9$ for $n=2,3,4$ in the periodic
+case, and the Dirichlet joint gap is $1/144,1/36,1/16,1/9$ for $n=1,\dots,4$.
+Robustness tests show infeasibility for $\ell\to-\ell$, $b\to-b$ and full
+support, while breaking symmetry restores consistency; the death is therefore
+the symmetric Gram versus non-self-adjoint load pairing.  The boundary row
+subsystem $S_c$ and $S_{ac}$ are individually green ($48/48$, $69/69$), but
+the claimed load-bearing role of $W_\partial$ is falsified: setting
+$W_\partial=0$ leaves $R_c^\partial$ consistent.  Observed interior flux level
+degrades to $P_0$.  The Lean build is also unverified.
+
+\paragraph{\texttt{r3g-salvage} (exact dual-load feasibility screen).}
+This E0 study (exact \texttt{sympy} rational arithmetic) tests the planned
+dual-load repair on the smallest patches.  In 1D $n=1$ the rows are consistent
+(rank 9 = augmented rank 9, nullity 1), but two independent rows force
+$W[m_2,m_2]=0$: the energy row $R_a(0,0)$ gives
+$(1/144)W[m_2,m_2]=a(1,1)=0$ and the residual row
+$R_{b2}(K_0,m_2,p=1)$ gives $(1/12)W[m_2,m_2]=0$.  Hence $W$ is never positive
+definite; the best weak witness ($\tau=1/100$) is PSD with kernel
+$\operatorname{span}\{e_{m_2}\}$, and its Dirichlet operator $A_h=G^\top WG$
+has nullity 1 (it annihilates $(0,0,1)$), failing $\ker A_h=0$.  For $n=3$ the
+forced zero structure involves all 12 pairs and gives a kernel of dimension at
+least 3, so even PSD modulo the constant data direction fails.  In 2D on one
+unit square with $P_2$ and all-Dirichlet data, the 45-unknown symmetric system
+is inconsistent: rank 39, augmented rank 40 (57 rows, or 81 with $R_c$), with
+the exact Farkas certificate
+$\frac14R_a(0,4)-\frac12R_a(1,4)-\frac12R_a(2,4)+R_a(4,4)-\frac1{144}R_{b2}(K_0,m_{11},p_4)$,
+$y^\top A=0$, $y^\top b=1/6$.  The derivation uses the harmonic $p=xy$
+($f=0$), the test $q=(x-\frac12)(y-\frac12)$ with zero average on all four
+edges, and $a(xy,q)=1/6\ne0$; the $m_{11}$ moment of $q$ is $1/144$.  The 1D
+row consistency is a 1D artifact because in 1D a face is a point (face average
+equals the point value), whereas in 2D the locked face-average Dirichlet data
+cannot represent $\int_F q\nabla p\cdot n$.  Red-light mutations confirm the
+certificates (raw load flips 1D to inconsistent; deleting the specific
+$R_{b2}(K_0,m_{11},xy)$ row makes 2D consistent).  The next gate is a
+\emph{definition repair} only: remove the constant from the moment coordinates
+(zero-mean or orthogonal moments), and use face moments or an exact boundary
+functional instead of one face average.  No larger patch, SDP solve, or
+solver run is justified on the current definition.
+
+\paragraph{\texttt{r3g-1p} and \texttt{r3g-3} (planned salvage).}
+These exist only as planned nodes in the work log; no candidate specification
+files were written.  The salvage screen above addresses the dual-load
+definition and documents why it fails in the currently locked form.
+
+\paragraph{\texttt{hybrid-p1} (standard HHO strict-P1 screen).}
+This screen tests the standard primal HHO method of Di Pietro--Ern (2015) and
+Cockburn--Di Pietro--Ern (2016), Di Pietro--Tittarelli (2017), on the exact
+rational two-quadrilateral patch with $k=1$, $\Lambda=I$ (two cells, 20 DOFs,
+6 cell coefficients + 14 face-trace coefficients under homogeneous Dirichlet).
+It reconstructs $p_T^2$ by Eq.~(16) of the 2017 paper, uses energy (18),
+stabilizations (22) and (23), and the one-sided trace $S_{TF}$ from
+Eqs.~(45)--(46).  At the exact discrete solution all paper identities hold
+exactly: local balance (46a) residuals are zero for both cells, flux continuity
+(46b) is zero, and the exact solution values are rational.  For arbitrary DOFs,
+however, the one-sided traces do not cancel.  The minimal witness is the valid
+free DOF vector $e[0]$ (cell 1 constant coefficient 1, all other DOFs 0):
+on the interior face $F_1$, $S_{K_1,F_1}=(6,0)$ and
+$S_{K_2,F_1}=(0,0)$ in the canonical basis $[1,t]$, for both stabilizations.
+The cell residual decomposition ($f=0$) is $K_1$: interior 6, boundary 18, mean
+residual 24; $K_2$: 0.  A shared interior flux would have to satisfy
+$\int_{F_1}F_I=6$ and $0$ simultaneously.  Moreover, at the exact solution the
+face-trace energy gradient is zero while $S_{K_1,F_1}\ne0$
+(e.g.\ $(31283/169860,-615/2831)$ for stabilization (22)), so
+$\texttt{face\_flux}=dE/dy$ fails for the natural face-trace variable and no
+linear reparameterization of the HHO energy variables can fix this at a
+stationary point.  Standard HHO is therefore P1-limited (solution-level
+conservation only) and fails the strict project P1 gate; its boundary
+coverage in the papers is homogeneous Dirichlet only and its stabilization
+form is non-unique.  A structural modification screen on the same patch uses
+the incidence-coupled face-difference energy
+$E(x)=\frac12[D\ubar;m]^\top W[D\ubar;m]-l^\top x$ with
+$x=(\ubar_1,\ubar_2,m_{1x},m_{1y},m_{2x},m_{2y})$ and demonstrates the exact
+identity $r_{\rm mean}=D^\top F-l_{\rm mean}$ for arbitrary $x$.  The
+illustrative exact blocks $W_N$/$W_D$ are SPD (leading minors
+$1,7/4,59/18,59/9,227/18$ etc.), $H_N$ is PSD with kernel
+$\operatorname{span}\{(1,1,0,0,0,0)\}$, $H_D$ is SPD, and red-light mutations
+turn the flux mismatch on; but $W$ is illustrative, not canonical, and the
+self-adjoint load pairing, $k\ge2$ moments and complete boundary closure remain
+open.
+
+\subsection{Cell-moment SIPG baseline (\texttt{cm-sipg-p1})}
+
+The baseline has three physical cell moments per cell,
+$m_K^0=h^{-2}\int_K u$,
+$m_K^x=12h^{-4}\int_K(x-x_K)u$, $m_K^y=12h^{-4}\int_K(y-y_K)u$, which
+determine the affine reconstruction
+$p_K=m_K^0+m_K^x(x-x_K)+m_K^y(y-y_K)$.  The bilinear form is SIPG($P_1$) with
+symmetry-consistent face terms and penalty $4/h$; the numerical flux is
+$\hat F_\sigma=-\{\partial_np\}+\frac4h[p]_\sigma$.  The exact rational
+$2\times2$ periodic patch gives rank 11/12, one constant kernel, a minimum
+LDL$^\top$ pivot $273/544$, exact cell-mean balance, and orientation
+invariance; the penalty-zero mutation fails.  Manufactured periodic solutions
+on $n=4,6,8,10,12,16,20$ give $L^2$ errors $0.19265,\dots,0.01627$ and observed
+rates $1.150,\dots,1.873$, consistent with second order in this small periodic
+family.  General coercivity of the penalty, asymptotic order, and P4 (the
+penalty 4 is a design parameter) remain open.  The method is an invertible
+local basis change of SIPG($P_1$), so it is a regression baseline with no
+novelty claim.
+
+\section{Repair candidates, mixed RT/FVE reference, and controls}\label{sec:repairs}
+
+\subsection{\texttt{divmatch-rt}: div-matched RT/FVE complementary energy}
+
+\texttt{divmatch-rt} is the only scheme currently recorded as usable in a
+declared scope.  Its local flux space is $\mathrm{RT}_r(K)$
+(triangle: $[P_r]^2+\tilde x\tilde P_r$; tensor quadrilateral:
+$P_{r+1,r}\times P_{r,r+1}$), and its multiplier space is
+$Q_K:=\operatorname{div}\mathrm{RT}_r(K)$ (implemented as $P_r$ on triangles
+and $Q_{r,r}$ on quadrilaterals).  Global face variables are the shared normal
+flux moments $q_\sigma^i=\int_\sigma q\cdot n_\sigma\phi_i$,
+$i=0,\dots,r$; one set is stored per face and the two cells use opposite signs
+$\epsilon_{K\sigma}=-\epsilon_{L\sigma}$.  The complementary energy is
+$E(q)=\frac12\sum_K q_K^\top W_Kq_K$ with
+$(W_K)_{ij}=\int_K(\Lambda^{-1}\varphi_j)\cdot\varphi_i\dd x$, computed from an
+exact rational reference Gram and affine Piola scaling
+$W=(\det J)^{-1}\sum_{k_1,k_2}(J^\top\Lambda^{-1}J)_{k_1k_2}P_{k_1k_2}$.
+The hard constraint $(div q,\chi)_K=(f,\chi)_K$ for all
+$\chi\in Q_K$ is assembled as $B^\top q=f_r$; the KKT system
+$Wq=Bu$, $B^\top q=f_r$ leads to the condensed operator
+$A=B^\top W^{-1}B$ on the cell multiplier moments $u_K^j$ (the genuine added
+cell-moment DOFs).  The DOF counts are:
+\begin{center}\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+element & face DOFs/face & local interior flux DOFs/cell & local RT flux DOFs/cell & multiplier DOFs/cell \\
+\midrule
+triangle, $r=1$ & 2 & 2 & 8 & 3 ($P_1$) \\
+triangle, $r=2$ & 3 & 6 & 15 & 6 ($P_2$) \\
+quadrilateral, $r=1$ & 2 & 4 & 12 & 4 ($Q_{1,1}$) \\
+quadrilateral, $r=2$ & 3 & 12 & 24 & 9 ($Q_{2,2}$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The energy-gradient relation is not the naive one: $\nabla_qE=Wq=Bu$ is the KKT
+potential, not the physical flux $q=W^{-1}Bu$, and $\nabla_u\hat E=Au-f_r=B^\top q-f_r$
+is a cell residual vanishing at the solution.  Because the energy variables are
+flux moments, not oriented face differences, the preferred contract
+$face\_flux=dE/dy$ is not instantiated; the method is reported as a valid FVE
+construction with a different, explicitly documented energy pairing.
+
+The locked specification SHA-256 is
+\texttt{c6de7013997452b9}\allowbreak\texttt{646765cad754725a}\allowbreak\texttt{707ca225f3ab9946}\allowbreak\texttt{e976df018150754b}.
+On the tested bounded structured quadrilateral and diagonal-split triangle
+grids with constant coefficients and $r=1,2$, the exact rational 2-cell patch
+passes symmetry, all divergence moment rows, shared-face antisymmetry and
+conservation; the $P_0$ multiplier mutation reproduces the exact $1/12$ defect
+and destroys the rate.  Polynomial reproduction is at most
+$1.192\times10^{-10}$ for the $P_2$/$P_3$ patches; bounded-domain convergence
+with homogeneous Dirichlet data $\sin(\pi x)\sin(\pi y)$ gives final $L^2$
+slopes $2.000$ ($r=1$) and $3.000$ ($r=2$) on $n=8,\dots,64$; pure homogeneous
+Neumann has kernel dimension one and a mass-normalized spectral gap
+$\approx9.87$ (flat exponents $0.003/-0.001$).  The earlier ``periodic'' scope
+label was incorrect: the probe has no periodic face identification; the
+tested boundary evidence is weak all-boundary Dirichlet (nonhomogeneous in
+patch/reproduction tests, homogeneous in convergence) plus homogeneous pure
+Neumann obtained by removing boundary face DOFs.  Nonzero Neumann data, mixed
+partitions, compatibility tests, variable/discontinuous $\Lambda$, general
+non-structured polygonal meshes and a Dirichlet-constrained numerical SPD
+eigenvalue test are absent.
+
+The Lean formalization covers an abstract $r=1$ incidence/Gram kernel: 26
+axiom-audited theorems out of 43 declarations, with standard axioms only in
+the historical output, and two killed mutations.  The fresh mandated gate
+timed out at 120 seconds; more importantly, the abstract model has no physical
+RT basis, affine Piola map, face-moment assembly, or quadrature, and its
+interface cardinalities (7/9 flux incidences, 2 multiplier rows per cell) do
+not match physical $\mathrm{RT}_1$ (8/12 flux DOFs, 3/4 multiplier rows).
+The bridge must therefore replace the interface before any equality theorem
+can be stated.  Status: usable-in-scope reference in the declared limited
+scope; target not met; novelty not established.
+
+\subsection{\texttt{hdg-schur} and \texttt{wg-stab}}
+
+\paragraph{\texttt{hdg-schur} (HDG trace energy + exact Schur condensation).}
+Cell-local energy $E_K(q,w;\lambda)$ with $q\in(P_k)^d$ and $w\in P_k$ is
+minimized over a local saddle block, with geometric penalty
+$\tau_\sigma=(\hat n_\sigma\cdot\Lambda_\sigma\hat n_\sigma)/|\sigma|$ and
+$w_K\mapsto\lambda_\sigma$ trace coupling; the exact local minimum defines
+the reduced energy $\hat E(\lambda)$ and the Schur complement
+$S=\partial^2\hat E/\partial\lambda^2$.  The literal envelope identity is
+false: on the 1D single cell $[0,1]$ with $\Lambda=f=\tau=1$, $q\in P_1$,
+$w\in P_0$, $\lambda^0=(0,0)$, the block solution $q^*=x-\frac12$,
+$w^*=1/12$ is not a stationary point of $E_K$; the true
+$\partial\hat E/\partial\lambda=-\frac12$ while the literal
+$\tau(w^*-\lambda)=\frac1{12}$ (defect $-7/12$; Lean
+\file{hdg-schur_p1_false}).  The assembled matrix is non-symmetric
+(antisymmetry residual $5.32\times10^{-3}$/$5.34\times10^{-3}$ on quad/tri),
+and the penalty scaling kills the order: final $L^2$ slopes are
+$\approx0$ ($k=1$), $2.00$ ($k=2$), $2.00$ ($k=3$), whereas the control
+$\tau=|\sigma|$ restores $3.99$.  The exact condensation mechanism and the
+kernel property are salvage assets; the scheme is refuted at P1/P2/P3.
+
+\paragraph{\texttt{wg-stab} (weak-Galerkin weak gradient + convex stabilization).}
+Face trace moments $v_{b,\sigma}^i$ ($i=0,\dots,k$) are global and cell
+polynomials are exactly condensed.  The weak gradient
+$(\nabla_wv|_K,\varphi)_K=-(v_K,\operatorname{div}\varphi)_K+\langle v_b,\varphi\cdot n_K\rangle_{\partial K}$
+defines a convex energy with stabilization scale
+$\rho_\sigma=(\hat n_\sigma\cdot\Lambda_\sigma\hat n_\sigma)/|\sigma|$.  The
+stabilization fills the kernel and P2/P3/P4 behavior is partly green, but the
+P1 identity-level antisymmetry is false already at $k=0$: on the two-cell unit
+square patch, the shared-face flux sum is
+$\hat F_{K_0}+\hat F_{K_1}=7/2$ for $u=e_3$ ($k=1$ witness $115/16$), while
+the solution-level value is zero.  The identity-level cancellation is
+equivalent to the local energy not depending on the face moments, which
+contradicts the candidate's own P2 kernel claim.  The probe's P1 green was a
+weak solution-level assertion; the Lean refutation \file{wg-stab_p1_false} is
+exact.  The candidate is refuted; the kernel-filling mechanism itself can be
+reused if the flux rule is changed to a structural incidence identity.
+
+\subsection{SM-VFVM vertex-energy reference}
+
+SM-VFVM (Cheng--Wu--Zhang) is an external parameter-free second-order
+vertex-centred finite-volume scheme, reimplemented in \file{py/smvfvm/} and
+used as a reference.  Its cell energy is the ring-triangle sum
+$E_K=\frac12\sum_\tau S_{K,\tau}G_{K,\tau}^\top\Lambda_\tau G_{K,\tau}$
+with $G_{K,\tau}=g_K-t_\tau\varrho_{K,\tau}+\varsigma_K$, where
+$g_K=-\frac1{|K|}\sum_\sigma N^*_{K,\sigma}\delta_{K,\sigma}$ and
+$\delta_{K,\sigma}=u_\nu-u_{\nu^+}$.  The cell flux
+$F_{K,\sigma}=\partial E_K/\partial\delta_{K,\sigma}$ and the cell matrix
+$A_K=\partial^2E_K/\partial\delta_K^2$ are symmetric by Gram construction;
+the global interior operator is SPD modulo constants under connectivity and
+Dirichlet data.  The scheme is parameter-free and second order (three-level
+regression test $n=16,32,64$ requires rate $>1.8$).
+
+An exact face-flux audit changes the earlier assessment: the per-cell flux
+$F_{K,\sigma}$ is \emph{not} a single-valued flux on shared faces.  For two
+cells sharing an interior edge, $\max|s_1F_1+s_2F_2|$ is $1.8$--$2.0$ times
+the flux scale, both for random DOFs and at the discrete solution; the cell
+balance residual is nonzero as well.  Only the vertex-balance identity
+$D_K^\top F_K$ and the resulting telescoping global balance hold.  Thus
+SM-VFVM fails project D0 (vertex-only, no independent cell moments) and the
+strict P1 single-shared-face-flux gate; its route score was corrected from
+P1$=3$ to P1$=1$ (total $31\to29/54$).  It remains valuable for the
+energy$\to$gradient$\to$Hessian structure and as a second-order comparator.
+
+\subsection{Literature baselines: MFD and HHO}
+
+\paragraph{Mixing/MFD (Gyrya--Lipnikov--Manzini 2016; Lipnikov--Manzini 2016).}
+For degree $k$ on a cell $E$, Paper A uses scalar cell moments
+$n_k^E=\binom{k+2}{2}$ in 2D, flux cell moments $n_k^E-1$ against
+$\nabla P_k(E)$, and shared face normal-flux moments $n_{k+1}^e=k+2$ per
+face.  The local product is
+$M_E=R(N^\top R)^{-1}R^\top+\mu_E(I-N(N^\top N)^{-1}N^\top)$ with a free
+scalar $\mu_E$ (``usually the trace of $M_0$''), and stability (S1) is an
+assumed property with no explicit uniform constants for the recommended
+choice.  Nonhomogeneous Dirichlet data are treated on all of $\partial\Omega$;
+Neumann, mixed boundaries, pure-Neumann compatibility and static condensation
+are absent.  The convergence theorems give $h^{k+2}$ errors in the flux and
+scalar spaces for $p\in H^{k+3}$, $K\in W^{k+2,\infty}$, with reconstructed
+scalar errors $h^{k+1}$ in $L^2$ and $h^k$ in $H^1$.  The papers contain no
+scalar face variables, no face-difference energy and no $dE/dy$; MFD is a
+high-order mixed comparator with genuine cell moments (D0 pass) but P4 and
+the preferred energy-gradient contract are open.
+
+\paragraph{HHO (Di Pietro--Ern 2015; Cockburn--Di Pietro--Ern 2016; Di Pietro--Tittarelli 2017).}
+HHO uses cell $P^k(T)$ and single-valued face $P^k(F)$ unknowns (2016:
+$P^l(T)\times P^k(F)$ with $l\in\{k-1,k,k+1\}$), a local reconstruction
+$p_T^{k+1}$ via a local Neumann problem, and the symmetric form
+$a_T=(\Lambda\nabla p_T^{k+1},\nabla p_T^{k+1})+s_T$ with either
+$\kappa_F/h_F$ face-residual stabilization or $h_T^{-2}$ cell plus $h_F^{-1}$
+face residual stabilization.  No bulk tuning parameter appears, but the
+stabilization form is a non-unique family satisfying (S1)--(S3).  The papers
+treat homogeneous Dirichlet data only (2017 \S5.1 adds weak homogeneous
+Dirichlet with user penalty $\zeta\ge1$); no Neumann or mixed partition is
+formulated.  Their numerical trace and continuity identities (2016 Prop.\ 3.1;
+2017 Lemma 3) hold for the discrete solution; the exact screen in
+Section~\ref{sec:secondwave} shows they fail for arbitrary DOFs.  HHO thus
+provides a construction template but not a complete candidate for the project
+gates.
+
+\subsection{Mean-only OP-1 control and the vertex patch design}
+
+The OP-1 study tests whether a linear SPD locally conservative stencil using
+only cell means can reproduce $P_2$ exactly.  The hypothesis is false: in 1D
+the classical two-point flux with energy
+$\sum_i[(\ubar_{i+1}-\ubar_{i-1})^2/(4h)+(\delta^2\ubar_i)^2/(12h)]$ is exact
+on $P_2\times P_2$ and SPD with explicit single-valued flux; in 2D on
+non-orthogonal quads a $5\times5$ face stencil is feasible and SPD with
+reproduction around $3\times10^{-11}$, while a $3\times3$ stencil is
+infeasible (gap about $10^{-4}$).  A pure diagonal two-point energy has an
+exact $P_2$ energy gap $(h^3/6)(p'')^2$, requiring face--face cross terms.
+The finding is a control result: mean-only schemes remain excluded by D0
+(no independent cell moments) and the found SPD points have very large
+minimum eigenvalues, so geometry-to-coefficient regularization remains open.
+The \texttt{smvfvm-q3-patch-design} document is a design-only vertex patch
+(still vertex-only, hence D0-failing); it was downgraded to comparison
+material and is not a candidate.
+
+
+
+\input{horeport-results}
+\input{horeport-history}
+\input{horeport-discussion}
+
+\end{document}

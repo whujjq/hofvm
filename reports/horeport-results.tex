@@ -1,0 +1,172 @@
+\section{Numerical results, exact certificates, and verification status}\label{sec:results}
+
+\subsection{Convergence studies}
+
+Table~\ref{tab:rates} collects every reported convergence rate for which the
+underlying probe artifacts record the numbers.  All entries are E1 evidence for
+the stated grid family, coefficient class, boundary condition and
+implementation; they are not convergence theorems.  Several candidates stopped
+before the rate study because an exact obstruction (P1/P2/P3) was found first;
+their rates are marked ``not run'' in the detailed sections above.
+
+\begin{longtable}{@{}L{0.10\textwidth}L{0.25\textwidth}L{0.08\textwidth}L{0.09\textwidth}L{0.09\textwidth}L{0.09\textwidth}L{0.12\textwidth}@{}}
+\caption{Reported convergence results (E1 evidence only).  A dash means not
+reported.}\label{tab:rates}\\
+\toprule
+Scheme & test setting & levels & $L^2$ & energy/$H^1$ & flux & note \\
+\midrule
+\endfirsthead
+\toprule
+Scheme & test setting & levels & $L^2$ & energy/$H^1$ & flux & note \\
+\midrule
+\endhead
+\texttt{cm-sipg-p1} & periodic Cartesian, $\sin2\pi x\sin2\pi y$ & $n=4,\dots,20$ & $1.150\to1.873$ & -- & -- & baseline; last-pair rates \\
+\texttt{divmatch-rt}, $r=1$ & bounded structured quad/tri, homogeneous D, $\sin\pi x\sin\pi y$ & $n=8,\dots,64$ & 2.000 & -- & -- & $P_2$ reproduction $\le1.192\times10^{-10}$ \\
+\texttt{divmatch-rt}, $r=2$ & same & $n=8,\dots,64$ & 3.000 & -- & -- & $P_3$ reproduction $\le1.192\times10^{-10}$ \\
+\texttt{r3t-1b-v2} & periodic Cartesian, $\Lambda=(2,1,3)$ & $N=8,\dots,64$ & 2.007 & 2.004 & 1.998 & matches pre-registered 2 \\
+\texttt{r3t-1b-v2} & Dirichlet B1, $\Lambda=(2,1,3)$ & $N=8,\dots,32$ & 0.845 & 0.830 & 0.662 & gradient 0.414; order fails \\
+\texttt{anq-1} & periodic Cartesian, full tensor $\Lambda$ & $N=8,\dots,64$ & 2.007 & 2.004 & 1.998 & flux exact only 7/9 \\
+\texttt{wex-1} & 1D manufactured & -- & $-1.065$ & 1.992 & 1.822 & mixed; 1D anchor fails \\
+\texttt{hdg-schur} & $k=1/2/3$ & -- & $\approx0/2.00/2.00$ & $k=3$: 1.0 & -- & control $\tau=|\sigma|$ gives 3.99 \\
+\texttt{aug-1} & $\hat\eta\ge2$ & -- & $1.82$--$1.95$ & 1.04 & 1.40 & $\hat\eta=1$: $L^2$ 1.02 \\
+\texttt{aug-2} & orthogonal; distorted & -- & 1.983; 1.989 & 2.002; 2.008 & 1.997; 2.000 & skew patch fails \\
+\texttt{seed-1} & uniform 1D $k=2$; $k=3$ & -- & 2.006; 1.647 & 1.997; 1.653 & 2.006; 1.911 & predicted 3/2/2 and 4/3/3 \\
+\texttt{seed-1} & uniform 2D $k=2$; $k=3$ & -- & 2.141; 1.185 & 2.048; 1.229 & 3.241; 2.480 & non-uniform: stagnant \\
+\texttt{mim-2} & manufactured solutions & -- & 0.054 & 0.031 & $-1.216/-1.425$ & non-convergent \\
+\texttt{mimetic-flux} & RT$_1$, quad/tri & -- & $-0.002/-0.001$ & -- & -- & plateau $0.42/0.37$ \\
+\texttt{ring-hi1} & quad/tri & $n=8,\dots,64$ & 2.99--3.00 & -- & -- & reproduction fails \\
+Route A (archived) & P2 quad $\sin\pi x\sin\pi y$, $n=128$ & -- & 1.520e-3 (2.00) & 7.453e-3 (2.01) & -- & $L^2$/$H^1$ orders \\
+Route A (archived) & P3/P4 quad $u_1$, $\hat\eta=10$ & -- & P3: 3.65/4.33/4.31; P4: 3.18/3.85/3.60 & -- & -- & 3-point Gauss; P4 at $\hat\eta=1$: 4.77/4.55/4.34 quad/tri/Kershaw \\
+P2-SIPG baseline & standard P2 DG & -- & 3.00 & 2.00 & -- & external method \\
+CIM-FVM (archived) & tri/quad $\sin\pi x\sin\pi y$ & $n=32,\dots,128$ & 1.928/2.029 & -- & -- & single-sided flux \\
+\bottomrule
+\end{longtable}
+
+\subsection{Exact rational certificates and minimal counterexamples}
+
+Table~\ref{tab:certificates} lists the exact rational values and certificates
+that decide the first-wave, second-wave and incidence proposals.  These are E0
+facts for the stated patches and do not require floating-point tolerances.  In
+every case where the artifact includes a Lean refutation, the corresponding
+Lean theorem is named in the scheme's probe directory; the fresh-audit caveats
+are listed in Section~\ref{sec:leanstatus}.
+
+\begin{longtable}{@{}L{0.10\textwidth}L{0.17\textwidth}L{0.26\textwidth}L{0.30\textwidth}@{}}
+\caption{Decisive exact E0 certificates and witnesses.}\label{tab:certificates}\\
+\toprule
+Scheme & patch / test & refuted claim & exact certificate or value \\
+\midrule
+\endfirsthead
+\toprule
+Scheme & patch / test & refuted claim & exact certificate or value \\
+\midrule
+\endhead
+\texttt{hke-1} & quad $k=3$ & $P_k$ unisolvence/kernel constants & 12 DOF, rank 9, nullity 3; pentagon nullity 6 \\
+\texttt{hke-2} & 5-quad cross, $k=3$ & face-local single-valued flux & leak $20011/519840$; 80 remote Hessian entries nonzero ($A_{02}=7363/51984$) \\
+\texttt{fe-1} & $2\times2$ quad, 3 slots/face & kernel constants & counting bound nullity $\ge2F-4C$; nullity 8; tri/pentagon 2/6 \\
+\texttt{fe-2} & Cartesian control $\epsilon=0$ & symmetry of $A$ & $A_{01}-A_{10}=2987602/175660315$; max $12057524/175660315$ \\
+\texttt{aug-1} & two cells, $u=x$, $\hat\eta=1$ & literal box flux exact & $F_{\rm box}=-2h$, $F_{\rm true}=-h$, exact $-h$ \\
+\texttt{aug-2} & skew grid affine patch & affine patch exact & relative error $1.636\times10^{-2}$; $\kappa\sim h^{-4.1}$ \\
+\texttt{aug-cond} & unit triangle, $r=2$, $p=x^2$ & mean-preserving minimizer reproduces $P_2$ & $q^*=(x-y)/3+(x^2+y^2)/2$, $E(q^*)=5/36<1/6=E(p^*)$ \\
+\texttt{mim-1} & two-cell shared face & single-valued flux & constant-term difference $13435/2738$; telescoping defect $-12$ \\
+\texttt{mim-2} & two-cell square; rational spectral suite & P1; uniform rational bound & channel differences $3/2$, $12249/2738$; 562/302 R2 failures; $L^2$ rate 0.054 \\
+\texttt{mimetic-flux} & unit square RT$_1$, $u=x$ & $P_2$ reproduction & residual pairing $\int q^*\cdot\tau_0=1/12$ \\
+\texttt{seed-1} & non-uniform 1D / 2D & pointwise flux/residual exactness & 2D flux error $2.292\times10^2$; residual $5.600$ (1D non-uniform) \\
+\texttt{seed-2} & 5-quad geometry rule & face-local P1; kernel constants & leak $0.654$; far entry $0.393$; $\ker A=5$ (3 affine modes) \\
+\texttt{ring-hi1} & single triangle & mean-constraint inversion & $\partial u_K/\partial b_K=1.1\times10^{-16}\equiv0$; $\lambda_2\sim h^{1.919}$ \\
+\texttt{wex-1} & 2-cell boundary; $(xy,xy)$ Cartesian & P1 boundary sign; $P_2$ flux + energy & gap $\pm2\phi_\partial$ (1D $-4/3$); mismatch $-0.010416667$ ($n=4$), $-0.002604167$ ($n=8$) \\
+\texttt{anq-1} & Q2 patch; boundary; $k=3$ & $Q_2$ flux exactness, boundary closure & 7/9; defects $5/6,15/2$ ($\Lambda=(2,1,3)$), $12$ ($\Lambda=(3,-2,5)$); boundary $4441.8$; $xy^3$ defect $-1/2800$ \\
+\texttt{r3g-1} & 1D periodic/Dirichlet & $R_a+R_b$ feasible & periodic defect 1 ($p=x$); Dirichlet Farkas $w^\top b=-1/6$ \\
+\texttt{r3g-2} & 1D one cell; periodic skew & $R_b$ feasible; boundary flux bet & Farkas $y^\top b=-1/6$; $\operatorname{Skew}(x^2,x)=145/36$; joint gap $1/144$ \\
+\texttt{r3g-salvage} & 1D $n=1$; 2D unit square P2 & dual-load repair feasible/PD & 1D forces $W[m_2,m_2]=0$ (never PD; $A_h$ nullity 1); 2D rank 39/40, Farkas $y^\top A=0$, $y^\top b=1/6$ \\
+\texttt{hybrid-p1} & two-quad $k=1$ HHO & strict off-solution P1 & $e[0]$: $S_{K_1,F_1}=(6,0)$, $S_{K_2,F_1}=(0,0)$; face gradient 0 at solution while flux $\ne0$ \\
+\texttt{hdg-schur} & 1D cell $[0,1]$ & literal envelope identity & true gradient $-1/2$ vs literal $1/12$ (defect $-7/12$); matrix asym $5.3\times10^{-3}$ \\
+\texttt{wg-stab} & two-cell unit square & P1 identity antisymmetry & $\hat F_{K_0}+\hat F_{K_1}=7/2$ ($k=0$); $115/16$ ($k=1$) \\
+SM-VFVM & tri/sine/kershaw $n=8$ & single-valued shared face flux & mismatch/flux ratio $1.826/1.976$ (tri), $1.897/1.827$ (sine), $1.871/1.951$ (kershaw) \\
+\bottomrule
+\end{longtable}
+
+\subsection{Gate scorecard}
+
+Table~\ref{tab:gates} summarizes the gate status of the principal schemes.
+``Yes'' means evidence in the stated scope; ``No'' means a verified failure at
+the gate (not merely missing evidence); ``Partial'' means a documented limited
+scope or open obligation; ``---'' means not assessed.  For the first-wave
+candidates the exact failure gate is listed in Table~\ref{tab:catalog1} and the
+corresponding sections.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Gate scorecard for principal schemes.  D0: added cell DOFs; P1:
+strict local conservation; P2: SPD/kernel; P3: consistency/accuracy; P4: no
+tuning; B: complete boundaries; L: Lean/physical bridge.}
+\label{tab:gates}
+\begin{tabular}{@{}p{0.15\textwidth}ccccccc p{0.18\textwidth}@{}}
+\toprule
+Scheme & D0 & P1 & P2 & P3 & P4 & B & L & Overall verdict \\
+\midrule
+\texttt{divmatch-rt} & Yes & Yes & Partial & Partial & Yes & Partial & Partial & usable-in-scope / target not met \\
+SM-VFVM & No & No & Yes & Yes & Yes & No & --- & reference, second order \\
+\texttt{cm-sipg-p1} & Yes & Yes & Partial & Partial & No & No & No & baseline (penalty 4) \\
+standard HHO & Yes & No & Yes & Yes & Partial & No & No & baseline, P1-limited \\
+MFD & Yes & Yes & Partial & Yes & No & Partial & No & literature baseline \\
+hybrid-p1 modification & Yes & Yes & Partial & --- & --- & --- & --- & patch-level open \\
+\texttt{r3g-1/r3g-2} & Yes & Yes & No & No & --- & Partial & --- & refuted \\
+\texttt{r3g-salvage} & Yes & Yes & No & --- & --- & No & --- & infeasible at E0 \\
+\texttt{r3t-1b-v2} & Partial & Partial & Partial & Partial & Yes & Partial & Partial & open / target not met \\
+\texttt{cart-1} & No & Partial & Partial & Partial & Yes & No & No & partial (E0) \\
+\texttt{anq-1} & No & Yes & Yes & No & Yes & No & Partial & refuted/partial \\
+\texttt{wg-stab} & Yes & No & Yes & Partial & Yes & --- & Partial & refuted \\
+\texttt{hdg-schur} & Yes & No & No & No & Yes & --- & Partial & refuted \\
+first-wave group & Partial & mixed & No & No & Partial & --- & Partial & all refuted/partial \\
+unverified second wave & --- & --- & --- & --- & --- & --- & --- & unverified (no probe) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lean verification status}\label{sec:leanstatus}
+
+Table~\ref{tab:lean} summarizes the Lean evidence recorded for the current
+campaign.  The standard axiom set reported everywhere is
+$\{\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}\}$; ``0
+sorry'' means no placeholder was found in the audited file.  Historical
+successful logs are not the same as a fresh gate pass, and abstract algebraic
+theorems are not a formalization of the physical scheme.  This report did not
+re-run all Lean files; the status column distinguishes verified-on-disk build
+logs, historical logs, and empty/unverified logs.
+
+\begin{longtable}{@{}L{0.11\textwidth}L{0.17\textwidth}L{0.35\textwidth}L{0.24\textwidth}@{}}
+\caption{Lean status of the current-campaign schemes.}\label{tab:lean}\\
+\toprule
+Scheme & Lean artifact & theorem / axiom summary & verification status \\
+\midrule
+\endfirsthead
+\toprule
+Scheme & Lean artifact & theorem / axiom summary & verification status \\
+\midrule
+\endhead
+first-wave 13 & \texttt{probe.lean} + \texttt{refute.lean} per scheme & counterexample theorems for the failing gates; standard three axioms; 0 sorry where audited & refute files reported exit 0; probe channels have build issues in some schemes (hke-1, wg-stab); no unified fresh audit in this report \\
+\texttt{divmatch-rt} & \texttt{probe.lean} (abstract $r=1$) & 43 theorem declarations; 26 \#print axioms entries standard; 0 sorry; two mutations killed & historical exit 0; fresh \texttt{lean\_verify} gate timed out at 120 s; physical RT/Piola bridge absent; interface counts mismatch \\
+\texttt{hdg-schur} & \texttt{probe.lean}, \texttt{refute.lean} & 21/21 and 9/9 axioms standard; 0 sorry; envelope failure theorems & probe and refute exit 0 (aggregate judge) \\
+\texttt{wg-stab} & \texttt{probe.lean}, \texttt{refute.lean} & refute exit 0 standard; probe fails with 55 errors and \texttt{sorryAx} & probe not clean; refute is the decisive artifact \\
+\texttt{wex-1} & \texttt{probe.lean}, \texttt{refute.lean} & 53 declarations, 23 axiom prints standard; refute boundary/flux-energy theorems; 0 sorry & lake build output present; P1 boundary gap certified \\
+\texttt{anq-1} & \texttt{probe.lean}, \texttt{refute.lean} & 27 theorems exit 0, standard axioms; refute $Q_2$ flux-only-7/9 and $k=3$ defect & probe exit 0; 2D tensor closure left as a B-type gap \\
+\texttt{r3t-1b-v2} & \texttt{probe.lean}, \texttt{refute.lean} & 43 theorems exit 0, standard axioms; B2 Farkas/non-uniqueness and B1 boundary failure theorems & probe exit 0; full 2D tensor assembly still a B-type gap \\
+\texttt{r3g-1/r3g-2} & \texttt{probe.lean}, \texttt{refute.lean} & refute theorems cite exact Farkas/skew values; claimed standard axioms & build logs empty / no verified pass on disk; do not report proved \\
+\texttt{r3g-salvage} & none & exact rational Farkas and forced-zero certificates & no Lean formalization; E0 rational reproducible \\
+\texttt{hybrid-p1} & none & exact rational HHO counterexample and modification screen & no Lean formalization; E0 rational reproducible \\
+\texttt{cm-sipg-p1}, \texttt{cart-1/2}, mix/dual/lsf group & none & numerical/exact only & no Lean artifacts \\
+HOFVM archive & 63/67 modules retained & e.g.\ \texttt{EnergyGram}, \texttt{EnergyInfSup}, \texttt{EnergyEndToEnd}, \texttt{FourierSymbol}, \texttt{GaussQuadrature} & archive assets only; no fresh independent audit performed here \\
+\bottomrule
+\end{longtable}
+
+Two verification-engineering caveats are worth recording.  First, in the
+round-2 repair trio, a candidate's numerical report initially self-reported
+green because its P1 assertion used a solution-level reading; the aggregate
+judge reversed this to refuted on the exact identity-level counterexample
+(the \texttt{wg-stab} case).  Second, run provenance is not always sealed:
+the \texttt{divmatch-rt} CSV is newer than its log, its log contains no exit
+code, and there is no numerical \texttt{report.md}/verdict JSON; the
+first-wave verdict JSONs are sparse, and some candidates have no dedicated
+report file.  These are verification-process findings, not mathematical
+counterexamples.
