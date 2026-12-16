@@ -510,6 +510,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   Mathlib 2D Lebesgue/Fubini 下的 `eval` 整体积分同一性、符号 `triIntegral`
   （ℚ）到实解析的完整 cast 桥、物理 Piola 与全局 P3–P5。
 
+### 0.9b35 Goal Round 37 进展：符号积分的 ℚ→ℝ cast 桥（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceIntegralCast.lean` 并接入 `HOFVM.lean`：
+  - `mapRatToReal : R2Poly →+* R2PolyR`；
+  - `monomialIntegralR_eq_cast`；
+  - `triIntegralR_mapRatToReal`：
+    `triIntegralR (mapRatToReal p) = (triIntegral p : ℝ)`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：只完成符号系数/泛函的 ℚ→ℝ cast；Mathlib 2D `eval` 积分、
+  仿射 Piola、全局装配/边界/gauge 与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
