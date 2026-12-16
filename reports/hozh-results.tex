@@ -1,0 +1,138 @@
+\section{数值结果、精确证书与验证状态}\label{sec:results}
+
+\subsection{收敛性研究}
+
+表~\ref{tab:rates} 汇总了底层探针制品记录了数值的所有已报告收敛阶。所有条目均为所述网格族、系数类、边界条件和实现下的 E1 证据；它们不是收敛定理。若干候选在收敛阶研究之前即停止，因为先发现了精确障碍（P1/P2/P3）；其收敛阶在上文详细章节中标记为“未运行”。
+
+\begin{longtable}{@{}L{0.10\textwidth}L{0.25\textwidth}L{0.08\textwidth}L{0.09\textwidth}L{0.09\textwidth}L{0.09\textwidth}L{0.12\textwidth}@{}}
+\caption{报告的收敛结果（仅 E1 证据）。破折号表示未报告。}\label{tab:rates}\\
+\toprule
+方案 & 测试设置 & 层数 & $L^2$ & energy/$H^1$ & 通量 & 备注 \\
+\midrule
+\endfirsthead
+\toprule
+方案 & 测试设置 & 层数 & $L^2$ & energy/$H^1$ & 通量 & 备注 \\
+\midrule
+\endhead
+\texttt{cm-sipg-p1} & 周期 Cartesian，$\sin2\pi x\sin2\pi y$ & $n=4,\dots,20$ & $1.150\to1.873$ & -- & -- & 基线；末对收敛阶 \\
+\texttt{divmatch-rt}, $r=1$ & 有界结构化四边形/三角形，齐次 D，$\sin\pi x\sin\pi y$ & $n=8,\dots,64$ & 2.000 & -- & -- & $P_2$ 复现 $\le1.192\times10^{-10}$ \\
+\texttt{divmatch-rt}, $r=2$ & 同上 & $n=8,\dots,64$ & 3.000 & -- & -- & $P_3$ 复现 $\le1.192\times10^{-10}$ \\
+\texttt{r3t-1b-v2} & 周期 Cartesian，$\Lambda=(2,1,3)$ & $N=8,\dots,64$ & 2.007 & 2.004 & 1.998 & 与预先登记的 2 一致 \\
+\texttt{r3t-1b-v2} & Dirichlet B1，$\Lambda=(2,1,3)$ & $N=8,\dots,32$ & 0.845 & 0.830 & 0.662 & 梯度 0.414；阶失败 \\
+\texttt{anq-1} & 周期 Cartesian，全张量 $\Lambda$ & $N=8,\dots,64$ & 2.007 & 2.004 & 1.998 & 面通量仅在 7/9 处精确 \\
+\texttt{wex-1} & 1D 制造解 & -- & $-1.065$ & 1.992 & 1.822 & 混合；1D 锚点失败 \\
+\texttt{hdg-schur} & $k=1/2/3$ & -- & $\approx0/2.00/2.00$ & $k=3$: 1.0 & -- & 对照 $\tau=|\sigma|$ 给出 3.99 \\
+\texttt{aug-1} & $\hat\eta\ge2$ & -- & $1.82$--$1.95$ & 1.04 & 1.40 & $\hat\eta=1$: $L^2$ 1.02 \\
+\texttt{aug-2} & 正交；扭曲 & -- & 1.983; 1.989 & 2.002; 2.008 & 1.997; 2.000 & 斜置补片失败 \\
+\texttt{seed-1} & 均匀 1D $k=2$；$k=3$ & -- & 2.006; 1.647 & 1.997; 1.653 & 2.006; 1.911 & 预测 3/2/2 与 4/3/3 \\
+\texttt{seed-1} & 均匀 2D $k=2$；$k=3$ & -- & 2.141; 1.185 & 2.048; 1.229 & 3.241; 2.480 & 非均匀：停滞 \\
+\texttt{mim-2} & 制造解 & -- & 0.054 & 0.031 & $-1.216/-1.425$ & 不收敛 \\
+\texttt{mimetic-flux} & RT$_1$，四边形/三角形 & -- & $-0.002/-0.001$ & -- & -- & 平台 $0.42/0.37$ \\
+\texttt{ring-hi1} & 四边形/三角形 & $n=8,\dots,64$ & 2.99--3.00 & -- & -- & 复现失败 \\
+路线 A（归档） & P2 四边形 $\sin\pi x\sin\pi y$，$n=128$ & -- & 1.520e-3 (2.00) & 7.453e-3 (2.01) & -- & $L^2$/$H^1$ 阶 \\
+路线 A（归档） & P3/P4 四边形 $u_1$，$\hat\eta=10$ & -- & P3: 3.65/4.33/4.31; P4: 3.18/3.85/3.60 & -- & -- & 3 点 Gauss；在 $\hat\eta=1$ 处 P4：4.77/4.55/4.34 四边形/三角形/Kershaw \\
+P2-SIPG 基线 & 标准 P2 DG & -- & 3.00 & 2.00 & -- & 外部方法 \\
+CIM-FVM（归档） & 三角形/四边形 $\sin\pi x\sin\pi y$ & $n=32,\dots,128$ & 1.928/2.029 & -- & -- & 单侧面通量 \\
+\bottomrule
+\end{longtable}
+
+\subsection{精确有理证书与最小反例}
+
+表~\ref{tab:certificates} 列出了判定第一波、第二波与关联提议的精确有理值及证书。这些是所述补片的 E0 事实，不需要浮点容差。在每个制品包含 Lean 反驳的情形中，相应 Lean 定理在该方案的探针目录中具名；新鲜审计的注意事项见第~\ref{sec:leanstatus} 节。
+
+\begin{longtable}{@{}L{0.10\textwidth}L{0.17\textwidth}L{0.26\textwidth}L{0.30\textwidth}@{}}
+\caption{决定性的精确 E0 证书与见证。}\label{tab:certificates}\\
+\toprule
+方案 & 补片/测试 & 被驳斥命题 & 精确证书或数值 \\
+\midrule
+\endfirsthead
+\toprule
+方案 & 补片/测试 & 被驳斥命题 & 精确证书或数值 \\
+\midrule
+\endhead
+\texttt{hke-1} & 四边形 $k=3$ & $P_k$ 唯一可解性/核常数 & 12 DOF，秩 9，零度 3；五边形零度 6 \\
+\texttt{hke-2} & 5 四边形十字，$k=3$ & 面局部单值面通量 & 泄漏 $20011/519840$；80 个远端 Hessian 元素非零（$A_{02}=7363/51984$） \\
+\texttt{fe-1} & $2\times2$ 四边形，每面 3 槽 & 核常数 & 计数界零度 $\ge2F-4C$；零度 8；三角形/五边形 2/6 \\
+\texttt{fe-2} & Cartesian 对照 $\epsilon=0$ & $A$ 的对称性 & $A_{01}-A_{10}=2987602/175660315$；最大 $12057524/175660315$ \\
+\texttt{aug-1} & 双单元，$u=x$，$\hat\eta=1$ & 字面盒通量精确 & $F_{\rm box}=-2h$，$F_{\rm true}=-h$，精确 $-h$ \\
+\texttt{aug-2} & 斜网格仿射补片 & 仿射补片精确 & 相对误差 $1.636\times10^{-2}$；$\kappa\sim h^{-4.1}$ \\
+\texttt{aug-cond} & 单位三角形，$r=2$，$p=x^2$ & 保均值极小元复现 $P_2$ & $q^*=(x-y)/3+(x^2+y^2)/2$，$E(q^*)=5/36<1/6=E(p^*)$ \\
+\texttt{mim-1} & 双单元共享面 & 单值通量 & 常数项差 $13435/2738$；伸缩缺陷 $-12$ \\
+\texttt{mim-2} & 双单元正方形；有理谱测试集 & P1；均匀有理界 & 通道差 $3/2$，$12249/2738$；562/302 R2 失败；$L^2$ 收敛阶 0.054 \\
+\texttt{mimetic-flux} & 单位正方形 RT$_1$，$u=x$ & $P_2$ 复现 & 残差配对 $\int q^*\cdot\tau_0=1/12$ \\
+\texttt{seed-1} & 非均匀 1D/2D & 逐点面通量/残差精确性 & 2D 面通量误差 $2.292\times10^2$；残差 $5.600$（1D 非均匀） \\
+\texttt{seed-2} & 5 四边形几何规则 & 面局部 P1；核常数 & 泄漏 $0.654$；远端元素 $0.393$；$\ker A=5$（3 个仿射模态） \\
+\texttt{ring-hi1} & 单个三角形 & 均值约束反演 & $\partial u_K/\partial b_K=1.1\times10^{-16}\equiv0$；$\lambda_2\sim h^{1.919}$ \\
+\texttt{wex-1} & 2 单元边界；$(xy,xy)$ Cartesian & P1 边界符号；$P_2$ 通量 + 能量 & 间隙 $\pm2\phi_\partial$（1D $-4/3$）；失配 $-0.010416667$（$n=4$），$-0.002604167$（$n=8$） \\
+\texttt{anq-1} & Q2 补片；边界；$k=3$ & $Q_2$ 面通量精确性，边界闭合 & 7/9；缺陷 $5/6,15/2$（$\Lambda=(2,1,3)$），$12$（$\Lambda=(3,-2,5)$）；边界 $4441.8$；$xy^3$ 缺陷 $-1/2800$ \\
+\texttt{r3g-1} & 1D 周期/Dirichlet & $R_a+R_b$ 可行 & 周期缺陷 1（$p=x$）；Dirichlet Farkas $w^\top b=-1/6$ \\
+\texttt{r3g-2} & 1D 单单元；周期斜置 & $R_b$ 可行；边界面通量猜测 & Farkas $y^\top b=-1/6$；$\operatorname{Skew}(x^2,x)=145/36$；联合间隙 $1/144$ \\
+\texttt{r3g-salvage} & 1D $n=1$；2D 单位正方形 P2 & 对偶载荷修复可行/正定 & 1D 强制 $W[m_2,m_2]=0$（从不正定；$A_h$ 零度 1）；2D 秩 39/40，Farkas $y^\top A=0$，$y^\top b=1/6$ \\
+\texttt{hybrid-p1} & 双四边形 $k=1$ HHO & 严格离解 P1 & $e[0]$: $S_{K_1,F_1}=(6,0)$，$S_{K_2,F_1}=(0,0)$；解处面梯度为 0 而通量 $\ne0$ \\
+\texttt{hdg-schur} & 1D 单元 $[0,1]$ & 字面包络恒等式 & 真梯度 $-1/2$ 对比字面值 $1/12$（缺陷 $-7/12$）；矩阵非对称性 $5.3\times10^{-3}$ \\
+\texttt{wg-stab} & 双单元单位正方形 & P1 恒等式反对称性 & $\hat F_{K_0}+\hat F_{K_1}=7/2$（$k=0$）；$115/16$（$k=1$） \\
+SM-VFVM & 三角形/sine/kershaw $n=8$ & 共享面上的单值面通量 & 失配/通量比 $1.826/1.976$（三角形），$1.897/1.827$（sine），$1.871/1.951$（kershaw） \\
+\bottomrule
+\end{longtable}
+
+\subsection{门禁检查表}
+
+表~\ref{tab:gates} 汇总了主要方案的门禁状态。“是”表示所述范围内有证据；“否”表示该门处有已验证的失败（而不仅仅是缺少证据）；“部分”表示已记录的有限范围或未闭合义务；“---”表示未评估。对于第一波候选，确切的失败门列于表~\ref{tab:catalog1} 及相应章节。
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{主要方案的门禁检查表。D0：新增单元自由度；P1：严格局部守恒；P2：对称正定/核；P3：相容性/精度；P4：无调参；B：完整边界；L：Lean/物理桥接。}
+\label{tab:gates}
+\begin{tabular}{@{}p{0.15\textwidth}ccccccc p{0.18\textwidth}@{}}
+\toprule
+方案 & D0 & P1 & P2 & P3 & P4 & B & L & 总体结论 \\
+\midrule
+\texttt{divmatch-rt} & 是 & 是 & 部分 & 部分 & 是 & 部分 & 部分 & 范围内可用 / 未达目标 \\
+SM-VFVM & 否 & 否 & 是 & 是 & 是 & 否 & --- & 参考，二阶 \\
+\texttt{cm-sipg-p1} & 是 & 是 & 部分 & 部分 & 否 & 否 & 否 & 基线（罚 4） \\
+标准 HHO & 是 & 否 & 是 & 是 & 部分 & 否 & 否 & 基线，受 P1 限制 \\
+MFD & 是 & 是 & 部分 & 是 & 否 & 部分 & 否 & 文献基线 \\
+hybrid-p1 修改 & 是 & 是 & 部分 & --- & --- & --- & --- & 补片层面开放 \\
+\texttt{r3g-1/r3g-2} & 是 & 是 & 否 & 否 & --- & 部分 & --- & 已驳斥 \\
+\texttt{r3g-salvage} & 是 & 是 & 否 & --- & --- & 否 & --- & 在 E0 不可行 \\
+\texttt{r3t-1b-v2} & 部分 & 部分 & 部分 & 部分 & 是 & 部分 & 部分 & 开放 / 未达目标 \\
+\texttt{cart-1} & 否 & 部分 & 部分 & 部分 & 是 & 否 & 否 & 部分（E0） \\
+\texttt{anq-1} & 否 & 是 & 是 & 否 & 是 & 否 & 部分 & 已驳斥/部分 \\
+\texttt{wg-stab} & 是 & 否 & 是 & 部分 & 是 & --- & 部分 & 已驳斥 \\
+\texttt{hdg-schur} & 是 & 否 & 否 & 否 & 是 & --- & 部分 & 已驳斥 \\
+第一波组 & 部分 & 混合 & 否 & 否 & 部分 & --- & 部分 & 全部已驳斥/部分 \\
+未验证的第二波 & --- & --- & --- & --- & --- & --- & --- & 未验证（无探针） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lean 验证状态}\label{sec:leanstatus}
+
+表~\ref{tab:lean} 汇总了当前战役记录的 Lean 证据。各处报告的标准公理集为 $\{\mathrm{propext},\mathrm{Classical.choice},\mathrm{Quot.sound}\}$；“0 sorry”表示在审计文件中未发现占位符。历史成功日志不等同于新鲜门禁通过，抽象代数定理也不是物理方案的形式化。本报告未重新运行所有 Lean 文件；状态列区分磁盘上已验证的构建日志、历史日志与空白/未验证日志。
+
+\begin{longtable}{@{}L{0.11\textwidth}L{0.17\textwidth}L{0.35\textwidth}L{0.24\textwidth}@{}}
+\caption{当前战役方案的 Lean 状态。}\label{tab:lean}\\
+\toprule
+方案 & Lean 制品 & 定理/公理摘要 & 验证状态 \\
+\midrule
+\endfirsthead
+\toprule
+方案 & Lean 制品 & 定理/公理摘要 & 验证状态 \\
+\midrule
+\endhead
+第一波 13 个 & 每个方案 \texttt{probe.lean} + \texttt{refute.lean} & 失败门的反例定理；标准三公理；审计处 0 sorry & refute 文件报告退出码 0；部分方案（hke-1、wg-stab）的 probe 通道存在构建问题；本报告无统一的新鲜审计 \\
+\texttt{divmatch-rt} & \texttt{probe.lean}（抽象 $r=1$） & 43 个定理声明；26 个 \#print axioms 条目为标准；0 sorry；两个变异被杀死 & 历史退出码 0；新鲜 \texttt{lean\_verify} 门禁在 120 s 超时；物理 RT/Piola 桥接缺失；接口计数不匹配 \\
+\texttt{hdg-schur} & \texttt{probe.lean}，\texttt{refute.lean} & 21/21 与 9/9 公理为标准；0 sorry；包络失败定理 & probe 与 refute 退出码 0（汇总评审） \\
+\texttt{wg-stab} & \texttt{probe.lean}，\texttt{refute.lean} & refute 退出码 0 标准；probe 以 55 个错误和 \texttt{sorryAx} 失败 & probe 不干净；refute 是决定性制品 \\
+\texttt{wex-1} & \texttt{probe.lean}，\texttt{refute.lean} & 53 个声明，23 个公理打印标准；refute 边界/通量-能量定理；0 sorry & lake build 输出存在；P1 边界间隙已认证 \\
+\texttt{anq-1} & \texttt{probe.lean}，\texttt{refute.lean} & 27 个定理退出 0，标准公理；refute $Q_2$ 面通量仅 7/9 与 $k=3$ 缺陷 & probe 退出 0；2D 张量闭合仍为 B 类间隙 \\
+\texttt{r3t-1b-v2} & \texttt{probe.lean}，\texttt{refute.lean} & 43 个定理退出 0，标准公理；B2 Farkas/非唯一性与 B1 边界失败定理 & probe 退出 0；完整 2D 张量组装仍为 B 类间隙 \\
+\texttt{r3g-1/r3g-2} & \texttt{probe.lean}，\texttt{refute.lean} & refute 定理引用精确 Farkas/斜对称值；声称标准公理 & 构建日志为空 / 磁盘上无已验证通过；不得报告为已证明 \\
+\texttt{r3g-salvage} & 无 & 精确有理 Farkas 与强制零证书 & 无 Lean 形式化；E0 有理值可复现 \\
+\texttt{hybrid-p1} & 无 & 精确有理 HHO 反例与修改筛选 & 无 Lean 形式化；E0 有理值可复现 \\
+\texttt{cm-sipg-p1}, \texttt{cart-1/2}, mix/dual/lsf 组 & 无 & 仅数值/精确 & 无 Lean 制品 \\
+HOFVM 归档 & 保留 63/67 个模块 & 例如 \texttt{EnergyGram}，\texttt{EnergyInfSup}，\texttt{EnergyEndToEnd}，\texttt{FourierSymbol}，\texttt{GaussQuadrature} & 仅归档资产；此处未执行新鲜独立审计 \\
+\bottomrule
+\end{longtable}
+
+有两点验证工程方面的注意事项值得记录。第一，在第 2 轮修复三例中，某候选的数值报告起初自报为通过，因为其 P1 断言采用了求解层面的读数；汇总评审依据恒等式层面的精确反例将其改判为已驳斥（即 \texttt{wg-stab} 案例）。第二，运行溯源并非总是封闭的：\texttt{divmatch-rt} 的 CSV 比其日志更新，其日志不含退出码，也没有数值 \texttt{report.md}/裁决 JSON；第一波的裁决 JSON 稀疏，部分候选没有专门的报告文件。这些是验证过程的发现，不是数学反例。

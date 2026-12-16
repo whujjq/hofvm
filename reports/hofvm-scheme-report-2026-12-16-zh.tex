@@ -1,0 +1,567 @@
+\documentclass[11pt]{ctexart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{url}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\bhat}[1]{\widehat{#1}}
+\newcommand{\ubar}{\bar u}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left(#1,#2\right)}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{etoolbox}
+\usepackage{float}
+\AtBeginEnvironment{longtable}{\footnotesize}\AtBeginEnvironment{tabular}{\footnotesize}
+
+\title{HOFVM 格式报告：\\[2pt]
+高阶守恒有限体积元方法的\\设计、数值验证与证伪}
+\author{HOFVM 项目}
+\date{技术报告，2026年12月16日}
+
+\emergencystretch=3em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本报告以数值分析风格记述截至 2026 年 12 月 16 日 HOFVM 仓库中设计或开发的每一种有限体积（FV）与有限体积元（FVE）格式。项目目标是高阶、局部守恒、对称正定（SPD）的扩散方法，它使用真正新增的单元矩自由度，不含手调稳定化参数，覆盖 Dirichlet、Neumann 与混合边界划分，并将形式化 Lean 证明与实际的装配物理算子联系起来。我们收集当前战役的 26 个能量格式候选、三个早期反例/修复探针、两项精确筛选研究、参考基线（SM-VFVM、单元矩 SIPG、标准 HHO、MFD 与混合 RT）以及归档的历史方法。每个格式都报告其表述、自由度、参数、数值结果或精确证书、Lean 状态，以及一个将\emph{声明范围内的格式有效性}与\emph{项目目标的达成}区分开的裁决。证据按 E0（精确代数或最小反例）、E1（网格数值族）、E2（离散定理）和 E3（收敛定理）分级。报告包含精确有理证书（秩亏、Farkas 障碍、离解通量见证）、收敛表、红灯变异结果以及失败的结构分类。没有格式满足完整目标。最强的参考是 \texttt{divmatch-rt}，可在有界结构网格范围内使用；标准原始型 HHO 在严格离解局部守恒上失败；关联耦合单元矩 Gram 构造在其锁定定义下精确不可行；若干第二批提案仍未验证。我们以开放构造问题和面向下一候选的锁定验证协议作结。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{引言}\label{sec:intro}
+
+\subsection{目标与范围}
+
+HOFVM 仓库研究如下椭圆扩散问题的高阶守恒离散：
+\begin{equation}\label{eq:pde}
+  -\nabla\cdot(\Lambda\nabla u)=f \quad\text{in }\Omega=(0,1)^2,
+\end{equation}
+其中 $\Lambda$ 为对称一致椭圆系数，边界数据为混合型。项目 README 中陈述的项目目标要求方法同时满足：
+\begin{enumerate}[label=(T\arabic*),leftmargin=3.2em]
+  \item 真正新增的解自由度（单元平均加上独立的单元矩，而非重构的临时数据）；
+  \item 每条内部面上的局部守恒，具有一个单一值通量，且在相邻两个单元平衡中具有相反的外法向符号；
+  \item 对称正（半）定的能量/算子，其 Neumann 核仅由常数构成；
+  \item 已证明的高阶误差估计，在预先声明的范数下至少达到三阶解收敛，并单独报告多项式次数；
+  \item 不含手调的稳定化或罚参数；
+  \item 完整处理 Dirichlet、Neumann 与混合边界划分，包括非齐次数据与纯 Neumann 相容性条件；
+  \item 与真实的有限体积自由度、几何映射、载荷、边界行及装配矩阵相联系的 Lean 形式化。
+\end{enumerate}
+仓库的验证协议将这些义务分为门 D0（新增自由度）、P1（局部守恒）、P2（SPD 与核）、P3（一致性与精度）、P4（无调参）、B（边界完备性）与 L（形式/物理桥梁）。方法有效性与目标达成分别报告：一个方法可以在声明范围内可用而仍然不满足项目目标，例如只有二阶、限于结构网格或边界处理不完整。
+
+本报告记述仓库中开发的\emph{全部}格式，包括已证伪候选、未验证提案、参考基线与归档历史方法。报告对证据刻意保守：观测到的收敛斜率标记为 E1，不表述为定理；有限片恒等式标记为 E0；关于抽象代数核的 Lean 陈述与物理格式的形式化保持分开。报告是自包含的，但引用了保存原始脚本、日志与证书的仓库工件。
+
+\subsection{本报告的新内容}
+
+仓库已经历若干代方法：早期 SIPG 与最小二乘恢复格式、内部矩有限体积格式、两轮能量格式候选、混合 RT/FVE 参考、关联耦合 Gram 提案，以及最近的精确筛选研究。本报告的贡献如下：
+\begin{itemize}
+  \item 共同问题契约与验证方法的统一表述，包括通量约定 $q=-\Lambda\nabla u$ 的符号正确弱形式；
+  \item 格式的完整目录，包含其自由度布局、能量或通量规则、参数、实际裁决与决定性证据；
+  \item 对决定当前状态的精确有理反驳的汇总呈现：1D/2D 关联 Gram 系统中的秩亏与零对角元、标准 HHO 的精确双单元离解通量见证，以及表明 SM-VFVM 的逐单元通量不是单一值面通量的审计；
+  \item 幸存与已证伪方法的收敛表与 Lean 状态；
+  \item 失败模式的结构分类，区分数学障碍、实现/检查问题、优化自由度问题与形式化缺口；
+  \item 尚待解决的开放问题：当前没有格式满足 (T1)--(T7) 的全部要求，下一次构造必须从在结构上满足严格 P1 的配对出发。
+\end{itemize}
+
+\subsection{组织}
+
+第~\ref{sec:contract} 节给出共同问题契约与验证方法。第~\ref{sec:catalog} 节给出目录概览。第 \ref{sec:firstwave}--\ref{sec:repairs} 节详细介绍各格式：第一轮单元矩候选、第二代候选、关联/面差分构造，以及带混合/参考方法的修复候选。第 \ref{sec:results} 节汇总数值结果、精确证书、门评分卡与 Lean 状态。第~\ref{sec:historical} 节覆盖归档历史方法。第~\ref{sec:lessons} 节提炼失败分类与教训，第 \ref{sec:conclusion} 节给出结论与下一验证门。
+
+\section{共同问题契约与验证方法}\label{sec:contract}
+
+\subsection{问题设定}
+
+我们采用锁定契约 $\texttt{hofvm-problem-contract-v1}$ 中的通量约定 $q:=-\Lambda\nabla u$（\file{research/energy/problem-contract.md}；清单 SHA-256
+\texttt{832791217f202a5e}\allowbreak\texttt{b7eaf3b354541acc}\allowbreak\texttt{cf85fde94a654a85}\allowbreak\texttt{97c22e1e805fe654}）。
+强形式为~\eqref{eq:pde}。在边界划分
+$\partial\Omega=\Gamma_D\cup\Gamma_N$（单位正方形的边，除测度为零的角点外互不相交）上，我们施加
+\begin{equation}
+  u=g_D \text{ on }\Gamma_D,\qquad
+  q\cdot n=-\Lambda\nabla u\cdot n=g_N \text{ on }\Gamma_N .
+\end{equation}
+对纯 Neumann 问题，相容性条件为
+\begin{equation}\label{eq:compat}
+  \int_\Omega f\dd x-\int_{\Gamma_N}g_N\dd s=0,
+  \qquad\text{equivalently}\qquad
+  \int_\Omega f\dd x+\int_{\Gamma_N}\Lambda\nabla u\cdot n\dd s=0,
+\end{equation}
+规范为 $\int_\Omega u\dd x=0$（或等价的单个约束）。提升 Dirichlet 数据后的弱形式为
+\begin{equation}\label{eq:weak}
+  \int_\Omega\Lambda\nabla u\cdot\nabla v\dd x
+  =\int_\Omega f v\dd x-\int_{\Gamma_N}g_N v\dd s
+  \qquad\forall v\in H^1_{\Gamma_D}(\Omega).
+\end{equation}
+Neumann 项前的符号由 Green 恒等式强制：
+$\int_\Omega f v=\int_\Omega\Lambda\nabla u\cdot\nabla v-\int_{\partial\Omega}(q\cdot n)v$，
+所以通量数据 $g_N=q\cdot n$ 以负号进入~\eqref{eq:weak}
+（等价地，令 $h_N:=\Lambda\nabla u\cdot n=-g_N$，该项为
+$+\int_{\Gamma_N}h_N v$）。契约明确固定此约定，并用精确散度恒等式
+$\int_\Omega\Lambda\nabla u\cdot\nabla v+\int_{\Gamma_N}g_N v=\int_\Omega f v$
+进行检验。
+
+制造数据始终由一对精确的 $(u,\Lambda)$ 生成：
+$f=-\nabla\cdot(\Lambda\nabla u)=\nabla\cdot q$，$g_D=u|_{\Gamma_D}$，以及
+$g_N=q\cdot n|_{\Gamma_N}$。契约的四类问题为：
+\begin{itemize}
+  \item \texttt{poly2\_iso}：二次多项式 $u$，常各向同性 $\Lambda=2I$（C1），精确性测试；
+  \item \texttt{poly2\_aniso}：二次多项式 $u$，旋转的常各向异性张量，非零非对角元
+        $\Lambda=\begin{psmallmatrix}5/2&7/10\\7/10&1\end{psmallmatrix}$（C2），精确性测试；
+  \item \texttt{trig\_aniso}：光滑三角/指数型 $u$，同一旋转常张量（C2）；
+  \item \texttt{smooth\_var}：光滑 $u$，光滑一致椭圆张量
+        $\Lambda(x)=\begin{psmallmatrix}2+\frac{3}{10}\cos(\pi x)&\frac14 e^{x-y}\\
+        \frac14 e^{x-y}&\frac32+\frac15\sin(\pi y)\end{psmallmatrix}$（C3）。
+\end{itemize}
+四种边界划分为 \texttt{dirichlet}（全部边为 D）、
+\texttt{neumann}（全部边为 N）、\texttt{mixed\_lr}（左/右 D，下/上 N），以及
+\texttt{mixed\_bl}（左/下 D，右/上 N）。除非精确解在相关边上为零，所有数据均为非齐次。完整测试矩阵为四个问题乘以四种边界划分。
+
+网格族为两个非正交光滑四边形族（\texttt{kershaw} 剪切拟平行四边形与 \texttt{sine} 畸变四边形）以及一个结构三角形诊断族，在五个嵌套或系统加密层级 $n=4,8,16,32,64$ 上测试。每个网格存储实际的
+$h=\max_K\operatorname{diam}(K)$、单元面积、质量比 $h_K^2/|K|$、规范面与边界标签。然而，在下文报告的验证研究中，仓库早期候选中的许多使用其自己的受限网格（Cartesian 均匀、周期、结构仿射或单块几何）；各自的范围随每个格式一并说明。
+
+\subsection{自由度、阶与边界契约}
+
+对多项式次数 $k\ge2$，单元空间维数为 $\binom{k+2}{2}$：一个平均与 $\frac{k(k+3)}{2}$ 个中心矩
+$m_{K,\alpha}=|K|^{-1}\int_K ((x-x_K)/h_K)^\alpha u\dd x$（$1\le|\alpha|\le k$）。在 $k=2$ 时为每单元六个标量（平均加五个一阶/二阶矩）；在 $k=3$ 时为十个。面迹/通量矩依候选而异，必须计数并明确声明。每个单元矩必须作为独立未知量进入装配方程或能量（保留或精确凝聚）；后处理矩不能通过 D0。要求的 D0 检查包括计数表、在抽样单元上的精确或数值单一可解性秩测试、矩活性扰动（固定平均，扰动一个矩，要求残差或能量改变），以及去矩消融。
+
+契约预注册了次数 $k$ 的期望阶：解 $L^2$ 阶 $k+1$（对 $k\ge2$ 目标至少 3），能量/破碎 $H^1$ 阶 $k$，单元平均阶 $k+1$，物理通量 $L^2$ 阶 $k+1$。验收要求至少在五个层级上误差递减，在最终渐近层级上没有持续的次阶两两速率，且最细层最小二乘斜率在所述容差内（默认 $\pm0.25$）。观测速率是所测试实现与网格族的 E1 证据，绝不是收敛定理。求积在误差评估中必须至少为 $2k+3$，且求解器残差在最细层至少比离散误差低两个数量级。
+
+适配器边界刻意收窄：
+\begin{itemize}
+  \item \texttt{assemble(mesh, problem, boundary)} 返回约束矩阵、右端项、自由度映射、规格哈希与约束类型；
+  \item \texttt{solve(system)} 返回解自由度向量；
+  \item \texttt{reconstruct(mesh, dofs, points)} 计算离散解；
+  \item \texttt{oriented\_face\_fluxes(mesh, dofs)} 为每个唯一面返回一个总通量，采用规范朝向（$a\to b$ 且 $a<b$；法向为 $a\to b$ 的右法向）；
+  \item \texttt{cell\_residuals(mesh, dofs, problem, boundary)} 返回
+        $r_K=\sum_{\sigma\in\partial K}s_{K\sigma}F_\sigma-\int_K f\dd x$，其中
+        $s_{K\sigma}=+1$ 表示单元的逆时针边遍历为 $a\to b$，否则为 $-1$。
+\end{itemize}
+可选能力接口显式声明能量、单元矩、面通量、稳定性与梯度诊断；要求某能力的测试必须失败或跳过，不得静默替换为另一量。特别地，恒等式
+$r_K=\sum_{\sigma\in\partial K}s_{K\sigma}F_\sigma-\int_K f$ 必须对任意自由度向量成立，而不仅在离散解处成立。这是本报告通篇使用的 P1 严格解读。仅在计算解处成立的通量抵消记为 P1 失败。
+
+\subsection{规格锁与证据等级}
+
+每个候选都有锁定的规格，带 \texttt{spec\_id}、版本与规格文本的 SHA-256。数值报告与 Lean 报告记录相同哈希。公式改变会产生新版本，并使与旧哈希绑定的裁决失效。工作流区分四个证据等级：
+\begin{description}[leftmargin=4.2em]
+  \item[E0] 精确代数、最小反例或精确有限片证书；
+  \item[E1] 网格数值族：所声明实现与网格族上的观测速率与谱诊断；
+  \item[E2] 对所声明离散对象已证明的离散定理（守恒、核、复现、范数等价）；
+  \item[E3] 在显式假设下的收敛定理，加上文献比较。
+\end{description}
+数值证据与 Lean 证据不合并为单个“格式通过”标签。每个裁决报告两个正交字段：\emph{schemeStatus}（声明域内可用、条件性、无效/证伪或开放）与 \emph{targetStatus}（已达成、受限、未达成或开放）。单个有限片只能认证片级 E0 事实，不能认证网格族或收敛速率。红灯变异（改变符号、删除一项、将参数置零、去掉耦合）是必需的，以便看到每个断言在故意破坏的变体上失败。
+
+\subsection{共同 harness}
+
+M1 里程碑在包 \file{py/fvm_research/} 中实现了该契约，包含契约清单、求积、网格族、制造问题、适配器接口、测试套件函数以及 CSV/JSON-lines 观察器的模块。网格生成器验证平铺（总面积为 1）、正单元面积、流形性、朝向一致性与边界标签。求积规则对至少所需次数的多项式精确；多项式矩矩阵测试满秩（单一可解性）；源项通过通量的有限差分散度与散度定理独立验证。截至写作时，测试套件有 20 个 harness 测试加上 12 个现有回归测试，全部通过。该基础设施是 E0 级支撑软件，本身不提供格式证据。只有测试中的一个模拟适配器走通了完整适配器接口；当前没有候选针对该 harness 实现。
+
+\section{目录概览}\label{sec:catalog}
+
+仓库包含若干代设计。在当前能量格式战役中有 \textbf{26 个候选规格}加一个基线（\texttt{cm-sipg-p1}），此外还有第一轮细化/修复浪潮中的\textbf{三个早期反例探针}
+（\texttt{ring-hi1}、\texttt{aug-cond}、\texttt{mimetic-flux}）与\textbf{两项精确筛选研究}（\texttt{hybrid-p1}、\texttt{r3g-salvage}）。
+第~\ref{sec:historical} 节覆盖归档历史方法：最小二乘恢复/罚 SIPG 族（路线 A，包括其 P2/P3/P4 变体）、早期单侧 CIM-FVM 设计、遗留 CMath 尝试、标准 P2-SIPG 基线，以及 HOFVM-2 设计研究。本地重新实现或研究的外部参考方法包括 SM-VFVM、标准 HHO、MFD、混合 RT 与仅均值 OP-1 反例族。
+
+表~\ref{tab:catalog1}--\ref{tab:catalog3} 汇总每个格式的状态。符号遵循项目词汇：\emph{证伪/无效} 表示锁定规格的核心断言被否定；\emph{部分} 表示部分断言已经验证，而更高层断言失败或仍开放（表中说明是哪一个）；\emph{未验证} 表示磁盘上没有探针工件且不隐含裁决；\emph{开放} 表示证据不足；\emph{声明域内可用} 表示该方法在声明范围内具有匹配证据；\emph{基线} 表示已验证的比较对象，不声称目标或新颖性。一个格式可以在有限范围内可用而仍不满足项目目标。
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{第一轮能量格式候选与早期反例探针。“决定性证据”简写精确有理值、秩或速率结果；细节与工件路径见第~\ref{sec:firstwave} 节。}
+\label{tab:catalog1}
+\begin{tabular}{@{}L{0.11\textwidth}L{0.18\textwidth}L{0.17\textwidth}L{0.12\textwidth}L{0.26\textwidth}@{}}
+\toprule
+ID & 族 / 关键特征 & 声明范围/阶 & 裁决 & 决定性证据（等级） \\
+\midrule
+\texttt{hke-1} & 环三角 VEM 矩匹配；边+气泡矩，零参数 & 任意 $k\ge3$ 多边形；$P_k$ 精确；$L^2$ $k+1$ & 证伪 & 四边形 $k=3$ 自由度 12，秩 9，零空间维数 3（E0+E2） \\
+\texttt{hke-2} & 环三角双环片最小二乘；仅顶点 & $k\ge3$ 多边形；全局守恒 & 证伪 & 非面局部泄漏 $20011/519840$；80 个远端 Hessian 项（E0+E2） \\
+\texttt{fe-1} & 面矩富集；每面 3 个槽位；Gram+交叉项 & $P_2$ 能量/通量，核为常数 & 证伪 & 计数下界 $\mathrm{nullity}\ge2F-4C$；$2\times2$ 四边形零空间维数 8（E0+E2） \\
+\texttt{fe-2} & 正则化 $5\times5$ 面交叉项 & $P_2$ 通量，对称性，零参数 & 证伪 & Cartesian 不对称 $A_{01}-A_{10}=2987602/175660315$（E0+E2） \\
+\texttt{aug-1} & SIPG 增强能量，静态凝聚 & 核为常数，$P_k$ 精确，单一通量 & 证伪（字面） & 盒通量 $-2h$ vs 真值 $-h$；自由 $\hat\eta$；$\hat\eta=1$ 丢阶（E0+E1+E2） \\
+\texttt{aug-2} & 最小二乘恢复 + 凸稳定化 & 核为常数；二阶 & 部分/证伪 & 偏斜片相对误差 $1.636\times10^{-2}$；$\kappa$ 增长 $\sim h^{-4.1}$；$\hat\omega$ 自由（E1+E2） \\
+\texttt{mim-1} & 凝聚 DDR $k=2$；仅面矩 & 核为常数，$P_2$ 精确 & 证伪 & 单侧通量非单一值；伸缩缺陷 $-12$（E0+E2） \\
+\texttt{mim-2} & MFD 谱证书 + argmax $\tau$ & 有理谱界，$P_2$ 精确 & 证伪 & P1 双单元差 $3/2$；562/302 R2 界失败；$L^2$ 速率 0.054（E0+E1+E2） \\
+\texttt{seed-1} & TensorQ；宽差分 + 曲率修正 & $Q_k$ 张量能量；$k=2$ 时 $L^2=3$ & 部分/证伪 & 2D 残差 $2.29\times10^2$；$k=2$ 一维速率 $2.006/1.997/2.006$（E1+E2） \\
+\texttt{seed-2} & GeoRule-5 局部几何规则 & $Q_2$ 通量，核为常数 & 证伪 & 泄漏 $0.654$；远端项 $0.393$；$\ker A=5$（三个仿射模态）（E0+E2） \\
+\texttt{ring-hi1} & 环三角 $P_2$ 梯度能量（对照） & 核为常数，$P_2$ 逆，三阶 & 证伪 & $\partial u_K/\partial b_K\equiv0$；$\lambda_2\sim h^{1.919}$（E0+E1+E2） \\
+\texttt{aug-cond} & 无罚增强能量 + 凝聚 & $P_r$ 复现，$r=2$ 时三阶 & 证伪 & $p=x^2$：$E(q^*)=5/36<1/6$；速率 $1.999/1.998$（E0+E1+E2） \\
+\texttt{mimetic-flux} & RT 面通量能量，硬约束守恒 & $r=1$ 三阶；$P_2$ 复现 & 证伪 & RT$_1$ 残差 $1/12$；速率 $\approx-0.002$ 平台 $0.42$（E0+E1+E2） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{longtable}{@{}L{0.11\textwidth}L{0.15\textwidth}L{0.18\textwidth}L{0.11\textwidth}L{0.29\textwidth}@{}}
+\caption{第二/第三轮候选、修复候选、关联构造、筛选与单元矩基线。}\label{tab:catalog2}\\
+\toprule
+ID & 族 / 关键特征 & 声明范围/阶 & 裁决 & 决定性证据（等级） \\
+\midrule
+\endfirsthead
+\toprule
+ID & 族 / 关键特征 & 声明范围/阶 & 裁决 & 决定性证据（等级） \\
+\midrule
+\endhead
+\texttt{mix-1} & 每单元 3 个自由度（平均+梯度）；SIPG 项 & $P_1$；等价于 SIPG-DG(1) & 未验证 & 仅规格；$P_2$ 复现不可能（$\dim P_2=6>3$） \\
+\texttt{mix-2} & 每单元 6 个自由度；破碎 $P_2$ SIPG & $P_2$ 精确，$L^2=3$ & 未验证 & 仅规格；等价于 SIPG-DG($P_2$)；无新颖性 \\
+\texttt{dual-1} & Delaunay--Voronoi 盒 + 曲率矩 & P1 能量，富集后 P2 能量 & 未验证 & 仅规格；Delaunay 假设；一维锚点缺口 $-h^2/12$ \\
+\texttt{dual-2} & 中位对偶盒 + 交叉项 & P1 通量，P2 能量猜想 & 未验证 & 仅规格；交叉项正定性开放 \\
+\texttt{lsf-1} & 强形式残差能量 + 面跳跃 & $P_k$ 残差精确性 & 未验证（设计已证伪） & 常数盲；精确数据处缺陷通量为零；肥核 \\
+\texttt{lsf-2} & 残差能量 + 面通量 + 硬平衡 & 约束层中的物理通量 & 未验证（设计已证伪） & $\partial E/\partial\ubar\equiv0$；u 层零空间维数 $=N_{\rm cell}$ \\
+\texttt{cart-1} & Cartesian 紧致四阶，5 点核 & Q4 精确，零参数 & 部分 & 精确点检：15/15 P4 对为零，通量恒等式，符号为正（E0）；边界/载荷/$\Lambda$ 开放 \\
+\texttt{cart-2} & Cartesian 紧致六阶，7 点核 & Q6 精确，零参数 & 未验证 & 仅规格；无点检/速率 \\
+\texttt{wex-1} & $W$ 空间中的面跳跃交叉能量（SDP） & P2 能量/通量，一致稳定性 & 证伪 & 边界通量符号缺口 $2\phi_\partial$；$(xy,xy)$ 通量--能量缺口 $-h^2/6$（E0+E1+E2） \\
+\texttt{anq-1} & $Q_k$ 张量能量，完整张量 $\Lambda$ & $Q_2$ 能量/通量/残差，$k\ge3$ & 证伪/部分 & $Q_2$ 通量 7/9（缺陷 $5/6,15/2$）；边界行 $4441.8$；$k=3$ 缺陷 $-1/2800$（E0+E1+E2） \\
+\texttt{r3g-1} & 关联耦合 Gram $z=[D\ubar;m]$ & P2/P3 $L^2=2$，$H^1=2$ & 证伪 & 周期调和缺陷 1；Dirichlet Farkas $w^\top b=-1/6$（E0） \\
+\texttt{r3g-2} & 关联 Gram + 边界能量 $W_\partial$ & P3c-b 边界通量精确 & 证伪 & $R_b$ Farkas $y^\top b=-1/6$；$\bar W_\partial$ 被判定无用；$S_{ac}$ 绿（E0） \\
+\texttt{r3g-salvage} & 对偶载荷 / 自伴筛选 & 修复行的可行性 & 不可行 & 1D 强制 $W[m_2,m_2]=0$，无 PD；2D 秩 39/40，Farkas $y^\top b=1/6$（E0） \\
+\texttt{hybrid-p1} & 标准 HHO 严格 P1 筛选 & 离解单一通量 & P1 受限 & $e[0]$：$S_{K_1,F_1}=(6,0)$，$S_{K_2,F_1}=(0,0)$；解处面梯度 $=0$（E0） \\
+\texttt{r3t-1}/\texttt{1b-v2} & 完整 $\Lambda$ 的 $Q_k$ Cartesian 张量；边界重设计 & 周期/Dirichlet 二阶 & 开放/目标未达 & 周期速率 $2.007/2.004/1.998$；Dirichlet $0.845/0.830/0.662$；B2 欠定（E0+E1+E2） \\
+\texttt{divmatch-rt} & 散度匹配 RT/FVE 互补能量 & 在有界结构范围内可用；$r+1$ 阶 & 声明域内可用 / 目标未达 & 复现 $\le1.192\times10^{-10}$；速率 $2.000/3.000$；纯 Neumann $\ker=1$；物理 Lean 桥开放（E0+E1+抽象 E2） \\
+\texttt{hdg-schur} & HDG 迹能量 + 精确 Schur 凝聚 & $P_k$ 精确，$L^2\ge k+1$ & 证伪 & 包络 $-1/2$ vs 字面 $1/12$（缺陷 $-7/12$）；矩阵不对称 $5.3\times10^{-3}$；$k=1$ 速率 $\approx0$（E0+E1+E2） \\
+\texttt{wg-stab} & 弱 Galerkin 弱梯度 + 凸稳定化 & P1 恒等式级反对称 & 证伪 & $k=0$ 见证 $\hat F_0+\hat F_1=7/2$；$k=1$ 见证 $115/16$（E0+E1+E2） \\
+\texttt{cm-sipg-p1} & 单元矩坐标 SIPG($P_1$) 基线 & 基线；罚 4 & 已验证基线 & 精确片秩 11/12，最小主元 $273/544$；速率 $1.150\to1.873$（E0+E1） \\
+\bottomrule
+\end{longtable}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{参考基线与对照（非项目候选），以及归档历史方法。}
+\label{tab:catalog3}
+\begin{tabular}{@{}L{0.12\textwidth}L{0.24\textwidth}L{0.30\textwidth}L{0.16\textwidth}@{}}
+\toprule
+名称 & 类型 / 表述 & 关键结果 / 局限 & 状态 \\
+\midrule
+SM-VFVM & 外部二阶顶点中心能量 FVM；仅顶点自由度 & 能量$\to$海森矩阵 SPD，无参数；逐单元通量跨面非单一值（失配比 1.8--2.0，解处亦如此）；D0 失败 & 参考 / 目标未达 \\
+MFD & 文献混合 mimetic；单元矩 + 面通量矩 & D0 通过；自由 $\mu_E$，稳定性为假设，仅 Dirichlet，无凝聚，无 $dE/dy$ & 文献基线 \\
+HHO & 文献混合高阶；单元+面 $P^k$ 迹 & 仅在解层面通量连续；无 $dE/dy$；仅齐次 Dirichlet；稳定化形式不唯一 & 文献基线 \\
+OP-1 搜索 & 仅均值线性 SPD 守恒模板测试 & 假设被否定：1D 两点 $P_2$ 精确；2D 非正交 $5\times5$ 可行且 PD，$3\times3$ 不可行 & 对照（D0 排除） \\
+P2-SIPG/DG & 标准 6 自由度 $P_2$ Lagrange DG 基线 & $L^2=3.00$，$H^1=2.00$，对称性 $1.8\times10^{-15}$，守恒 $4.3\times10^{-14}$；外部方法 & 历史基线 \\
+HOFVM CellMom SIPG & 早期 6 标量单元矩 SIPG 原型 & 抽象 Lean 对称性/Lax；\texttt{nstar} 不是真正的边法向 & 已被取代 \\
+Route A / HOFVM & 内部矩 FVM，最小二乘恢复 + 罚 SIPG & P2 $L^2/H^1\sim2$；P3 $\sim4$；P4 $3.6$--$4.8$；守恒达到机器精度；罚/非对称/界面失败；条件理论 & 归档/已被取代 \\
+CIM-FVM & 内部矩 FVM，单侧紧致通量 & 三角形 $1.928$/四边形 $2.029$ $L^2$；破坏面反对称；单单元平衡 & 归档/已被取代 \\
+CMath/HighOrder & 早期单侧任意阶尝试 & 空洞的同矩守恒；主要定理同义反复；文件缺失 & 归档/已被取代 \\
+CMath/CIMFVM & 早期五文件 Lean 矩 FVM & 归档裁决：空洞守恒，42 个 \texttt{sorry} 占位；文件缺失 & 归档/已被取代 \\
+HOFVM-2 A/B/C & 设计研究方向 & 从未实现；模板优先 Blanc 等 2024；建议 C & 仅设计 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{第一轮单元矩与能量候选}\label{sec:firstwave}
+
+本节报告十个第一轮候选与三个早期反例探针。全部十三个至少经过了精确有理片或显式代数恒等式层面的检查，且都在各自探针目录中拥有 Lean 反例文件（注意事项见第~\ref{sec:results} 节）。
+
+\subsection{矩匹配与最小二乘环三角能量}
+
+\paragraph{\texttt{hke-1}（环三角 VEM 矩匹配）。}
+全局未知量为顶点值、边内部矩
+$a_\sigma^{(m)}=\int_\sigma\partial_t u\,q_m$（$m=1,\dots,k-1$）与单元气泡矩。由匹配条件重构局部多项式 $p_K\in P_k/\R$，能量为环三角求积二次型
+$E_K=\frac12\sum_{\tau,q}\omega_{\tau q}\nabla p_K^\top\Lambda\nabla p_K$。
+边矩意在替代稳定化（与几何无关的单一可解性），且无自由参数。声明的范围为形状正则多边形上的 $k\ge3$，具有 $P_k$ 复现与 $L^2$ 阶 $k+1$。
+该构造在 P2 失败：在 $k=3$ 的四边形上有 12 个数据槽而只有 9 个模态；在最小范数左逆下精确秩为 9、零空间维数为 3（另一个四边形给出零空间维数 2，五边形为 6），所以 $M_K$ 不能正定。三角形幸存（零空间维数 1），只有把声明定义域限制为 $k\ge3$ 的三角形才能挽救。Lean 反驳记录了零空间维数与秩定理（\file{hke-1_p2_false} 等）。
+
+\paragraph{\texttt{hke-2}（环三角片最小二乘）。}
+只有顶点值是全局未知量；在双环片上用加权最小二乘拟合 $k$ 次单元多项式，并使用相同的环三角能量形式。由于能量耦合远端顶点，单一值逐面通量分解在精确层面即失败：在十字形五四边形片（$k=3$，各向异性张量）上，非面局部泄漏为
+$\partial E_{K_0}/\partial u_w=20011/519840$，且有 80 个被排除的远端 Hessian 项非零（例如 $A_{02}=7363/51984$）。
+仅顶点设计在目标意义下也没有新增的单元矩自由度。Lean 定理 \file{no_factorization_of_pair} 记录：一个不通过面变量分解的单元能量不能产生规范的面通量。
+
+\paragraph{\texttt{ring-hi1}（环三角 $P_2$ 梯度能量，对照）。}
+这是在分裂三角剖分上对 SM-VFVM 的严格提升，使用顶点、边中点与单元中心数据，意在用有限体积单元平均 $u_K$ 替换单元中心值 $b_K$。该替换是退化的：
+$\partial u_K/\partial b_K$ 为 $1.1\times10^{-16}$（四边形）、$1.2\times10^{-16}$（三角形）与 $-1.1\times10^{-16}$（五边形），由仿射恒等式 $\int_T N_{\rm corner}=|T|/6-|T|/3=0$ 为零；平均约束不能恢复 $b_K$。
+独立地，原始特征值 $\lambda_2$ 衰减如 $h^{1.919}$，与声明的 $\lambda_{\min}\ge c h^{-2}$ 缩放相反；后者行为仅出现在 $\lambda_{\max}$ 端（广义谱是 $h$ 一致的）。复现残差本身为机器零，报告的 $L^2$ 速率约为 $2.99$--$3.00$，所以该格式是有用对照，但不能是单元平均作为未知量的 FVE 方法。门 P2（归一化）与 P3（单元平均反演）失败。
+
+\subsection{面矩富集与几何正则化}
+
+\paragraph{\texttt{fe-1}（面矩富集）。}
+单元平均是唯一的单元未知量。每个面引入跳跃变量
+$j_\sigma=\ubar_L-\ubar_K$ 与 $k$ 个独立面矩
+$m_\sigma^0,\dots,m_\sigma^{k-1}$（$k=2$ 的书面能量中每面三个槽位）。单元能量是这些面变量中的 Gram 形式，带面--面交叉块
+$G^K_{\sigma\tau}=\int_K\nabla\varphi_{K,\sigma}^\top\Lambda\nabla\varphi_{K,\tau}$，
+一维锚点系数为 $-1/(12h)$。按计数，该格式不适定：每面三个槽位时，在 $F$ 个面、$C$ 个单元的网格上，能量矩阵的零空间维数至少为 $2F-4C$；在 $2\times2$ 四边形片上精确为 8（下界），三角形/五边形为 2/6。
+声明的 $P_2$ 复现也失败（12/12 不可解精确行；能量缺陷 3.82/30.67，通量 6.66/12）。P1 构造性地通过；P2 与 P3 失败。
+
+\paragraph{\texttt{fe-2}（$5\times5$ 系数的几何正则化）。}
+全局未知量仅为单元平均；面通量是线性规则
+$F_\sigma=\sum_{K'\in S_\sigma}\gamma_{K'}\ubar_{K'}$，其系数由最小范数公式
+$\gamma_\sigma=W^{-1}M_\sigma^\top(M_\sigma W^{-1}M_\sigma^\top)^+b_\sigma$
+从 $P_2$ 精确性与守恒行得到。该规则破坏对称性：即使在 Cartesian 对照网格（$\epsilon=0$）上，
+$A_{01}-A_{10}=2987602/175660315$，最大不对称
+$12057524/175660315$；在非正交网格上不对称增长到
+$0.12$--$0.13$。精确性规则 $F_\sigma$ 也不满足 P1 分解
+$r=D_h^\top\hat F$（39 个非零单元平均系数），且对称化
+$A\mapsto(A+A^\top)/2$ 破坏 P1 恒等式。Track-2 锚点声明与最小范数解矛盾（25/25 非零项）。该格式在 P1/P2 被证伪；局部规则的 $P_2$ 精确性仍是部分有效结果。
+
+\subsection{增强破碎空间能量与静态凝聚}
+
+\paragraph{\texttt{aug-1}（SIPG 型增强能量）。}
+凝聚后全局未知量为单元平均；每个单元还携带辅助一阶矩 $g_K\in\R^2$ 与更高矩。能量为
+$\hat E(\ubar,g)=\sum_K\frac12|K|g_K^\top\Lambda g_K+\frac12\sum_\sigma(\eta_\sigma/h_\sigma)\int_\sigma[v]_\sigma^2
++\sum_\sigma\int_\sigma\{\Lambda\nabla v\cdot n\}_\sigma[v]_\sigma$，
+其中 $v|_K=\ubar_K+g_K\cdot(x-x_K)$，罚尺度自由为
+$\eta_\sigma=\hat\eta C_{\rm inv}$。字面通量规则缺少一个杠杆臂项：在两单元 $u=x$、$\hat\eta=1$ 上，盒通量为 $-2h$，而真实与精确通量为 $-h$（$100\%$ 相对误差，与 $h$ 无关），且通量精确性检查对 $p=x$ 与 $p=y$ 失败。采用修正的迹跳跃通量后，P1/P2/P3 恒等式通过，但自由 $\hat\eta$ 违反 P4，且 $\hat\eta=1$ 丢失名义阶（$L^2$ 速率 $1.02$，而 $\hat\eta\ge2$ 时为 $1.82$--$1.95$）；真实通量速率仅为 $1.40$。
+
+\paragraph{\texttt{aug-2}（含面带拟合缺陷的最小二乘恢复能量）。}
+单元平均为全局未知量；辅助梯度/矩由能量凝聚，该能量组合了 $\frac12|K|g_K^\top\Lambda g_K$、面带拟合缺陷
+$\frac12 w_\sigma(\delta_\sigma-\bar g_\sigma\cdot d_\sigma)^2$（$w_\sigma=\hat\omega\Lambda_\sigma h_\sigma^{-2}$）与凸稳定化项
+$z_K^\top H_Kz_K$。编号测试表明 $P_1$ 在七个精确片上通过，$P_2$ 通过（$A_{zz}\succ0$，核 1，广义下界 $\approx0.98$），并且在正交（L2/能量/通量 $1.983/2.002/1.997$）与畸变（$1.989/2.008/2.000$）族上为二阶速率。然而，精确偏斜网格仿射片测试失败，相对误差 $1.636\times10^{-2}$，欧氏条件数增长如 $h^{-4.1}$ 而非预测的 $O(h^{-2})$，自由参数 $\hat\omega,H_K$ 使 P4 保持开放。作者将偏斜失败降格为“精确片测试的牺牲品”，因为畸变族速率仍为二阶；在锁定协议下，该格式为部分/证伪。
+
+\paragraph{\texttt{aug-cond}（无罚增强能量 + 凝聚）。}
+全局未知量为单元平均与单一值面迹平均；单元多项式 $p\in P_r(K)$ 在平均与面平均约束下最小化
+$E_K(p)=\frac12\int_K\nabla p^\top\Lambda\nabla p$。不使用罚项。声明的 $P_r$ 复现失败，因为在数据类上的极小化子不是候选多项式：在单位直角三角形上，$r=2$、$\Lambda=I$、$p^*=x^2$，同数据极小化子为
+$q^*=(x-y)/3+(x^2+y^2)/2$，有 $E(q^*)=5/36<1/6=E(p^*)$（Lean
+\file{pstar_not_minimizer}）。数值上 $P_2/Q_2$ 重构残差为 $9.5\times10^{-4}$（三角形），观测 $L^2$ 速率为 $1.999/1.998$，而非三阶。字面通量缩放 $-\lambda_\sigma/|K|$ 在面积不等的两单元上也破坏反对称（缺口 $-2/3$）；修正的
+$-\lambda_\sigma/|\sigma|$ 版本通过 P1/P2。P3 失败，P4 通过。
+
+\subsection{凝聚 mimetic/DDR 与谱证书}
+
+\paragraph{\texttt{mim-1}（凝聚 DDR $k=2$）。}
+面矩 $u_\sigma^0=|\sigma|^{-1}\int_\sigma u$ 与
+$u_\sigma^1=\int_\sigma(s-s_\sigma)u\dd s$ 为全局未知量；单元平均
+$c_K$ 被凝聚，能量为局部 $P_2$ 梯度能量加上规范核补 Gram。链式法则通量声称通过写 $D=-M_c^{-1}G^\top M_f$ 而成为单一值，但两个单元侧通量并不抵消：在两单元片上常数项差为 $13435/2738$，伸缩缺陷为 $-12$（两种通道/网格），重构的物理通量非单一值（$183/37$）。根因是面基未知向量 $u\in\R^{2F}$ 与契约的单元残差梯度 $r=\nabla_uE$ 之间的结构失配；局部矩阵检查通过，所以这不是实现错误。P1 失败。
+
+\paragraph{\texttt{mim-2}（MFD 谱证书）。}
+同样的面矩变量配备重分解
+$A_K=N_K+\tau S_0$ 与确定性规范规则
+$\tau_K=\arg\max_{\tau\in\{2^j:\,j=-10,\dots,10\}}$，通过精确 LDL$^\top$ 分解得到认证有理 $(\sigma_*,\sigma^*)$ 括号。出现三个独立失败：P1 单一值性已在两单元正方形上失败（通道差 $3/2$ 与 $12249/2738$；伸缩缺陷
+$3/2$、$1983872/231361$、$649668166393/350847720976$）；有理一致界在 562 行/302 单元上失败（kite 100/100，trapezoid 97/100，hexagon 81/100；$\delta=1$ 的 kite 有精确奇异认证矩阵）；$L^2$ 制造解速率为 $0.054$/能量 $0.031$/通量
+$-1.216,-1.425$，片残差 $72/37$。精确证书机制仍有价值，但该格式在 P1/P2/P3 被证伪。
+
+\paragraph{\texttt{mimetic-flux}（RT 面通量能量，硬约束守恒）。}
+面矩 $q_\sigma^i=\int_\sigma q\cdot n_\sigma\phi_i$（$i=0,\dots,r$）是共享 $H(\mathrm{div})$ 协调未知量；单元压力 $u_K$ 是 Lagrange 乘子。互补能量
+$E(q)=\frac12\sum_K\int_K(\Lambda^{-1}q)\cdot q$ 在硬约束 $B^\top q=f$ 下最小化。P1--P2 有效，但 P3 失败：乘子空间
+$P_0\subsetneq\operatorname{div}RT_1=P_1$ 遗漏了由 $\tau_0=((x^2-x)/2,0)\in RT_1$ 检测到的内部矩方向（零法向迹）；在 $u_{\rm ex}=x$ 的单位正方形上，残差配对为
+$\int q^*\cdot\tau_0=1/12\ne0$。数值上 RT$_1$ 仅复现 $P_0$；$P_1$ 通量误差为 $1.25$/1.15（四边形/三角形），$L^2$ 速率为
+$-0.002/-0.001$，误差平台 $0.42/0.37$，而 RT$_0$ 在四边形上精确复现 $P_2$，但在三角形上失败（$9.9\times10^{-3}/4.4\times10^{-2}$）。修复（散度匹配乘子空间 $Q_K=\operatorname{div}RT_r$）成为第~\ref{sec:repairs} 节中的 \texttt{divmatch-rt}。
+
+\subsection{张量积与几何规则播种}
+
+\paragraph{\texttt{seed-1}（TensorQ）。}
+一维宽差分/曲率修正能量在矩形网格上提升为 $Q_k\times Q_k$ 张量形式，仅使用单元平均。P1（$r=G^\top\varphi$）、P2（常数核、PSD、一致广义 $\lambda_{\min}$ $0.33$--$0.80$）、完整多项式基上的能量级精确性以及 P4 通过。逐点算子/通量/残差精确性仅在均匀一维情形成立；在非均匀一维网格上残差为 $5.600$（$k=2$）与 $3.059\times10^1$（$k=3$），二维中通量误差达 $2.292\times10^2$。观测速率（$k=2$ 均匀一维 $2.006/1.997/2.006$；$k=3$ $1.647/1.653/1.911$；2D $k=2$ $2.141/2.048/3.241$）未达到声明的 $L^2=3$ 或 $4$。规格中宣称的稳定化在 $P_k$ 上恒为零（$D_{k+1}\equiv0$），截断实测为 $O(h^{2k-2})$ 而非 $O(h^{2k})$。该格式在 P3 为部分/证伪。
+
+\paragraph{\texttt{seed-2}（GeoRule-5）。}
+单元平均为全局未知量；每个面通量是一个 25 系数模板
+$t_\sigma=t^{\rm ex}_\sigma+N_\sigma c^{\rm sym}_\sigma$，其系数解局部对称匹配系统。二维面局部 P1 要求失败：非面局部泄漏为 $0.654$，且在单元索引距离 4 处有远端能量项 $0.393$ 超出块局部行支撑，所以对任何 $t$ 都不存在块局部单一值通量。候选通量规则与单元残差的失配高达 $15.986$。对候选通量形式，核是五维的（三个独立仿射模态是精确见证），不是常数。P3 的局部 $Q_2$ 精确性与一维 $D_1$ 锚点通过，但不能挽救 P1/P2。
+
+\section{第二轮、张量与关联构造}\label{sec:secondwave}
+
+\subsection{未验证的第二轮提案与部分 Cartesian 结果}
+
+第二批的七个规格在磁盘上没有探针目录：
+\texttt{mix-1}、\texttt{mix-2}、\texttt{dual-1}、\texttt{dual-2}、
+\texttt{lsf-1}、\texttt{lsf-2} 与 \texttt{cart-2}。它们的注册状态为“待验证”；能量工作流审计将整批记为未验证。没有探针不是有效性的证据，下文断言仍属前瞻性。
+
+\paragraph{\texttt{mix-1} 与 \texttt{mix-2}（混合单元矩未知量）。}
+\texttt{mix-1} 每单元使用三个自由度：平均 $\ubar_K$ 与一阶梯度矩 $g_K$，重构不连续 $P_1$ 多项式，带 SIPG 型面项与罚 $\eta_\sigma=\hat h\,C_{\rm inv}\sigma_{\max}(\Lambda)$。
+它被设计为与 SIPG-DG(1) 代数等价；规格本身指出 $P_2$ 复现不可能，因为 $\dim P_2=6>3$。\texttt{mix-2} 增加三个二阶矩自由度组成六自由度，等价于 SIPG-DG($P_2$)，声称 $P_2$ 精确与 $L^2$ 阶 3。两者都有自由罚 $\hat h$（P4 开放），且未指定边界/载荷闭合；明确不声称方法新颖性。没有数值结果。
+
+\paragraph{\texttt{dual-1} 与 \texttt{dual-2}（对偶盒能量）。}
+\texttt{dual-1} 每个 Delaunay--Voronoi 盒使用一个未知量，余切能量
+$E=\frac12\sum_e\tau_\delta\delta_e^2$，其中
+$\tau_\delta=\lambda_e\frac12(\cot\alpha_e+\cot\beta_e)$，并增强一个系数为 $1/(12h)$ 的曲率矩；一维锚点缺口
+$-h^2/12$ 声称由富集闭合。\texttt{dual-2} 用一般多边形上的中位对偶盒替代 Delaunay 限制，具有单一值跳跃 $\Delta_\sigma=\ubar_L-\ubar_K$、串联电阻
+$T_\sigma=\lambda_\sigma|\sigma|/d_n$ 与交叉项
+$\gamma=\gamma^\perp+\gamma^{\rm curv}$。交叉项扰动的正定性在规格中是开放猜想，边界/载荷构造缺失，且 $\gamma$ 的二维闭合尚未完成。
+
+\paragraph{\texttt{lsf-1} 与 \texttt{lsf-2}（残差平方能量）。}
+两族都将能量定义为 PDE 残差平方泛函的极小值，而非梯度能量。在 \texttt{lsf-1} 中，
+$\hat E=\sum_K\int_K(\nabla\cdot(\Lambda\nabla p_K)-f)^2+\sum_\sigma a_\sigma\int_\sigma[p]_\sigma^2+\cdots$，
+通过包络乘子得到的通量是缺陷通量：在精确数据处跳跃项消失，所以通量为零而物理通量非零。在 \texttt{lsf-2} 中，共享面通量与硬单元平衡被加入鞍点层，恢复了该层中的物理守恒，但使 u 导数恒为零（规格中的常数盲引理）。审计记录了对两者的构造级结构异议（常数盲、肥核或非活动 u 层）；尚未机器确认，且没有探针。除非基本改变残差配对，这些格式被排除在能量梯度类之外。
+
+\paragraph{\texttt{cart-1} 与 \texttt{cart-2}（紧致 Cartesian 能量）。}
+\texttt{cart-1} 仅在等距 Cartesian 张量网格上使用单元平均。其一维能量有对称五点整数核
+$\tilde A_{st}$，二维形式为 $S_x\otimes M_y+M_x\otimes S_y$；面通量为
+$F_{i+1/2}=\frac1h\sum_{m=0}^3c_m(\ubar_{i-m}-\ubar_{i+m+1})$，其中
+$c=(259/288,5/32,-119/1440,13/2016)$。符号
+$\rho(\theta)=t(1260+420t-189t^2-65t^3)/630$，$t=1-\cos\theta$，在
+$[0,2]$ 上为正；所有系数都是唯一有理解，无参数。独立的精确有理点检验证了对称性、符号、通量-散度恒等式、$Q_4$ 逐单元精确性（15/15 单项式对）与锐性，但有限域边界/载荷构造是开放部分，系数类仅为 $\Lambda=I$，且没有收敛运行。因此 \texttt{cart-1} 为 E0 部分。\texttt{cart-2} 是类似的 $P_6$/7 点构造，声称 $Q_6$ 精确性；没有点检或数值验证。除非添加矩，两者都未满足项目 D0 要求（仅单元平均），且都限于 Cartesian 网格。
+
+\subsection{面跳跃与完整张量乘积候选}
+
+\paragraph{\texttt{wex-1}（$W$ 空间中的面跳跃交叉能量）。}
+以单元平均为未知量，定向面跳跃
+$z=G_hu$（Dirichlet 边界跳跃 $z_\sigma=\ubar_K-\hat g_\sigma$），能量为 $E=\frac12z^\top Wz$，因而 $\phi=\partial E/\partial z=Wz$、$\hat F=-\phi$ 与
+$r=G_h^\top\phi$ 被设计为给出 P1 恒等式。不是手写 $W$，而是由两阶段凸程序选择 $W$：首先对所有 $P_2$ 对强制能量行并在可行处强制通量行，然后在
+$W\succeq cW_{\rm ref}$ 中最大化 $c$ 并取最小 Frobenius 距离。精确评估（64 绿/24 红检查）发现：(i) 字面边界通量公式符号错误，给出
+$r-D_h^\top\hat F=\pm2\phi_\partial\ne0$（一维见证值 $-4/3$），而修正符号恢复恒等式；(ii) $P_2$ 通量精确性与宽平衡 Cartesian 网格上的 $P_2$ 能量行不相容：对 $p=xy$，能量被钉在 $\int|\nabla xy|^2-h^2/6$，失配为
+$-0.010416667$（$n=4$）与 $-0.002604167$（$n=8$）；(iii) 降级设计（能量 $P_2$ + 残差 $P_2$ + 通量 $P_1$）可行，$c^*=0.879$--$0.957$
+且 $\operatorname{cond}(W)=2.7$--$3.5$；(iv) 一维锚点复现失败（$n=4$ 时最大误差 $1.0,1.0,0.833$），且一维制造 $L^2$ 速率为
+$-1.065$；(v) $P_2$ 广义稳定性在所测试族上与 $h$ 无关（等距 $1/3$，窄带 $0.2917$ 与 $0.1458$）。该格式作为完整 $P_2$ 通量构造被证伪；其可行的降级设计是一个资产。
+
+\paragraph{\texttt{anq-1}（完整张量 $Q_k$ 张量能量）。}
+单元平均在每个方向 $3\times3$ 窗口上用张量 $Q_2$ 多项式重构；能量
+$E=\sum_K\mathfrak G_K[(\nabla R_Ku)^\top\Lambda\nabla R_Ku]$ 展开为
+$aE_{xx}+2bE_{xy}+cE_{yy}$，所以对旋转各向异性，混合块 $W^{xy}$ 自动出现。P1、精确 $Q_2$ 能量行（81 对乘以三个张量）、周期核/零空间维数、一致广义界
+$[1/3,\dots]$ 以及周期速率 $L^2=2.007$、能量 $2.004$、通量 $1.998$
+通过。声明的 $Q_2$ 通量精确性在 9 个单项式中的 2 个上失败：对 $\Lambda=(2,1,3)$，$x^a y^2$ 模态（$a=1,2$）的缺陷为 $5/6$ 与 $15/2$，对 $\Lambda=(3,-2,5)$ 为 $12$；残差一致性缺陷为 $5/3$ 或 $2/3$。Dirichlet 边界闭合按字面不可行：边界行值为 $4441.8$，边界反作用通量缺失 $5804.5$，即使使用 oracle 鬼值，边界行仍差 $4103$。在 $k=3$ 时，字面 $k$ 点 Gauss 规则对 $xy^3$ 给出能量缺陷 $-1/2800$，将规则提高到精确次数 $2k$ 可修复。该格式为部分/证伪：能量级 $Q_2$ 与 P1/P2 幸存，通量/边界与 $k=3$ 断言失败。
+
+\subsection{边界重设计的完整张量 Cartesian 候选（\texttt{r3t-1}）}
+
+\texttt{r3t-1}（锁定实现 \texttt{r3t-1b-v2}，规格哈希
+\texttt{08e1fd0da8738e4d}\allowbreak\texttt{9d4dab478c192c07}\allowbreak\texttt{112afabb7755d03f}\allowbreak\texttt{932d91f473509e86}）
+在 Cartesian 张量网格上使用单元平均与面变量 $z=G_hu$，系数为完整常张量 $\Lambda$。能量为
+\[
+E=\frac12z^\top Wz=\frac12\sum_K\mathfrak G_K[(\nabla R_Ku)^\top\Lambda\nabla R_Ku],
+\]
+求积为每方向 $k+1$ 点 Gauss--Legendre（精确次数 $2k$），所有系数由有理锚点
+$W^{1D}=(6h)^{-1}\operatorname{tridiag}(1,4,1)$ 与
+$\hat M=(h/120)[[148,-41,13],[-41,202,-41],[13,-41,148]]$ 确定。边界重设计在发现边界能量 B2 系统欠定后选择了备用规则 B1：在一维最小支撑中，Farkas 证书有
+$\operatorname{rank}(A)=3<\operatorname{rank}([A|b])=4$，$y^\top b=1/2$；
+扩大的一维支撑零空间维数为 5，二维 $3\times3$ 条带有 300 个未知量、零空间维数 168。B1 在定义层面唯一，但其边界通量是独立重构的，不是能量梯度的边界分量（缺陷 $2\times$单侧减精确值 $=(2/3)a_2h\ne0$）。测得的周期速率（$\Lambda=(2,1,3)$，$N=8,\dots,64$）为
+$L^2=2.007$、能量 $2.004$、通量 RMS $1.998$；Dirichlet B1 速率为
+$L^2=0.845$、能量 $0.830$、通量 $0.662$（梯度 $0.414$），未达到预注册的二阶。锁定状态为\emph{开放}，目标未达，且该候选作为周期 Cartesian 能量原型/边界障碍记录保留。Lean 包含 43 个定理，使用标准公理；B2 非唯一性/失败定理与变异测试已记录。
+
+\subsection{关联耦合 Gram 能量与精确筛选}
+
+\paragraph{共同构造。}
+关联耦合族使用 $x=(\ubar,m)$，包含平均与 $1\le|\alpha|\le2$ 的中心矩（二维中每单元六个自由度）、定向单元面的关联 $D$，以及 $z=[D\ubar;m]$、$G=\operatorname{blkdiag}(D,I)$。
+能量为 $E=\frac12z^\top W_hz$，$W_h=W_h^\top=\begin{psmallmatrix}H&C\\C^\top&M\end{psmallmatrix}$，
+通量为 $\hat F=\partial E/\partial(D\ubar)=HD\ubar+Cm$，所以平均残差是构造恒等式 $r_{\rm mean}=D^\top\hat F$；矩残差为 $\partial E/\partial m=C^\top D\ubar+Mm$。自由矩阵 $W_h$ 通过强制精确行 $R_a$（能量）、$R_b$（平均与矩残差）、可选 $R_c$（通量）以及两阶段凸程序
+$t^*=\max\{t:W_h\succeq tW_0\}$ 和最小 Frobenius 距离来选择。26 个候选的清单包括该族，但其精确不可行性是该战役的决定性结果。
+
+\paragraph{\texttt{r3g-1}（基线）。}
+原始载荷矩配对不与坐标对偶：对周期 $p=x$（调和），载荷为零而 $a(x,x)=1$，这是一个与 $W$ 无关的精确矛盾；在一维单单元中，Farkas 证书给出
+$w^\top A=0$，$w^\top b=-1/6$。对偶载荷修复 $\ell^*=T^{-\top}\ell_0$
+将 Dirichlet 一维残差从 $5.5\times10^{-2}$ 修到 $1.3\times10^{-15}$，但不能挽救周期矛盾（$1.98\to1.97$）。P2 稳定性、P3 速率与凸补全被不可行性阻塞。Lean 文件存在，但构建日志为空，磁盘上没有已验证的 Lean 通过。
+
+\paragraph{\texttt{r3g-2}（边界能量 $W=W_{\rm int}+W_\partial$）。}
+边界能量变体继承 $R_b$ 障碍：一维单单元强制行 $R_b$ 有 4 行 Farkas 证书 $y^\top b=-1/6$；对于对称 $W$ 与复现，必要偏斜条件在周期情形给出
+$\operatorname{Skew}(x^2,x)=145/36,145/16,145/9$（$n=2,3,4$），Dirichlet 联合缺口为 $1/144,1/36,1/16,1/9$（$n=1,\dots,4$）。
+稳健性测试表明对 $\ell\to-\ell$、$b\to-b$ 与全支撑不可行，而破坏对称性恢复一致性；因此死亡原因是对称 Gram 与非自伴载荷配对。边界行子系统 $S_c$ 与 $S_{ac}$ 各自通过（$48/48$，$69/69$），但声称的 $W_\partial$ 承载作用被否定：令 $W_\partial=0$ 后 $R_c^\partial$ 仍一致。观测内部通量水平退化到 $P_0$。Lean 构建也未验证。
+
+\paragraph{\texttt{r3g-salvage}（精确对偶载荷可行性筛选）。}
+该 E0 研究（精确 \texttt{sympy} 有理算术）在最小片上测试计划中的对偶载荷修复。一维 $n=1$ 行一致（秩 9 = 增广秩 9，零空间维数 1），但两个独立行强制 $W[m_2,m_2]=0$：能量行 $R_a(0,0)$ 给出
+$(1/144)W[m_2,m_2]=a(1,1)=0$，残差行
+$R_{b2}(K_0,m_2,p=1)$ 给出 $(1/12)W[m_2,m_2]=0$。因此 $W$ 永不正定；最佳弱见证（$\tau=1/100$）为 PSD，核为
+$\operatorname{span}\{e_{m_2}\}$，其 Dirichlet 算子 $A_h=G^\top WG$
+零空间维数为 1（它湮灭 $(0,0,1)$），未通过 $\ker A_h=0$。对 $n=3$，强制零结构涉及全部 12 对，并给出至少 3 维核，所以即便模常数数据方向 PSD 也失败。二维单单位正方形上，$P_2$ 与全 Dirichlet 数据，45 未知对称系统不相容：秩 39，增广秩 40（57 行，或带 $R_c$ 为 81 行），精确 Farkas 证书
+$\frac14R_a(0,4)-\frac12R_a(1,4)-\frac12R_a(2,4)+R_a(4,4)-\frac1{144}R_{b2}(K_0,m_{11},p_4)$，$y^\top A=0$，$y^\top b=1/6$。推导使用调和 $p=xy$（$f=0$）、在所有四条边上平均为零的测试 $q=(x-\frac12)(y-\frac12)$、以及 $a(xy,q)=1/6\ne0$；$q$ 的 $m_{11}$ 矩为 $1/144$。一维行一致性是一维假象，因为一维中面是一个点（面平均等于点值），而二维中锁定的面平均 Dirichlet 数据不能表示 $\int_F q\nabla p\cdot n$。红灯变异确认证书（原始载荷使一维翻转成不相容；删除特定的 $R_{b2}(K_0,m_{11},xy)$ 行使二维一致）。下一门仅是\emph{定义修复}：从矩坐标中移除常数（零均值或正交矩），并使用面矩或精确边界泛函代替一个面平均。在当前定义下，没有理由进行更大片、SDP 求解或求解器运行。
+
+\paragraph{\texttt{r3g-1p} 与 \texttt{r3g-3}（计划中的挽救）。}
+它们仅作为工作日志中的计划节点存在；没有编写候选规格文件。上述挽救筛选处理对偶载荷定义，并记录为何在当前锁定形式下失败。
+
+\paragraph{\texttt{hybrid-p1}（标准 HHO 严格 P1 筛选）。}
+该筛选在精确有理双四边形片上测试 Di Pietro--Ern (2015)、Cockburn--Di Pietro--Ern (2016)、Di Pietro--Tittarelli (2017) 的标准原始型 HHO 方法，$k=1$、$\Lambda=I$（两单元，20 自由度，齐次 Dirichlet 下 6 个单元系数 + 14 个面迹系数）。它按 2017 年论文的式~(16) 重构 $p_T^2$，使用能量~(18)、稳定化~(22) 与~(23)，以及由式~(45)--(46) 给出的单侧迹 $S_{TF}$。在精确离散解处，所有论文恒等式精确成立：两单元的局部平衡~(46a) 残差为零，通量连续性~(46b) 为零，且精确解值是有理的。然而对任意自由度，单侧迹并不抵消。最小见证是有效自由自由度向量 $e[0]$（单元 1 常数系数为 1，其他自由度全为 0）：在内部面 $F_1$ 上，$S_{K_1,F_1}=(6,0)$ 与 $S_{K_2,F_1}=(0,0)$，在规范基 $[1,t]$ 下，两种稳定化均如此。单元残差分解（$f=0$）为 $K_1$：内部 6，边界 18，平均残差 24；$K_2$：0。一个共享内部通量必须同时满足 $\int_{F_1}F_I=6$ 与 $0$。此外，在精确解处面迹能量梯度为零而 $S_{K_1,F_1}\ne0$
+（例如稳定化~(22) 下为 $(31283/169860,-615/2831)$），所以对自然面迹变量，$\texttt{face\_flux}=dE/dy$ 失败，且没有 HHO 能量变量的线性重参数化能在驻点处修复这一点。因此标准 HHO 是 P1 受限的（仅解层面守恒），未通过严格项目 P1 门；论文中的边界覆盖仅为齐次 Dirichlet，且其稳定化形式不唯一。同一片上的结构修改筛选使用关联耦合面差分能量
+$E(x)=\frac12[D\ubar;m]^\top W[D\ubar;m]-l^\top x$
+且 $x=(\ubar_1,\ubar_2,m_{1x},m_{1y},m_{2x},m_{2y})$，并证明对任意 $x$ 的精确恒等式 $r_{\rm mean}=D^\top F-l_{\rm mean}$。示例精确块 $W_N$/$W_D$ 为 SPD（首主子式
+$1,7/4,59/18,59/9,227/18$ 等），$H_N$ 为 PSD，核为
+$\operatorname{span}\{(1,1,0,0,0,0)\}$，$H_D$ 为 SPD，红灯变异使通量失配开启；但 $W$ 是示例性的而非规范的，自伴载荷配对、$k\ge2$ 矩与完整边界闭合仍开放。
+
+\subsection{单元矩 SIPG 基线（\texttt{cm-sipg-p1}）}
+
+该基线每单元有三个物理单元矩，
+$m_K^0=h^{-2}\int_K u$、
+$m_K^x=12h^{-4}\int_K(x-x_K)u$、$m_K^y=12h^{-4}\int_K(y-y_K)u$，它们确定仿射重构
+$p_K=m_K^0+m_K^x(x-x_K)+m_K^y(y-y_K)$。双线性形式为 SIPG($P_1$)，带对称一致面项与罚 $4/h$；数值通量为
+$\hat F_\sigma=-\{\partial_np\}+\frac4h[p]_\sigma$。精确有理
+$2\times2$ 周期片给出秩 11/12、一个常数核、最小 LDL$^\top$ 主元 $273/544$、精确单元平均平衡与朝向不变性；罚零变异失败。在
+$n=4,6,8,10,12,16,20$ 上的制造周期解给出 $L^2$ 误差 $0.19265,\dots,0.01627$ 与观测速率 $1.150,\dots,1.873$，与该小周期族中的二阶一致。罚的一般强制性、渐近阶与 P4（罚 4 是设计参数）仍开放。该方法是 SIPG($P_1$) 的可逆局部基变换，所以它是无新颖性声明的回归基线。
+
+\section{修复候选、混合 RT/FVE 参考与对照}\label{sec:repairs}
+
+\subsection{\texttt{divmatch-rt}：散度匹配 RT/FVE 互补能量}
+
+\texttt{divmatch-rt} 是当前唯一记录为在声明范围内可用的格式。其局部通量空间为 $\mathrm{RT}_r(K)$
+（三角形：$[P_r]^2+\tilde x\tilde P_r$；张量四边形：
+$P_{r+1,r}\times P_{r,r+1}$），乘子空间为
+$Q_K:=\operatorname{div}\mathrm{RT}_r(K)$（三角形上实现为 $P_r$，四边形上为 $Q_{r,r}$）。全局面变量是共享法向通量矩 $q_\sigma^i=\int_\sigma q\cdot n_\sigma\phi_i$，
+$i=0,\dots,r$；每面存储一组，两个单元使用相反符号
+$\epsilon_{K\sigma}=-\epsilon_{L\sigma}$。互补能量为
+$E(q)=\frac12\sum_K q_K^\top W_Kq_K$，其中
+$(W_K)_{ij}=\int_K(\Lambda^{-1}\varphi_j)\cdot\varphi_i\dd x$，由精确有理参考 Gram 与仿射 Piola 缩放
+$W=(\det J)^{-1}\sum_{k_1,k_2}(J^\top\Lambda^{-1}J)_{k_1k_2}P_{k_1k_2}$ 计算。硬约束 $(div q,\chi)_K=(f,\chi)_K$ 对所有
+$\chi\in Q_K$ 装配为 $B^\top q=f_r$；KKT 系统
+$Wq=Bu$、$B^\top q=f_r$ 导出凝聚算子
+$A=B^\top W^{-1}B$，作用于单元乘子矩 $u_K^j$（真正新增的单元矩自由度）。自由度计数为：
+\begin{center}\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+单元 & 每面自由度/面 & 每单元局部内部通量自由度 & 每单元局部 RT 通量自由度 & 每单元乘子自由度 \\
+\midrule
+三角形，$r=1$ & 2 & 2 & 8 & 3 ($P_1$) \\
+三角形，$r=2$ & 3 & 6 & 15 & 6 ($P_2$) \\
+四边形，$r=1$ & 2 & 4 & 12 & 4 ($Q_{1,1}$) \\
+四边形，$r=2$ & 3 & 12 & 24 & 9 ($Q_{2,2}$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+能量梯度关系不是朴素的那个：$\nabla_qE=Wq=Bu$ 是 KKT 势，不是物理通量 $q=W^{-1}Bu$，且 $\nabla_u\hat E=Au-f_r=B^\top q-f_r$ 是在解处消失的单元残差。由于能量变量是通量矩而非定向面差分，首选契约
+$face\_flux=dE/dy$ 未被实例化；该方法被报告为一个有效 FVE 构造，具有不同且明确记录的能量配对。
+
+锁定规格 SHA-256 为
+\texttt{c6de7013997452b9}\allowbreak\texttt{646765cad754725a}\allowbreak\texttt{707ca225f3ab9946}\allowbreak\texttt{e976df018150754b}。
+在测试的有界结构四边形与对角分裂三角形网格上，常系数与 $r=1,2$，精确有理 2 单元片通过对称性、所有散度矩行、共享面反对称与守恒；$P_0$ 乘子变异复现精确 $1/12$ 缺陷并破坏速率。多项式复现在 $P_2$/$P_3$ 片上至多
+$1.192\times10^{-10}$；在齐次 Dirichlet 数据 $\sin(\pi x)\sin(\pi y)$ 的有界域收敛给出最终 $L^2$ 斜率 $2.000$（$r=1$）与 $3.000$（$r=2$），$n=8,\dots,64$；纯齐次 Neumann 有核维数一与质量归一化谱隙
+$\approx9.87$（平坦指数 $0.003/-0.001$）。早期“周期”范围标签不正确：探针没有周期面识别；测试的边界证据是弱全边界 Dirichlet（片/复现测试中非齐次，收敛中齐次）加上通过移除边界面自由度得到的齐次纯 Neumann。非零 Neumann 数据、混合划分、相容性测试、变化/不连续 $\Lambda$、一般非结构多边形网格以及 Dirichlet 约束数值 SPD 特征值测试均缺失。
+
+Lean 形式化覆盖抽象 $r=1$ 关联/Gram 核：43 个声明中有 26 个经公理审计的定理，历史输出中仅使用标准公理，另有两个被杀的变异。新的强制门在 120 秒超时；更重要的是，抽象模型没有物理 RT 基、仿射 Piola 映射、面矩装配或求积，其接口基数（7/9 通量关联，每单元 2 个乘子行）与物理 $\mathrm{RT}_1$（8/12 通量自由度，3/4 乘子行）不匹配。因此桥梁必须在任何相等定理可以陈述之前替换接口。状态：声明有限范围内可用的参考；目标未达；新颖性未确立。
+
+\subsection{\texttt{hdg-schur} 与 \texttt{wg-stab}}
+
+\paragraph{\texttt{hdg-schur}（HDG 迹能量 + 精确 Schur 凝聚）。}
+单元局部能量 $E_K(q,w;\lambda)$，其中 $q\in(P_k)^d$、$w\in P_k$，在局部鞍点块上最小化，带几何罚
+$\tau_\sigma=(\hat n_\sigma\cdot\Lambda_\sigma\hat n_\sigma)/|\sigma|$ 与
+$w_K\mapsto\lambda_\sigma$ 迹耦合；精确局部极小定义约化能量
+$\hat E(\lambda)$ 与 Schur 补
+$S=\partial^2\hat E/\partial\lambda^2$。字面包络恒等式为假：在一维单单元 $[0,1]$ 上，$\Lambda=f=\tau=1$，$q\in P_1$，
+$w\in P_0$，$\lambda^0=(0,0)$，块解 $q^*=x-\frac12$、
+$w^*=1/12$ 不是 $E_K$ 的驻点；真实
+$\partial\hat E/\partial\lambda=-\frac12$ 而字面
+$\tau(w^*-\lambda)=\frac1{12}$（缺陷 $-7/12$；Lean
+\file{hdg-schur_p1_false}）。装配矩阵非对称（四边形/三角形上的反对称残差 $5.32\times10^{-3}$/$5.34\times10^{-3}$），且罚缩放抹杀阶：最终 $L^2$ 斜率约为 0（$k=1$）、$2.00$（$k=2$）、$2.00$（$k=3$），而对照
+$\tau=|\sigma|$ 恢复 $3.99$。精确凝聚机制与核性质是可挽救资产；该格式在 P1/P2/P3 被证伪。
+
+\paragraph{\texttt{wg-stab}（弱 Galerkin 弱梯度 + 凸稳定化）。}
+面迹矩 $v_{b,\sigma}^i$（$i=0,\dots,k$）为全局未知量，单元多项式被精确凝聚。弱梯度
+$(\nabla_wv|_K,\varphi)_K=-(v_K,\operatorname{div}\varphi)_K+\langle v_b,\varphi\cdot n_K\rangle_{\partial K}$
+定义带稳定化尺度
+$\rho_\sigma=(\hat n_\sigma\cdot\Lambda_\sigma\hat n_\sigma)/|\sigma|$ 的凸能量。稳定化填充核，P2/P3/P4 行为部分通过，但 P1 恒等式级反对称性在 $k=0$ 即为假：在两单元单位正方形片上，共享面通量和对
+$\hat F_{K_0}+\hat F_{K_1}=7/2$ 对 $u=e_3$ 成立（$k=1$ 见证 $115/16$），而解层面值为零。恒等式级抵消等价于局部能量不依赖面矩，这与候选自身的 P2 核声明矛盾。探针的 P1 通过是弱的解层面断言；Lean 反驳 \file{wg-stab_p1_false} 是精确的。该候选被证伪；如果通量规则改为结构关联恒等式，填充核机制本身可以重用。
+
+\subsection{SM-VFVM 顶点能量参考}
+
+SM-VFVM（Cheng--Wu--Zhang）是一个外部的无参数二阶顶点中心有限体积格式，在 \file{py/smvfvm/} 中重新实现并用作参考。其单元能量是环三角和
+$E_K=\frac12\sum_\tau S_{K,\tau}G_{K,\tau}^\top\Lambda_\tau G_{K,\tau}$，
+其中 $G_{K,\tau}=g_K-t_\tau\varrho_{K,\tau}+\varsigma_K$，
+$g_K=-\frac1{|K|}\sum_\sigma N^*_{K,\sigma}\delta_{K,\sigma}$ 且
+$\delta_{K,\sigma}=u_\nu-u_{\nu^+}$。单元通量
+$F_{K,\sigma}=\partial E_K/\partial\delta_{K,\sigma}$ 与单元矩阵
+$A_K=\partial^2E_K/\partial\delta_K^2$ 由 Gram 构造对称；在连通性与 Dirichlet 数据下，全局内部算子模常数为 SPD。该格式无参数且二阶（三层回归测试 $n=16,32,64$ 要求速率 $>1.8$）。
+
+精确面通量审计改变了早先的评估：逐单元通量 $F_{K,\sigma}$ 在共享面上\emph{不是}单一值通量。对于共享内部边的两个单元，$\max|s_1F_1+s_2F_2|$ 是通量尺度的 $1.8$--$2.0$ 倍，随机自由度与离散解处均如此；单元平衡残差也非零。只有顶点平衡恒等式
+$D_K^\top F_K$ 与由此产生的伸缩全局平衡成立。因此 SM-VFVM 未通过项目 D0（仅顶点，无独立单元矩）与严格 P1 单共享面通量门；其路线评分从 P1$=3$ 修正为 P1$=1$（总分 $31\to29/54$）。其能量$\to$梯度$\to$海森矩阵结构仍有价值，并可作为二阶对照。
+
+\subsection{文献基线：MFD 与 HHO}
+
+\paragraph{混合/MFD（Gyrya--Lipnikov--Manzini 2016；Lipnikov--Manzini 2016）。}
+对单元 $E$ 上的次数 $k$，论文 A 在二维使用标量单元矩
+$n_k^E=\binom{k+2}{2}$、通量单元矩 $n_k^E-1$（对
+$\nabla P_k(E)$），以及每面共享面法向通量矩 $n_{k+1}^e=k+2$。局部乘积为
+$M_E=R(N^\top R)^{-1}R^\top+\mu_E(I-N(N^\top N)^{-1}N^\top)$，带自由标量 $\mu_E$（“通常是 $M_0$ 的迹”），稳定性 (S1) 是假设性质，对推荐选择没有显式一致常数。非齐次 Dirichlet 数据在整个 $\partial\Omega$ 上处理；Neumann、混合边界、纯 Neumann 相容性与静态凝聚缺失。收敛定理给出通量与标量空间的 $h^{k+2}$ 误差，对 $p\in H^{k+3}$、$K\in W^{k+2,\infty}$，重构标量误差在 $L^2$ 中为 $h^{k+1}$、在 $H^1$ 中为 $h^k$。论文中没有标量面变量、没有面差分能量、没有 $dE/dy$；MFD 是具有真正单元矩（D0 通过）的高阶混合比较对象，但 P4 与首选能量梯度契约开放。
+
+\paragraph{HHO（Di Pietro--Ern 2015；Cockburn--Di Pietro--Ern 2016；Di Pietro--Tittarelli 2017）。}
+HHO 使用单元 $P^k(T)$ 与单一值面 $P^k(F)$ 未知量（2016：
+$P^l(T)\times P^k(F)$，其中 $l\in\{k-1,k,k+1\}$），通过局部 Neumann 问题做局部重构 $p_T^{k+1}$，以及对称形式
+$a_T=(\Lambda\nabla p_T^{k+1},\nabla p_T^{k+1})+s_T$，带 $\kappa_F/h_F$ 面残差稳定化或 $h_T^{-2}$ 单元加 $h_F^{-1}$ 面残差稳定化。没有体调参参数，但稳定化形式是满足 (S1)--(S3) 的非唯一族。论文仅处理齐次 Dirichlet 数据（2017 \S5.1 添加带用户罚 $\zeta\ge1$ 的弱齐次 Dirichlet）；没有 Neumann 或混合划分的表述。其数值迹与连续性恒等式（2016 命题~3.1；2017 引理 3）对离散解成立；第~\ref{sec:secondwave} 节的精确筛选表明它们对任意自由度失败。因此 HHO 提供构造模板，但不是项目门的完整候选。
+
+\subsection{仅均值 OP-1 对照与顶点片设计}
+
+OP-1 研究测试仅使用单元平均的线性 SPD 局部守恒模板能否精确复现 $P_2$。假设为假：一维中经典两点通量，能量为
+$\sum_i[(\ubar_{i+1}-\ubar_{i-1})^2/(4h)+(\delta^2\ubar_i)^2/(12h)]$，在 $P_2\times P_2$ 上精确且 SPD，具有显式单一值通量；二维非正交四边形上，$5\times5$ 面模板可行且 SPD，复现约为 $3\times10^{-11}$，而 $3\times3$ 模板不可行（缺口约 $10^{-4}$）。纯对角两点能量有精确 $P_2$ 能量缺口 $(h^3/6)(p'')^2$，需要面--面交叉项。该发现是对照结果：仅均值格式仍被 D0 排除（无独立单元矩），且找到的 SPD 点有非常大的最小特征值，所以几何到系数的正则化仍开放。\texttt{smvfvm-q3-patch-design} 文档是仅设计的顶点片（仍仅顶点，因此 D0 失败）；它被降级为比较材料，不是候选。
+
+
+
+\input{hozh-results}
+\input{hozh-history}
+\input{hozh-discussion}
+
+\end{document}

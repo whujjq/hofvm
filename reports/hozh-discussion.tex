@@ -1,0 +1,243 @@
+\section{失败分类与设计教训}\label{sec:lessons}
+
+这些反驳并非互不相关的实现缺陷的集合。它们可归入若干反复出现的结构性类别，而精确的补丁使机制清晰可见。
+
+\subsection{计数、秩与单一可解性障碍}
+
+成本最低且最具决定性的检查是维数与秩计数。
+\texttt{hke-1} 以 $k=3$ 对四边形过参数化：9 维空间却有 12 个数据槽，强制出现 3 维零空间，因此单元 Gram 矩阵不可能正定；最小范数左逆将多余模态隐藏在核中。\texttt{fe-1} 具有尖锐计数界 $\operatorname{nullity}\ge2F-4C$，每个面三个数据槽，且在 $2\times2$ 网格片上恰好达到（零空间维数 8）。\texttt{fe-1} 的再现行联立不可解，且一旦矩数据个数超过多项式维数，\texttt{hke-1} 声称的与几何无关的单一可解性即为假。教训是：在推导能量或通量之前，应先在仿射无关的网格片上检查数据计数、单一可解性秩与核维数。
+
+\subsection{能量局部化与单通量恒等式}
+
+P1 恒等式 $r=D_h^\top\hat F$ 是能量的结构性质，而非对称性的推论。任何依赖本单元自身面变量之外的重构暂存数据的局部能量都无法通过面分解：\texttt{hke-2} 具有非面局部的泄漏 $20011/519840$ 和 80 个远程 Hessian 项；\texttt{seed-2} 的几何规则泄漏为 $0.654$，并在单元距离 4 处有远项，因此不存在块局部的通量；\texttt{mim-1} 与 \texttt{mim-2} 写出的链式法则公式看似保证单值性，但两侧单元通量并不相等；\texttt{wg-stab} 的稳定化论证只在解处产生面方程，而非恒等式。标准 HHO 是最尖锐的例子：其单侧迹 $(6,0)$ 与 $(0,0)$ 在非解处无法相消，且面迹梯度在解处为零，而物理单侧通量非零。同一现象解释了为何 SM-VFVM 的逐单元通量不是共享面通量：其顶点平衡可望远镜式相消，但相邻单元计算出不同的面通量。相反，显式写在共享面变量上的能量（关联耦合构造或混合 RT 面矩）对所有自由度在代数上满足该恒等式。因此设计规则是：把守恒性放进能量的变量结构之中，而不是指望链式法则给出守恒性。
+
+\subsection{相容性、再现性与通量对能量}
+
+若干方案错误地割裂了多项式再现性、残差相容性与物理通量精度：
+\begin{itemize}
+\item \textbf{乘子空间错误。} \texttt{mimetic-flux} 使用 $P_0$ 单元压力，而 $\operatorname{div}RT_1=P_1$：缺失的内部矩方向给出精确缺陷 $1/12$，且 RT$_1$ 收敛停滞于平台。将 $P_0$ 替换为 $Q_K=\operatorname{div}RT_r$ 可消除该缺陷并得到 \texttt{divmatch-rt}。
+\item \textbf{极小化子不是目标多项式。} 在 \texttt{aug-cond} 中，同一数据类上的约束能量极小化子 $q^*$ 的能量严格小于 $p^*=x^2$：$5/36<1/6$。极小化再现的是椭圆投影子空间，除非满足相容条件，否则并不能再现每一个多项式。
+\item \textbf{能量精确性不蕴含通量精确性。}
+  \texttt{wex-1} 固定一个 $P_2$ 能量，但其通量行对 $xy$ 强制产生失配 $-h^2/6$；\texttt{anq-1} 具有精确的 $Q_2$ 能量，但 9 个单项式通量模态中只有 7 个精确；\texttt{seed-1} 在能量层面精确，但其 2D 逐点通量误差为 $2.292\times10^2$。这三个层面必须分别验证。
+\item \textbf{求积与几何恒等式。} \texttt{aug-2} 在偏斜网格上未通过仿射网格片检验，因为用于连续能量匹配的几何恒等式 $\sum_{\sigma}|\sigma|d_\sigma\otimes\hat n_\sigma=2|K|I$ 在该处不成立；当使用字面意义上的低阶 Gauss 求积规则时，\texttt{anq-1} 与 \texttt{seed-1} 会降阶（$-1/2800$，为 $O(h^{2k-2})$ 而非 $O(h^{2k})$）；路线 A 的中点面求积将 P4 限制在约 $2.8$，直到三点 Gauss 求积才恢复四次再现性。
+\end{itemize}
+
+\subsection{自伴荷载与矩坐标}
+
+关联耦合族揭示了对称矩阵与非自伴荷载之间的障碍。矩荷载必须与所选矩坐标对偶，$\ell^*=T^{-\top}\ell_0$；原始荷载可能与再现性不相容。经对偶荷载修正后，1D 系统变为相容，但在矩坐标中包含常数多项式会迫使 $1$ 的 $m_2$ 矩非零（$1/12$），进而迫使对角块元素 $W[m_2,m_2]=0$ 并破坏正定性。在 2D 中，当法向导数沿边变化时，面平均 Dirichlet 数据无法承载精确项 $\int_F q\nabla p\cdot n$；精确 Farkas 证书的右端为 $1/6$。修正既是概念性的也是局部的：使用与常数正交的矩（零均值或正交坐标），并用面矩或精确边界泛函（而非单一面平均）表示边界数据。在该修正之前，不应进行任何 SDP 或更大网格片计算。
+
+\subsection{参数自由度、人工稳定化与缩放}
+
+每个手工调参的参数都是达成目标的负担。\texttt{aug-1} 有一个自由参数 $\hat\eta$ 和一个阈值（$\hat\eta\approx2$），将降阶与名义阶分开；\texttt{aug-2} 有自由的 $\hat\omega,H_K$；\texttt{hdg-schur} 使用自然几何尺度 $\tau=(\hat n\cdot\Lambda\hat n)/|\sigma|$，它在量纲上合理却扼杀了 $L^2$ 阶（$k=1$ 时速率 $\approx0$），而未缩放的对照恢复至 3.99；归档的路线 A 预算具有强制区间 $\eta_0\in[0.62,10]$，且在大罚参数下出现负能量模态；基线 \texttt{cm-sipg-p1} 未经证明地固定罚参数 4。无参数并不意味着“隐藏选择”：几何/材料规则必须明确陈述，且一致谱界或强制界必须被证明，或如实列为开放 binder。MFD 中自由的 $\mu_E$ 与 HHO 稳定化族是同一问题在文献中的对应物。
+
+\subsection{边界与荷载完备性}
+
+边界闭合始终是最薄弱的门禁。HHO 文献只处理齐次 Dirichlet；MFD 只处理 Dirichlet；路线 A 没有 Neumann 或混合边界数值证据；\texttt{cart-1} 与 \texttt{cart-2} 将有限区域边界与荷载留作开放小节；\texttt{anq-1} 的 Dirichlet 行偏差为 $4441.8$；\texttt{r3t-1b-v2} 的边界能量系统是 Farkas 不可行的或欠定的（2D 条带中零空间维数 168），其备用边界规则将 Dirichlet 速率降至 $0.845$；\texttt{divmatch-rt} 仅弱满足全 Dirichlet 与齐次纯 Neumann 情形，不包括非零 Neumann 或混合边界划分。声称边界完备的方法必须说明 Dirichlet 提升、Neumann 弱项（采用 \eqref{eq:weak} 的符号约定）、相容条件~\eqref{eq:compat}、纯 Neumann 规范以及单侧边界通量核算，并检验合约的全部四种边界情形。
+
+\subsection{验证工程与形式化边界}
+
+三个流程教训反复出现：
+\begin{enumerate}
+\item \textbf{断言强度。} 解级守恒断言弱于恒等式级断言。\texttt{wg-stab} 探测最初通过了弱读法，而恒等式级断言为红；总判据凭借精确 Lean 反例推翻了自报结果。每个 P1 断言都必须是针对任意自由度的恒等式级红灯行。
+\item \textbf{运行溯源。} 若干运行缺少封存的退出码，且部分 CSV/日志时间戳与当前脚本不一致。判据必须阅读原始产物并重跑决定性探测；自报通过不是裁决。
+\item \textbf{抽象 Lean 与物理算子。} \texttt{divmatch-rt} 的抽象关联/Gram 核证明了有用的代数恒等式，但其接口具有 7/9 个通量关联和 2 个乘子行，而物理 $\mathrm{RT}_1$ 为 8/12 和 3/4。任何证明都无法弥合这种基数失配；必须形式化物理 RT 基、Piola 映射、面矩组装与算术，且超时的单文件门禁不能报告为通过。HOFVM 归档的 63/67 个模块是可复用资产（能量 Gram、inf-sup/误差模板、Fourier 符号、求积），但也未为归档方法提供完成的定理。
+\end{enumerate}
+
+\subsection{新颖性与等价性检查}
+
+若干方案与已知方法精确等价：\texttt{mix-1}/\texttt{mix-2} 在局部基变换下是 1/2 次的 SIPG-DG；\texttt{cm-sipg-p1} 是矩坐标下的 SIPG($P_1$)；\texttt{divmatch-rt} 是标准的混合 RT/互补能量模式（已在混合到有限体积的文献中建立）；路线 A 的三要素模板（单元平均 + LS 恢复 + 守恒通量）已由 Blanc 等 (2024) 发表。这些仍是有用的基线，但只有在显式比较自由度、消元、边界闭合与组装算子之后才能提出新颖性主张。本项目特有的要求是单元矩自由度合约、严格的非解处单通量恒等式（或如实记录的替代配对）、完整边界划分，以及经认证的 Lean/物理算子桥。
+
+\section{当前状态与开放问题}\label{sec:conclusion}
+
+\subsection{已取得的成果}
+
+仓库包含对能量格式设计空间的完整、可证伪评估。对每个方案，报告记录其表述、实际裁决和决定性证据；26 个能量格式候选规格中的大多数在精确恒等式层面被反驳或受限，只有 \texttt{divmatch-rt} 可在声明的有限范围内使用。七个第二批规格仍未验证，并被明确标记为未验证而非通过。公共合约 $\texttt{hofvm-problem-contract-v1}$ 与验证框架 \file{py/fvm_research/} 已锁定，精确有理数网格片机具已产出持久证书（秩亏、Farkas 系统、零对角元、非解处通量见证和求积缺陷）。\texttt{divmatch-rt} 参考在其有界结构化范围内可复现；单元矩 SIPG 基线与 SM-VFVM 是二阶参考；MFD/HHO 文献基线已完整提取并带有页码级定位。历史路线 A/P2-SIPG/CIM-FVM 记录保存了方法学教训和可复用 Lean 资产。
+
+表~\ref{tab:routes} 再现了精确筛查之后 \file{research/energy/route-assessment.md} 的当前可行性评分卡（加权总分为满分 54；排名是规划估计，而非定理）。
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{当前路线可行性评分（满分 54）。
+权重：D0/P1/P2 $\times3$，P3/B/P4/L $\times2$，A $\times1$；每个维度按 0--3 计分。}
+\label{tab:routes}
+\begin{tabular}{@{}p{0.05\textwidth}p{0.25\textwidth}ccccccccc@{}}
+\toprule
+排名 & 路线 & D0 & P1 & P2 & P3 & B & P4 & L & A & 总分 \\
+\midrule
+1 & 混合单元+面矩，HHO/FVE 能量 & 3 & 1 & 3 & 3 & 2 & 1 & 2 & 3 & 40/54 \\
+2 & 散度匹配的混合 RT/FVE & 2 & 3 & 2 & 3 & 1 & 3 & 1 & 3 & 40/54 \\
+3 & 任意阶混合 MFD & 2 & 3 & 3 & 3 & 2 & 1 & 0 & 3 & 39/54 \\
+4 & 关联耦合单元矩 Gram & 3 & 2 & 0 & 1 & 0 & 2 & 1 & 1 & 24/54 \\
+5 & SM-VFVM 顶点能量扩展 & 0 & 1 & 2 & 1 & 1 & 3 & 2 & 2 & 25/54 \\
+-- & 仅均值的宽模板 / OP-1 & 0 & 2 & 1 & 2 & 1 & 2 & 1 & 2 & 23/54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{仍然缺失的内容}
+
+没有方案满足全部目标条款 (T1)--(T7)。具体而言：
+\begin{itemize}
+\item 没有方案在声明的多边形网格族、系数类和边界划分上具有\emph{已证明}的三阶或更高解误差估计；观测到的最高高阶速率只是受限网格上的 E1 证据（路线 A 在笛卡尔/四边形上的 P3/P4，\texttt{divmatch-rt} 在有界结构化仿射网格上的 $r=2$，\texttt{r3t-1b-v2} 周期二阶）；
+\item 具有单一共享面通量的严格非解处 P1 在结构上可由混合互补/关联型配对满足，但关联 Gram 在其锁定定义下精确不可行，且混合 RT 实现缺少一般边界、一般网格和物理 Lean 桥；
+\item 典范的无参数局部度量（P4）对 MFD 与 HHO 未经证明，且在许多候选中缺失或自由；
+\item 除 M1 验证框架本身外，所有已验证方法都缺少带非零数据和纯 Neumann 相容性的完整 Dirichlet/Neumann/混合边界测试；
+\item 物理 Lean 桥仅存在于抽象代数核（\texttt{divmatch-rt}）或归档的路线 A 资产中；当前没有一个带单元矩的组装方案具有完整算子级形式化。
+\end{itemize}
+
+\subsection{下一验证门禁}
+
+下一构造应从一种使严格 P1 结构化的配对开始，然后再尝试任何网格收敛。交接中记录了两种具体且可证伪的选项：
+\begin{enumerate}
+\item \textbf{带共享面通量矩和单元矩乘子的混合互补能量。} 取
+  $E(q,m)=\frac12q^\top Wq-q^\top Bm+\ell^\top m$，在声明的局部通量空间上采用典范的无参数局部质量 $W=\int\Lambda^{-1}\varphi_i\cdot\varphi_j\dd x$，并取 $Q_K=\operatorname{div}V_K$。对任意状态，单元残差是单值关联 $-B^\top q+\ell$；约化算子为 $B^\top W^{-1}B$。候选必须在合约的三角形和非仿射四边形族上指定（参考 Piola 或具有唯一几何规则的声明多边形局部乘积），并包含非齐次 Dirichlet 提升、非零 Neumann 本质面矩、混合边界划分、纯 Neumann 相容性/规范以及物理 Lean 桥。能量配对必须如实描述：物理通量是约束极小化子，而不是 $\nabla_qE$，也不是面差分的 $dE/dy$，除非另建一个取向差能量。
+\item \textbf{修复后的关联耦合面差分能量。} 从矩坐标中移除常数多项式（零均值或正交矩），并将单一面平均 Dirichlet 数据替换为面矩或针对 $\int_F q\nabla p\cdot n$ 的精确边界泛函。对最小的 1D 与 2D 网格片做精确复测，以获得带有正定证书的有理可行 $W$，或精确 Farkas 证书。任何可行 $W$ 仍需典范的几何/材料规则和自伴荷载配对；两阶段 SDP 规则是一种优化约定，而非存在性证明。
+\end{enumerate}
+对任一选项，流程是：锁定带 SHA-256 和合约清单哈希的版本化 \texttt{spec.md}，运行精确网格片可行性以及单一可解性/矩活性检查，然后只在 \file{py/fvm_research/} 中实现窄接口 \texttt{SchemeAdapter}，在求解器残差控制下运行 5 层 $\times$ 2 网格族 $\times$ 边界情形的收敛研究，并将 Lean 算子桥保持为独立验证通道。在所有门禁 D0、P1--P4、B 与 L 都在声明范围内有证据，并经过独立评审和新颖性比较之前，不应报告任何候选达到目标。
+
+\section{结论}
+
+HOFVM 已产出高阶守恒有限体积元方法的大型、文档完备的设计空间，但尚无单一方法实现项目的全部目标。最站得住脚的成果是对许多看似合理构造的严格证伪、识别结构性障碍的精确有理数证书（计数、面分解、相容性、自伴荷载、邻居/通量失配、边界闭合与验证强度）、已锁定的公共问题合约与验证框架，以及有限范围的混合 RT/FVE 参考 \texttt{divmatch-rt}。下一步不是另一个手工调参的能量矩阵，而是一种将严格守恒、真实单元矩、典范无参数度量和完整边界处理放入同一离散对象的构造，随后进行匹配的数值与形式验证。现有否定结果已大幅缩小搜索范围，应作为下一候选的硬约束。
+
+\appendix
+\section{可复现性与产物映射}\label{app:repro}
+
+除非另有说明，以下所有 Python 命令均使用项目环境 \file{/Users/jage/miniconda3/envs/py312/bin/python}。
+\begin{itemize}
+\item \textbf{公共验证框架测试：}
+  \file{cd py && python -m unittest discover -s tests -v}
+  （20 个验证框架测试 + 12 个现有回归测试 = 32，全部通过）。
+\item \textbf{合约清单：} \file{py/fvm_research/contract.py}
+  （\texttt{contract\_hash()} 返回 SHA-256；清单哈希也记录在 \file{research/energy/problem-contract.md} 中）。
+\item \textbf{\texttt{cm-sipg-p1}：}
+  \file{research/energy/candidates/cm-sipg-p1/verify_patch.py} 和
+  \file{convergence.py}。
+\item \textbf{\texttt{divmatch-rt}：}
+  \file{probe/energy/divmatch-rt/probe.py --phase all}
+  （约 96 秒；结果在 \file{findings.csv} 和 \file{probe.log} 中）。
+\item \textbf{标准 HHO 严格 P1 筛查：}
+  \file{probe/energy/hybrid-p1/hho_patch.py}
+  （精确有理数运算；结果在 \file{results.json} 和 \file{report.md} 中）。
+\item \textbf{关联 Gram 挽救筛查：}
+  \file{probe/energy/r3g-salvage/feas.py}
+  （精确有理数运算；约 40 秒）。
+\item \textbf{SM-VFVM 面通量审计：}
+  \file{research/energy/smvfvm-recipe/audit_face_flux.py}。
+\item \textbf{Lean 单文件门禁：}
+  \file{python3 scripts/lean_verify.py check probe/energy/<id>/probe.lean}
+  或 \file{refute.lean}；超时或空构建日志被记录为验证阻塞项，绝不记录为通过。
+\end{itemize}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{报告产物映射。}
+\label{tab:artifacts}
+\begin{tabular}{@{}L{0.24\textwidth}L{0.64\textwidth}@{}}
+\toprule
+证据关注点 & 规范仓库位置 \\
+\midrule
+目标、门禁、状态 & \file{README.md}; \file{research/energy/route-assessment.md} \\
+公共合约 & \file{research/energy/problem-contract.md}; \file{py/fvm_research/} \\
+验证工作流 & \file{docs/energy-format-workflow.md} \\
+候选规格 & \file{research/energy/candidates/<id>/spec.md}（及探测镜像） \\
+原始探测、证书、Lean & \file{probe/energy/<id>/}（见 \file{probe/energy/README.md}） \\
+数值账本 & \file{docs/numerical-experiments.md} \\
+失败账本 & \file{docs/FAILURES-hofvm.md} \\
+定理/假设账本 & \file{docs/theorem-tree.md}; \file{docs/assumption-ledger.md} \\
+文献提取 & \file{research/energy/literature/notes/} 以及 \file{research/energy/literature/papers/} 中的五篇 PDF \\
+归档历史与旧论文 & \file{docs/archive/README.md}; \file{docs/archive/paper/main.tex} \\
+SM-VFVM 配方与参考文献 & \file{research/energy/smvfvm-recipe/}; \file{research/energy/op1-hunt/} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{合约清单摘要}\label{app:manifest}
+
+已锁定的合约 \texttt{hofvm-problem-contract-v1}（清单 SHA-256
+\texttt{832791217f202a5e}\allowbreak\texttt{b7eaf3b354541acc}\allowbreak\texttt{cf85fde94a654a85}\allowbreak\texttt{97c22e1e805fe654}）
+规定：
+\begin{itemize}
+  \item 区域 $(0,1)^2$，PDE $-\nabla\cdot(\Lambda\nabla u)=f$，通量
+        $q=-\Lambda\nabla u$；边界数据 $u=g_D$ 于 $\Gamma_D$、$q\cdot n=g_N$ 于 $\Gamma_N$；弱形式~\eqref{eq:weak}；
+        纯 Neumann 的相容条件~\eqref{eq:compat} 与零均值规范；
+  \item 系数类 C1（常值各向同性）、C2（带非零非对角元的旋转各向异性）、C3（光滑变化 SPD）、C4（可选的界面协调分片常数）；
+  \item 网格族 \texttt{triangular}、\texttt{kershaw}、\texttt{sine}；
+        层级 $0,\dots,4$，$n=4\cdot2^\ell$；按几何标注边界标签；
+        测试网格族中的质量比 $h_K^2/|K|$ 有界；
+  \item 问题 \texttt{poly2\_iso}、\texttt{poly2\_aniso}、
+        \texttt{trig\_aniso}、\texttt{smooth\_var}；边界情形
+        \texttt{dirichlet}、\texttt{neumann}、\texttt{mixed\_lr}、
+        \texttt{mixed\_bl}；
+  \item 次数 $k\ge2$，单元自由度数为 $\binom{k+2}{2}$（均值加
+        $\frac{k(k+3)}{2}$ 个中心矩），强制进行单一可解性与矩活性检查；
+  \item 预注册阶：解 $L^2$ 为 $k+1$（目标 $\ge3$），
+        能量/破缺 $H^1$ 为 $k$，单元均值 $k+1$，通量 $L^2$ 为 $k+1$；
+        最细层拟合斜率的接受容差为 $\pm0.25$；
+  \item 窄接口适配器方法，单一典范面通量约定，以及
+        单元残差 $r_K=\sum_{\sigma\in\partial K}s_{K\sigma}F_\sigma-\int_Kf\dd x$；
+  \item 证据等级 E0--E3，以及分开的 \texttt{schemeStatus} 和
+        \texttt{targetStatus}。
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{dpe2015}
+D. A. Di Pietro and A. Ern, ``Hybrid high-order methods for variable-diffusion
+problems on general meshes,'' \emph{Comptes Rendus Mathématique} 353 (2015),
+31--34. DOI: 10.1016/j.crma.2014.10.013.
+
+\bibitem{cde2016}
+B. Cockburn, D. A. Di Pietro, and A. Ern, ``Bridging the Hybrid High-Order and
+Hybridizable Discontinuous Galerkin methods,'' \emph{ESAIM: M2AN} 50 (2016),
+635--650. DOI: 10.1051/m2an/2015051.
+
+\bibitem{dt2017}
+D. A. Di Pietro and R. Tittarelli, ``An introduction to Hybrid High-Order
+methods,'' arXiv:1703.05136v2 (2017).
+
+\bibitem{glm2016}
+V. Gyrya, K. Lipnikov, and G. Manzini, ``The arbitrary order mixed mimetic
+finite difference method for the diffusion equation,'' \emph{ESAIM: M2AN} 50
+(2016), 851--877. DOI: 10.1051/m2an/2015088.
+
+\bibitem{lm2016}
+K. Lipnikov and G. Manzini, ``Discretization of mixed formulations of elliptic
+problems on polyhedral meshes,'' \emph{Lecture Notes in Computational Science
+and Engineering} 114 (2016), 309--340; arXiv:1610.05850.
+
+\bibitem{smvfvm}
+T. Cheng, J. Wu, and X. Zhang, ``A parameter-free symmetric positive definite
+vertex-centred finite volume scheme for anisotropic diffusion on polygonal
+meshes and its error analysis.'' Reimplemented in \file{py/smvfvm/}; the
+precise bibliographic citation is recorded in the local SM-VFVM source
+repository.
+
+\bibitem{blanc2024}
+X. Blanc, F. Hermeline, E. Labourasse, and J. Patela, ``Arbitrary order
+positivity preserving finite-volume schemes for 2D elliptic problems,''
+\emph{J. Comput. Phys.} 518 (2024), 113325. DOI: 10.1016/j.jcp.2024.113325.
+
+\bibitem{bmo1996}
+J. Baranger, J.-F. Maître, and F. Oudin, ``Connection between finite volume
+and mixed finite element methods,'' \emph{ESAIM: M2AN} 30 (1996), 445--465.
+
+\bibitem{vohralik2004}
+M. Vohralík, ``Equivalence between mixed finite element and multi-point finite
+volume methods,'' \emph{C. R. Math.} 339 (2004), 525--528.
+
+\bibitem{vohralik2006}
+M. Vohralík, ``Equivalence between lowest-order mixed finite element and
+multi-point finite volume methods on simplicial meshes,'' \emph{ESAIM: M2AN}
+40 (2006), 367--391.
+
+\bibitem{hofvmrepo}
+HOFVM 仓库文档：\file{README.md}；
+\file{research/energy/problem-contract.md}；
+\file{research/energy/route-assessment.md}；
+\file{research/energy/candidates/REGISTRY.md}；
+\file{docs/energy-format-workflow.md}；
+\file{docs/numerical-experiments.md}；
+\file{docs/FAILURES-hofvm.md}；
+\file{docs/agent-handoff.md}；以及 \file{probe/energy/} 和 \file{research/energy/candidates/} 下的逐候选产物。
+
+\end{thebibliography}
