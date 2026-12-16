@@ -1,0 +1,198 @@
+{
+  "artifact": "rt1_patch_exact",
+  "domain": "unit square split by diagonal (1,0)-(0,1); Lambda=I; r=1",
+  "mesh": {
+    "vertices": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "cells": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        3,
+        2
+      ]
+    ],
+    "faces_canonical": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "ndof_flux": 14,
+    "n_pressure_dofs": 6
+  },
+  "local": [
+    {
+      "cell": 0,
+      "det_D": "1/216",
+      "D_invertible": true,
+      "rank_face_moment_map": 6,
+      "W_coeff_SPD": true,
+      "W_dof_SPD": true,
+      "local_KKT_Schur_SPD": true,
+      "local_KKT_inertia_note": "congruent to diag(W_dof, -C W^{-1} C^T): 8 positive, 3 negative"
+    },
+    {
+      "cell": 1,
+      "det_D": "1/216",
+      "D_invertible": true,
+      "rank_face_moment_map": 6,
+      "W_coeff_SPD": true,
+      "W_dof_SPD": true,
+      "local_KKT_Schur_SPD": true,
+      "local_KKT_inertia_note": "congruent to diag(W_dof, -C W^{-1} C^T): 8 positive, 3 negative"
+    }
+  ],
+  "global": {
+    "W_symmetric": true,
+    "W_SPD": true,
+    "W_leading_minors": [
+      "1/3",
+      "7/16",
+      "5/48",
+      "1/8",
+      "1/32",
+      "15/256",
+      "3/256",
+      "45/4096",
+      "13/6144",
+      "1/512",
+      "17/2949120",
+      "289/26542080000",
+      "24259/764411904000000",
+      "8029/137594142720000000"
+    ],
+    "rank_B_full": 6,
+    "B_injective": true
+  },
+  "dirichlet_all_free": {
+    "name": "dirichlet_all_free",
+    "n_free_flux": 14,
+    "W_ff_SPD": true,
+    "rank_B_f": 6,
+    "Schur_symmetric": true,
+    "Schur_SPD": true,
+    "Schur_rank": 6,
+    "Schur_leading_minors": [
+      "99/5",
+      "1524825/32116",
+      "1549125/16058",
+      "13770000/8029",
+      "1012500/259",
+      "56953125/8029"
+    ],
+    "Schur_posdef_failed": false
+  },
+  "mixed_lr": {
+    "name": "mixed_lr_dirichlet_left_right",
+    "n_free_flux": 10,
+    "W_ff_SPD": true,
+    "rank_B_f": 6,
+    "Schur_symmetric": true,
+    "Schur_SPD": true,
+    "Schur_rank": 6,
+    "Schur_leading_minors": [
+      "63813/4774",
+      "1330275/76384",
+      "43385625/2444288",
+      "53308125/305536",
+      "56953125/305536",
+      "854296875/4888576"
+    ],
+    "Schur_posdef_failed": false
+  },
+  "mixed_bl": {
+    "name": "mixed_bl_dirichlet_bottom_left",
+    "n_free_flux": 10,
+    "W_ff_SPD": true,
+    "rank_B_f": 6,
+    "Schur_symmetric": true,
+    "Schur_SPD": true,
+    "Schur_rank": 6,
+    "Schur_leading_minors": [
+      "488/25",
+      "105332/2269",
+      "211050/2269",
+      "904500/2269",
+      "1231875/4538",
+      "18984375/145216"
+    ],
+    "Schur_posdef_failed": false
+  },
+  "pure_neumann": {
+    "name": "pure_neumann",
+    "n_free_flux": 6,
+    "W_ff_SPD": true,
+    "rank_B_f": 5,
+    "Schur_symmetric": true,
+    "Schur_SPD": false,
+    "Schur_rank": 5,
+    "Schur_leading_minors": null,
+    "Schur_posdef_failed": true
+  },
+  "pure_neumann_kernel": {
+    "Schur_rank": 5,
+    "Schur_dim": 6,
+    "Schur_kernel_dim": 1,
+    "constant_vector_in_kernel": true,
+    "constant_vector_nonzero": true,
+    "gauge_vector_on_constant": "1",
+    "Schur_on_gauge_subspace_SPD": true,
+    "Schur_on_gauge_subspace_minors": [
+      "2915/3584",
+      "9675/16384",
+      "145125/14336",
+      "320625/65536",
+      "3796875/1835008"
+    ]
+  },
+  "pure_neumann_compatibility": {
+    "f_r_definition": "f=1; g_N=1/4 on all four boundary sides",
+    "int_f_minus_int_gN": "0",
+    "compatible_zero": true,
+    "incompatible_f2_residual": "1"
+  },
+  "augmented_KKT": {
+    "size": 13,
+    "rank": 13,
+    "nonsingular": true,
+    "indefinite_note": "saddle/gauge matrix: nonsingular but symmetric indefinite"
+  },
+  "evidence_level": "E0 exact rational"
+}

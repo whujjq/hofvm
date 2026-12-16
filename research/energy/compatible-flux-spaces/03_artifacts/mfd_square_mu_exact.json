@@ -1,0 +1,54 @@
+{
+  "polygon": "unit square",
+  "r": 1,
+  "area": "1",
+  "dim_Q_scalar": 3,
+  "face_dofs": 12,
+  "cell_flux_dofs": 2,
+  "dim_X": 14,
+  "rank_discrete_div": 3,
+  "kernel_dim_discrete_div": 11,
+  "n_q_consistency_columns": 9,
+  "rank_N": 9,
+  "NtR_symmetric": true,
+  "NtR_spd": true,
+  "NtR_spd_reason": "all leading principal minors > 0",
+  "M0_consistency_MN_equals_R": true,
+  "M0_rank": 9,
+  "M0_kernel_dim": 5,
+  "projection_P_rank": 5,
+  "mu_star": "193/30",
+  "mu_star_approx": 6.433333333333394,
+  "metrics": {
+    "mu_1": {
+      "mu": "1",
+      "SPD": true,
+      "SPD_reason": "all leading principal minors > 0",
+      "M_N_equals_R": true,
+      "trace": "343/30"
+    },
+    "mu_trace": {
+      "mu": "193/30",
+      "SPD": true,
+      "SPD_reason": "all leading principal minors > 0",
+      "M_N_equals_R": true,
+      "trace": "193/5"
+    },
+    "mu_2trace": {
+      "mu": "193/15",
+      "SPD": true,
+      "SPD_reason": "all leading principal minors > 0",
+      "M_N_equals_R": true,
+      "trace": "2123/30"
+    }
+  },
+  "two_mu_metrics_differ": true,
+  "explicit_metric_difference_witness": {
+    "basis_index": 1,
+    "quadratic_difference": "1351/780",
+    "expected_positive": "mu_star * ||P e_i||^2 > 0"
+  },
+  "formula": "M_E(mu) = R (N^T R)^{-1} R^T + mu * (I - N (N^T N)^{-1} N^T)",
+  "conclusion": "Consistency M N = R fixes M only on span(N); every mu>0 gives an SPD compatible metric, so P4 requires an independently locked rule for mu and a separate uniform-stability proof.",
+  "evidence_level": "E0 exact rational"
+}

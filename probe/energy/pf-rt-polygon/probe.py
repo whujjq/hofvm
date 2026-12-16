@@ -157,12 +157,19 @@ def polynomial_rt_test(poly, r):
         "r": r,
         "dim_Vr": len(vecs),
         "face_functionals": face_rows,
-        "interior_capacity_dimV_minus_face": len(vecs) - face_rows,
+        # NOTE: len(vecs)-face_rows is only a signed capacity difference, not a kernel.
+        "dimV_minus_face_functionals": len(vecs) - face_rows,
+        "kernel_dim_face_map": len(vecs) - int(rank_F),
+        "cokernel_dim_face_map": face_rows - int(rank_F),
         "rank_face_normal_moments": int(rank_F),
         "rank_div_to_Pr": int(rank_D),
         "dim_Pr": len(mon),
-        "face_unisolvent": bool(rank_F == face_rows),
-        "face_obstruction": bool(rank_F < face_rows),
+        "face_surjective": bool(rank_F == face_rows),
+        "face_injective": bool(rank_F == len(vecs)),
+        "face_only_square_unisolvent": bool(
+            len(vecs) == face_rows and rank_F == face_rows
+        ),
+        "face_surjectivity_obstruction": bool(rank_F < face_rows),
     }
 
 
@@ -447,7 +454,7 @@ def main():
                     "face_dofs": n_edges * (r + 2),
                     "cell_flux_dofs": dim_pr - 1,
                     "dim_X_MFD": n_edges * (r + 2) + dim_pr - 1,
-                    "face_dofs_minus_dim_Vr": n_edges * (r + 1)
+                    "mfd_face_dofs_minus_dim_Vr": n_edges * (r + 2)
                     - (r + 1) * (r + 3),
                 }
             )

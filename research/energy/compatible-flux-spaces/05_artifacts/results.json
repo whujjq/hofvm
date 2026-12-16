@@ -1,0 +1,1619 @@
+{
+  "probe": "compatible-flux-spaces local numerical validation",
+  "date": "2026-12-16",
+  "script": "05_artifacts/local_rank_probe.py",
+  "command": "~/miniconda3/envs/py312/bin/python research/energy/compatible-flux-spaces/05_artifacts/local_rank_probe.py",
+  "evidence": {
+    "E0": [
+      "exact rational ranks of face/interior/divergence DOF matrices",
+      "exact rational reference energy Gram matrices and Sylvester SPD certificates",
+      "exact MFD local matrices, N^T R SPD, M0 N = R, two-mu nonuniqueness"
+    ],
+    "E1": [
+      "floating-point eigenvalues/condition numbers of exact W and local W",
+      "solver-based polynomial manufactured-solution errors on triangle/quad adapters"
+    ],
+    "not_done": [
+      "no global polygonal (pentagon/hexagon) scheme implementation or convergence data",
+      "no error/SPD proof from numerical eigenvalues"
+    ]
+  },
+  "polygons": {
+    "triangle": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "1"
+      ]
+    ],
+    "quad_affine": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "0",
+        "1"
+      ]
+    ],
+    "quad_nonaffine": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0"
+      ],
+      [
+        "3",
+        "1"
+      ],
+      [
+        "0",
+        "2"
+      ]
+    ],
+    "pentagon": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0"
+      ],
+      [
+        "3",
+        "1"
+      ],
+      [
+        "1",
+        "3"
+      ],
+      [
+        "0",
+        "2"
+      ]
+    ],
+    "pentagon_irregular": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "3",
+        "0"
+      ],
+      [
+        "4",
+        "2"
+      ],
+      [
+        "2",
+        "5"
+      ],
+      [
+        "-1",
+        "1"
+      ]
+    ],
+    "hexagon": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0"
+      ],
+      [
+        "3",
+        "1"
+      ],
+      [
+        "2",
+        "3"
+      ],
+      [
+        "0",
+        "3"
+      ],
+      [
+        "-1",
+        "2"
+      ]
+    ],
+    "hexagon_irregular": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "3",
+        "0"
+      ],
+      [
+        "4",
+        "3/2"
+      ],
+      [
+        "3",
+        "3"
+      ],
+      [
+        "1",
+        "4"
+      ],
+      [
+        "-1",
+        "2"
+      ]
+    ]
+  },
+  "polynomial_Vr_candidates": [
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 1,
+      "n_vertices": 3,
+      "dim_space": 8,
+      "face_functionals": 6,
+      "interior_functionals": 2,
+      "rank_boundary_trace": 6,
+      "interior_kernel_dim": 2,
+      "rank_interior_only": 2,
+      "full_dof_matrix_rank": 8,
+      "rank_divergence": 3,
+      "dim_P_r": 3,
+      "face_unisolvent": true,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "triangle"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 2,
+      "n_vertices": 3,
+      "dim_space": 15,
+      "face_functionals": 9,
+      "interior_functionals": 6,
+      "rank_boundary_trace": 9,
+      "interior_kernel_dim": 6,
+      "rank_interior_only": 6,
+      "full_dof_matrix_rank": 15,
+      "rank_divergence": 6,
+      "dim_P_r": 6,
+      "face_unisolvent": true,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "triangle"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 1,
+      "n_vertices": 4,
+      "dim_space": 8,
+      "face_functionals": 8,
+      "interior_functionals": 2,
+      "rank_boundary_trace": 8,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 2,
+      "full_dof_matrix_rank": 8,
+      "rank_divergence": 3,
+      "dim_P_r": 3,
+      "face_unisolvent": true,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "quad_affine"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 2,
+      "n_vertices": 4,
+      "dim_space": 15,
+      "face_functionals": 12,
+      "interior_functionals": 6,
+      "rank_boundary_trace": 12,
+      "interior_kernel_dim": 3,
+      "rank_interior_only": 6,
+      "full_dof_matrix_rank": 15,
+      "rank_divergence": 6,
+      "dim_P_r": 6,
+      "face_unisolvent": true,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "quad_affine"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 1,
+      "n_vertices": 4,
+      "dim_space": 8,
+      "face_functionals": 8,
+      "interior_functionals": 2,
+      "rank_boundary_trace": 8,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 2,
+      "full_dof_matrix_rank": 8,
+      "rank_divergence": 3,
+      "dim_P_r": 3,
+      "face_unisolvent": true,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "quad_nonaffine"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 2,
+      "n_vertices": 4,
+      "dim_space": 15,
+      "face_functionals": 12,
+      "interior_functionals": 6,
+      "rank_boundary_trace": 12,
+      "interior_kernel_dim": 3,
+      "rank_interior_only": 6,
+      "full_dof_matrix_rank": 15,
+      "rank_divergence": 6,
+      "dim_P_r": 6,
+      "face_unisolvent": true,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "quad_nonaffine"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 1,
+      "n_vertices": 5,
+      "dim_space": 8,
+      "face_functionals": 10,
+      "interior_functionals": 2,
+      "rank_boundary_trace": 8,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 2,
+      "full_dof_matrix_rank": 8,
+      "rank_divergence": 3,
+      "dim_P_r": 3,
+      "face_unisolvent": false,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "pentagon"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 2,
+      "n_vertices": 5,
+      "dim_space": 15,
+      "face_functionals": 15,
+      "interior_functionals": 6,
+      "rank_boundary_trace": 15,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 6,
+      "full_dof_matrix_rank": 15,
+      "rank_divergence": 6,
+      "dim_P_r": 6,
+      "face_unisolvent": true,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "pentagon"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 1,
+      "n_vertices": 5,
+      "dim_space": 8,
+      "face_functionals": 10,
+      "interior_functionals": 2,
+      "rank_boundary_trace": 8,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 2,
+      "full_dof_matrix_rank": 8,
+      "rank_divergence": 3,
+      "dim_P_r": 3,
+      "face_unisolvent": false,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "pentagon_irregular"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 2,
+      "n_vertices": 5,
+      "dim_space": 15,
+      "face_functionals": 15,
+      "interior_functionals": 6,
+      "rank_boundary_trace": 15,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 6,
+      "full_dof_matrix_rank": 15,
+      "rank_divergence": 6,
+      "dim_P_r": 6,
+      "face_unisolvent": true,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "pentagon_irregular"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 1,
+      "n_vertices": 6,
+      "dim_space": 8,
+      "face_functionals": 12,
+      "interior_functionals": 2,
+      "rank_boundary_trace": 8,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 2,
+      "full_dof_matrix_rank": 8,
+      "rank_divergence": 3,
+      "dim_P_r": 3,
+      "face_unisolvent": false,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "hexagon"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 2,
+      "n_vertices": 6,
+      "dim_space": 15,
+      "face_functionals": 18,
+      "interior_functionals": 6,
+      "rank_boundary_trace": 15,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 6,
+      "full_dof_matrix_rank": 15,
+      "rank_divergence": 6,
+      "dim_P_r": 6,
+      "face_unisolvent": false,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "hexagon"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 1,
+      "n_vertices": 6,
+      "dim_space": 8,
+      "face_functionals": 12,
+      "interior_functionals": 2,
+      "rank_boundary_trace": 8,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 2,
+      "full_dof_matrix_rank": 8,
+      "rank_divergence": 3,
+      "dim_P_r": 3,
+      "face_unisolvent": false,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "hexagon_irregular"
+    },
+    {
+      "family": "V_r=(P_r)^2+xH_r",
+      "r": 2,
+      "n_vertices": 6,
+      "dim_space": 15,
+      "face_functionals": 18,
+      "interior_functionals": 6,
+      "rank_boundary_trace": 15,
+      "interior_kernel_dim": 0,
+      "rank_interior_only": 6,
+      "full_dof_matrix_rank": 15,
+      "rank_divergence": 6,
+      "dim_P_r": 6,
+      "face_unisolvent": false,
+      "full_dof_square": true,
+      "div_surjective_onto_Pr": true,
+      "polygon": "hexagon_irregular"
+    }
+  ],
+  "tensor_rt1_quad_reference_square": {
+    "family": "tensor RT_1(Q)=Q_{2,1}xQ_{1,2}",
+    "r": 1,
+    "n_vertices": 4,
+    "dim_space": 12,
+    "face_functionals": 8,
+    "interior_functionals": 4,
+    "rank_boundary_trace": 8,
+    "interior_kernel_dim": 4,
+    "full_dof_matrix_rank": 12,
+    "rank_divergence": 4,
+    "dim_Q_1_1": 4,
+    "face_unisolvent": true,
+    "full_dof_square": true,
+    "div_surjective_onto_Q11": true
+  },
+  "mfd_r1_local_exact": [
+    {
+      "polygon": "triangle",
+      "r": 1,
+      "area": "1/2",
+      "dim_Q_scalar": 3,
+      "face_dofs": 9,
+      "cell_flux_dofs": 2,
+      "dim_X": 11,
+      "rank_boundary_trace_by_definition": 9,
+      "interior_kernel_dim_by_definition": 2,
+      "full_dof_matrix_rank_by_definition": 11,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 8,
+      "N_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "ambient_P3_squared_dim": 20,
+      "ambient_face_rank": 9,
+      "ambient_full_dof_rank": 11,
+      "ambient_kernel_dim": 9,
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "4271/800",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 2,
+      "M_mu_star_float_eigs": {
+        "min": 0.03890862423740918,
+        "max": 5.79662557160211,
+        "cond": 148.980481454003,
+        "note": "floating-point diagnostic only; SPD is certified by exact leading principal minors"
+      }
+    },
+    {
+      "polygon": "quad_affine",
+      "r": 1,
+      "area": "1",
+      "dim_Q_scalar": 3,
+      "face_dofs": 12,
+      "cell_flux_dofs": 2,
+      "dim_X": 14,
+      "rank_boundary_trace_by_definition": 12,
+      "interior_kernel_dim_by_definition": 2,
+      "full_dof_matrix_rank_by_definition": 14,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 11,
+      "N_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "ambient_P3_squared_dim": 20,
+      "ambient_face_rank": 12,
+      "ambient_full_dof_rank": 14,
+      "ambient_kernel_dim": 6,
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "193/30",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 5,
+      "M_mu_star_float_eigs": {
+        "min": 0.08210916541997262,
+        "max": 6.7138483307927945,
+        "cond": 81.76734346832961,
+        "note": "floating-point diagnostic only; SPD is certified by exact leading principal minors"
+      }
+    },
+    {
+      "polygon": "quad_nonaffine",
+      "r": 1,
+      "area": "4",
+      "dim_Q_scalar": 3,
+      "face_dofs": 12,
+      "cell_flux_dofs": 2,
+      "dim_X": 14,
+      "rank_boundary_trace_by_definition": 12,
+      "interior_kernel_dim_by_definition": 2,
+      "full_dof_matrix_rank_by_definition": 14,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 11,
+      "N_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "ambient_P3_squared_dim": 20,
+      "ambient_face_rank": 12,
+      "ambient_full_dof_rank": 14,
+      "ambient_kernel_dim": 6,
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "220718008125089/15698734691250",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 5,
+      "M_mu_star_float_eigs": {
+        "min": 0.05058444389981266,
+        "max": 14.895371015028864,
+        "cond": 294.46544958625174,
+        "note": "floating-point diagnostic only; SPD is certified by exact leading principal minors"
+      }
+    },
+    {
+      "polygon": "pentagon",
+      "r": 1,
+      "area": "6",
+      "dim_Q_scalar": 3,
+      "face_dofs": 15,
+      "cell_flux_dofs": 2,
+      "dim_X": 17,
+      "rank_boundary_trace_by_definition": 15,
+      "interior_kernel_dim_by_definition": 2,
+      "full_dof_matrix_rank_by_definition": 17,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 14,
+      "N_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "ambient_P3_squared_dim": 20,
+      "ambient_face_rank": 15,
+      "ambient_full_dof_rank": 17,
+      "ambient_kernel_dim": 3,
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "1598192869976048929/85524588149133000",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 8,
+      "M_mu_star_float_eigs": {
+        "min": 0.09219885561926486,
+        "max": 20.593260944814507,
+        "cond": 223.35701247588548,
+        "note": "floating-point diagnostic only; SPD is certified by exact leading principal minors"
+      }
+    },
+    {
+      "polygon": "pentagon_irregular",
+      "r": 1,
+      "area": "29/2",
+      "dim_Q_scalar": 3,
+      "face_dofs": 15,
+      "cell_flux_dofs": 2,
+      "dim_X": 17,
+      "rank_boundary_trace_by_definition": 15,
+      "interior_kernel_dim_by_definition": 2,
+      "full_dof_matrix_rank_by_definition": 17,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 14,
+      "N_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "ambient_P3_squared_dim": 20,
+      "ambient_face_rank": 15,
+      "ambient_full_dof_rank": 17,
+      "ambient_kernel_dim": 3,
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "271859403916940765420214613442882934837741861023475401/6758400308908977026948040442044370437884091338849520",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 8,
+      "M_mu_star_float_eigs": {
+        "min": 0.07122965703422844,
+        "max": 48.91268932924925,
+        "cond": 686.6899458149142,
+        "note": "floating-point diagnostic only; SPD is certified by exact leading principal minors"
+      }
+    },
+    {
+      "polygon": "hexagon",
+      "r": 1,
+      "area": "9",
+      "dim_Q_scalar": 3,
+      "face_dofs": 18,
+      "cell_flux_dofs": 2,
+      "dim_X": 20,
+      "rank_boundary_trace_by_definition": 18,
+      "interior_kernel_dim_by_definition": 2,
+      "full_dof_matrix_rank_by_definition": 20,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 17,
+      "N_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "ambient_P3_squared_dim": 20,
+      "ambient_face_rank": 17,
+      "ambient_full_dof_rank": 17,
+      "ambient_kernel_dim": 3,
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "13858573064962571010491/548903171990419803000",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 11,
+      "M_mu_star_float_eigs": {
+        "min": 0.12157019826418199,
+        "max": 29.54117539726836,
+        "cond": 242.9968513588583,
+        "note": "floating-point diagnostic only; SPD is certified by exact leading principal minors"
+      }
+    },
+    {
+      "polygon": "hexagon_irregular",
+      "r": 1,
+      "area": "27/2",
+      "dim_Q_scalar": 3,
+      "face_dofs": 18,
+      "cell_flux_dofs": 2,
+      "dim_X": 20,
+      "rank_boundary_trace_by_definition": 18,
+      "interior_kernel_dim_by_definition": 2,
+      "full_dof_matrix_rank_by_definition": 20,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 17,
+      "N_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "ambient_P3_squared_dim": 20,
+      "ambient_face_rank": 18,
+      "ambient_full_dof_rank": 20,
+      "ambient_kernel_dim": 0,
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "284838290141292210247132462669661167640684986/7970584469508535751361609818787806139444105",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 11,
+      "M_mu_star_float_eigs": {
+        "min": 0.1240278560472224,
+        "max": 43.32671404928282,
+        "cond": 349.3305087268992,
+        "note": "floating-point diagnostic only; SPD is certified by exact leading principal minors"
+      }
+    }
+  ],
+  "exact_reference_energy": [
+    {
+      "kind": "tri",
+      "r": 1,
+      "lambda": [
+        [
+          "2",
+          "0"
+        ],
+        [
+          "0",
+          "2"
+        ]
+      ],
+      "dim": 8,
+      "reference_basis_dof_rank": 8,
+      "W_symmetric_exact": true,
+      "W_spd_exact": true,
+      "W_spd_reason": "all leading principal minors > 0",
+      "W_float_min_eig": 0.026831041854764894,
+      "W_float_max_eig": 1.6317776519480247,
+      "W_float_cond": 60.81678306719346,
+      "W_float_symmetry_error": 0.0,
+      "lambda_name": "poly2_iso",
+      "W_exact": [
+        [
+          "7/90",
+          "1/72",
+          "1/180",
+          "-1/90",
+          "1/60",
+          "-19/360",
+          "1/45",
+          "13/90"
+        ],
+        [
+          "1/72",
+          "11/36",
+          "1/120",
+          "-13/360",
+          "19/360",
+          "1/18",
+          "4/45",
+          "1/90"
+        ],
+        [
+          "1/180",
+          "1/120",
+          "7/180",
+          "0",
+          "1/180",
+          "-1/120",
+          "-1/15",
+          "-1/15"
+        ],
+        [
+          "-1/90",
+          "-13/360",
+          "0",
+          "31/180",
+          "1/90",
+          "-13/360",
+          "1/45",
+          "-1/45"
+        ],
+        [
+          "1/60",
+          "19/360",
+          "1/180",
+          "1/90",
+          "7/90",
+          "-1/72",
+          "13/90",
+          "1/45"
+        ],
+        [
+          "-19/360",
+          "1/18",
+          "-1/120",
+          "-13/360",
+          "-1/72",
+          "11/36",
+          "-1/90",
+          "-4/45"
+        ],
+        [
+          "1/45",
+          "4/45",
+          "-1/15",
+          "1/45",
+          "13/90",
+          "-1/90",
+          "64/45",
+          "8/45"
+        ],
+        [
+          "13/90",
+          "1/90",
+          "-1/15",
+          "-1/45",
+          "1/45",
+          "-4/45",
+          "8/45",
+          "64/45"
+        ]
+      ]
+    },
+    {
+      "kind": "tri",
+      "r": 1,
+      "lambda": [
+        [
+          "5/2",
+          "7/10"
+        ],
+        [
+          "7/10",
+          "1"
+        ]
+      ],
+      "dim": 8,
+      "reference_basis_dof_rank": 8,
+      "W_symmetric_exact": true,
+      "W_spd_exact": true,
+      "W_spd_reason": "all leading principal minors > 0",
+      "W_float_min_eig": 0.027049969443790692,
+      "W_float_max_eig": 3.5281091590625007,
+      "W_float_cond": 130.42932142285198,
+      "W_float_symmetry_error": 0.0,
+      "lambda_name": "poly2_aniso",
+      "W_exact": [
+        [
+          "371/1809",
+          "20/603",
+          "29/1809",
+          "-1/1206",
+          "77/1809",
+          "-61/402",
+          "32/603",
+          "76/201"
+        ],
+        [
+          "20/603",
+          "473/603",
+          "-2/201",
+          "-47/1206",
+          "94/603",
+          "217/1206",
+          "200/603",
+          "52/603"
+        ],
+        [
+          "29/1809",
+          "-2/201",
+          "98/1809",
+          "25/1206",
+          "-1/1809",
+          "-103/1206",
+          "-22/201",
+          "-46/603"
+        ],
+        [
+          "-1/1206",
+          "-47/1206",
+          "25/1206",
+          "161/603",
+          "37/402",
+          "-106/603",
+          "86/603",
+          "-26/603"
+        ],
+        [
+          "77/1809",
+          "94/603",
+          "-1/1809",
+          "37/402",
+          "266/1809",
+          "-65/1206",
+          "178/603",
+          "52/603"
+        ],
+        [
+          "-61/402",
+          "217/1206",
+          "-103/1206",
+          "-106/603",
+          "-65/1206",
+          "353/603",
+          "38/603",
+          "-80/603"
+        ],
+        [
+          "32/603",
+          "200/603",
+          "-22/201",
+          "86/603",
+          "178/603",
+          "38/603",
+          "1088/603",
+          "-224/603"
+        ],
+        [
+          "76/201",
+          "52/603",
+          "-46/603",
+          "-26/603",
+          "52/603",
+          "-80/603",
+          "-224/603",
+          "2048/603"
+        ]
+      ]
+    },
+    {
+      "kind": "quad",
+      "r": 1,
+      "lambda": [
+        [
+          "2",
+          "0"
+        ],
+        [
+          "0",
+          "2"
+        ]
+      ],
+      "dim": 12,
+      "reference_basis_dof_rank": 12,
+      "W_symmetric_exact": true,
+      "W_spd_exact": true,
+      "W_spd_reason": "all leading principal minors > 0",
+      "W_float_min_eig": 0.040889418011710185,
+      "W_float_max_eig": 9.151759737871814,
+      "W_float_cond": 223.81731467175373,
+      "W_float_symmetry_error": 0.0,
+      "lambda_name": "poly2_iso",
+      "W_exact": [
+        [
+          "1/15",
+          "0",
+          "0",
+          "0",
+          "1/60",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1/20",
+          "0"
+        ],
+        [
+          "0",
+          "1/5",
+          "0",
+          "0",
+          "0",
+          "-1/20",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-3/20",
+          "3/10"
+        ],
+        [
+          "0",
+          "0",
+          "1/15",
+          "0",
+          "0",
+          "0",
+          "1/60",
+          "0",
+          "-1/20",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "1/5",
+          "0",
+          "0",
+          "0",
+          "-1/20",
+          "3/20",
+          "-3/10",
+          "0",
+          "0"
+        ],
+        [
+          "1/60",
+          "0",
+          "0",
+          "0",
+          "1/15",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-1/20",
+          "0"
+        ],
+        [
+          "0",
+          "-1/20",
+          "0",
+          "0",
+          "0",
+          "1/5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-3/20",
+          "3/10"
+        ],
+        [
+          "0",
+          "0",
+          "1/60",
+          "0",
+          "0",
+          "0",
+          "1/15",
+          "0",
+          "1/20",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "-1/20",
+          "0",
+          "0",
+          "0",
+          "1/5",
+          "3/20",
+          "-3/10",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "-1/20",
+          "3/20",
+          "0",
+          "0",
+          "1/20",
+          "3/20",
+          "12/5",
+          "-18/5",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "-3/10",
+          "0",
+          "0",
+          "0",
+          "-3/10",
+          "-18/5",
+          "36/5",
+          "0",
+          "0"
+        ],
+        [
+          "1/20",
+          "-3/20",
+          "0",
+          "0",
+          "-1/20",
+          "-3/20",
+          "0",
+          "0",
+          "0",
+          "0",
+          "12/5",
+          "-18/5"
+        ],
+        [
+          "0",
+          "3/10",
+          "0",
+          "0",
+          "0",
+          "3/10",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-18/5",
+          "36/5"
+        ]
+      ]
+    },
+    {
+      "kind": "quad",
+      "r": 1,
+      "lambda": [
+        [
+          "5/2",
+          "7/10"
+        ],
+        [
+          "7/10",
+          "1"
+        ]
+      ],
+      "dim": 12,
+      "reference_basis_dof_rank": 12,
+      "W_symmetric_exact": true,
+      "W_spd_exact": true,
+      "W_spd_reason": "all leading principal minors > 0",
+      "W_float_min_eig": 0.038424715285733844,
+      "W_float_max_eig": 22.780259656744022,
+      "W_float_cond": 592.8543513555135,
+      "W_float_symmetry_error": 0.0,
+      "lambda_name": "poly2_aniso",
+      "W_exact": [
+        [
+          "100/603",
+          "0",
+          "0",
+          "0",
+          "25/603",
+          "0",
+          "0",
+          "0",
+          "35/201",
+          "-70/201",
+          "25/201",
+          "0"
+        ],
+        [
+          "0",
+          "100/201",
+          "0",
+          "-35/402",
+          "0",
+          "-25/201",
+          "0",
+          "35/402",
+          "0",
+          "0",
+          "-25/67",
+          "50/67"
+        ],
+        [
+          "0",
+          "0",
+          "40/603",
+          "0",
+          "0",
+          "0",
+          "10/603",
+          "0",
+          "-10/201",
+          "0",
+          "35/201",
+          "-70/201"
+        ],
+        [
+          "0",
+          "-35/402",
+          "0",
+          "40/201",
+          "0",
+          "35/402",
+          "0",
+          "-10/201",
+          "10/67",
+          "-20/67",
+          "0",
+          "0"
+        ],
+        [
+          "25/603",
+          "0",
+          "0",
+          "0",
+          "100/603",
+          "0",
+          "0",
+          "0",
+          "35/201",
+          "-70/201",
+          "-25/201",
+          "0"
+        ],
+        [
+          "0",
+          "-25/201",
+          "0",
+          "35/402",
+          "0",
+          "100/201",
+          "0",
+          "-35/402",
+          "0",
+          "0",
+          "-25/67",
+          "50/67"
+        ],
+        [
+          "0",
+          "0",
+          "10/603",
+          "0",
+          "0",
+          "0",
+          "40/603",
+          "0",
+          "10/201",
+          "0",
+          "35/201",
+          "-70/201"
+        ],
+        [
+          "0",
+          "35/402",
+          "0",
+          "-10/201",
+          "0",
+          "-35/402",
+          "0",
+          "40/201",
+          "10/67",
+          "-20/67",
+          "0",
+          "0"
+        ],
+        [
+          "35/201",
+          "0",
+          "-10/201",
+          "10/67",
+          "35/201",
+          "0",
+          "10/201",
+          "10/67",
+          "160/67",
+          "-240/67",
+          "-70/201",
+          "0"
+        ],
+        [
+          "-70/201",
+          "0",
+          "0",
+          "-20/67",
+          "-70/201",
+          "0",
+          "0",
+          "-20/67",
+          "-240/67",
+          "480/67",
+          "0",
+          "0"
+        ],
+        [
+          "25/201",
+          "-25/67",
+          "35/201",
+          "0",
+          "-25/201",
+          "-25/67",
+          "35/201",
+          "0",
+          "-70/201",
+          "0",
+          "400/67",
+          "-600/67"
+        ],
+        [
+          "0",
+          "50/67",
+          "-70/201",
+          "0",
+          "0",
+          "50/67",
+          "-70/201",
+          "0",
+          "0",
+          "0",
+          "-600/67",
+          "1200/67"
+        ]
+      ]
+    }
+  ],
+  "exact_vs_adapter_reference_W_cross_check": [
+    {
+      "kind": "tri",
+      "lambda_name": "poly2_iso",
+      "max_abs_diff": 2.7755575615628914e-17,
+      "max_rel_diff": 1.951563910473908e-17,
+      "note": "cross-check of exact W against adapter float local W on the reference cell"
+    },
+    {
+      "kind": "tri",
+      "lambda_name": "poly2_aniso",
+      "max_abs_diff": 4.440892098500626e-16,
+      "max_rel_diff": 1.3075478200175183e-16,
+      "note": "cross-check of exact W against adapter float local W on the reference cell"
+    },
+    {
+      "kind": "quad",
+      "lambda_name": "poly2_iso",
+      "max_abs_diff": 6.217248937900877e-15,
+      "max_rel_diff": 8.635067969306773e-16,
+      "note": "cross-check of exact W against adapter float local W on the reference cell"
+    },
+    {
+      "kind": "quad",
+      "lambda_name": "poly2_aniso",
+      "max_abs_diff": 1.0658141036401503e-14,
+      "max_rel_diff": 5.950795411990839e-16,
+      "note": "cross-check of exact W against adapter float local W on the reference cell"
+    }
+  ],
+  "local_energy_float_diagnostics": {
+    "tri": [
+      {
+        "mesh": "triangular",
+        "level": 0,
+        "degree": 1,
+        "n_cells": 32,
+        "min_eigenvalue": 0.02648308531205094,
+        "max_eigenvalue": 3.328916379512942,
+        "max_condition_number": 125.69971890692592,
+        "max_condition_cell": 1,
+        "max_symmetry_error": 2.7755575615628914e-17,
+        "all_float_positive": true,
+        "note": "floating-point local W diagnostics; not an SPD proof"
+      },
+      {
+        "mesh": "triangular",
+        "level": 0,
+        "degree": 1,
+        "n_cells": 32,
+        "min_eigenvalue": 0.0385498160269041,
+        "max_eigenvalue": 5.1254661510943125,
+        "max_condition_number": 132.9569549052381,
+        "max_condition_cell": 1,
+        "max_symmetry_error": 2.220446049250313e-16,
+        "all_float_positive": true,
+        "note": "floating-point local W diagnostics; not an SPD proof"
+      }
+    ],
+    "quad": [
+      {
+        "mesh": "kershaw",
+        "level": 0,
+        "degree": 1,
+        "n_cells": 16,
+        "min_eigenvalue": 0.03661195997246176,
+        "max_eigenvalue": 12.177847648877801,
+        "max_condition_number": 322.0850738907297,
+        "max_condition_cell": 9,
+        "max_symmetry_error": 0.0,
+        "all_float_positive": true,
+        "note": "floating-point local W diagnostics; not an SPD proof"
+      },
+      {
+        "mesh": "kershaw",
+        "level": 0,
+        "degree": 1,
+        "n_cells": 16,
+        "min_eigenvalue": 0.02874029062817384,
+        "max_eigenvalue": 33.555211866101224,
+        "max_condition_number": 906.104267843442,
+        "max_condition_cell": 8,
+        "max_symmetry_error": 0.0,
+        "all_float_positive": true,
+        "note": "floating-point local W diagnostics; not an SPD proof"
+      },
+      {
+        "mesh": "sine",
+        "level": 0,
+        "degree": 1,
+        "n_cells": 16,
+        "min_eigenvalue": 0.027543359898546407,
+        "max_eigenvalue": 14.118645488228953,
+        "max_condition_number": 512.597066597313,
+        "max_condition_cell": 4,
+        "max_symmetry_error": 0.0,
+        "all_float_positive": true,
+        "note": "floating-point local W diagnostics; not an SPD proof"
+      },
+      {
+        "mesh": "square-quad",
+        "level": 0,
+        "degree": 1,
+        "n_cells": 16,
+        "min_eigenvalue": 0.04088941801170999,
+        "max_eigenvalue": 9.151759737871805,
+        "max_condition_number": 223.8173146717546,
+        "max_condition_cell": 0,
+        "max_symmetry_error": 0.0,
+        "all_float_positive": true,
+        "note": "floating-point local W diagnostics; not an SPD proof"
+      }
+    ]
+  },
+  "manufactured_solution": {
+    "tri": [
+      {
+        "mesh": "triangular",
+        "level": 0,
+        "n_cells": 32,
+        "n_faces": 56,
+        "r": 1,
+        "problem": "poly2_iso",
+        "boundary": "dirichlet",
+        "n_free_flux": 176,
+        "n_pressure_dofs": 96,
+        "kkt_relative_residual": 5.516944856559255e-16,
+        "pressure_l2_error": 0.0035948820680703126,
+        "flux_l2_error": 2.1189255142042002e-14,
+        "cell_balance_max": 3.497202527569243e-14,
+        "global_balance": 5.329070518200751e-15
+      },
+      {
+        "mesh": "triangular",
+        "level": 0,
+        "n_cells": 32,
+        "n_faces": 56,
+        "r": 1,
+        "problem": "poly2_aniso",
+        "boundary": "dirichlet",
+        "n_free_flux": 176,
+        "n_pressure_dofs": 96,
+        "kkt_relative_residual": 3.7528665621132056e-16,
+        "pressure_l2_error": 0.005663448841278408,
+        "flux_l2_error": 1.157894463040032e-14,
+        "cell_balance_max": 1.3683498778505054e-14,
+        "global_balance": 8.881784197001252e-15
+      },
+      {
+        "mesh": "triangular",
+        "level": 0,
+        "n_cells": 32,
+        "n_faces": 56,
+        "r": 2,
+        "problem": "poly2_iso",
+        "boundary": "dirichlet",
+        "n_free_flux": 360,
+        "n_pressure_dofs": 192,
+        "kkt_relative_residual": 2.2291439352854287e-15,
+        "pressure_l2_error": 1.93554849149996e-15,
+        "flux_l2_error": 1.0197882875139687e-13,
+        "cell_balance_max": 1.4757639554829893e-13,
+        "global_balance": 6.217248937900877e-15
+      },
+      {
+        "mesh": "triangular",
+        "level": 0,
+        "n_cells": 32,
+        "n_faces": 56,
+        "r": 2,
+        "problem": "poly2_aniso",
+        "boundary": "dirichlet",
+        "n_free_flux": 360,
+        "n_pressure_dofs": 192,
+        "kkt_relative_residual": 4.086454700967713e-15,
+        "pressure_l2_error": 3.753994226319525e-15,
+        "flux_l2_error": 1.4900411132311353e-13,
+        "cell_balance_max": 2.2967738821932926e-13,
+        "global_balance": -2.6645352591003757e-15
+      }
+    ],
+    "quad": [
+      {
+        "mesh": "kershaw",
+        "level": 0,
+        "n_cells": 16,
+        "n_faces": 40,
+        "r": 1,
+        "problem": "poly2_iso",
+        "boundary": "dirichlet",
+        "n_free_flux": 144,
+        "n_pressure_dofs": 64,
+        "kkt_relative_residual": 3.876772061365963e-16,
+        "pressure_l2_error": 0.006471924727949968,
+        "flux_l2_error": 2.856768367635773e-14,
+        "cell_balance_max": 3.26405569239796e-14,
+        "global_balance": 2.6645352591003757e-15
+      },
+      {
+        "mesh": "square-quad",
+        "level": 0,
+        "n_cells": 16,
+        "n_faces": 40,
+        "r": 1,
+        "problem": "poly2_iso",
+        "boundary": "dirichlet",
+        "n_free_flux": 144,
+        "n_pressure_dofs": 64,
+        "kkt_relative_residual": 6.486137871900745e-16,
+        "pressure_l2_error": 0.005628856702544285,
+        "flux_l2_error": 2.1653091135463072e-14,
+        "cell_balance_max": 2.3869795029440866e-14,
+        "global_balance": 7.993605777301127e-15
+      },
+      {
+        "mesh": "kershaw",
+        "level": 0,
+        "n_cells": 16,
+        "n_faces": 40,
+        "r": 1,
+        "problem": "poly2_aniso",
+        "boundary": "dirichlet",
+        "n_free_flux": 144,
+        "n_pressure_dofs": 64,
+        "kkt_relative_residual": 1.5936652102307114e-15,
+        "pressure_l2_error": 0.0071886369713124836,
+        "flux_l2_error": 3.729028492088825e-14,
+        "cell_balance_max": 5.595524044110789e-14,
+        "global_balance": -2.4868995751603507e-14
+      },
+      {
+        "mesh": "square-quad",
+        "level": 0,
+        "n_cells": 16,
+        "n_faces": 40,
+        "r": 1,
+        "problem": "poly2_aniso",
+        "boundary": "dirichlet",
+        "n_free_flux": 144,
+        "n_pressure_dofs": 64,
+        "kkt_relative_residual": 7.896656724446537e-16,
+        "pressure_l2_error": 0.006669921080659211,
+        "flux_l2_error": 1.8824459307788216e-14,
+        "cell_balance_max": 2.3592239273284576e-14,
+        "global_balance": 8.881784197001252e-15
+      },
+      {
+        "mesh": "kershaw",
+        "level": 0,
+        "n_cells": 16,
+        "n_faces": 40,
+        "r": 2,
+        "problem": "poly2_iso",
+        "boundary": "dirichlet",
+        "n_free_flux": 312,
+        "n_pressure_dofs": 144,
+        "kkt_relative_residual": 4.482867164589734e-14,
+        "pressure_l2_error": 4.2687087086788154e-14,
+        "flux_l2_error": 2.4452592653544573e-12,
+        "cell_balance_max": 2.129962872743363e-12,
+        "global_balance": 1.3322676295501878e-13
+      },
+      {
+        "mesh": "square-quad",
+        "level": 0,
+        "n_cells": 16,
+        "n_faces": 40,
+        "r": 2,
+        "problem": "poly2_iso",
+        "boundary": "dirichlet",
+        "n_free_flux": 312,
+        "n_pressure_dofs": 144,
+        "kkt_relative_residual": 1.998157217784935e-14,
+        "pressure_l2_error": 5.731127619861147e-14,
+        "flux_l2_error": 3.320085359932709e-12,
+        "cell_balance_max": 1.123656723223121e-12,
+        "global_balance": -2.213340621892712e-12
+      },
+      {
+        "mesh": "kershaw",
+        "level": 0,
+        "n_cells": 16,
+        "n_faces": 40,
+        "r": 2,
+        "problem": "poly2_aniso",
+        "boundary": "dirichlet",
+        "n_free_flux": 312,
+        "n_pressure_dofs": 144,
+        "kkt_relative_residual": 1.2448375663609565e-13,
+        "pressure_l2_error": 1.6265129719475134e-13,
+        "flux_l2_error": 5.213954217418779e-12,
+        "cell_balance_max": 1.7209567104714552e-12,
+        "global_balance": -1.680433570072637e-12
+      },
+      {
+        "mesh": "square-quad",
+        "level": 0,
+        "n_cells": 16,
+        "n_faces": 40,
+        "r": 2,
+        "problem": "poly2_aniso",
+        "boundary": "dirichlet",
+        "n_free_flux": 312,
+        "n_pressure_dofs": 144,
+        "kkt_relative_residual": 7.700625684816402e-14,
+        "pressure_l2_error": 6.453341071889539e-14,
+        "flux_l2_error": 3.1148075853957793e-12,
+        "cell_balance_max": 1.3933854070558027e-12,
+        "global_balance": -2.0961010704922955e-12
+      }
+    ]
+  },
+  "blockers": [
+    "pentagon/hexagon/irregular polygons have no global polygonal adapter; no convergence data produced",
+    "MFD r=1 local metric depends on free scalar mu; local SPD is not a global inf-sup or convergence proof"
+  ],
+  "runtime_seconds": 16.726
+}

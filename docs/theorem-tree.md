@@ -9,7 +9,7 @@
 > 不得作为当前定理树、路线评分或报告依据。需要查阅旧资产时见
 > `archive/lean-penalty-sipg/README.md` 与 `archive/lean-penalty-sipg/theorem-tree-legacy.md`。
 >
-> **构建核验（2026-12-16）**：新 `HOFVM/` 16 模块 `lake build HOFVM` 成功；输出所列
+> **构建核验（2026-12-16）**：新 `HOFVM/` 19 模块 `lake build HOFVM` 成功；输出所列
 > 定理的 `#print axioms` 仅为 `[propext, Classical.choice, Quot.sound]`。
 
 ## 当前方向原则（2026-12-16）
@@ -27,7 +27,7 @@
 
 ## 当前 Lean 库：`HOFVM/`（仅参数自由通用工具）
 
-`lakefile.toml` 当前只定义 `lean_lib HOFVM`，根模块 `HOFVM.lean` 导入以下 16 个模块：
+`lakefile.toml` 当前只定义 `lean_lib HOFVM`，根模块 `HOFVM.lean` 导入以下 19 个模块：
 
 | 模块 | 内容/用途 | 状态 |
 |---|---|---|
@@ -75,7 +75,7 @@
 证明稳定性 + 逼近 + 一致性收敛阶（不以 LP 为假设）。其数值结论见
 `research/energy/candidates/pf-rt-tri/README.md`。
 
-**2026-12-16 学习与 P0：** 已读当前 16 模块全部假设并落盘
+**2026-12-16 学习与 P0：** 已读当前 19 模块全部假设并落盘
 `research/lean/paramfree-tree-assumptions-study-2026-12-16.md`；首批 Lean 结果为
 `HOFVM/PFRTTri/KktAlgebra.lean` 的 P0 代数核心（`W` PD + `B` 单射 ⇒ Schur/KKT
 可逆），但不把 `W/B` 几何义务当已证，也不声称任何收敛阶。

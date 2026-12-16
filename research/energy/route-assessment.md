@@ -115,6 +115,23 @@ NEXT SINGLE GATE: prove actual tensor-product RT/Piola/P_r stability+approximati
 ```
 
 ```text
+DATE / REVIEWER: 2026-12-16 / six-subagent compatible-local-flux research task
+ROUTE + SPEC HASH: no new locked candidate; systematic local-space study (01–06 + FINAL_RECOMMENDATION)
+OLD SCORE -> NEW SCORE: research decision, no route table rescore
+CHANGED DIMENSIONS: polygon local flux-space feasibility evidence; P4/open-energy gate
+NEW EVIDENCE: research/energy/compatible-flux-spaces/{01..06,FINAL_RECOMMENDATION}.md and
+  01–05 artifacts; exact rank: classical RT fails n_e>r+3; strict H(div) enrichment saturates
+  in tested pentagon/hexagon; moment-only enrichment works but degree grows and loses H(div);
+  MFD local algebra closes but μ_E free; HHO not genuine FVM/strict P1; abstract minimal
+  X_min (dim n_e(r+1)+n_r-1) exists but energy non-unique.
+UPDATED RANK AND WHY: no existing route is ready for general polygons; recommended next
+  candidate is a locked-rule MFD-inspired r=1 method (or equivalent canonical custom energy),
+  starting with exact 2-cell patch and uniform (S1) proof. Do not call general polygon target met.
+NEXT SINGLE GATE: lock the μ/energy rule in a new spec, then exact 2-cell convex polygon
+  E0 proof (rank, SPD, boundary/gauge) + uniform S1 before global implementation.
+```
+
+```text
 DATE / REVIEWER: 2026-12-15 / coordinator (literature + asset audits)
 ROUTE + SPEC HASH: divmatch-rt, spec c6de7013997452b9646765cad754725a707ca225f3ab9946e976df018150754b
 OLD SCORE -> NEW SCORE: 40/54 -> 40/54 (no score change; scope/evidence wording corrected)

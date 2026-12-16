@@ -70,12 +70,16 @@
       "r": 1,
       "dim_Vr": 8,
       "face_functionals": 6,
-      "interior_capacity_dimV_minus_face": 2,
+      "dimV_minus_face_functionals": 2,
+      "kernel_dim_face_map": 2,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 6,
       "rank_div_to_Pr": 3,
       "dim_Pr": 3,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": false,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": false,
       "polygon": "triangle_control"
     },
     {
@@ -83,12 +87,16 @@
       "r": 2,
       "dim_Vr": 15,
       "face_functionals": 9,
-      "interior_capacity_dimV_minus_face": 6,
+      "dimV_minus_face_functionals": 6,
+      "kernel_dim_face_map": 6,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 9,
       "rank_div_to_Pr": 6,
       "dim_Pr": 6,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": false,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": false,
       "polygon": "triangle_control"
     },
     {
@@ -96,12 +104,16 @@
       "r": 3,
       "dim_Vr": 24,
       "face_functionals": 12,
-      "interior_capacity_dimV_minus_face": 12,
+      "dimV_minus_face_functionals": 12,
+      "kernel_dim_face_map": 12,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 12,
       "rank_div_to_Pr": 10,
       "dim_Pr": 10,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": false,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": false,
       "polygon": "triangle_control"
     },
     {
@@ -109,12 +121,16 @@
       "r": 1,
       "dim_Vr": 8,
       "face_functionals": 8,
-      "interior_capacity_dimV_minus_face": 0,
+      "dimV_minus_face_functionals": 0,
+      "kernel_dim_face_map": 0,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 8,
       "rank_div_to_Pr": 3,
       "dim_Pr": 3,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": true,
+      "face_only_square_unisolvent": true,
+      "face_surjectivity_obstruction": false,
       "polygon": "parallelogram_control"
     },
     {
@@ -122,12 +138,16 @@
       "r": 2,
       "dim_Vr": 15,
       "face_functionals": 12,
-      "interior_capacity_dimV_minus_face": 3,
+      "dimV_minus_face_functionals": 3,
+      "kernel_dim_face_map": 3,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 12,
       "rank_div_to_Pr": 6,
       "dim_Pr": 6,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": false,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": false,
       "polygon": "parallelogram_control"
     },
     {
@@ -135,12 +155,16 @@
       "r": 3,
       "dim_Vr": 24,
       "face_functionals": 16,
-      "interior_capacity_dimV_minus_face": 8,
+      "dimV_minus_face_functionals": 8,
+      "kernel_dim_face_map": 8,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 16,
       "rank_div_to_Pr": 10,
       "dim_Pr": 10,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": false,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": false,
       "polygon": "parallelogram_control"
     },
     {
@@ -148,12 +172,16 @@
       "r": 1,
       "dim_Vr": 8,
       "face_functionals": 8,
-      "interior_capacity_dimV_minus_face": 0,
+      "dimV_minus_face_functionals": 0,
+      "kernel_dim_face_map": 0,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 8,
       "rank_div_to_Pr": 3,
       "dim_Pr": 3,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": true,
+      "face_only_square_unisolvent": true,
+      "face_surjectivity_obstruction": false,
       "polygon": "convex_quad_nonparallelogram"
     },
     {
@@ -161,12 +189,16 @@
       "r": 2,
       "dim_Vr": 15,
       "face_functionals": 12,
-      "interior_capacity_dimV_minus_face": 3,
+      "dimV_minus_face_functionals": 3,
+      "kernel_dim_face_map": 3,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 12,
       "rank_div_to_Pr": 6,
       "dim_Pr": 6,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": false,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": false,
       "polygon": "convex_quad_nonparallelogram"
     },
     {
@@ -174,12 +206,16 @@
       "r": 3,
       "dim_Vr": 24,
       "face_functionals": 16,
-      "interior_capacity_dimV_minus_face": 8,
+      "dimV_minus_face_functionals": 8,
+      "kernel_dim_face_map": 8,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 16,
       "rank_div_to_Pr": 10,
       "dim_Pr": 10,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": false,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": false,
       "polygon": "convex_quad_nonparallelogram"
     },
     {
@@ -187,12 +223,16 @@
       "r": 1,
       "dim_Vr": 8,
       "face_functionals": 10,
-      "interior_capacity_dimV_minus_face": -2,
+      "dimV_minus_face_functionals": -2,
+      "kernel_dim_face_map": 0,
+      "cokernel_dim_face_map": 2,
       "rank_face_normal_moments": 8,
       "rank_div_to_Pr": 3,
       "dim_Pr": 3,
-      "face_unisolvent": false,
-      "face_obstruction": true,
+      "face_surjective": false,
+      "face_injective": true,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": true,
       "polygon": "convex_pentagon"
     },
     {
@@ -200,12 +240,16 @@
       "r": 2,
       "dim_Vr": 15,
       "face_functionals": 15,
-      "interior_capacity_dimV_minus_face": 0,
+      "dimV_minus_face_functionals": 0,
+      "kernel_dim_face_map": 0,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 15,
       "rank_div_to_Pr": 6,
       "dim_Pr": 6,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": true,
+      "face_only_square_unisolvent": true,
+      "face_surjectivity_obstruction": false,
       "polygon": "convex_pentagon"
     },
     {
@@ -213,12 +257,16 @@
       "r": 3,
       "dim_Vr": 24,
       "face_functionals": 20,
-      "interior_capacity_dimV_minus_face": 4,
+      "dimV_minus_face_functionals": 4,
+      "kernel_dim_face_map": 4,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 20,
       "rank_div_to_Pr": 10,
       "dim_Pr": 10,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": false,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": false,
       "polygon": "convex_pentagon"
     },
     {
@@ -226,12 +274,16 @@
       "r": 1,
       "dim_Vr": 8,
       "face_functionals": 12,
-      "interior_capacity_dimV_minus_face": -4,
+      "dimV_minus_face_functionals": -4,
+      "kernel_dim_face_map": 0,
+      "cokernel_dim_face_map": 4,
       "rank_face_normal_moments": 8,
       "rank_div_to_Pr": 3,
       "dim_Pr": 3,
-      "face_unisolvent": false,
-      "face_obstruction": true,
+      "face_surjective": false,
+      "face_injective": true,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": true,
       "polygon": "convex_hexagon"
     },
     {
@@ -239,12 +291,16 @@
       "r": 2,
       "dim_Vr": 15,
       "face_functionals": 18,
-      "interior_capacity_dimV_minus_face": -3,
+      "dimV_minus_face_functionals": -3,
+      "kernel_dim_face_map": 0,
+      "cokernel_dim_face_map": 3,
       "rank_face_normal_moments": 15,
       "rank_div_to_Pr": 6,
       "dim_Pr": 6,
-      "face_unisolvent": false,
-      "face_obstruction": true,
+      "face_surjective": false,
+      "face_injective": true,
+      "face_only_square_unisolvent": false,
+      "face_surjectivity_obstruction": true,
       "polygon": "convex_hexagon"
     },
     {
@@ -252,12 +308,16 @@
       "r": 3,
       "dim_Vr": 24,
       "face_functionals": 24,
-      "interior_capacity_dimV_minus_face": 0,
+      "dimV_minus_face_functionals": 0,
+      "kernel_dim_face_map": 0,
+      "cokernel_dim_face_map": 0,
       "rank_face_normal_moments": 24,
       "rank_div_to_Pr": 10,
       "dim_Pr": 10,
-      "face_unisolvent": true,
-      "face_obstruction": false,
+      "face_surjective": true,
+      "face_injective": true,
+      "face_only_square_unisolvent": true,
+      "face_surjectivity_obstruction": false,
       "polygon": "convex_hexagon"
     }
   ],
@@ -269,7 +329,7 @@
       "face_dofs": 9,
       "cell_flux_dofs": 2,
       "dim_X_MFD": 11,
-      "face_dofs_minus_dim_Vr": -2
+      "mfd_face_dofs_minus_dim_Vr": 1
     },
     {
       "n_edges": 3,
@@ -278,7 +338,7 @@
       "face_dofs": 12,
       "cell_flux_dofs": 5,
       "dim_X_MFD": 17,
-      "face_dofs_minus_dim_Vr": -6
+      "mfd_face_dofs_minus_dim_Vr": -3
     },
     {
       "n_edges": 4,
@@ -287,7 +347,7 @@
       "face_dofs": 12,
       "cell_flux_dofs": 2,
       "dim_X_MFD": 14,
-      "face_dofs_minus_dim_Vr": 0
+      "mfd_face_dofs_minus_dim_Vr": 4
     },
     {
       "n_edges": 4,
@@ -296,7 +356,7 @@
       "face_dofs": 16,
       "cell_flux_dofs": 5,
       "dim_X_MFD": 21,
-      "face_dofs_minus_dim_Vr": -3
+      "mfd_face_dofs_minus_dim_Vr": 1
     },
     {
       "n_edges": 5,
@@ -305,7 +365,7 @@
       "face_dofs": 15,
       "cell_flux_dofs": 2,
       "dim_X_MFD": 17,
-      "face_dofs_minus_dim_Vr": 2
+      "mfd_face_dofs_minus_dim_Vr": 7
     },
     {
       "n_edges": 5,
@@ -314,7 +374,7 @@
       "face_dofs": 20,
       "cell_flux_dofs": 5,
       "dim_X_MFD": 25,
-      "face_dofs_minus_dim_Vr": 0
+      "mfd_face_dofs_minus_dim_Vr": 5
     },
     {
       "n_edges": 6,
@@ -323,7 +383,7 @@
       "face_dofs": 18,
       "cell_flux_dofs": 2,
       "dim_X_MFD": 20,
-      "face_dofs_minus_dim_Vr": 4
+      "mfd_face_dofs_minus_dim_Vr": 10
     },
     {
       "n_edges": 6,
@@ -332,7 +392,7 @@
       "face_dofs": 24,
       "cell_flux_dofs": 5,
       "dim_X_MFD": 29,
-      "face_dofs_minus_dim_Vr": 3
+      "mfd_face_dofs_minus_dim_Vr": 9
     }
   ],
   "triangulation_fallback_counts": [

@@ -59,5 +59,5 @@ For the chosen parameter-free scheme:
 
 Use `lake build HOFVM` and `lake env lean HOFVM/<File>.lean` for checks.
 
-Build status (2026-12-16): `lake build HOFVM` succeeded (16 modules); the reported
+Build status (2026-12-16): `lake build HOFVM` succeeded (19 modules); the reported
 theorems depend only on `[propext, Classical.choice, Quot.sound]`.

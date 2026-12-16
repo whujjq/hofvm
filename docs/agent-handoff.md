@@ -22,7 +22,7 @@
   `ηs/η0/hbig/hηle/hηmin/C_grad`）已移到 `archive/lean-penalty-sipg/`（含旧 theorem-tree/
   assumption-ledger 快照），冻结、不构建、不能作为当前证明。
 - 旧 `CMath/` 已移到 `archive/lean-legacy/`。
-- 当前 `HOFVM/` 只有 16 个经依赖清洗的参数自由通用模块（抽象 Strang/强制模板、
+- 当前 `HOFVM/` 有 19 个经依赖清洗的参数自由模块（16 个通用模块 + 3 个 PFRTTri P0/P1 模块；抽象 Strang/强制模板、
   boundary telescoping、EnergyGram、moment/recovery/reconstruction 代数、
   Taylor/Bramble–Hilbert、Gauss 求积）；`HOFVM/README.md` 明确范围；`lake build HOFVM`
   已成功，报告定理的 `#print axioms` 仅标准三公理。
@@ -71,7 +71,7 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 
 ### 0.6 Lean 学习与 P0 首步（2026-12-16）
 
-- 已逐模块阅读当前 16 个 Lean 模块的定理/定义/假设，学习笔记：
+- 已逐模块阅读当前 19 个 Lean 模块的定理/定义/假设，学习笔记：
   `research/lean/paramfree-tree-assumptions-study-2026-12-16.md`。
   结论：当前树只有通用代数/分析工具；没有网格/积分/RT/Piola/边界或离散 inf–sup；
   `EnergyInfSup` 的单空间标量模板不直接匹配两变量混合鞍点；`RecoverySpectral` 是 LS 恢复，
@@ -148,6 +148,28 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - **仍需补的文件内缺口**：把“面/内部矩泛函”从符号积分公式明确定义，并证明它们作用于 `basisRT1` 得到的矩阵正是 `dofMatrix`；目前文件把矩阵项作为“由精确参考矩计算”的显式常量，不能把这部分说成已完成的积分链接。
 - 下一步：完成上述泛函链接，然后证明参考 `W_K`（Λ=I 或常系数）对称正定。
 
+### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
+
+- 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
+  `01_local_space_audit.md`–`06_lean_formalization_plan.md` +
+  `FINAL_RECOMMENDATION.md`；子代理只写新目录，未修改现有实现/spec/README/账本。
+- 关键裁决：
+  - 抽象最小兼容空间存在 `d_min=n_e(r+1)+n_r-1`，但能量不唯一；
+  - 经典 RT 在严格凸 `n_e>r+3` 时面矩容量不足（精确秩证书）；
+  - moment-only 富集可修复容量但次数随 `n_e` 增长且失去强 `H(div)`；
+  - strict H(div) 固定 trace 次数在五/六边形测试范围秩饱和，增加次数只增 bubble；
+  - MFD-inspired 任意凸多边形局部代数闭合，但自由 `μ_E` 与 P4 冲突；
+  - HHO 是 hybrid/primal，不满足严格离解 P1，不是 genuine FVM；
+  - 最小实现推荐：锁定规则的 MFD-inspired r=1 多边形候选，先做 2-cell 精确
+    patch + 统一 `(S1)` 证明；若不行再考虑其他 canonical energy 或顶点/对偶胞。
+- 01 审计指出的既有表述问题已修正：
+  - 原 polygon audit 把满射必要维数条件写成“单射/满秩”，已改为满射条件；
+  - `probe/energy/pf-rt-polygon/probe.py` 的 kernel/cokernel 与 MFD face_dofs
+    字段已修正并重跑；
+  - `docs/theorem-tree.md`/HOFVM README 的模块计数已更新为 19。
+- 研究任务不改变 `pf-rt-tri` 主线验证队列；下一步仍是完成 P1b 泛函链接、W SPD、
+  P2–P5，然后按新任务继续推荐候选的精确验证。
+
 ### 0.9 排队任务（用户指令 2026-12-16，自动接续）
 
 **先完成 `pf-rt-tri` 完全验证并记录报告，完成后自动开始任意多边形新格式研究。**
@@ -209,7 +231,7 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 工作区已清理：旧方向彻底封存入 `docs/archive/`（含 paper 草稿、hofvm2 三方向、双审计）；
   /tmp 旧探针收编 `research/lean/probes-archive/`（6 件 G1–G4 原件）其余删除。
 - 代码与账本：旧 `HOFVM/` 63 模块（LS+SIPG 罚参数）已于 2026-12-16 移到
-  `archive/lean-penalty-sipg/`；当前 `HOFVM/` 是新的 16 模块参数自由通用库。
+  `archive/lean-penalty-sipg/`；当前 `HOFVM/` 是新的 19 模块参数自由库。
   `py/cim_fvm` 作反面对照保留。
 - 工作流就绪待跑：`SubagentWorkflow({name: 'energy-format', args: {round: 1, timestamp: '…'}})`。
 
