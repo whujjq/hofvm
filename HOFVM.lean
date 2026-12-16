@@ -71,3 +71,4 @@ import HOFVM.PFRTTri.ReferenceAffinePullback
 import HOFVM.PFRTTri.ReferenceTriangleVolume
 import HOFVM.PFRTTri.ReferenceTaylorTriangle
 import HOFVM.PFRTTri.ReferenceRT1Taylor
+import HOFVM.PFRTTri.ReferenceRT2Taylor

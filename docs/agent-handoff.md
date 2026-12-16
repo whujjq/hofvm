@@ -1191,6 +1191,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：将参考三角形 `h` 缩放接到真实仿射网格、RT2 版本、全局一致性与
   P3/P4 收敛。
 
+### 0.9b99 Goal Round 101 进展：二阶 Taylor 二次型展开（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2Taylor.lean` 并接入 `HOFVM.lean`：
+  - `taylorPolyAt_two_eq_quadratic`：
+    `taylorPolyAt u 2 0 x = u 0 + fderiv u 0 x + (1/2) D²u(0)(x,x)`；
+  - 证明使用 `taylor_within_apply`、区间迭代导数、线限制桥；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：将二阶 Taylor 二次型表示为 `RT_2` 系数场并证明实际 L2 逼近；
+  真实仿射网格缩放、全局一致性与 P3/P4 收敛。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
