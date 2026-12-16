@@ -957,6 +957,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：将该桥接到 r=2 向量能量测度表达、仿射 Piola 物理能量/约束、变系数、
   真实网格/边界/gauge 与 P3–P5。
 
+### 0.9b77 Goal Round 79 进展：r=2 参考能量测度表达（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceMonomialMass3Bridge.lean`：
+  - `scalarPoly3_mul`、`triIntegralR_scalarPoly3_mul/sq/sq_pos`；
+- 新增 `HOFVM/PFRTTri/ReferenceRT2EnergyMeasure.lean` 并接入 `HOFVM.lean`：
+  - `dot_monomialMassMatrix3_sq/mul`；
+  - `rt2Energy_eq_fin_integral`：常张量 r=2 参考能量等于参考三角形上的二维
+    Lebesgue 积分；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：r=2 仿射 Piola 物理能量/压力/散度约束桥、变系数、真实网格/边界/gauge
+  与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

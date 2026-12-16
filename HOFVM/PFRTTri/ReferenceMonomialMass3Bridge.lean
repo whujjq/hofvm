@@ -44,7 +44,39 @@ theorem scalarMomentMatrix3_eq_monomialMassMatrix3 :
       MvPolynomial.C_mul_monomial, pow_two] <;>
     norm_num [monomialIntegralR]
 
+theorem scalarPoly3_mul (d e : Fin 10 → ℝ) :
+    scalarPoly3 d * scalarPoly3 e =
+      ∑ i : Fin 10, ∑ j : Fin 10,
+        (d i * e j) • (scalarMonomials3 i * scalarMonomials3 j) := by
+  simp only [scalarPoly3, smul_eq_C_mul]
+  simp [Finset.sum_mul_sum, map_mul, mul_assoc, mul_left_comm, mul_comm]
+
+theorem triIntegralR_scalarPoly3_mul (d e : Fin 10 → ℝ) :
+    triIntegralR (scalarPoly3 d * scalarPoly3 e) =
+      ∑ i : Fin 10, ∑ j : Fin 10,
+        d i * e j * scalarMomentMatrix3 i j := by
+  rw [scalarPoly3_mul]
+  change triIntegralRLinear
+    (∑ i : Fin 10, ∑ j : Fin 10,
+      (d i * e j) • (scalarMonomials3 i * scalarMonomials3 j)) = _
+  simp [triIntegralRLinear, polyMomentRLinear, triIntegralR, map_sum, map_smul,
+    scalarMomentMatrix3, smul_eq_mul, mul_assoc, mul_left_comm]
+
+theorem triIntegralR_scalarPoly3_sq (d : Fin 10 → ℝ) :
+    triIntegralR (scalarPoly3 d * scalarPoly3 d) =
+      d ⬝ᵥ (scalarMomentMatrix3.mulVec d) := by
+  rw [triIntegralR_scalarPoly3_mul]
+  simp [Matrix.mulVec_apply_eq_sum, dotProduct, Finset.mul_sum,
+    mul_assoc, mul_left_comm, mul_comm]
+
+theorem triIntegralR_scalarPoly3_sq_pos {d : Fin 10 → ℝ} (hd : d ≠ 0) :
+    0 < triIntegralR (scalarPoly3 d * scalarPoly3 d) := by
+  rw [triIntegralR_scalarPoly3_sq]
+  rw [scalarMomentMatrix3_eq_monomialMassMatrix3]
+  exact monomialMassMatrix3_quadPosDef.2 d hd
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.scalarMomentMatrix3_eq_monomialMassMatrix3
+#print axioms HOFVM.PFRTTri.triIntegralR_scalarPoly3_sq_pos
