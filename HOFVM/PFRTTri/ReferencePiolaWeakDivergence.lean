@@ -118,8 +118,28 @@ theorem piola_weak_divergence_transport_eq
       affinePullback_piolaFlux J v (ne_of_gt hpos) qref j
   · exact affinePullback_piolaPressure J v (ne_of_gt hpos) pref
 
+theorem finite_patch_piola_weak_divergence_eq
+    {Cell : Type*} [Fintype Cell]
+    (J : Cell → Matrix (Fin 2) (Fin 2) ℝ) (v : Cell → Fin 2 → ℝ)
+    (hpos : ∀ c, 0 < (J c).det)
+    (qref : Cell → Fin 2 → R2PolyR) (pref : Cell → R2PolyR) :
+    (∑ c : Cell,
+      ∫ y in affineMapFin (J c) (v c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+            (divVec (piolaFlux (J c) (v c) (ne_of_gt (hpos c)) (qref c))) *
+          MvPolynomial.eval (fun j : Fin 2 => y j)
+            (piolaPressure (J c) (v c) (ne_of_gt (hpos c)) (pref c)) ∂volume)
+      = ∑ c : Cell,
+          ∫ x in referenceTriangleSetFin,
+            MvPolynomial.eval (fun j : Fin 2 => x j) (divVec (qref c)) *
+              MvPolynomial.eval (fun j : Fin 2 => x j) (pref c) ∂volume := by
+  apply Finset.sum_congr rfl
+  intro c hc
+  exact piola_weak_divergence_transport_eq (J c) (v c) (hpos c) (qref c) (pref c)
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.piola_weak_divergence_eq
 #print axioms HOFVM.PFRTTri.piola_weak_divergence_transport_eq
+#print axioms HOFVM.PFRTTri.finite_patch_piola_weak_divergence_eq

@@ -1288,6 +1288,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：一般变系数、真实多胞/全局装配、边界/gauge、P3 误差阶、P4 收敛与
   P5 完整桥。
 
+### 0.9b108 Goal Round 110 进展：有限 patch 弱散度求和（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePiolaWeakDivergence.lean`：
+  - `finite_patch_piola_weak_divergence_eq`：有限个仿射胞的物理 Piola
+    弱散度配对之和等于对应参考弱散度配对之和；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：实际共享面/全局耦合约束、变系数、边界/gauge、P3 误差阶、P4 收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
