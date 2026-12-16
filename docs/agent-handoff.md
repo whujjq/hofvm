@@ -542,6 +542,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：r=2 参考 DOF/质量矩阵/DOF unisolvence/能量 SPD、仿射 Piola、
   全局装配/边界/gauge 与 P3–P5。
 
+### 0.9b38 Goal Round 40 进展：抽象有限维 KKT 双射（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/KktBijective.lean` 并接入 `HOFVM.lean`：
+  - `kktLinear`：抽象 KKT 的有限维线性映射；
+  - `kktMap_bijective`：`W` SPD、`B.mulVec` 单射时，抽象 KKT 映射是
+    有限维线性双射，因此任意 RHS 存在唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：仅抽象代数定理；实际网格/边界/gauge 的 `B` 核结构、
+  物理 Piola、r=2 质量/DOF 与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
