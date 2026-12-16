@@ -637,6 +637,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 这是 r=2 面矩朝向符号矩/解析矩链接的解析基础；r=2 DOF 矩阵目前仍只有
   显式可逆性，尚未与符号矩泛函逐项同一。
 
+### 0.9b47 Goal Round 49 进展：r=2 符号矩矩阵与显式 DOF 矩阵同一（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2Moments.lean` 并接入 `HOFVM.lean`：
+  - `edgeBottomWeightRT2`、`edgeDiagWeightRT2`、`edgeLeftWeightRT2`；
+  - `interiorWeightRT2`（`1,x,y` modes）；
+  - `referenceMomentRowRT2`、`dofMatrixMomentsRT2`；
+  - `dofMatrixMomentsRT2_eq_dofMatrixRT2`：符号 face/interior 矩矩阵等于显式
+    `dofMatrixRT2`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：由该等式 + 矩映射线性/单射推出 r=2 逐项 unisolvence；解析面矩与符号
+  泛函的整体评估链接、仿射 Piola/全局装配与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
