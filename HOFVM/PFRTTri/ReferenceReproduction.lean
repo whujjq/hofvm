@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jage. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import HOFVM.PFRTTri.ReferenceRT1
+import HOFVM.PFRTTri.ReferenceRT1Integrals
 
 /-!
 # Reference `RT_1` polynomial reproduction
@@ -40,8 +40,20 @@ theorem referenceP1_mem_RT1 (a b c d e f : ℚ) :
       basisLin coeff = referenceP1Vector a b c d e f :=
   ⟨referenceP1Coeff a b c d e f, referenceP1Vector_reproduced a b c d e f⟩
 
+/-- Unique `RT_1` coefficient vector for every vector field with `P_1`
+components. -/
+theorem referenceP1_flux_unique (a b c d e f : ℚ) :
+    ∃! coeff : Fin 8 → ℚ,
+      basisLin coeff = referenceP1Vector a b c d e f := by
+  refine ⟨referenceP1Coeff a b c d e f,
+    referenceP1Vector_reproduced a b c d e f, ?_⟩
+  intro coeff hcoeff
+  exact basisLin_injective
+    (hcoeff.trans (referenceP1Vector_reproduced a b c d e f).symm)
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.referenceP1Vector_reproduced
 #print axioms HOFVM.PFRTTri.referenceP1_mem_RT1
+#print axioms HOFVM.PFRTTri.referenceP1_flux_unique

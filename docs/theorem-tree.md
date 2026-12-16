@@ -58,7 +58,7 @@
 | `HOFVM/PFRTTri/AffinePiolaEnergy.lean` | **P2 仿射 Piola 常张量能量/质量矩阵（2026-12-16）**：`affinePiolaM = Jᵀ Λ⁻¹ J`；`affinePiolaM_pos`；`affinePiolaEnergy_pos`；`affinePiolaMassMatrix = (1/J.det) • rt1MassMatrix` 与 `affinePiolaMassMatrix_quadPosDef`（物理局部质量矩阵 SPD）；标准三公理 | 仿射 Piola 的代数物理质量矩阵 SPD 已证；测度换元同一性、一般变系数、全局装配/边界/gauge 仍待补 |
 | `HOFVM/PFRTTri/LocalConstraintRT1.lean` | **P2 参考约束矩阵 + 实际 W KKT（2026-12-16）**：显式 `divergenceMatrixRT1`/`constraintMatrixRT1`；B 列满秩；`rt1MassMatrix_quadPosDef` 接入 Schur SPD；`referenceRT1_kktMap_bijective`（局部参考 KKT 对任意 RHS 有唯一解）；标准三公理 | 参考胞局部混合 KKT 可解/唯一/SPD 已闭合；全局装配、边界/gauge、一般变系数与测度积分仍待补 |
 | `HOFVM/PFRTTri/ReferenceConservation.lean` | **P1 参考局部/双胞守恒（2026-12-16）**：`totalFaceFlux`、`divergenceIntegral`；`basis_local_flux_balance`、`local_flux_balance`；`two_cell_global_flux_balance`（共享面矩反号抵消后的双胞全局平衡）；标准三公理 | 单胞与双胞抽象守恒已证；尚需实际网格 incidence、物理 Piola 面矩、全局装配/边界/gauge |
-| `HOFVM/PFRTTri/ReferenceReproduction.lean` | **P3 参考多项式复现（2026-12-16）**：`referenceP1Vector`、`referenceP1Coeff`；`referenceP1Vector_reproduced` 与 `referenceP1_mem_RT1`（`(P_1)^2` 含于参考 `RT_1` 张成）；标准三公理 | 仅参考胞局部向量 `P_1` 复现；尚无压力/通量误差估计、Piola 后物理复现或全局收敛定理 |
+| `HOFVM/PFRTTri/ReferenceReproduction.lean` | **P3 参考多项式复现（2026-12-16）**：`referenceP1Vector`、`referenceP1Coeff`；`referenceP1Vector_reproduced`、`referenceP1_mem_RT1`、`referenceP1_flux_unique`（唯一 `RT_1` 系数复现）；配合 `basisLin_injective`；标准三公理 | 仅参考胞局部向量 `P_1` 唯一复现；尚无压力/通量误差估计、Piola 后物理复现或全局收敛定理 |
 | `HOFVM/PFRTTri/ReferenceDivergenceCompatibility.lean` | **P2 参考微分兼容（2026-12-16）**：`divergenceMatrixRT1_apply`：将 `divRT1` 作用于缩放 `RT_1` 基后实化，等于显式 `3×8` 散度矩阵给出的 `(1,X0,X1)` 系数组合；标准三公理 | 参考胞散度矩阵与解析散度已对齐；物理 Piola 散度、全局装配/边界与 P3–P5 仍待补 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从

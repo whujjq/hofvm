@@ -341,6 +341,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：参考胞的微分兼容（解析散度与显式散度矩阵一致）已证；
   物理 Piola 散度、全局装配、边界/gauge、一般变系数和 P3–P5 仍未完成。
 
+### 0.9b19 Goal Round 21 进展：参考基单射与唯一 P1 复现（2026-12-16）
+
+- 在 `ReferenceRT1Integrals.lean` 中新增 `basisLin_injective`：参考 `RT_1`
+  系数到向量多项式的映射单射（由参考矩单射 + DOF 矩阵链接推出）。
+- 在 `ReferenceReproduction.lean` 中新增 `referenceP1_flux_unique`：
+  每个线性分量向量场在参考 `RT_1` 中有唯一系数表示。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：压力/通量误差估计、物理 Piola 复现、全局装配、边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

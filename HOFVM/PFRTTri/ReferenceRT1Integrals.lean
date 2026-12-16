@@ -290,6 +290,15 @@ theorem referenceMomentFun_injective :
     simpa [dofMatrixMoments_eq_dofMatrix] using h'
   exact dofMatrix_mulVec_injective h''
 
+/-- The scaled reference `RT_1` basis map is injective. -/
+theorem basisLin_injective : Function.Injective basisLin := by
+  intro c d h
+  apply referenceMomentFun_injective
+  have hmom : (fun i : Fin 8 => referenceMomentRow i (basisLin c)) =
+      (fun i : Fin 8 => referenceMomentRow i (basisLin d)) := by
+    rw [h]
+  exact hmom
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
