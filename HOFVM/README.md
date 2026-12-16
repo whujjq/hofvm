@@ -51,6 +51,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/GaugeAlgebra` | **P2 pure-Neumann gauge algebra (2026-12-16):** gauge-augmented KKT with `g ⬝ u = 0` has trivial kernel when `W` is SPD, `ker B = span{1}`, and `g ⬝ 1 ≠ 0`. This is abstract; concrete global `B`/boundary data remain next. |
 | `PFRTTri/AffinePiolaKKT` | **P2 affine physical local KKT solvability (2026-12-16):** for `detJ>0` and SPD `LamInv`, the local KKT map with the physical affine-Piola mass matrix and reference constraint matrix is bijective. The physical constraint transform and global assembly remain open. |
 | `PFRTTri/ReferenceRT2` | **r=2 reference start (2026-12-16):** explicit 15-dimensional scaled reference `RT_2` basis and divergence surjectivity onto 6-dimensional `P_2`. No r=2 DOF/mass/constraint/SPD or global verification yet. |
+| `PFRTTri/ReferenceRT2Constraint` | **r=2 reference constraint matrix (2026-12-16):** explicit 6×15 divergence matrix and 15×6 constraint matrix, analytic alignment, and full column rank. r=2 mass/DOF/SPD and global assembly remain open. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

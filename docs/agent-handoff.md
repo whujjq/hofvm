@@ -443,6 +443,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：仅 `r=2` 参考基与散度满射；`r=2` 的 DOF/积分/质量矩阵/约束、
   能量 SPD、仿射 Piola 与全局 P3/P4/P5 尚未形式化。
 
+### 0.9b29 Goal Round 31 进展：r=2 参考散度/约束矩阵（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2Constraint.lean` 并接入 `HOFVM.lean`：
+  - `divergenceMatrixRT2`（6×15）与 `constraintMatrixRT2`（15×6）；
+  - `divergenceMatrixRT2_apply`：`divRT2` 作用于 `basisRT2` 后与显式矩阵
+    的 `(1,x,y,x²,xy,y²)` 系数组合一致；
+  - `constraintMatrixRT2_mulVec_injective`：`B_2` 列满秩；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：r=2 参考 DOF/积分/质量矩阵 SPD、仿射 Piola、全局装配/边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

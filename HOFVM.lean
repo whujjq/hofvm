@@ -31,3 +31,4 @@ import HOFVM.PFRTTri.TwoCellKKT
 import HOFVM.PFRTTri.GaugeAlgebra
 import HOFVM.PFRTTri.AffinePiolaKKT
 import HOFVM.PFRTTri.ReferenceRT2
+import HOFVM.PFRTTri.ReferenceRT2Constraint
