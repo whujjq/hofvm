@@ -211,7 +211,33 @@ theorem affineImage_RT1_taylor_L2_le
           ((M0 * h ^ 2 / (2 : ℝ)) ^ 2
             + (M1 * h ^ 2 / (2 : ℝ)) ^ 2) * (1 / 2) := by ring
 
+theorem affineImage_RT1_taylor_L2_le_simplified
+    (u0 u1 : (Fin 2 → ℝ) → ℝ) (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ)
+    (hdet : J.det ≠ 0)
+    (hu0 : ContDiff ℝ 2 u0) (hu1 : ContDiff ℝ 2 u1)
+    {M0 M1 h : ℝ} (hh : 0 ≤ h)
+    (hM0 : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ 2 u0 x‖ ≤ M0)
+    (hM1 : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ 2 u1 x‖ ≤ M1)
+    (hdiam : ∀ x ∈ referenceTriangleSetFin, ‖x‖ ≤ h) :
+    (∫ y in affineMapFin J v '' referenceTriangleSetFin,
+      ∑ j : Fin 2,
+        (piolaSmoothFlux J v u0 u1 y j -
+          MvPolynomial.eval (fun i : Fin 2 => y i)
+            (piolaFlux J v hdet
+              (rt1FieldComponent (referenceP1TaylorCoeffR u0 u1)) j)) ^ 2
+        ∂volume)
+      ≤ (matrixNormSq2 J / |J.det|) *
+        ((M0 * h ^ 2 / (2 : ℝ)) ^ 2
+          + (M1 * h ^ 2 / (2 : ℝ)) ^ 2) * (1 / 2) := by
+  refine le_trans (affineImage_RT1_taylor_L2_le u0 u1 J v hdet hu0 hu1 hh hM0 hM1 hdiam) ?_
+  rw [abs_mul_one_div_sq_eq_one_div_abs J.det hdet]
+  exact le_of_eq (by ring)
+
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.affineImage_RT1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.affineImage_RT1_taylor_L2_le_simplified
