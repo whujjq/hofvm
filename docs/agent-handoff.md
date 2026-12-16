@@ -124,6 +124,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   固定高阶 Gauss 非精确；无误差/inf-sup/网格一致条件数定理、无物理 Lean 桥；新颖性不主张
   （标准张量积 RT/Piola 混合法）；能量配对仍不是 `face_flux=dE/dy`。
 
+### 0.9a Goal Round 2 进展：P1a 参考 RT_1 局部代数（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT1.lean` 并接入 `HOFVM.lean`：
+  - 定义参考三角形 `RT_1=(P_1)^2+xH_1` 的 8 维缩放单项式基（`xH_1` 方向用 `C(1/3)` 归一化）；
+  - 定义向量多项式除 `divRT1`、系数到场的线性映射 `basisLin`、其散度 `divBasisLin`；
+  - 证明 `div_basisRT1`（8 个基向量的显式散度）；
+  - 证明 `div_surjective_on_P1`：对任意 `a+bξ₀+cξ₁` 给出 `RT_1` 基系数原像；
+  - 直接编译通过；P1a 定理 `#print axioms` 仅标准三公理。
+- 仍未完成 P1 剩余义务：
+  - 面矩/内部矩 8×8 DOF 矩阵及其 unisolvence；
+  - 常系数局部 `W_K` 对称正定证明。
+- 下一步：在 `HOFVM/PFRTTri/ReferenceRT1.lean` 或新文件中定义参考面/胞矩泛函、DOF 矩阵并证明可逆；然后证明 `W` SPD。
+
 ### 0.9 排队任务（用户指令 2026-12-16，自动接续）
 
 **先完成 `pf-rt-tri` 完全验证并记录报告，完成后自动开始任意多边形新格式研究。**
