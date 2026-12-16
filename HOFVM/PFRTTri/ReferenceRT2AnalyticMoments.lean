@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import HOFVM.PFRTTri.ReferenceRT2Moments
 import HOFVM.PFRTTri.ReferenceEdgeIntegral
 import HOFVM.PFRTTri.ReferenceBetaIntegral
+import HOFVM.PFRTTri.ReferenceTriangleIntegral
 
 /-!
 # Analytic realization of the `r=2` symbolic edge weights
@@ -149,9 +150,63 @@ lemma left_weightRT2_eq_integral (i : Fin 3) (a b : ℕ) :
       rw [h]
     · simp [edgeLeftWeightRT2, monoExponent, ha]
 
+noncomputable def interiorTest (i : Fin 3) (x y : ℝ) : ℝ :=
+  if i = 0 then 1
+  else if i = 1 then x
+  else y
+
+lemma interior_weightRT2_eq_integral (i : Fin 3) (a b : ℕ) :
+    ((interiorWeightRT2 i (monoExponent a b) : ℚ) : ℝ) =
+      ∫ x in (0 : ℝ)..1,
+        ∫ y in (0 : ℝ)..(1 - x),
+          x ^ a * y ^ b * interiorTest i x y := by
+  fin_cases i
+  · simp [interiorWeightRT2, monoExponent, interiorTest, monomialIntegral]
+    have houter : (∫ x in (0 : ℝ)..1,
+        x ^ a * ((1 - x) ^ (b + 1) / ((b : ℝ) + 1))) =
+        ∫ x in (0 : ℝ)..1,
+          ∫ y in (0 : ℝ)..(1 - x), x ^ a * y ^ b := by
+      congr 1
+      funext x
+      rw [intervalIntegral.integral_const_mul, iterated_inner_integral]
+    rw [houter, iterated_triangle_monomial a b]
+    push_cast
+    ring
+  · simp [interiorWeightRT2, monoExponent, interiorTest]
+    have houter : (∫ x in (0 : ℝ)..1,
+        x ^ a * ((1 - x) ^ (b + 1) / ((b : ℝ) + 1)) * x) =
+        ∫ x in (0 : ℝ)..1,
+          ∫ y in (0 : ℝ)..(1 - x), x ^ (a + 1) * y ^ b := by
+      congr 1
+      funext x
+      rw [show x ^ a * ((1 - x) ^ (b + 1) / ((b : ℝ) + 1)) * x =
+          x ^ (a + 1) * ((1 - x) ^ (b + 1) / ((b : ℝ) + 1)) by ring]
+      rw [intervalIntegral.integral_const_mul, iterated_inner_integral]
+    rw [houter, iterated_triangle_monomial (a + 1) b]
+    have hsum : a + 1 + b + 2 = a + b + 3 := by omega
+    rw [hsum]
+    push_cast
+    ring
+  · simp [interiorWeightRT2, monoExponent, interiorTest]
+    have hcongr : (∫ x in (0 : ℝ)..1,
+        ∫ y in (0 : ℝ)..(1 - x), x ^ a * y ^ b * y) =
+        ∫ x in (0 : ℝ)..1,
+          ∫ y in (0 : ℝ)..(1 - x), x ^ a * y ^ (b + 1) := by
+      congr 1
+      funext x
+      congr 1
+      funext y
+      ring
+    rw [hcongr, iterated_triangle_monomial a (b + 1)]
+    have hsum : a + (b + 1) + 2 = a + b + 3 := by omega
+    rw [hsum]
+    push_cast
+    ring
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.diagonal_weightRT2_eq_integral
 #print axioms HOFVM.PFRTTri.bottom_weightRT2_eq_integral
 #print axioms HOFVM.PFRTTri.left_weightRT2_eq_integral
+#print axioms HOFVM.PFRTTri.interior_weightRT2_eq_integral

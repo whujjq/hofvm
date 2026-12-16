@@ -672,6 +672,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：完成的是 r=2 边矩的**单项式层面**解析链接；内部 `1,x,y` 矩的
   解析链接、任意多项式 eval 面矩、物理 Piola 与全局 P3–P5 仍待补。
 
+### 0.9b50 Goal Round 52 进展：r=2 内部矩解析链接（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT2AnalyticMoments.lean`：
+  - `interiorTest`；
+  - `interior_weightRT2_eq_integral`：r=2 内部 `1,x,y` 权重等于 Mathlib
+    迭代三角形积分；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：目前 r=2 的边矩（diagonal/bottom/left 的 L0,L1,L2）与内部
+  `1,x,y` 矩都完成了**单项式层面**的符号—解析链接；任意多项式 eval 面矩、
+  物理 Piola、全局装配/边界/gauge 与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
