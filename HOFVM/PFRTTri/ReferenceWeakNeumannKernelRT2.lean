@@ -28,11 +28,11 @@ noncomputable def pressureMassMatrixP2 : Matrix (Fin 6) (Fin 6) ℝ :=
     1 / 12, 1 / 60, 1 / 20, 1 / 180, 1 / 120, 1 / 30
   ]
 
-noncomputable def constraintMatrixRT2R : Matrix (Fin 15) (Fin 6) ℝ :=
+noncomputable def constraintMatrixRT2Real : Matrix (Fin 15) (Fin 6) ℝ :=
   constraintMatrixRT2.map (fun q : ℚ => (q : ℝ))
 
 noncomputable def weakConstraintMatrixRT2 : Matrix (Fin 15) (Fin 6) ℝ :=
-  constraintMatrixRT2R * pressureMassMatrixP2
+  constraintMatrixRT2Real * pressureMassMatrixP2
 
 /-- The six free interior flux DOF columns (columns 9–14 of
 `dofLeftInverseRT2`, zero-based). -/
@@ -71,7 +71,7 @@ theorem freeWeakConstraintMatrixRT2_eq :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [freeWeakConstraintMatrixRT2, freeFluxNRT2, weakConstraintMatrixRT2,
-      constraintMatrixRT2R, pressureMassMatrixP2, constraintMatrixRT2,
+      constraintMatrixRT2Real, pressureMassMatrixP2, constraintMatrixRT2,
       divergenceMatrixRT2, Matrix.mul_apply, Matrix.map_apply,
       Fin.sum_univ_succ] <;> norm_num
 
