@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceWeakNeumannKernel
 import HOFVM.PFRTTri.GaugeBijective
+import HOFVM.PFRTTri.ReferenceWeakNeumannKernelRT2
 
 /-!
 # Pure-Neumann gauge for the reference RT1 cell
@@ -134,6 +135,34 @@ theorem referenceRT1_pureNeumann_gauge_exists_unique {a b c : ℝ}
   intro w hw
   exact hb.1 (by rw [hw, hz])
 
+noncomputable def constantPressureVec6 : Fin 6 → ℝ :=
+  fun i => if i = 0 then 1 else 0
+
+theorem referenceRT2_pureNeumann_gauge_bijective {a b c : ℝ}
+    (ha : 0 < a) (hdet : 0 < a * c - b ^ 2) :
+    Function.Bijective
+      (gaugeSquareKKT (freeMassMatrixRT2 a b c)
+        freeWeakConstraintMatrixRT2 constantPressureVec6) := by
+  apply gaugeSquareKKT_bijective_of_kernel_vec
+    (k := constantPressureVec6)
+  · exact freeMassMatrixRT2_quadPosDef ha hdet
+  · intro u hu
+    change ∃ lam : ℝ, u = lam • (fun i : Fin 6 => if i = 0 then 1 else 0)
+    simpa using freeWeakConstraintMatrixRT2_kernel u hu
+  · simp [constantPressureVec6, dotProduct]
+
+theorem referenceRT2_pureNeumann_gauge_exists_unique {a b c : ℝ}
+    (ha : 0 < a) (hdet : 0 < a * c - b ^ 2)
+    (rhs : ((Fin 6 → ℝ) × (Fin 6 → ℝ)) × ℝ) :
+    ∃! z : ((Fin 6 → ℝ) × (Fin 6 → ℝ)) × ℝ,
+      gaugeSquareKKT (freeMassMatrixRT2 a b c)
+        freeWeakConstraintMatrixRT2 constantPressureVec6 z = rhs := by
+  have hb := referenceRT2_pureNeumann_gauge_bijective ha hdet
+  obtain ⟨z, hz⟩ := hb.2 rhs
+  refine ⟨z, hz, ?_⟩
+  intro w hw
+  exact hb.1 (by rw [hw, hz])
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -141,3 +170,5 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.gaugeSquareKKT_bijective_of_kernel_vec
 #print axioms HOFVM.PFRTTri.referenceRT1_pureNeumann_gauge_bijective
 #print axioms HOFVM.PFRTTri.referenceRT1_pureNeumann_gauge_exists_unique
+#print axioms HOFVM.PFRTTri.referenceRT2_pureNeumann_gauge_bijective
+#print axioms HOFVM.PFRTTri.referenceRT2_pureNeumann_gauge_exists_unique

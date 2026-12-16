@@ -1404,6 +1404,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT2 gauge、实际多胞/共享面全局装配、变系数、P3 误差阶、P4 收敛与
   P5 完整桥。
 
+### 0.9b120 Goal Round 122 进展：RT2 纯 Neumann gauge 双射（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePureNeumannGauge.lean`：
+  - `referenceRT2_pureNeumann_gauge_bijective`；
+  - `referenceRT2_pureNeumann_gauge_exists_unique`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：实际多胞/共享面全局装配、变系数、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
