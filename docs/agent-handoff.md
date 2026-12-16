@@ -992,6 +992,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：已有实际 L2 范数正性；仍未给出误差界、插值误差、网格一致稳定性
   与 P4 收敛。
 
+### 0.9b80 Goal Round 82 进展：有限 patch 仿射 Piola 能量正定（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/FinitePatchEnergy.lean` 并接入 `HOFVM.lean`：
+  - `finite_patch_energy_posRT1` 与 `finite_patch_energy_posRT2`：任意有限个
+    正则 affine-Piola cell 的局部 SPD 能量和，在至少一个 cell flux 非零时
+    严格正；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：共享面约束、全局 Schur/KKT、变系数、边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

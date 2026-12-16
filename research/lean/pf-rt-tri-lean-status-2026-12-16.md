@@ -67,6 +67,12 @@
 - `ReferenceRT2KKT.lean`：实约束矩阵列满秩、r=2 参考局部 KKT 双射。
 - `AffinePiolaRT2.lean`：r=2 仿射 Piola 局部质量矩阵 SPD 与 KKT 双射
   （仍使用参考约束矩阵）。
+- `AffinePiolaMeasure.lean`：r=1 仿射 Piola 物理能量的像三角形二维 Lebesgue
+  积分表达。
+- `AffinePiolaRT2Measure.lean`：r=2 仿射 Piola 物理能量的像三角形积分、质量
+  二次型与正性。
+- `ReferenceActualNorms.lean`：RT_1/RT_2 参考场实际 L2 平方积分正性。
+- `FinitePatchEnergy.lean`：有限 patch affine-Piola 能量正性。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。
