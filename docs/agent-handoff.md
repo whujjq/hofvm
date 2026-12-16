@@ -1638,6 +1638,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
 
+### 0.9b145 Goal Round 147 进展：RT2 均匀缩放收敛率（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceUniformScaling.lean`：
+  - `uniformScaling_RT2_taylor_L2_le`：RT2 物理 L2 平方误差 `O(h^8)`；
+  - `uniformScaling_RT2_error_tendsto_zero`：`h_n→0` 时 RT2 误差趋于 0；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

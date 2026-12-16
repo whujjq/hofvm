@@ -3,6 +3,7 @@ Copyright (c) 2026 Jage. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceAffineRT1Taylor
+import HOFVM.PFRTTri.ReferenceAffineRT2Taylor
 
 /-!
 # Uniform scaling family for the affine RT1 flux bound
@@ -172,8 +173,119 @@ theorem uniformScaling_RT1_error_tendsto_zero
     simpa using uniformScaling_RT1_taylor_L2_le u0 u1 hu0 hu1 (hh n) hM0 hM1
   · exact hbound_tendsto
 
+theorem uniformScaling_RT2_taylor_L2_le
+    (u0 u1 : (Fin 2 → ℝ) → ℝ)
+    (hu0 : ContDiff ℝ 3 u0) (hu1 : ContDiff ℝ 3 u1)
+    {M0 M1 h : ℝ} (hh : 0 < h)
+    (hM0 : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u0 x‖ ≤ M0)
+    (hM1 : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u1 x‖ ≤ M1) :
+    (∫ y in affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 ''
+        referenceTriangleSetFin,
+      ∑ j : Fin 2,
+        (piolaSmoothFlux (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+            (scaledReferenceField h u0) (scaledReferenceField h u1) y j -
+          MvPolynomial.eval (fun i : Fin 2 => y i)
+            (piolaFlux (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+              (by
+                have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+                  simp [Matrix.det_fin_two]
+                rw [hdet]
+                exact pow_ne_zero 2 (ne_of_gt hh))
+              (rt2FieldComponent
+                (referenceP2TaylorCoeffR
+                  (scaledReferenceField h u0) (scaledReferenceField h u1))) j)) ^ 2
+        ∂volume)
+      ≤ (h ^ 8 / (36 : ℝ)) * (M0 ^ 2 + M1 ^ 2) := by
+  have hdet_eq : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+    simp [Matrix.det_fin_two]
+  have h2pos : 0 < h ^ 2 := sq_pos_of_ne_zero (ne_of_gt hh)
+  have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det ≠ 0 := by
+    rw [hdet_eq]
+    exact h2pos.ne'
+  have hnorm : matrixNormSq2 (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) /
+      |(h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det| = 2 := by
+    have habs : |(h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det| = h ^ 2 := by
+      rw [hdet_eq, abs_of_pos h2pos]
+    rw [habs]
+    simp [matrixNormSq2]
+    field_simp [h2pos.ne']
+    norm_num
+  have hM0' : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ 3 (scaledReferenceField h u0) x‖ ≤ h ^ 4 * M0 := by
+    intro x hx
+    exact norm_iteratedFDeriv_scaledReferenceField_le u0 3 hu0 hM0
+      (le_of_lt hh) x
+  have hM1' : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ 3 (scaledReferenceField h u1) x‖ ≤ h ^ 4 * M1 := by
+    intro x hx
+    exact norm_iteratedFDeriv_scaledReferenceField_le u1 3 hu1 hM1
+      (le_of_lt hh) x
+  have hU0 : ContDiff ℝ 3 (scaledReferenceField h u0) :=
+    contDiff_scaledReferenceField hu0 h
+  have hU1 : ContDiff ℝ 3 (scaledReferenceField h u1) :=
+    contDiff_scaledReferenceField hu1 h
+  have h := affineImage_RT2_taylor_L2_le_simplified
+    (scaledReferenceField h u0) (scaledReferenceField h u1)
+    (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 hdet hU0 hU1
+    (by norm_num : (0 : ℝ) ≤ 1) hM0' hM1' referenceTriangleSetFin_norm_le_one
+  refine le_trans h ?_
+  rw [hnorm]
+  apply le_of_eq
+  ring
+
+noncomputable def uniformScalingRT2Error
+    (u0 u1 : (Fin 2 → ℝ) → ℝ) (h : ℝ) (hh : 0 < h) : ℝ :=
+  ∫ y in affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 ''
+      referenceTriangleSetFin,
+    ∑ j : Fin 2,
+      (piolaSmoothFlux (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+          (scaledReferenceField h u0) (scaledReferenceField h u1) y j -
+        MvPolynomial.eval (fun i : Fin 2 => y i)
+          (piolaFlux (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+            (by
+              have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+                simp [Matrix.det_fin_two]
+              rw [hdet]
+              exact pow_ne_zero 2 (ne_of_gt hh))
+            (rt2FieldComponent
+              (referenceP2TaylorCoeffR
+                (scaledReferenceField h u0) (scaledReferenceField h u1))) j)) ^ 2
+      ∂volume
+
+theorem uniformScaling_RT2_error_tendsto_zero
+    (u0 u1 : (Fin 2 → ℝ) → ℝ)
+    (hu0 : ContDiff ℝ 3 u0) (hu1 : ContDiff ℝ 3 u1)
+    {M0 M1 : ℝ}
+    (hM0 : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u0 x‖ ≤ M0)
+    (hM1 : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u1 x‖ ≤ M1)
+    (hs : ℕ → ℝ) (hh : ∀ n, 0 < hs n)
+    (hlim : Filter.Tendsto hs Filter.atTop (nhds 0)) :
+    Filter.Tendsto (fun n : ℕ => uniformScalingRT2Error u0 u1 (hs n) (hh n))
+      Filter.atTop (nhds 0) := by
+  have hbound_tendsto : Filter.Tendsto
+      (fun n : ℕ => (hs n ^ 8 / (36 : ℝ)) * (M0 ^ 2 + M1 ^ 2))
+      Filter.atTop (nhds 0) := by
+    have hpow : Filter.Tendsto (fun n : ℕ => (hs n) ^ 8) Filter.atTop (nhds (0 : ℝ)) := by
+      simpa using hlim.pow 8
+    have hconst := hpow.mul_const ((M0 ^ 2 + M1 ^ 2) / 36)
+    simpa [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using hconst
+  apply squeeze_zero
+  · intro n
+    dsimp [uniformScalingRT2Error]
+    apply setIntegral_nonneg_of_ae
+    filter_upwards with y
+    apply Finset.sum_nonneg
+    intro j hj
+    positivity
+  · intro n
+    dsimp [uniformScalingRT2Error]
+    simpa using uniformScaling_RT2_taylor_L2_le u0 u1 hu0 hu1 (hh n) hM0 hM1
+  · exact hbound_tendsto
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.uniformScaling_RT1_taylor_L2_le
 #print axioms HOFVM.PFRTTri.uniformScaling_RT1_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.uniformScaling_RT2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.uniformScaling_RT2_error_tendsto_zero
