@@ -251,6 +251,110 @@ instance : SMul ℝ TwoCellRT2State where
 @[simp] theorem TwoCellRT2State.smul_mu2 (s : ℝ) (z : TwoCellRT2State) :
     (s • z).mu2 = s * z.mu2 := rfl
 
+@[simp] theorem TwoCellRT2State.zero_c0 :
+    (0 : TwoCellRT2State).c0 = 0 := rfl
+@[simp] theorem TwoCellRT2State.zero_u0 :
+    (0 : TwoCellRT2State).u0 = 0 := rfl
+@[simp] theorem TwoCellRT2State.zero_c1 :
+    (0 : TwoCellRT2State).c1 = 0 := rfl
+@[simp] theorem TwoCellRT2State.zero_u1 :
+    (0 : TwoCellRT2State).u1 = 0 := rfl
+@[simp] theorem TwoCellRT2State.zero_mu0 :
+    (0 : TwoCellRT2State).mu0 = 0 := rfl
+@[simp] theorem TwoCellRT2State.zero_mu1 :
+    (0 : TwoCellRT2State).mu1 = 0 := rfl
+@[simp] theorem TwoCellRT2State.zero_mu2 :
+    (0 : TwoCellRT2State).mu2 = 0 := rfl
+
+instance : AddCommMonoid TwoCellRT2State where
+  add := (· + ·)
+  zero := 0
+  add_assoc := by
+    intro x y z
+    apply TwoCellRT2State.ext <;> simp [add_assoc]
+  zero_add := by
+    intro x
+    apply TwoCellRT2State.ext <;> simp
+  add_zero := by
+    intro x
+    apply TwoCellRT2State.ext <;> simp
+  add_comm := by
+    intro x y
+    apply TwoCellRT2State.ext <;> simp [add_comm]
+  nsmul := nsmulRec
+
+instance : Module ℝ TwoCellRT2State where
+  smul := (· • ·)
+  one_smul := by
+    intro x
+    apply TwoCellRT2State.ext <;> simp
+  mul_smul := by
+    intro x y z
+    apply TwoCellRT2State.ext <;> simp [smul_smul, mul_assoc]
+  smul_zero := by
+    intro x
+    apply TwoCellRT2State.ext <;> simp
+  smul_add := by
+    intro x y z
+    apply TwoCellRT2State.ext <;> simp [smul_add, mul_add]
+  add_smul := by
+    intro x y z
+    apply TwoCellRT2State.ext <;> simp [add_smul, add_mul]
+  zero_smul := by
+    intro x
+    apply TwoCellRT2State.ext <;> simp
+
+instance : Neg TwoCellRT2State where
+  neg z :=
+    { c0 := -z.c0, u0 := -z.u0,
+      c1 := -z.c1, u1 := -z.u1,
+      mu0 := -z.mu0, mu1 := -z.mu1, mu2 := -z.mu2 }
+
+instance : Sub TwoCellRT2State where
+  sub z w := z + -w
+
+@[simp] theorem TwoCellRT2State.neg_c0 (z : TwoCellRT2State) :
+    (-z).c0 = -z.c0 := rfl
+@[simp] theorem TwoCellRT2State.neg_u0 (z : TwoCellRT2State) :
+    (-z).u0 = -z.u0 := rfl
+@[simp] theorem TwoCellRT2State.neg_c1 (z : TwoCellRT2State) :
+    (-z).c1 = -z.c1 := rfl
+@[simp] theorem TwoCellRT2State.neg_u1 (z : TwoCellRT2State) :
+    (-z).u1 = -z.u1 := rfl
+@[simp] theorem TwoCellRT2State.neg_mu0 (z : TwoCellRT2State) :
+    (-z).mu0 = -z.mu0 := rfl
+@[simp] theorem TwoCellRT2State.neg_mu1 (z : TwoCellRT2State) :
+    (-z).mu1 = -z.mu1 := rfl
+@[simp] theorem TwoCellRT2State.neg_mu2 (z : TwoCellRT2State) :
+    (-z).mu2 = -z.mu2 := rfl
+
+instance : AddCommGroup TwoCellRT2State where
+  add := (· + ·)
+  zero := 0
+  neg := fun z => -z
+  sub := fun z w => z - w
+  add_assoc := by
+    intro x y z
+    apply TwoCellRT2State.ext <;> simp [add_assoc]
+  zero_add := by
+    intro x
+    apply TwoCellRT2State.ext <;> simp
+  add_zero := by
+    intro x
+    apply TwoCellRT2State.ext <;> simp
+  add_comm := by
+    intro x y
+    apply TwoCellRT2State.ext <;> simp [add_comm]
+  nsmul := nsmulRec
+  neg_add_cancel := by
+    intro x
+    apply TwoCellRT2State.ext <;> simp
+  sub_eq_add_neg := by
+    intro x y
+    rfl
+  zsmul := zsmulRec
+
+
 set_option maxHeartbeats 1000000 in
 theorem twoCellRT2KKT_add (a b c : ℝ) (z w : TwoCellRT2State) :
     twoCellRT2KKT a b c (z + w) =
@@ -324,8 +428,81 @@ theorem twoCellRT2KKT_injective {a b c : ℝ} (ha : 0 < a)
     exact sub_eq_zero.mp htmp
   exact TwoCellRT2State.ext hc0 hu0 hc1 hu1 hm0 hm1 hm2
 
+noncomputable def twoCellRT2ToProd :
+    TwoCellRT2State →ₗ[ℝ]
+      ((Fin 15 → ℝ) × (Fin 6 → ℝ) × (Fin 15 → ℝ) × (Fin 6 → ℝ) ×
+        (Fin 3 → ℝ)) where
+  toFun z := (z.c0, z.u0, z.c1, z.u1, ![z.mu0, z.mu1, z.mu2])
+  map_add' := by
+    intro z w
+    apply Prod.ext
+    · exact TwoCellRT2State.add_c0 z w
+    apply Prod.ext
+    · exact TwoCellRT2State.add_u0 z w
+    apply Prod.ext
+    · exact TwoCellRT2State.add_c1 z w
+    apply Prod.ext
+    · exact TwoCellRT2State.add_u1 z w
+    · funext i
+      fin_cases i <;> simp [TwoCellRT2State.add_mu0,
+        TwoCellRT2State.add_mu1, TwoCellRT2State.add_mu2]
+  map_smul' := by
+    intro s z
+    apply Prod.ext
+    · exact TwoCellRT2State.smul_c0 s z
+    apply Prod.ext
+    · exact TwoCellRT2State.smul_u0 s z
+    apply Prod.ext
+    · exact TwoCellRT2State.smul_c1 s z
+    apply Prod.ext
+    · exact TwoCellRT2State.smul_u1 s z
+    · funext i
+      fin_cases i <;> simp [TwoCellRT2State.smul_mu0,
+        TwoCellRT2State.smul_mu1, TwoCellRT2State.smul_mu2]
+
+theorem twoCellRT2ToProd_injective : Function.Injective twoCellRT2ToProd := by
+  intro z w h
+  have h0 := congrArg (fun t =>
+    (t : (Fin 15 → ℝ) × (Fin 6 → ℝ) × (Fin 15 → ℝ) × (Fin 6 → ℝ) ×
+      (Fin 3 → ℝ)).1) h
+  have h1 := congrArg (fun t =>
+    (t : (Fin 15 → ℝ) × (Fin 6 → ℝ) × (Fin 15 → ℝ) × (Fin 6 → ℝ) ×
+      (Fin 3 → ℝ)).2.1) h
+  have h2 := congrArg (fun t =>
+    (t : (Fin 15 → ℝ) × (Fin 6 → ℝ) × (Fin 15 → ℝ) × (Fin 6 → ℝ) ×
+      (Fin 3 → ℝ)).2.2.1) h
+  have h3 := congrArg (fun t =>
+    (t : (Fin 15 → ℝ) × (Fin 6 → ℝ) × (Fin 15 → ℝ) × (Fin 6 → ℝ) ×
+      (Fin 3 → ℝ)).2.2.2.1) h
+  have hm := congrArg (fun t =>
+    (t : (Fin 15 → ℝ) × (Fin 6 → ℝ) × (Fin 15 → ℝ) × (Fin 6 → ℝ) ×
+      (Fin 3 → ℝ)).2.2.2.2) h
+  have hm0 := congrFun hm 0
+  have hm1 := congrFun hm 1
+  have hm2 := congrFun hm 2
+  simp [twoCellRT2ToProd] at h0 h1 h2 h3 hm0 hm1 hm2
+  exact TwoCellRT2State.ext h0 h1 h2 h3 hm0 hm1 hm2
+
+instance : FiniteDimensional ℝ TwoCellRT2State :=
+  FiniteDimensional.of_injective twoCellRT2ToProd twoCellRT2ToProd_injective
+
+noncomputable def twoCellRT2KKTLinear (a b c : ℝ) :
+    TwoCellRT2State →ₗ[ℝ] TwoCellRT2State where
+  toFun := twoCellRT2KKT a b c
+  map_add' := twoCellRT2KKT_add a b c
+  map_smul' := twoCellRT2KKT_smul a b c
+
+theorem twoCellRT2KKT_bijective {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    Function.Bijective (twoCellRT2KKT a b c) := by
+  refine ⟨twoCellRT2KKT_injective ha hdet, ?_⟩
+  have hinj : Function.Injective (twoCellRT2KKTLinear a b c) :=
+    twoCellRT2KKT_injective ha hdet
+  exact (LinearMap.injective_iff_surjective (f := twoCellRT2KKTLinear a b c)).mp hinj
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.twoCellRT2KKT_eq_zero
 #print axioms HOFVM.PFRTTri.twoCellRT2KKT_injective
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_bijective
