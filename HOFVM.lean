@@ -56,3 +56,4 @@ import HOFVM.PFRTTri.ReferenceRT2PolynomialMoments
 import HOFVM.PFRTTri.ReferenceRT2Reproduction
 import HOFVM.PFRTTri.FinitePatchConservation
 import HOFVM.PFRTTri.ReferenceLebesgueTriangle
+import HOFVM.PFRTTri.ReferenceMeasureConservation

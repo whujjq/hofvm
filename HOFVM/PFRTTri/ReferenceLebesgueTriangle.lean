@@ -157,9 +157,32 @@ theorem eval_integral_referenceTriangleSet_volume (p : R2PolyR) :
   rw [Measure.volume_eq_prod, eval_integral_referenceTriangleSet p,
     iteratedEvalIntegral_eq p]
 
+theorem vec_sq_eval_integral_referenceTriangleSet_volume
+    (q : R2PolyR × R2PolyR) :
+    (∫ z in referenceTriangleSet,
+      (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then z.1 else z.2) q.1) ^ 2
+        + (MvPolynomial.eval
+            (fun j : Fin 2 => if j = 0 then z.1 else z.2) q.2) ^ 2
+        ∂volume)
+      = triIntegralR (q.1 * q.1 + q.2 * q.2) := by
+  have h := eval_integral_referenceTriangleSet_volume (q.1 * q.1 + q.2 * q.2)
+  have hfun : (fun z : ℝ × ℝ =>
+      MvPolynomial.eval (fun j : Fin 2 => if j = 0 then z.1 else z.2)
+        (q.1 * q.1 + q.2 * q.2)) =
+      fun z : ℝ × ℝ =>
+        (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then z.1 else z.2)
+          q.1) ^ 2
+        + (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then z.1 else z.2)
+          q.2) ^ 2 := by
+    funext z
+    simp [MvPolynomial.eval_add, MvPolynomial.eval_mul]
+    ring
+  rwa [hfun] at h
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.eval_integral_referenceTriangleSet
 #print axioms HOFVM.PFRTTri.eval_integral_referenceTriangleSet_triIntegralR
 #print axioms HOFVM.PFRTTri.eval_integral_referenceTriangleSet_volume
+#print axioms HOFVM.PFRTTri.vec_sq_eval_integral_referenceTriangleSet_volume

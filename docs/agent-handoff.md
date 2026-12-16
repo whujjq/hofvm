@@ -868,6 +868,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：标量多项式 eval 的二维 Lebesgue/Fubini 桥已闭合；向量/物理
   Piola、变系数、全局网格/边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b69 Goal Round 71 进展：测度级参考局部守恒（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceLebesgueTriangle.lean`：
+  - `vec_sq_eval_integral_referenceTriangleSet_volume`：向量多项式模平方的
+    二维 Lebesgue 积分桥；
+- 新增 `HOFVM/PFRTTri/ReferenceMeasureConservation.lean` 并接入 `HOFVM.lean`：
+  - `actual_local_flux_balanceRT1_volume`；
+  - `actual_local_flux_balanceRT2_volume`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：r=1/r=2 参考单胞的二维 Lebesgue 散度积分与实际边界面矩
+  局部守恒已证；真实网格装配、Piola、边界/gauge 与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
