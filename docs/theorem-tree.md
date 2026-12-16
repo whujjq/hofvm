@@ -51,6 +51,7 @@
 | `HOFVM/PFRTTri/ReferenceRT1.lean` | **P1a 新增（2026-12-16）**：参考三角形 `RT_1=(P_1)^2+xH_1` 的 8 维缩放单项式基、`div` 线性化、`div RT_1` 对 `a+bξ₀+cξ₁` 的显式满射；标准三公理 | 局部代数第一步；**尚无**面/胞 DOF 矩阵 unisolvence 与局部 `W` SPD 证明，也非收敛根定理 |
 | `HOFVM/PFRTTri/ReferenceRT1DOF.lean` | **P1b 部分（2026-12-16）**：显式参考 `RT_1` 面/内部矩 8×8 DOF 矩阵 `dofMatrix`、显式左逆 `dofLeftInverse`，`dofLeftInverse * dofMatrix = 1`（ext+simp+norm_num，无 native_decide）、`dofMatrix_isUnit`；标准三公理 | 矩阵可逆已证；**面/内部矩泛函与矩阵项的具体链接**、局部 `W` SPD 仍待补；不是收敛根定理 |
 | `HOFVM/PFRTTri/ReferenceRT1Mass.lean` | **P1b 部分（2026-12-16）**：参考 `RT_1` `Λ=I` 的显式 8×8 质量矩阵 `massMatrixRT1`、有理 `L D Lᵀ` 分解、`massL` 左逆、`massMatrixRT1_quadPosDef` 证明对称正定；标准三公理 | SPD 仅针对显式有理参考矩阵；符号面/内部矩泛函链接与一般常系数/变系数 `W` 仍待补；不是收敛根定理 |
+| `HOFVM/PFRTTri/ReferenceRT1Integrals.lean` | **P1b 积分层（2026-12-16）**：参考三角形单项式积分 `monomialIntegral s = a!b!/(a+b+2)!`、线性延拓 `triIntegral`、`triIntegral_monomial`；标准三公理 | 符号积分泛函的第一层；边界/面矩泛函与 DOF/mass 矩阵逐项链接仍待补；不是收敛根定理 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。

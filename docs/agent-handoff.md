@@ -158,6 +158,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：从符号面/内部矩泛函到 `dofMatrix`/`massMatrixRT1` 的积分定义链接；
   一般常系数/变系数 `W_K` 的 SPD/求积证明；P2–P5。
 
+### 0.9b3 Goal Round 5 进展：参考积分泛函第一层（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT1Integrals.lean` 并接入 `HOFVM.lean`：
+  - `monomialIntegral : (Fin 2 →₀ ℕ) → ℚ`，`a! b! / (a+b+2)!`；
+  - `triIntegral : R2Poly → ℚ`（按 `p.support` 线性延拓）；
+  - `triIntegral_monomial`：`triIntegral (monomial s c) = c * monomialIntegral s`；
+  - 直接编译通过，`#print axioms` 仅标准三公理。
+- 仍待：把 `basisRT1` 分量改写为显式 `monomial`；定义边/面矩泛函并证明
+  `dofMatrix`、`massMatrixRT1` 与符号积分逐项一致；一般常系数/变系数 `W` 与 P2–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
