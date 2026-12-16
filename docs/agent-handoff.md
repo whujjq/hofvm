@@ -1584,6 +1584,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
   P4 收敛与 P5 完整桥。
 
+### 0.9b140 Goal Round 142 进展：递归 Lean gate 全量审计通过（2026-12-17）
+
+- 更新 `scripts/lean_verify.py`：
+  - 文件发现改为递归 `HOFVM/**/*.lean`；
+  - 修复带撇号定理名的 `#print axioms` 解析；
+  - 跳过 `private` 辅助引理以避免批量 `#print axioms` 不可见名称；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 85；
+  - Placeholders/axioms 0；
+  - 488 theorems checked，0 failures；
+  - 467 unconditional、21 conditional；
+  - cross-file orphans 331（信息项）。
+- 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

@@ -48,7 +48,9 @@ DECL_RE = re.compile(r"^\s*(?:private\s+|protected\s+)?(theorem|lemma|def|struct
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)")
 NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z0-9_.]+)")
 END_NS_RE = re.compile(r"^\s*end\s+([A-Za-z0-9_.]+)")
-AXIOM_PRINT_RE = re.compile(r"'([^']+)'\s+(?:depends on axioms:\s+\[([^\]]*)\]|does not depend on any axioms)")
+AXIOM_PRINT_RE = re.compile(
+    r"'(.+?)'\s+(?:depends on axioms:\s+\[([^\]]*)\]|does not depend on any axioms)"
+)
 
 
 @dataclass
@@ -154,6 +156,8 @@ def parse_declarations(files: List[Path]) -> Tuple[List[DeclInfo], Dict[str, str
                 continue
             m_decl = DECL_RE.match(line)
             if m_decl:
+                if line.lstrip().startswith("private "):
+                    continue
                 kind, name = m_decl.group(1), m_decl.group(2)
                 # Collect signature lines up to `:=` or `where`
                 sig_parts = [line.strip()]
@@ -298,7 +302,7 @@ def build_report(
         build_ok = rc == 0
 
     placeholders = scan_placeholders(files)
-    all_hofvm = sorted(HOFVM_DIR.glob("*.lean"))
+    all_hofvm = sorted(HOFVM_DIR.rglob("*.lean"))
     all_cmath = sorted(CMATH_DIR.rglob("*.lean")) if CMATH_DIR.exists() else []
     hofvm_decls, _ = parse_declarations(all_hofvm)
     cmath_decls, _ = parse_declarations(all_cmath) if all_cmath else ([], {})
@@ -397,7 +401,7 @@ def print_human_summary(rep: Dict[str, object]) -> None:
 
 
 def cmd_audit(args) -> int:
-    files = sorted(HOFVM_DIR.glob("*.lean"))
+    files = sorted(HOFVM_DIR.rglob("*.lean"))
     rep = build_report(files, run_build=args.build, sweep_axioms=not args.no_axioms)
     print_human_summary(rep)
     if args.json_out:
@@ -421,7 +425,7 @@ def cmd_check(args) -> int:
 
 
 def cmd_gate(args) -> int:
-    files = sorted(HOFVM_DIR.glob("*.lean"))
+    files = sorted(HOFVM_DIR.rglob("*.lean"))
     rep = build_report(files, run_build=True, sweep_axioms=True)
     rc_root, out_root = run_cmd(["lake", "env", "lean", str(ROOT / "HOFVM.lean")], timeout=120)
     if rc_root != 0:
