@@ -33,7 +33,13 @@ theorem matrixNormSq2_mulVec_sq_le
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, matrixNormSq2]
   nlinarith [h0, h1]
 
+lemma abs_mul_one_div_sq_eq_one_div_abs (d : ℝ) (hd : d ≠ 0) :
+    |d| * (1 / d ^ 2) = 1 / |d| := by
+  field_simp [hd, abs_ne_zero.mpr hd]
+  rw [sq_abs]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.matrixNormSq2_mulVec_sq_le
+#print axioms HOFVM.PFRTTri.abs_mul_one_div_sq_eq_one_div_abs

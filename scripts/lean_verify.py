@@ -261,7 +261,8 @@ def check_theorem_tree_sync(all_decls: List[DeclInfo]) -> Dict[str, object]:
     all_names: Set[str] = {d.name for d in all_decls} | {d.full_name for d in all_decls}
     all_files: Set[str] = {d.file for d in all_decls}
 
-    mentioned_files = sorted(set(re.findall(r"`(HOFVM/[A-Za-z0-9_]+\.lean)`", txt)))
+    mentioned_files = sorted(set(re.findall(
+        r"`(HOFVM/[A-Za-z0-9_/]+\.lean)`", txt)))
     missing_files = [f for f in mentioned_files if f not in all_files and not (ROOT / f).exists()]
 
     tokens = set(re.findall(r"`([A-Za-z_][A-Za-z0-9_.]*)`", txt))

@@ -1600,6 +1600,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
   P4 收敛与 P5 完整桥。
 
+### 0.9b141 Goal Round 143 进展：矩阵因子化简与审计路径同步（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceMatrixNorm.lean`：
+  - `abs_mul_one_div_sq_eq_one_div_abs`：`|d| * (1/d²) = 1/|d|`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 更新 `scripts/lean_verify.py` 的 theorem-tree 文件路径正则，支持
+  `HOFVM/PFRTTri/...` 子目录登记统计；
+- 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
