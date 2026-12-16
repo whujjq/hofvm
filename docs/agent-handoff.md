@@ -1135,6 +1135,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：RT 插值误差、全局网格/边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b94 Goal Round 96 进展：有限 patch 物理能量正性（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/FinitePatchEnergy.lean`：
+  - `finite_patch_physical_energy_posRT1`；
+  - `finite_patch_physical_energy_posRT2`；
+  - 将有限 patch 的局部质量矩阵能量正性通过 `affinePiolaEnergy_eq_physical_integral`
+    与 `affinePiolaRT2Energy_eq_physical_integral` 转为实际二维物理积分正性；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：共享面约束/全局 Schur/KKT、变系数、边界/gauge、P3 误差阶、P4 收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
