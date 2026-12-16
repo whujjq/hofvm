@@ -35,7 +35,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceRT1` | **P1a algebra (2026-12-16):** reference `RT_1=(P_1)^2+xH_1` scaled monomial basis, divergence linear map, explicit surjectivity onto `P_1`; DOF unisolvence and local `W` SPD are still next obligations. |
 | `PFRTTri/ReferenceRT1DOF` | **P1b partial (2026-12-16):** explicit exact 8×8 reference DOF matrix and left inverse; matrix unit proven by kernel-checked arithmetic (no `native_decide`). Link to symbolic face/cell moment functionals and local `W` SPD are next. |
 | `PFRTTri/ReferenceRT1Mass` | **P1b partial (2026-12-16):** explicit reference `RT_1` mass matrix for `Λ=I`, rational `L D Lᵀ` certificate, SPD proof (`massMatrixRT1_quadPosDef`); symbolic functional/integral link and general coefficient `W` are next. |
-| `PFRTTri/ReferenceRT1Integrals` | **P1b integral layer (2026-12-16):** exact reference monomial integral `a!b!/(a+b+2)!`, linear extension `triIntegral`, and monomial formula; face moments and matrix-entry links remain next. |
+| `PFRTTri/ReferenceRT1Integrals` | **P1b integral/matrix link (2026-12-16):** symbolic reference monomial integral, edge/cell moment functionals, and proofs that the symbolic moments equal the explicit `dofMatrix` and `massMatrixRT1`. Measure-theoretic integral identity, Piola/geometry and P2–P5 remain. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

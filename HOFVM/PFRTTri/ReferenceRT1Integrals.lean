@@ -6,6 +6,8 @@ import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Tactic
 import HOFVM.PFRTTri.ReferenceRT1
+import HOFVM.PFRTTri.ReferenceRT1DOF
+import HOFVM.PFRTTri.ReferenceRT1Mass
 
 /-!
 # Symbolic reference integrals for `RT_1` (P1b, first functional layer)
@@ -33,18 +35,187 @@ noncomputable def monomialIntegral (s : Fin 2 →₀ ℕ) : ℚ :=
   ((Nat.factorial (s 0) * Nat.factorial (s 1) : ℕ) : ℚ) /
     (Nat.factorial (s 0 + s 1 + 2) : ℚ)
 
+/-- General moment functional on a polynomial, defined from a weight on monomials. -/
+noncomputable def polyMoment (w : (Fin 2 →₀ ℕ) → ℚ) (p : R2Poly) : ℚ :=
+  p.coeff.sum (fun s a => a * w s)
+
 /-- Linear extension of the reference-triangle monomial integral to polynomials. -/
 noncomputable def triIntegral (p : R2Poly) : ℚ :=
-  ∑ s ∈ p.support, p.coeff s * monomialIntegral s
+  polyMoment monomialIntegral p
+
+/-- Monomial formula for an arbitrary reference moment functional. -/
+theorem polyMoment_monomial (w : (Fin 2 →₀ ℕ) → ℚ) (s : Fin 2 →₀ ℕ) (c : ℚ) :
+    polyMoment w (monomial s c) = c * w s := by
+  simp [polyMoment]
+
+theorem polyMoment_one (w : (Fin 2 →₀ ℕ) → ℚ) :
+    polyMoment w (1 : R2Poly) = w 0 := by
+  have h1 : (monomial (0 : Fin 2 →₀ ℕ) (1 : ℚ) : R2Poly) = 1 := by
+    rw [MvPolynomial.monomial_zero', MvPolynomial.C_1]
+  rw [← h1, polyMoment_monomial]
+  simp
+
+theorem polyMoment_zero (w : (Fin 2 →₀ ℕ) → ℚ) :
+    polyMoment w (0 : R2Poly) = 0 := by
+  simp [polyMoment]
 
 /-- Exact monomial formula for the symbolic reference integral. -/
 theorem triIntegral_monomial (s : Fin 2 →₀ ℕ) (c : ℚ) :
     triIntegral (monomial s c) = c * monomialIntegral s := by
-  by_cases hc : c = 0
-  · simp [triIntegral, monomialIntegral, hc]
-  · simp [triIntegral, monomialIntegral, MvPolynomial.support_monomial, hc]
+  exact polyMoment_monomial monomialIntegral s c
+
+theorem polyMoment_add (w : (Fin 2 →₀ ℕ) → ℚ) (p q : R2Poly) :
+    polyMoment w (p + q) = polyMoment w p + polyMoment w q := by
+  simp [polyMoment, Finsupp.sum_add_index, add_mul]
+
+/-- Reference bottom-edge normal moment weight (normal `(0,-1)`). -/
+noncomputable def edgeBottomWeight (i : Fin 2) (s : Fin 2 →₀ ℕ) : ℚ :=
+  if s 1 = 0 then
+    if i = 0 then
+      1 / ((s 0 : ℚ) + 1)
+    else
+      (s 0 : ℚ) / (((s 0 : ℚ) + 1) * ((s 0 : ℚ) + 2))
+  else 0
+
+/-- Reference diagonal-edge weight for `q_x + q_y` (normal `(1,1)/√2`,
+length `√2`). -/
+noncomputable def edgeDiagWeight (i : Fin 2) (s : Fin 2 →₀ ℕ) : ℚ :=
+  if i = 0 then
+    ((Nat.factorial (s 0) * Nat.factorial (s 1) : ℕ) : ℚ) /
+      (Nat.factorial (s 0 + s 1 + 1) : ℚ)
+  else
+    (((Nat.factorial (s 0) * Nat.factorial (s 1) : ℕ) : ℚ) *
+        ((s 1 : ℚ) - (s 0 : ℚ))) /
+      (Nat.factorial (s 0 + s 1 + 2) : ℚ)
+
+/-- Reference left-edge normal moment weight (normal `(-1,0)`). -/
+noncomputable def edgeLeftWeight (i : Fin 2) (s : Fin 2 →₀ ℕ) : ℚ :=
+  if s 0 = 0 then
+    if i = 0 then
+      1 / ((s 1 : ℚ) + 1)
+    else
+      -((s 1 : ℚ) / (((s 1 : ℚ) + 1) * ((s 1 : ℚ) + 2)))
+  else 0
+
+/-- Standard reference face normal-moment functional. -/
+noncomputable def faceMoment (edge : Fin 3) (i : Fin 2) (q : VecPoly) : ℚ :=
+  if edge = 0 then
+    -polyMoment (edgeBottomWeight i) q.2
+  else if edge = 1 then
+    polyMoment (edgeDiagWeight i) (q.1 + q.2)
+  else
+    -polyMoment (edgeLeftWeight i) q.1
+
+/-- Reference cell flux moment (`∫_T q_x` or `∫_T q_y`). -/
+noncomputable def interiorMoment (comp : Fin 2) (q : VecPoly) : ℚ :=
+  if comp = 0 then polyMoment monomialIntegral q.1
+  else polyMoment monomialIntegral q.2
+
+/-- Row-wise standard reference moment functionals for `RT_1`. -/
+noncomputable def referenceMomentRow (i : Fin 8) (q : VecPoly) : ℚ :=
+  if i = 0 then faceMoment 0 0 q
+  else if i = 1 then faceMoment 0 1 q
+  else if i = 2 then faceMoment 1 0 q
+  else if i = 3 then faceMoment 1 1 q
+  else if i = 4 then faceMoment 2 0 q
+  else if i = 5 then faceMoment 2 1 q
+  else if i = 6 then interiorMoment 0 q
+  else interiorMoment 1 q
+
+/-- Symbolic reference DOF matrix (rows = standard moments, columns = `basisRT1`). -/
+noncomputable def dofMatrixMoments : Matrix (Fin 8) (Fin 8) ℚ :=
+  fun i j => referenceMomentRow i (basisRT1 j)
+
+/-- Symbolic reference mass matrix (rows/columns = `basisRT1`). -/
+noncomputable def massMatrixMoments : Matrix (Fin 8) (Fin 8) ℝ :=
+  fun i j =>
+    ((polyMoment monomialIntegral
+      ((basisRT1 i).1 * (basisRT1 j).1 + (basisRT1 i).2 * (basisRT1 j).2) : ℚ) : ℝ)
+
+/-! ## Explicit monomial forms of the scaled `RT_1` basis -/
+
+lemma basisRT1_fst_0 : (basisRT1 0).1 = 1 := by simp [basisRT1]
+lemma basisRT1_snd_0 : (basisRT1 0).2 = 0 := by simp [basisRT1]
+lemma basisRT1_fst_1 : (basisRT1 1).1 =
+    monomial (Finsupp.single 0 1) 1 := by
+  simp [basisRT1, MvPolynomial.X]
+lemma basisRT1_snd_1 : (basisRT1 1).2 = 0 := by simp [basisRT1]
+lemma basisRT1_fst_2 : (basisRT1 2).1 =
+    monomial (Finsupp.single 1 1) 1 := by
+  simp [basisRT1, MvPolynomial.X]
+lemma basisRT1_snd_2 : (basisRT1 2).2 = 0 := by simp [basisRT1]
+lemma basisRT1_fst_3 : (basisRT1 3).1 = 0 := by simp [basisRT1]
+lemma basisRT1_snd_3 : (basisRT1 3).2 = 1 := by simp [basisRT1]
+lemma basisRT1_fst_4 : (basisRT1 4).1 = 0 := by simp [basisRT1]
+lemma basisRT1_snd_4 : (basisRT1 4).2 =
+    monomial (Finsupp.single 0 1) 1 := by
+  simp [basisRT1, MvPolynomial.X]
+lemma basisRT1_fst_5 : (basisRT1 5).1 = 0 := by simp [basisRT1]
+lemma basisRT1_snd_5 : (basisRT1 5).2 =
+    monomial (Finsupp.single 1 1) 1 := by
+  simp [basisRT1, MvPolynomial.X]
+lemma basisRT1_fst_6 : (basisRT1 6).1 =
+    monomial (Finsupp.single 0 1 + Finsupp.single 1 1) (1 / 3) := by
+  have hx : (X 0 * X 1 : R2Poly) =
+      monomial (Finsupp.single 0 1 + Finsupp.single 1 1) 1 := by
+    rw [MvPolynomial.X, MvPolynomial.X, MvPolynomial.monomial_mul_monomial]
+    simp
+  simp [basisRT1, hx, MvPolynomial.C_mul_monomial]
+lemma basisRT1_snd_6 : (basisRT1 6).2 =
+    monomial (Finsupp.single 1 2) (1 / 3) := by
+  have hx : (X 1 * X 1 : R2Poly) =
+      monomial (Finsupp.single 1 2) 1 := by
+    rw [← pow_two, MvPolynomial.X_pow_eq_monomial]
+  simp [basisRT1, hx, MvPolynomial.C_mul_monomial]
+lemma basisRT1_fst_7 : (basisRT1 7).1 =
+    monomial (Finsupp.single 0 2) (1 / 3) := by
+  have hx : (X 0 * X 0 : R2Poly) =
+      monomial (Finsupp.single 0 2) 1 := by
+    rw [← pow_two, MvPolynomial.X_pow_eq_monomial]
+  simp [basisRT1, hx, MvPolynomial.C_mul_monomial]
+lemma basisRT1_snd_7 : (basisRT1 7).2 =
+    monomial (Finsupp.single 0 1 + Finsupp.single 1 1) (1 / 3) := by
+  have hx : (X 0 * X 1 : R2Poly) =
+      monomial (Finsupp.single 0 1 + Finsupp.single 1 1) 1 := by
+    rw [MvPolynomial.X, MvPolynomial.X, MvPolynomial.monomial_mul_monomial]
+    simp
+  simp [basisRT1, hx, MvPolynomial.C_mul_monomial]
+
+/-- The symbolic reference moments are exactly the explicit DOF matrix. -/
+theorem dofMatrixMoments_eq_dofMatrix : dofMatrixMoments = dofMatrix := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [dofMatrixMoments, referenceMomentRow, faceMoment, interiorMoment,
+      edgeBottomWeight, edgeDiagWeight, edgeLeftWeight,
+      polyMoment_monomial, polyMoment_add, polyMoment_one, polyMoment_zero,
+      monomialIntegral, dofMatrix,
+      basisRT1_fst_0, basisRT1_snd_0, basisRT1_fst_1, basisRT1_snd_1,
+      basisRT1_fst_2, basisRT1_snd_2, basisRT1_fst_3, basisRT1_snd_3,
+      basisRT1_fst_4, basisRT1_snd_4, basisRT1_fst_5, basisRT1_snd_5,
+      basisRT1_fst_6, basisRT1_snd_6, basisRT1_fst_7, basisRT1_snd_7,
+      MvPolynomial.C_mul_monomial, MvPolynomial.monomial_mul_monomial,
+      Fin.sum_univ_succ] <;> norm_num
+
+/-- The symbolic reference mass matrix equals the explicit mass matrix. -/
+theorem massMatrixMoments_eq_massMatrixRT1 :
+    massMatrixMoments = massMatrixRT1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [massMatrixMoments, polyMoment_monomial, polyMoment_add, polyMoment_one,
+      polyMoment_zero,
+      monomialIntegral, massMatrixRT1,
+      basisRT1_fst_0, basisRT1_snd_0, basisRT1_fst_1, basisRT1_snd_1,
+      basisRT1_fst_2, basisRT1_snd_2, basisRT1_fst_3, basisRT1_snd_3,
+      basisRT1_fst_4, basisRT1_snd_4, basisRT1_fst_5, basisRT1_snd_5,
+      basisRT1_fst_6, basisRT1_snd_6, basisRT1_fst_7, basisRT1_snd_7,
+      MvPolynomial.C_mul_monomial, MvPolynomial.monomial_mul_monomial] <;>
+    norm_num
 
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.triIntegral_monomial
+#print axioms HOFVM.PFRTTri.polyMoment_monomial
+#print axioms HOFVM.PFRTTri.dofMatrixMoments_eq_dofMatrix
+#print axioms HOFVM.PFRTTri.massMatrixMoments_eq_massMatrixRT1
+#print axioms HOFVM.PFRTTri.polyMoment_one

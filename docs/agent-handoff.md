@@ -168,6 +168,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：把 `basisRT1` 分量改写为显式 `monomial`；定义边/面矩泛函并证明
   `dofMatrix`、`massMatrixRT1` 与符号积分逐项一致；一般常系数/变系数 `W` 与 P2–P5。
 
+### 0.9b4 Goal Round 6 进展：P1b 符号积分/矩阵链接完成（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT1Integrals.lean`：
+  - `polyMoment` 改为按 `p.coeff.sum` 定义，并证明 `polyMoment_monomial`、`polyMoment_add`、`polyMoment_one`、`polyMoment_zero`；
+  - 定义三边法向矩权重（bottom/diag/left，含 Legendre 模态）与内部 `∫q_x,∫q_y`；
+  - 定义 `dofMatrixMoments`、`massMatrixMoments`；
+  - 8 个 `basisRT1` 分量的显式 monomial 表示；
+  - 证明 `dofMatrixMoments_eq_dofMatrix` 与 `massMatrixMoments_eq_massMatrixRT1`；
+  - 直接编译通过，`#print axioms` 仅标准三公理。
+- **证据边界**：`triIntegral` 是符号精确积分（按系数 + 单项式公式定义）；
+  与 Mathlib `MeasureTheory`/Lebesgue 积分的同一性尚未形式化；这一步也不是
+  仿射 Piola、一般常系数/变系数 `W_K` 或收敛定理。
+- 下一步：证明参考积分与 Mathlib 测度积分的同一性；再做仿射三角形
+  Piola/一般 `Λ` 的 `W_K`、全局装配、边界/gauge、P2–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
