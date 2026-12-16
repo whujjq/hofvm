@@ -34,3 +34,4 @@ import HOFVM.PFRTTri.ReferenceRT2
 import HOFVM.PFRTTri.ReferenceRT2Constraint
 import HOFVM.PFRTTri.ReferenceEdgeIntegral
 import HOFVM.PFRTTri.ReferenceBetaIntegral
+import HOFVM.PFRTTri.ReferenceTriangleIntegral

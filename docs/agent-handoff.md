@@ -487,6 +487,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：参考三边（bottom/left/diagonal）的 1D 解析矩都已证；但 2D
   三角形测度积分、与符号 `triIntegral` 的整体同构和物理 Piola 面矩桥仍未完成。
 
+### 0.9b33 Goal Round 35 进展：参考三角形迭代积分（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceTriangleIntegral.lean` 并接入 `HOFVM.lean`：
+  - `iterated_inner_integral`：内层 `∫₀^{1-x} y^b` 公式；
+  - `iterated_triangle_monomial`：
+    `∫₀¹ ∫₀^{1-x} x^a y^b dy dx = a!b!/(a+b+2)!`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：仍是 Mathlib 迭代 `intervalIntegral` 层面；尚未证明与
+  `MeasureTheory` 二维 Lebesgue 测度/Fubini 的同一性，也尚未连接到符号
+  `triIntegral` 或物理 Piola 积分。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
