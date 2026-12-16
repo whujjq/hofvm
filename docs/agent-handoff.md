@@ -1316,6 +1316,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：实际共享面/全局耦合、变系数、边界/gauge、P3 误差阶、P4 收敛与
   P5 完整桥。
 
+### 0.9b111 Goal Round 113 进展：弱散度约束的常数核（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceWeakNeumannKernel.lean` 并接入 `HOFVM.lean`：
+  - `pressureMassMatrixP1`、`weakConstraintMatrixRT1`；
+  - `freeFluxN` 与 `freeWeakConstraintMatrixRT1`；
+  - `freeWeakConstraintMatrixRT1_eq`：
+    `freeWeakConstraintMatrixRT1 = !![0, -1, 0; 0, 0, -1]`；
+  - `freeWeakConstraintMatrixRT1_kernel`：零边界面矩下弱散度约束核恰为常数压力；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：完整 boundary/gauge KKT、真实多胞全局装配、变系数、P3 误差阶、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

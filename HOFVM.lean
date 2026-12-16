@@ -75,3 +75,4 @@ import HOFVM.PFRTTri.ReferenceRT2Taylor
 import HOFVM.PFRTTri.ReferenceAffineDerivative
 import HOFVM.PFRTTri.ReferencePiolaDivergence
 import HOFVM.PFRTTri.ReferencePiolaWeakDivergence
+import HOFVM.PFRTTri.ReferenceWeakNeumannKernel
