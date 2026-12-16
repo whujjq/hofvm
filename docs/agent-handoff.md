@@ -826,6 +826,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格 incidence/共享面 DOF、物理 Piola 约束、边界/gauge、P3–P5。
 
+### 0.9b65 Goal Round 67 进展：r=1 双胞 KKT 双射（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/TwoCellKKT.lean`：
+  - `TwoCellStateFull` 的 AddCommMonoid/Module/AddCommGroup 实例；
+  - 有限维线性编码 `twoCellStateFullToProd` 与 `FiniteDimensional` 实例；
+  - `twoCellKKTFullLinear`、`twoCellKKTFull_bijective`：r=1 双胞完整共享面
+    KKT 映射为有限维线性双射；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格 incidence/共享面 DOF、物理 Piola 约束、边界/gauge、P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
