@@ -880,6 +880,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：r=1/r=2 参考单胞的二维 Lebesgue 散度积分与实际边界面矩
   局部守恒已证；真实网格装配、Piola、边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b70 Goal Round 72 进展：测度级参考能量（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceEnergyMeasure.lean` 并接入 `HOFVM.lean`：
+  - `scalarBilin_eq_volume_integral`：标量双线性形式等于参考三角形上的二维
+    Lebesgue 积分；
+  - `rt1Energy_eq_volume_integral`：常张量 r=1 参考能量等于实际二维 Lebesgue
+    积分表达；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：参考能量已有二维测度表达；物理 Piola 换元、变系数、全局装配/
+  边界/gauge 与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

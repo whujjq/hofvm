@@ -57,3 +57,4 @@ import HOFVM.PFRTTri.ReferenceRT2Reproduction
 import HOFVM.PFRTTri.FinitePatchConservation
 import HOFVM.PFRTTri.ReferenceLebesgueTriangle
 import HOFVM.PFRTTri.ReferenceMeasureConservation
+import HOFVM.PFRTTri.ReferenceEnergyMeasure
