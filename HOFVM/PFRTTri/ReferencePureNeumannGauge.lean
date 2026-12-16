@@ -122,9 +122,22 @@ theorem referenceRT1_pureNeumann_gauge_bijective {a b c : ℝ}
     simpa using freeWeakConstraintMatrixRT1_kernel u hu
   · simp [constantPressureVec3, dotProduct]
 
+theorem referenceRT1_pureNeumann_gauge_exists_unique {a b c : ℝ}
+    (ha : 0 < a) (hdet : 0 < a * c - b ^ 2)
+    (rhs : ((Fin 2 → ℝ) × (Fin 3 → ℝ)) × ℝ) :
+    ∃! z : ((Fin 2 → ℝ) × (Fin 3 → ℝ)) × ℝ,
+      gaugeSquareKKT (freeMassMatrixRT1 a b c)
+        freeWeakConstraintMatrixRT1 constantPressureVec3 z = rhs := by
+  have hb := referenceRT1_pureNeumann_gauge_bijective ha hdet
+  obtain ⟨z, hz⟩ := hb.2 rhs
+  refine ⟨z, hz, ?_⟩
+  intro w hw
+  exact hb.1 (by rw [hw, hz])
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.gaugeSquareKKT_eq_zero_of_kernel_vec
 #print axioms HOFVM.PFRTTri.gaugeSquareKKT_bijective_of_kernel_vec
 #print axioms HOFVM.PFRTTri.referenceRT1_pureNeumann_gauge_bijective
+#print axioms HOFVM.PFRTTri.referenceRT1_pureNeumann_gauge_exists_unique

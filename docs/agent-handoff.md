@@ -1358,6 +1358,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9127 jobs 成功；
 - 仍待：真实多胞/共享面全局装配、变系数、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b115 Goal Round 117 进展：纯 Neumann gauge 任意 RHS 有解唯一（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePureNeumannGauge.lean`：
+  - `referenceRT1_pureNeumann_gauge_exists_unique`：对方程右端任意 RHS，
+    参考单胞纯 Neumann gauge 方阵 KKT 系统有唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实多胞/共享面全局装配、变系数、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
