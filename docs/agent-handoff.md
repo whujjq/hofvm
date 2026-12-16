@@ -1629,6 +1629,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
 
+### 0.9b144 Goal Round 146 进展：均匀缩放误差趋于零（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceUniformScaling.lean`：
+  - `uniformScalingRT1Error`；
+  - `uniformScaling_RT1_error_tendsto_zero`：若 `h_n→0` 且 `h_n>0`，则单胞
+    Piola RT1 误差积分趋于 0；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

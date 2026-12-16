@@ -123,7 +123,57 @@ theorem uniformScaling_RT1_taylor_L2_le
   apply le_of_eq
   ring
 
+noncomputable def uniformScalingRT1Error
+    (u0 u1 : (Fin 2 → ℝ) → ℝ) (h : ℝ) (hh : 0 < h) : ℝ :=
+  ∫ y in affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 ''
+      referenceTriangleSetFin,
+    ∑ j : Fin 2,
+      (piolaSmoothFlux (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+          (scaledReferenceField h u0) (scaledReferenceField h u1) y j -
+        MvPolynomial.eval (fun i : Fin 2 => y i)
+          (piolaFlux (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+            (by
+              have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+                simp [Matrix.det_fin_two]
+              rw [hdet]
+              exact pow_ne_zero 2 (ne_of_gt hh))
+            (rt1FieldComponent
+              (referenceP1TaylorCoeffR
+                (scaledReferenceField h u0) (scaledReferenceField h u1))) j)) ^ 2
+      ∂volume
+
+theorem uniformScaling_RT1_error_tendsto_zero
+    (u0 u1 : (Fin 2 → ℝ) → ℝ)
+    (hu0 : ContDiff ℝ 2 u0) (hu1 : ContDiff ℝ 2 u1)
+    {M0 M1 : ℝ}
+    (hM0 : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u0 x‖ ≤ M0)
+    (hM1 : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u1 x‖ ≤ M1)
+    (hs : ℕ → ℝ) (hh : ∀ n, 0 < hs n)
+    (hlim : Filter.Tendsto hs Filter.atTop (nhds 0)) :
+    Filter.Tendsto (fun n : ℕ => uniformScalingRT1Error u0 u1 (hs n) (hh n))
+      Filter.atTop (nhds 0) := by
+  have hbound_tendsto : Filter.Tendsto
+      (fun n : ℕ => (hs n ^ 6 / (4 : ℝ)) * (M0 ^ 2 + M1 ^ 2))
+      Filter.atTop (nhds 0) := by
+    have hpow : Filter.Tendsto (fun n : ℕ => (hs n) ^ 6) Filter.atTop (nhds (0 : ℝ)) := by
+      simpa using hlim.pow 6
+    have hconst := hpow.mul_const ((M0 ^ 2 + M1 ^ 2) / 4)
+    simpa [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using hconst
+  apply squeeze_zero
+  · intro n
+    dsimp [uniformScalingRT1Error]
+    apply setIntegral_nonneg_of_ae
+    filter_upwards with y
+    apply Finset.sum_nonneg
+    intro j hj
+    positivity
+  · intro n
+    dsimp [uniformScalingRT1Error]
+    simpa using uniformScaling_RT1_taylor_L2_le u0 u1 hu0 hu1 (hh n) hM0 hM1
+  · exact hbound_tendsto
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.uniformScaling_RT1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.uniformScaling_RT1_error_tendsto_zero
