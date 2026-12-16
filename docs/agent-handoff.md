@@ -1146,6 +1146,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：共享面约束/全局 Schur/KKT、变系数、边界/gauge、P3 误差阶、P4 收敛与
   P5 完整桥。
 
+### 0.9b95 Goal Round 97 进展：状态报告同步 Taylor/压力基结果（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`：
+  - 登记参考三角形体积、逐点/标量 L2/向量 L2 Taylor 余项；
+  - 登记仿射压力 pullback 的 eval/复合/双射；
+  - 登记 P1/P2 压力实际 L2 复现误差为零；
+- 最新 `lake build HOFVM` 为 9120 jobs 成功；
+- 仍待：RT 插值误差、共享面约束/全局 Schur/KKT、变系数、边界/gauge、P3
+  误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

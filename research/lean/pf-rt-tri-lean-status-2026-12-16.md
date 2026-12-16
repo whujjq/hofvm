@@ -10,8 +10,9 @@
 ## 0. 当前边界（先读）
 
 1. **没有**完成完整 `pf-rt-tri` 的 P3 误差估计、P4 收敛定理或完整 P5 物理算子桥。
-2. 已完成的二维测量桥覆盖标量多项式 eval、向量模平方、参考三角形上的
-   r=1/r=2 测度级局部守恒、r=1/r=2 能量、抽象有限 patch 测度守恒及仿射换元
+2. 已完成的二维测量桥覆盖标量多项式 eval、向量模平方、参考三角形体积
+   `1/2`、Taylor 逐点/L2 余项、r=1/r=2 测度级局部守恒、r=1/r=2 能量、
+   抽象有限 patch 测度守恒及仿射换元
    `∫_{F(T)}g=|det J|∫_T g∘F`；r=1/r=2 的仿射 Piola 物理能量已等于像三角形上的
    Lebesgue 积分，并与显式 Piola 质量矩阵二次型对齐；未覆盖变系数或一般非欧几何。
 3. 已形式化的能量包括常张量参考能量、仿射 Piola 能量、有限 patch 能量正定及
@@ -73,7 +74,10 @@
   二次型与正性。
 - `ReferenceActualNorms.lean`：RT_1/RT_2 参考场实际 L2 平方积分正性。
 - `FinitePatchEnergy.lean`：有限 patch affine-Piola 能量正性。
-- `ReferenceReproductionNorms.lean`：实系数 P1/P2 向量场的实际二维 L2 复现误差为零。
+- `ReferenceReproductionNorms.lean`：实系数 P1/P2 向量场与 P1/P2 压力的实际二维 L2 复现误差为零。
+- `ReferenceAffinePullback.lean`：仿射压力基 pullback 的 eval、复合、双射性。
+- `ReferenceTriangleVolume.lean`：参考三角形体积 `1/2`。
+- `ReferenceTaylorTriangle.lean`：参考三角形 Taylor 逐点/L2 余项界。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。
@@ -97,7 +101,8 @@
 
 ### P3/P4/P5
 
-1. 通量/压力局部和全局 L² 误差估计、插值误差、inf-sup 与网格一致常数；
+1. 通量/压力局部和全局 L² 误差估计、RT 插值误差、inf-sup 与网格一致常数；
+   当前仅有参考三角形 Taylor L2 余项与多项式精确复现；
 2. 直接收敛定理（不把 LP 当根假设）；
 3. r=1/r=2 局部仿射 Piola 能量测度桥已证；仍需压力/散度约束桥、变系数与完整 P5；
 4. 独立审查、变异测试与最终 goal 完成证据。
