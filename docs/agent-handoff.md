@@ -552,6 +552,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：仅抽象代数定理；实际网格/边界/gauge 的 `B` 核结构、
   物理 Piola、r=2 质量/DOF 与 P3–P5 仍待补。
 
+### 0.9b39 Goal Round 41 进展：方形纯 Neumann gauge KKT 双射（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/GaugeBijective.lean` 并接入 `HOFVM.lean`：
+  - `gaugeSquareKKT`：方形系统 `(W c - B u, -Bᵀ c + λ g, g ⬝ u)`；
+  - `gaugeSquareKKT_eq_zero`：齐次核为零；
+  - `gaugeSquareKKT_bijective`：在 `W` SPD、`ker B=span{1}`、
+    `g ⬝ 1 ≠ 0` 下为有限维双射，任意 RHS 唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：实际全局 `B` 的核刻画、边界 RHS 兼容条件、物理 Piola 与
+  r=2 质量/DOF 及 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

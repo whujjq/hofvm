@@ -70,6 +70,7 @@
 | `HOFVM/PFRTTri/ReferenceEvalIntegral.lean` | **P1b 多项式 eval 迭代积分（2026-12-16）**：`iteratedEvalIntegral`；`iteratedEvalIntegral_eq`：参考三角形上 `∫₀¹∫₀^{1-x} eval(x,y) p dy dx = triIntegralR p`；标准三公理 | 已证 Mathlib 迭代区间积分与实符号 `triIntegralR` 对多项式 eval 的同一性；尚未接入 Mathlib 2D Lebesgue/Fubini、Piola 与全局 P3–P5 |
 | `HOFVM/PFRTTri/TwoCellKKT.lean` | **P2 双胞 KKT 装配测试（2026-12-16）**：两个参考 `RT_1` 胞共享完整 `r=1` 面矩对；`twoCellKKTFull_eq_zero`、`twoCellKKTFull_injective`（齐次核零 + 单射）、`twoCellEnergy_pos`（乘积胞通量能量正定）；标准三公理 | 双胞代数单射/核与能量正性已过；尚未含真实网格 incidence、物理 Piola、边界/gauge 与 P3–P5 |
 | `HOFVM/PFRTTri/GaugeAlgebra.lean` | **P2 纯 Neumann gauge 代数（2026-12-16）**：`gaugeAugmentedKKT` 增加 `g ⬝ u` 规范行；`gaugeAugmentedKKT_eq_zero` 在 `W` SPD、`ker B = span{1}`、`g ⬝ 1 ≠ 0` 下证明规范增广 KKT 核为零；标准三公理 | 抽象 gauge 结构已证；实际全局 `B` 的核刻画、Dirichlet/mixed 边界与右端兼容性仍待装配 |
+| `HOFVM/PFRTTri/GaugeBijective.lean` | **P2 方形 gauge KKT 双射（2026-12-16）**：引入标量 gauge 乘子 `λ`，`gaugeSquareKKT` 为 `(Wc-Bu, -Bᵀc+λg, g·u)`；`gaugeSquareKKT_eq_zero` 与 `gaugeSquareKKT_bijective` 在 `W` SPD、`ker B=span{1}`、`g·1≠0` 下证明双射，任意 RHS 唯一解；标准三公理 | 抽象纯 Neumann gauge 可解性已闭合；实际全局 `B` 的核刻画、边界兼容条件与物理装配仍待补 |
 | `HOFVM/PFRTTri/AffinePiolaKKT.lean` | **P2 仿射物理局部 KKT（2026-12-16）**：`affinePiolaKKTLinear`；`affinePiolaKKT_bijective`：`detJ>0`、`LamInv` SPD 时，物理局部质量矩阵 + 参考约束矩阵的 KKT 映射双射（任意局部 RHS 唯一解）；标准三公理 | 物理质量矩阵的局部 KKT 可解性已证；约束仍为参考 `B`，测度换元/物理约束变换和全局装配仍待补 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
