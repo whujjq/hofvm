@@ -46,6 +46,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceConservation` | **P1 reference local conservation (2026-12-16):** total constant outward face flux equals the reference divergence integral for every scaled `RT_1` basis vector and every coefficient vector. Global shared-face cancellation and boundary conditions remain next. |
 | `PFRTTri/ReferenceConservation` (update) | **two-cell global conservation:** with shared face moments anti-cancelling, the sum of local balances gives the two-cell global divergence balance; actual mesh incidence and boundary conditions remain next. |
 | `PFRTTri/ReferenceReproduction` | **P3 local vector polynomial reproduction (2026-12-16):** explicit P1 vector fields and coefficients proving `(P_1)^2` lies in the reference `RT_1` span. No error estimate or global convergence theorem yet. |
+| `PFRTTri/ReferenceDivergenceCompatibility` | **P2 reference differential compatibility (2026-12-16):** realified `divRT1` on the scaled `RT_1` basis is exactly the linear combination prescribed by `divergenceMatrixRT1` in the `(1,x,y)` pressure basis. Physical Piola/global layers remain open. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

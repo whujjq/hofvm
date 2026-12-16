@@ -331,6 +331,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：全局装配/共享面 DOF、物理 Piola 后的局部约束、Dirichlet/Neumann/mixed、
   pure-Neumann gauge、一般变系数、测度积分与 P3–P5。
 
+### 0.9b18 Goal Round 20 进展：参考散度矩阵与解析散度对齐（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDivergenceCompatibility.lean` 并接入 `HOFVM.lean`：
+  - `divergenceMatrixRT1_apply`：对任意基指标，将 `divRT1 (basisRT1 j)`
+    实化后等于
+    `C (B₀ⱼ) + C (B₁ⱼ) * X₀ + C (B₂ⱼ) * X₁`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：参考胞的微分兼容（解析散度与显式散度矩阵一致）已证；
+  物理 Piola 散度、全局装配、边界/gauge、一般变系数和 P3–P5 仍未完成。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
