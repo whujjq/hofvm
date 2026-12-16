@@ -36,3 +36,4 @@ import HOFVM.PFRTTri.ReferenceEdgeIntegral
 import HOFVM.PFRTTri.ReferenceBetaIntegral
 import HOFVM.PFRTTri.ReferenceTriangleIntegral
 import HOFVM.PFRTTri.ReferenceIntegralCast
+import HOFVM.PFRTTri.ReferenceEvalIntegral

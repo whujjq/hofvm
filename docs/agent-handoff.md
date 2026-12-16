@@ -521,6 +521,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：只完成符号系数/泛函的 ℚ→ℝ cast；Mathlib 2D `eval` 积分、
   仿射 Piola、全局装配/边界/gauge 与 P3–P5 仍待补。
 
+### 0.9b36 Goal Round 38 进展：多项式 eval 的迭代积分同一性（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceEvalIntegral.lean` 并接入 `HOFVM.lean`：
+  - `iteratedEvalIntegral`：对 `MvPolynomial.eval` 作 Mathlib 迭代积分；
+  - `eval_eq_sum_coeff`：系数形式的 eval 展开；
+  - `iteratedEvalIntegral_eq`：
+    `∫₀¹∫₀^{1-x} eval(x,y) p dy dx = triIntegralR p`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：已闭合 Mathlib 迭代区间积分与实符号 `triIntegralR` 对多项式的
+  `eval`；尚未接入 Mathlib 2D Lebesgue/Fubini、仿射 Piola 与全局 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
