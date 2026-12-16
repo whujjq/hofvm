@@ -1457,6 +1457,13 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9129 jobs 成功；
 - 仍待：RT flux 版本、真实多胞/全局装配、变系数、P3/P4 收敛与 P5 完整桥。
 
+### 0.9b126 Goal Round 128 进展：参考三角形紧性（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTriangleVolume.lean`：
+  - `referenceTriangleSetFin_isCompact`：参考三角形紧致；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT flux 版本、真实多胞/全局装配、变系数、P3/P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

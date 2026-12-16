@@ -64,9 +64,46 @@ theorem volume_affineImage_referenceTriangleSetFin_real
   rw [hleft, hright] at h
   exact h
 
+theorem referenceTriangleSetFin_isCompact : IsCompact referenceTriangleSetFin := by
+  have hclosed : IsClosed referenceTriangleSetFin := by
+    have h1 : IsClosed {x : Fin 2 → ℝ | 0 ≤ x 0} :=
+      isClosed_le continuous_const (continuous_apply 0)
+    have h2 : IsClosed {x : Fin 2 → ℝ | x 0 ≤ 1} :=
+      isClosed_le (continuous_apply 0) continuous_const
+    have h3 : IsClosed {x : Fin 2 → ℝ | 0 ≤ x 1} :=
+      isClosed_le continuous_const (continuous_apply 1)
+    have h4 : IsClosed {x : Fin 2 → ℝ | x 1 ≤ 1 - x 0} :=
+      isClosed_le (continuous_apply 1)
+        (continuous_const.sub (continuous_apply 0))
+    have heq : referenceTriangleSetFin =
+        {x : Fin 2 → ℝ | 0 ≤ x 0} ∩ {x | x 0 ≤ 1} ∩
+          {x | 0 ≤ x 1} ∩ {x | x 1 ≤ 1 - x 0} := by
+      ext x
+      simp [referenceTriangleSetFin, and_assoc]
+    rw [heq]
+    exact h1.inter h2 |>.inter h3 |>.inter h4
+  let B : Set (Fin 2 → ℝ) :=
+    Set.pi Set.univ (fun _ : Fin 2 => Set.Icc (0 : ℝ) 1)
+  have hB : IsCompact B := isCompact_univ_pi fun _ => isCompact_Icc
+  apply IsCompact.of_isClosed_subset (s := B) hB hclosed
+  intro x hx
+  have hx' := hx
+  simp [referenceTriangleSetFin] at hx'
+  simp only [B, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_Icc]
+  intro i
+  fin_cases i
+  · constructor
+    · exact hx'.1
+    · exact hx'.2.1
+  · constructor
+    · exact hx'.2.2.1
+    · have : x 1 ≤ 1 := by linarith [hx'.1, hx'.2.2.2]
+      simpa using this
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_real
 #print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_lt_top
 #print axioms HOFVM.PFRTTri.volume_affineImage_referenceTriangleSetFin_real
+#print axioms HOFVM.PFRTTri.referenceTriangleSetFin_isCompact
