@@ -1211,6 +1211,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT2 Taylor 系数场、参考三角形到真实仿射网格缩放、共享面约束/全局
   Schur/KKT、变系数、边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b101 Goal Round 103 进展：参考 RT2 二阶 Taylor 逼近（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT2Taylor.lean`：
+  - `hessian_expand_basis`：二阶 Fréchet 导数在坐标基上的二次型展开；
+  - `referenceP2TaylorCoeffR`：由值、一阶导与 Hessian 系数构造 RT2 系数；
+  - `eval_rt2Field_referenceP2TaylorCoeffR` / `_snd`：RT2 场精确表示二阶
+    Taylor 二次多项式；
+  - `referenceP2_taylor_L2_le`：对光滑向量场的实际 L2 逼近界，导数上界为
+    三阶导，阶数为 `h^3/(3!)`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：参考三角形到真实仿射网格缩放、共享面约束/全局 Schur/KKT、变系数、
+  边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
