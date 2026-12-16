@@ -1430,6 +1430,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实多胞/全局装配、变系数、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b123 Goal Round 125 进展：仿射像 P1 Taylor 逼近（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceAffineTaylorApprox.lean` 并接入 `HOFVM.lean`：
+  - `referenceP1ScalarPoly` 与 `eval_referenceP1ScalarPoly`；
+  - `affineImage_P1_taylor_L2_le`：物理仿射像上由 `piolaPressure` 运输的一阶
+    Taylor 压力满足实际 L2 误差界；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT flux 版本、真实多胞/全局装配、变系数、P3/P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

@@ -78,3 +78,4 @@ import HOFVM.PFRTTri.ReferencePiolaWeakDivergence
 import HOFVM.PFRTTri.ReferenceWeakNeumannKernel
 import HOFVM.PFRTTri.ReferencePureNeumannGauge
 import HOFVM.PFRTTri.ReferenceWeakNeumannKernelRT2
+import HOFVM.PFRTTri.ReferenceAffineTaylorApprox
