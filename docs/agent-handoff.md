@@ -194,6 +194,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 这一步把“矩阵可逆”接到了“实际符号矩泛函单射”；与 `dofMatrixMoments_eq_dofMatrix` 和 `dofMatrix_isUnit` 形成闭合参考代数链。
 - 仍待：Mathlib 测度积分同一性、仿射 Piola/一般 `Λ` 的 `W_K` SPD、全局装配/边界/gauge、P2–P5。
 
+### 0.9b6 Goal Round 8 进展：标量二次单项式质量矩阵 SPD（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMonomialMass.lean` 并接入 `HOFVM.lean`：
+  - `monomialMassMatrix`：`{1,x,y,x²,xy,y²}` 的显式 6×6 参考质量矩阵；
+  - 有理 `monoScalarL`、`monoScalarLinv`、`monoScalarD` 分解；
+  - `monomialMassMatrix_quadPosDef`（Sylvester/`L D Lᵀ` 证书）；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 用途：为下一步一般常系数 `Λ`/仿射 Piola 的向量能量正定性提供标量 Gram 积木；
+  目前尚未把它接到实际 `W_K` 或全局装配。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
