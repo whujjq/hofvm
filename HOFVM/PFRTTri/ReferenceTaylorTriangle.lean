@@ -15,7 +15,9 @@ reference triangle `Fin 2 → ℝ` with the origin as expansion point.
 namespace HOFVM.PFRTTri
 
 open Set
+open MeasureTheory
 open scoped BigOperators
+open scoped ENNReal
 
 theorem referenceTriangleSetFin_starConvex :
     StarConvex ℝ (0 : Fin 2 → ℝ) referenceTriangleSetFin := by
@@ -59,7 +61,68 @@ theorem referenceTriangle_taylor_remainder_le
     referenceTriangleSetFin_starConvex hdiam' x hx
   simpa using h
 
+theorem referenceTriangle_taylor_remainder_L2_le
+    (u : (Fin 2 → ℝ) → ℝ) (k : ℕ) {M h : ℝ}
+    (hu : ContDiff ℝ (k + 1) u) (hh : 0 ≤ h)
+    (hM : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ (k + 1) u x‖ ≤ M)
+    (hdiam : ∀ x ∈ referenceTriangleSetFin, ‖x‖ ≤ h) :
+    (∫ x in referenceTriangleSetFin,
+      (u x - HOFVM.taylorPolyAt u k 0 x) ^ 2 ∂volume)
+      ≤ (M * h ^ (k + 1) / (Nat.factorial (k + 1) : ℝ)) ^ 2 * (1 / 2) := by
+  let C : ℝ := M * h ^ (k + 1) / (Nat.factorial (k + 1) : ℝ)
+  have hM0 : 0 ≤ M := by
+    have h0 : (0 : Fin 2 → ℝ) ∈ referenceTriangleSetFin := by
+      simp [referenceTriangleSetFin]
+    have hb := hM 0 h0
+    have : 0 ≤ ‖iteratedFDeriv ℝ (k + 1) u 0‖ := norm_nonneg _
+    linarith
+  have hC0 : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  have hvol : Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      referenceTriangleSetFin = 1 / 2 :=
+    volume_referenceTriangleSetFin_real
+  have hfinite : (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      referenceTriangleSetFin < ∞ := by
+    by_contra h
+    have htop : (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+        referenceTriangleSetFin = ⊤ := by
+      exact le_antisymm le_top (le_of_not_gt h)
+    have hvol' : ((MeasureTheory.volume : Measure (Fin 2 → ℝ))
+        referenceTriangleSetFin).toReal = 1 / 2 := by
+      simpa [Measure.real] using hvol
+    rw [htop, ENNReal.toReal_top] at hvol'
+    norm_num at hvol'
+  have hpoint := referenceTriangle_taylor_remainder_le u k hu hh hM hdiam
+  have hbounded : ∀ x ∈ referenceTriangleSetFin,
+      ‖(u x - HOFVM.taylorPolyAt u k 0 x) ^ 2‖ ≤ C ^ 2 := by
+    intro x hx
+    have h := hpoint x hx
+    have hsq := pow_le_pow_left₀ (abs_nonneg (u x - HOFVM.taylorPolyAt u k 0 x))
+      (by simpa [C] using h) 2
+    have habs : |u x - HOFVM.taylorPolyAt u k 0 x| ^ 2 =
+        (u x - HOFVM.taylorPolyAt u k 0 x) ^ 2 := by
+      rw [sq_abs]
+    have hsquare : (u x - HOFVM.taylorPolyAt u k 0 x) ^ 2 ≤ C ^ 2 := by
+      simpa [habs] using hsq
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    exact hsquare
+  have hint := norm_setIntegral_le_of_norm_le_const
+    (μ := (MeasureTheory.volume : Measure (Fin 2 → ℝ)))
+    (s := referenceTriangleSetFin)
+    (f := fun x : Fin 2 → ℝ =>
+      (u x - HOFVM.taylorPolyAt u k 0 x) ^ 2)
+    (C := C ^ 2) hfinite hbounded
+  have hnonneg : 0 ≤ (∫ x in referenceTriangleSetFin,
+      (u x - HOFVM.taylorPolyAt u k 0 x) ^ 2 ∂(MeasureTheory.volume : Measure (Fin 2 → ℝ))) :=
+    setIntegral_nonneg referenceTriangleSetFin_measurable
+      (fun x hx => sq_nonneg _)
+  rw [Real.norm_eq_abs, abs_of_nonneg hnonneg, hvol] at hint
+  simpa [C] using hint
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.referenceTriangle_taylor_remainder_le
+#print axioms HOFVM.PFRTTri.referenceTriangle_taylor_remainder_L2_le

@@ -1117,6 +1117,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：把逐点 Taylor 误差积分成实际 L2 误差、接入 RT 插值误差、全局网格
   与 P3/P4/P5 完整收敛。
 
+### 0.9b92 Goal Round 94 进展：参考三角形 Taylor L2 余项（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTaylorTriangle.lean`：
+  - `referenceTriangle_taylor_remainder_L2_le`：将逐点 Taylor 余项积分成实际
+    二维 L2 平方积分界
+    `∫ (u-πu)^2 ≤ (M h^{k+1}/(k+1)!)² · (1/2)`；
+  - 使用参考三角形体积 `1/2` 以及 `norm_setIntegral_le_of_norm_le_const`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT 插值误差、全局网格/边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
