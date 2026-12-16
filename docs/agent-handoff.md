@@ -1393,6 +1393,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT2 自由质量 SPD、RT2 gauge、实际多胞/共享面全局装配、变系数、
   P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b119 Goal Round 121 进展：RT2 自由内部通量质量矩阵 SPD（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceWeakNeumannKernelRT2.lean`：
+  - `freeFluxNRT2_mulVec_injective`；
+  - `freeMassMatrixRT2`；
+  - `freeMassMatrixRT2_quadPosDef`：零边界面矩下 RT2 6 维自由内部通量质量
+    矩阵 SPD；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT2 gauge、实际多胞/共享面全局装配、变系数、P3 误差阶、P4 收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
