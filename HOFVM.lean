@@ -67,3 +67,4 @@ import HOFVM.PFRTTri.AffinePiolaRT2Measure
 import HOFVM.PFRTTri.ReferenceActualNorms
 import HOFVM.PFRTTri.FinitePatchEnergy
 import HOFVM.PFRTTri.ReferenceReproductionNorms
+import HOFVM.PFRTTri.ReferenceAffinePullback

@@ -1056,6 +1056,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - theorem-tree sync 报告有 unmatched theorem 名称（非失败项）。
 - 审计确认当前 106 条 #print axioms 无失败；完整 P3/P4/P5 目标仍未完成。
 
+### 0.9b86 Goal Round 88 进展：仿射压力基拉回（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceAffinePullback.lean` 并接入 `HOFVM.lean`：
+  - `affinePullback`：以 `MvPolynomial.aeval` 定义标量多项式在
+    `y = v + J x` 下的拉回；
+  - `eval_affinePullback`：证明其 eval 等于在仿射坐标 `v + J x` 处的 eval；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：Piola 压力/散度约束矩阵变换、变系数、真实网格/边界/gauge、P3 误差、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
