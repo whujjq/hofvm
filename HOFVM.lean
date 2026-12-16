@@ -76,3 +76,4 @@ import HOFVM.PFRTTri.ReferenceAffineDerivative
 import HOFVM.PFRTTri.ReferencePiolaDivergence
 import HOFVM.PFRTTri.ReferencePiolaWeakDivergence
 import HOFVM.PFRTTri.ReferenceWeakNeumannKernel
+import HOFVM.PFRTTri.ReferencePureNeumannGauge

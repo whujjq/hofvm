@@ -1339,6 +1339,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：完整 boundary/gauge KKT、真实多胞全局装配、变系数、P3 误差阶、
   P4 收敛与 P5 完整桥。
 
+### 0.9b113 Goal Round 115 进展：参考胞纯 Neumann gauge 双射（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferencePureNeumannGauge.lean` 并接入 `HOFVM.lean`：
+  - 一般化 `gaugeSquareKKT_eq_zero_of_kernel_vec` 与
+    `gaugeSquareKKT_bijective_of_kernel_vec`；
+  - `referenceRT1_pureNeumann_gauge_bijective`：零边界面矩下自由内部 flux
+    与常数压力核，以及 gauge 乘子组成的方阵 KKT 双射；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实多胞/共享面全局装配、变系数、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
