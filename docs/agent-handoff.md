@@ -1297,6 +1297,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：实际共享面/全局耦合约束、变系数、边界/gauge、P3 误差阶、P4 收敛与
   P5 完整桥。
 
+### 0.9b109 Goal Round 111 进展：状态报告同步 Piola 弱散度（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`：
+  - 登记 Piola 散度拉回与单胞/有限 patch 弱散度积分恒等式；
+  - 保持完整 P3/P4/P5 未完成边界。
+- 最新 `lake build HOFVM` 为 9125 jobs 成功；
+- 仍待：共享面/全局耦合约束、变系数、边界/gauge、P3 误差阶、P4 收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

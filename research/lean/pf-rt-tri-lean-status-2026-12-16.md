@@ -77,6 +77,8 @@
 - `ReferenceReproductionNorms.lean`：实系数 P1/P2 向量场与 P1/P2 压力的实际二维 L2 复现误差为零。
 - `ReferenceAffinePullback.lean`：仿射压力基 pullback 的 eval、复合、双射性。
 - `ReferenceAffineDerivative.lean`：仿射 pullback 的多项式链式法则。
+- `ReferencePiolaDivergence.lean`：Piola 通量拉回的散度恒等式。
+- `ReferencePiolaWeakDivergence.lean`：单胞/有限 patch 的 Piola 弱散度积分恒等式。
 - `ReferenceTriangleVolume.lean`：参考三角形体积 `1/2`。
 - `ReferenceTaylorTriangle.lean`：参考三角形 Taylor 逐点/标量 L2/向量 L2 余项界；
   一阶 Taylor 线性化。
