@@ -83,3 +83,9 @@
 | id | 族 | 一句话定位 | 自报死穴（验证波靶点） | 状态 |
 |---|---|---|---|---|
 | pf-rt-tri | 混合 RT/FVE 互补能量（无参数） | 共享 RT_r 面通量矩 + 胞压力 P_r 矩 + 硬 div 匹配；W=∫Λ⁻¹φᵢ·φⱼ；完整 Dirichlet/Neumann/混合/pure-Neumann gauge；仿射三角形（含合同 kershaw/sine 对角三角化）；无任何罚/稳定化参数 | 一般非仿射四边形/多边形、误差定理、网格一致条件数、物理 Lean 桥、C4；新颖性不主张（标准 mixed RT/FVE） | **usable-in-scope / target limited**（spec sha256 `056d7308b43732d6d3a9e1fc0e3acb49ded7710a6f52f64dfecdba99574a544b`；r=1 观测二阶、r=2 观测三阶；所有 4 边界×poly2 精确通量复现；小 patch SPD/核；36 py tests 全绿；E0+E1；`probe/energy/pf-rt-tri/`） |
+
+**2026-12-16 多边形扩展 E0 审计：** 当前 `pf-rt-tri` 有三角形边数门禁；一般凸多边形
+多项式 `V_r` 约需 `n_e≤r+3`（五边形 r=1、六边形 r=1/2 面矩秩不足）。MFD 局部代数
+可在五/六边形闭合，但其自由 `μ_E` 与 P4 空参数冲突（`μ=tr(M0)` 与 `2μ` 均 SPD/一致但不同）。
+三角化后处理不是多边形胞 P_r 格式。当前无 E1 多边形收敛数据；见
+`probe/energy/pf-rt-polygon/` 与 `research/lean/polygon-feasibility-audit-2026-12-16.md`。

@@ -1,0 +1,451 @@
+{
+  "probe": "pf-rt-polygon feasibility audit",
+  "evidence": {
+    "E0": [
+      "exact adapter rejection (arity gate)",
+      "exact rational dimension/rank of V_r and face-normal moment map"
+    ],
+    "E1": [],
+    "not_done": [
+      "no polygonal convergence study",
+      "no claim that a general-polygon scheme is implemented"
+    ]
+  },
+  "adapter_rejection": [
+    {
+      "case": "affine square quads (4 vertices)",
+      "mesh": "affine-quad-2x2",
+      "n_cells": 4,
+      "cell_arities": [
+        4
+      ],
+      "exception_type": "ValueError",
+      "exception_message": "pf-rt-tri requires triangular cells",
+      "traceback_tail": [
+        "  File \"/Users/jage/AI/hofvm/py/fvm_research/adapters/pf_rt_tri.py\", line 92, in _mesh_geom",
+        "    raise ValueError(\"pf-rt-tri requires triangular cells\")",
+        "ValueError: pf-rt-tri requires triangular cells"
+      ]
+    },
+    {
+      "case": "contract Kershaw level-0 quads",
+      "mesh": "kershaw",
+      "n_cells": 16,
+      "cell_arities": [
+        4
+      ],
+      "exception_type": "ValueError",
+      "exception_message": "pf-rt-tri requires triangular cells",
+      "traceback_tail": [
+        "  File \"/Users/jage/AI/hofvm/py/fvm_research/adapters/pf_rt_tri.py\", line 92, in _mesh_geom",
+        "    raise ValueError(\"pf-rt-tri requires triangular cells\")",
+        "ValueError: pf-rt-tri requires triangular cells"
+      ]
+    },
+    {
+      "case": "convex pentagon + 2 triangles patch",
+      "mesh": "convex-pentagon-patch",
+      "n_cells": 3,
+      "cell_arities": [
+        3,
+        5
+      ],
+      "exception_type": "ValueError",
+      "exception_message": "pf-rt-tri requires triangular cells",
+      "traceback_tail": [
+        "  File \"/Users/jage/AI/hofvm/py/fvm_research/adapters/pf_rt_tri.py\", line 92, in _mesh_geom",
+        "    raise ValueError(\"pf-rt-tri requires triangular cells\")",
+        "ValueError: pf-rt-tri requires triangular cells"
+      ]
+    },
+    {
+      "case": "contract triangular level-0 control",
+      "mesh": "triangular",
+      "assembled": true
+    }
+  ],
+  "polynomial_rt_space_tests": [
+    {
+      "n_edges": 3,
+      "r": 1,
+      "dim_Vr": 8,
+      "face_functionals": 6,
+      "interior_capacity_dimV_minus_face": 2,
+      "rank_face_normal_moments": 6,
+      "rank_div_to_Pr": 3,
+      "dim_Pr": 3,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "triangle_control"
+    },
+    {
+      "n_edges": 3,
+      "r": 2,
+      "dim_Vr": 15,
+      "face_functionals": 9,
+      "interior_capacity_dimV_minus_face": 6,
+      "rank_face_normal_moments": 9,
+      "rank_div_to_Pr": 6,
+      "dim_Pr": 6,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "triangle_control"
+    },
+    {
+      "n_edges": 3,
+      "r": 3,
+      "dim_Vr": 24,
+      "face_functionals": 12,
+      "interior_capacity_dimV_minus_face": 12,
+      "rank_face_normal_moments": 12,
+      "rank_div_to_Pr": 10,
+      "dim_Pr": 10,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "triangle_control"
+    },
+    {
+      "n_edges": 4,
+      "r": 1,
+      "dim_Vr": 8,
+      "face_functionals": 8,
+      "interior_capacity_dimV_minus_face": 0,
+      "rank_face_normal_moments": 8,
+      "rank_div_to_Pr": 3,
+      "dim_Pr": 3,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "parallelogram_control"
+    },
+    {
+      "n_edges": 4,
+      "r": 2,
+      "dim_Vr": 15,
+      "face_functionals": 12,
+      "interior_capacity_dimV_minus_face": 3,
+      "rank_face_normal_moments": 12,
+      "rank_div_to_Pr": 6,
+      "dim_Pr": 6,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "parallelogram_control"
+    },
+    {
+      "n_edges": 4,
+      "r": 3,
+      "dim_Vr": 24,
+      "face_functionals": 16,
+      "interior_capacity_dimV_minus_face": 8,
+      "rank_face_normal_moments": 16,
+      "rank_div_to_Pr": 10,
+      "dim_Pr": 10,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "parallelogram_control"
+    },
+    {
+      "n_edges": 4,
+      "r": 1,
+      "dim_Vr": 8,
+      "face_functionals": 8,
+      "interior_capacity_dimV_minus_face": 0,
+      "rank_face_normal_moments": 8,
+      "rank_div_to_Pr": 3,
+      "dim_Pr": 3,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "convex_quad_nonparallelogram"
+    },
+    {
+      "n_edges": 4,
+      "r": 2,
+      "dim_Vr": 15,
+      "face_functionals": 12,
+      "interior_capacity_dimV_minus_face": 3,
+      "rank_face_normal_moments": 12,
+      "rank_div_to_Pr": 6,
+      "dim_Pr": 6,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "convex_quad_nonparallelogram"
+    },
+    {
+      "n_edges": 4,
+      "r": 3,
+      "dim_Vr": 24,
+      "face_functionals": 16,
+      "interior_capacity_dimV_minus_face": 8,
+      "rank_face_normal_moments": 16,
+      "rank_div_to_Pr": 10,
+      "dim_Pr": 10,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "convex_quad_nonparallelogram"
+    },
+    {
+      "n_edges": 5,
+      "r": 1,
+      "dim_Vr": 8,
+      "face_functionals": 10,
+      "interior_capacity_dimV_minus_face": -2,
+      "rank_face_normal_moments": 8,
+      "rank_div_to_Pr": 3,
+      "dim_Pr": 3,
+      "face_unisolvent": false,
+      "face_obstruction": true,
+      "polygon": "convex_pentagon"
+    },
+    {
+      "n_edges": 5,
+      "r": 2,
+      "dim_Vr": 15,
+      "face_functionals": 15,
+      "interior_capacity_dimV_minus_face": 0,
+      "rank_face_normal_moments": 15,
+      "rank_div_to_Pr": 6,
+      "dim_Pr": 6,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "convex_pentagon"
+    },
+    {
+      "n_edges": 5,
+      "r": 3,
+      "dim_Vr": 24,
+      "face_functionals": 20,
+      "interior_capacity_dimV_minus_face": 4,
+      "rank_face_normal_moments": 20,
+      "rank_div_to_Pr": 10,
+      "dim_Pr": 10,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "convex_pentagon"
+    },
+    {
+      "n_edges": 6,
+      "r": 1,
+      "dim_Vr": 8,
+      "face_functionals": 12,
+      "interior_capacity_dimV_minus_face": -4,
+      "rank_face_normal_moments": 8,
+      "rank_div_to_Pr": 3,
+      "dim_Pr": 3,
+      "face_unisolvent": false,
+      "face_obstruction": true,
+      "polygon": "convex_hexagon"
+    },
+    {
+      "n_edges": 6,
+      "r": 2,
+      "dim_Vr": 15,
+      "face_functionals": 18,
+      "interior_capacity_dimV_minus_face": -3,
+      "rank_face_normal_moments": 15,
+      "rank_div_to_Pr": 6,
+      "dim_Pr": 6,
+      "face_unisolvent": false,
+      "face_obstruction": true,
+      "polygon": "convex_hexagon"
+    },
+    {
+      "n_edges": 6,
+      "r": 3,
+      "dim_Vr": 24,
+      "face_functionals": 24,
+      "interior_capacity_dimV_minus_face": 0,
+      "rank_face_normal_moments": 24,
+      "rank_div_to_Pr": 10,
+      "dim_Pr": 10,
+      "face_unisolvent": true,
+      "face_obstruction": false,
+      "polygon": "convex_hexagon"
+    }
+  ],
+  "mfd_dof_counts": [
+    {
+      "n_edges": 3,
+      "r": 1,
+      "dim_P_r_scalar": 3,
+      "face_dofs": 9,
+      "cell_flux_dofs": 2,
+      "dim_X_MFD": 11,
+      "face_dofs_minus_dim_Vr": -2
+    },
+    {
+      "n_edges": 3,
+      "r": 2,
+      "dim_P_r_scalar": 6,
+      "face_dofs": 12,
+      "cell_flux_dofs": 5,
+      "dim_X_MFD": 17,
+      "face_dofs_minus_dim_Vr": -6
+    },
+    {
+      "n_edges": 4,
+      "r": 1,
+      "dim_P_r_scalar": 3,
+      "face_dofs": 12,
+      "cell_flux_dofs": 2,
+      "dim_X_MFD": 14,
+      "face_dofs_minus_dim_Vr": 0
+    },
+    {
+      "n_edges": 4,
+      "r": 2,
+      "dim_P_r_scalar": 6,
+      "face_dofs": 16,
+      "cell_flux_dofs": 5,
+      "dim_X_MFD": 21,
+      "face_dofs_minus_dim_Vr": -3
+    },
+    {
+      "n_edges": 5,
+      "r": 1,
+      "dim_P_r_scalar": 3,
+      "face_dofs": 15,
+      "cell_flux_dofs": 2,
+      "dim_X_MFD": 17,
+      "face_dofs_minus_dim_Vr": 2
+    },
+    {
+      "n_edges": 5,
+      "r": 2,
+      "dim_P_r_scalar": 6,
+      "face_dofs": 20,
+      "cell_flux_dofs": 5,
+      "dim_X_MFD": 25,
+      "face_dofs_minus_dim_Vr": 0
+    },
+    {
+      "n_edges": 6,
+      "r": 1,
+      "dim_P_r_scalar": 3,
+      "face_dofs": 18,
+      "cell_flux_dofs": 2,
+      "dim_X_MFD": 20,
+      "face_dofs_minus_dim_Vr": 4
+    },
+    {
+      "n_edges": 6,
+      "r": 2,
+      "dim_P_r_scalar": 6,
+      "face_dofs": 24,
+      "cell_flux_dofs": 5,
+      "dim_X_MFD": 29,
+      "face_dofs_minus_dim_Vr": 3
+    }
+  ],
+  "triangulation_fallback_counts": [
+    {
+      "n_edges": 4,
+      "r": 1,
+      "n_subtriangles": 2,
+      "n_internal_faces": 1,
+      "polygon_P_r_dofs": 3,
+      "triangulated_pressure_dofs": 6,
+      "polygon_face_moment_dofs": 8,
+      "triangulated_face_moment_dofs": 10
+    },
+    {
+      "n_edges": 4,
+      "r": 2,
+      "n_subtriangles": 2,
+      "n_internal_faces": 1,
+      "polygon_P_r_dofs": 6,
+      "triangulated_pressure_dofs": 12,
+      "polygon_face_moment_dofs": 12,
+      "triangulated_face_moment_dofs": 15
+    },
+    {
+      "n_edges": 5,
+      "r": 1,
+      "n_subtriangles": 3,
+      "n_internal_faces": 2,
+      "polygon_P_r_dofs": 3,
+      "triangulated_pressure_dofs": 9,
+      "polygon_face_moment_dofs": 10,
+      "triangulated_face_moment_dofs": 14
+    },
+    {
+      "n_edges": 5,
+      "r": 2,
+      "n_subtriangles": 3,
+      "n_internal_faces": 2,
+      "polygon_P_r_dofs": 6,
+      "triangulated_pressure_dofs": 18,
+      "polygon_face_moment_dofs": 15,
+      "triangulated_face_moment_dofs": 21
+    },
+    {
+      "n_edges": 6,
+      "r": 1,
+      "n_subtriangles": 4,
+      "n_internal_faces": 3,
+      "polygon_P_r_dofs": 3,
+      "triangulated_pressure_dofs": 12,
+      "polygon_face_moment_dofs": 12,
+      "triangulated_face_moment_dofs": 18
+    },
+    {
+      "n_edges": 6,
+      "r": 2,
+      "n_subtriangles": 4,
+      "n_internal_faces": 3,
+      "polygon_P_r_dofs": 6,
+      "triangulated_pressure_dofs": 24,
+      "polygon_face_moment_dofs": 18,
+      "triangulated_face_moment_dofs": 27
+    }
+  ],
+  "polynomial_rt_necessary_condition": "for V_r=(P_r)^2 + x H_r, dim V_r=(r+1)(r+3); matching n_edges*(r+1) face-normal moments with degree<=r requires n_edges <= r+3; exact rank tests confirm full rank precisely on the tested polygons satisfying this bound and a rank deficit otherwise",
+  "mfd_local_exact_r1": [
+    {
+      "polygon": "convex_pentagon",
+      "r": 1,
+      "areas": "6",
+      "dim_Q_scalar": 3,
+      "face_dofs": 15,
+      "cell_flux_dofs": 2,
+      "dim_X": 17,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 14,
+      "n_q_consistency_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "1598192869976048929/85524588149133000",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 8
+    },
+    {
+      "polygon": "convex_hexagon",
+      "r": 1,
+      "areas": "9",
+      "dim_Q_scalar": 3,
+      "face_dofs": 18,
+      "cell_flux_dofs": 2,
+      "dim_X": 20,
+      "rank_discrete_div": 3,
+      "kernel_dim_discrete_div": 17,
+      "n_q_consistency_columns": 9,
+      "rank_N": 9,
+      "NtR_symmetric": true,
+      "NtR_spd": true,
+      "NtR_spd_reason": "all leading principal minors > 0",
+      "M0_consistency_MN_equals_R": true,
+      "mu_star": "13858573064962571010491/548903171990419803000",
+      "M_mu_star_spd": true,
+      "M_mu_star_reason": "all leading principal minors > 0",
+      "M_2mu_star_spd": true,
+      "M_2mu_star_reason": "all leading principal minors > 0",
+      "two_mu_metrics_differ": true,
+      "projection_rank": 11
+    }
+  ]
+}

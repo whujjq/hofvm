@@ -299,3 +299,24 @@ r3t-1 | G2 谱/G3/制造解/F7/其余变异 | not-run（probe.log 止于 PART 2c
 无一般非仿射四边形/多边形、无网格一致条件数证明、无物理 Lean 桥；新颖性不主张（标准 mixed RT/FVE）。
 混合互补能量配对是 `Wq=Bu`，不是 `face_flux=dE/dy`。下一步是在干净的参数自由 Lean 树中
 接入实际 RT_r/Piola/装配并直接证明稳定性+逼近+一致性收敛定理（不以 LP 为假设）。
+
+### 多边形网格扩展可行性审计（一般凸多边形，E0，2026-12-16）
+
+> 子代理 `polygon-general-audit` 的独立审计；产物：
+> `research/lean/polygon-feasibility-audit-2026-12-16.md`、
+> `probe/energy/pf-rt-polygon/{probe.py,report.md,results.json,probe.log}`。
+> 该审计**未修改**现有 adapter/spec/README/账本；以下为 E0 秩/等式/失败记录，**无新增 E1**。
+
+| 实验 | 配方 | 关键指标 | 结论 | 红/绿 | 排除了什么 |
+|---|---|---|---|---|---|
+| 当前 adapter 多边形门禁 | 仿射四边形、合同 kershaw 非仿射四边形、凸五边形+2 三角形 patch、三角形对照 | 三种非三角形均在 `pf_rt_tri.py` 抛 `ValueError: pf-rt-tri requires triangular cells`；三角形对照成功 | 当前格式只接三角形；delete 一行 raise 也不能扩展（参考元/J/求积/Piola 仍三角形专属） | 红（多边形未支持） | 排除“已有 adapter 可测试真四边形/多边形”的误读 |
+| 多项式 `V_r=(P_r)^2+xH_r` 精确容量 | 有理坐标三角形/平行四边形/非平行四边形/五/六边形；精确有理积分与秩 | 五边形 r=1 面矩秩 8<10；六边形 r=1 秩 8<12、r=2 秩 15<18；所有测试 `rank div = dim P_r` | 必要容量条件 `n_e ≤ r+3`；五边形 r=2 面矩恰好满秩但 interior DOF=0 | 红（一般多边形 V_r 容量障碍） | 排除“div 像不足”误判；障碍是面矩空间容量 |
+| MFD r=1 精确局部构造 | 有理凸五/六边形；`N`、`R`、`M_0`、`M(μ)` 精确有理 | 五边形 dimX=17（15 面+2 胞），六边形 dimX=20；DIV rank3；`NᵀR` SPD；`μ=tr(M0)` 与 `2μ` 均 SPD、均满足 `M N=R`，但矩阵不同 | MFD 局部代数对任意凸多边形闭合；自由 `μ_E` 与 P4 空参数 registry 直接冲突 | 绿（代数闭合）/红（P4 冲突） | 排除“MFD 是现成无参数答案”；排除“MFD 无容量障碍⇒可直接锁定” |
+| 三角化 fallback 计数 | n=4,5,6；r=1,2；压力/面 DOF 精确计数 | 压力 `n_r → (n-2)n_r`；面 DOF `n(r+1) → (2n-3)(r+1)`；如 r=1 四边形压力 3→6、面 8→10 | 三角化是三角网格后处理，不是多边形 P_r 胞格式：D0/P1(beyond zero-order total)/P4 对角剖分选择/高阶解释均不成立 | 设计结论 | 排除“三角化后可宣称一般多边形覆盖” |
+
+结论：`pf-rt-tri` 的一般多边形扩展目前被 **E0 容量障碍** 阻塞到 MFD/其他空间；
+MFD 需要锁定唯一 `μ_E` 规则（例如 `μ_E=tr(M_0)`）并另证网格无关谱界，才可能满足 P4。
+最小下一步是 **2-cell 精确有理多边形 patch**（先两有理四边形/五边形+四边形）锁定
+`μ=tr(M_0)` 做 MFD r=1 装配，检查通量/压力复现、Dirichlet/Neumann/mixed/pure-Neumann
+与 gauge，并用 `μ` vs `2μ` 精确解差异证明必须锁定规则；Lean 侧先建多边形几何/精确矩、
+`V_r` 维数反例及 MFD DOF/DIV/N/R/M(μ) 定义，不能把抽象 incidence/Gram 当作多边形证明。

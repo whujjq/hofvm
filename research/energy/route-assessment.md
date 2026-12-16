@@ -72,6 +72,28 @@ NEXT SINGLE GATE: state and prove the mixed RT_r convergence theorem (stability+
 ```
 
 ```text
+DATE / REVIEWER: 2026-12-16 / independent subagent polygon-general-audit
+ROUTE + SPEC HASH: general-polygon extension of pf-rt-tri (no new locked candidate spec)
+OLD SCORE -> NEW SCORE: no numerical rescore; scope gate records general-polygon extension as BLOCKED at E0
+CHANGED DIMENSIONS: polygon-scope D0/P4; route 2 remains affine-triangle evidence only
+NEW EVIDENCE (paths, exact facts): research/lean/polygon-feasibility-audit-2026-12-16.md;
+  probe/energy/pf-rt-polygon/{probe.py,report.md,results.json};
+  adapter raises "pf-rt-tri requires triangular cells" on affine/non-affine quads and pentagon patch;
+  V_r=(P_r)^2+xH_r requires n_e<=r+3 for face moments: pentagon r=1 rank 8<10; hexagon
+  r=1/r=2 rank 8<12, 15<18; all tested div maps full rank; MFD r=1 pentagon/hexagon
+  local algebra closed (dimX 17/20, DIV rank 3, N^T R SPD), but free μ_E: tr(M0) and
+  2tr(M0) both SPD/consistent and different => P4 conflict; triangulation fallback changes
+  cell P_r DOFs and is not a polygon-cell format.
+HARD GATES PASSED / FAILED: polygon D0/P4 blocked; MFD route passes local algebra but P4 open;
+  no polygon E1 convergence exists; existing finite-edge V_r route only covers n_e<=r+3.
+UPDATED RANK AND WHY: no rank change; general polygon should not be claimed by pf-rt-tri.
+  Next route-3 candidate: lock a canonical μ rule (or another canonical lifting), prove
+  uniform spectrum/stability and boundary/gauge closure, then 2-cell exact polygon patch.
+NEXT SINGLE GATE: 2-cell rational polygon MFD r=1 assembly with locked μ=tr(M0);
+  compare μ vs 2μ exact solutions; check Dirichlet/Neumann/mixed/pure-Neumann gauge.
+```
+
+```text
 DATE / REVIEWER: 2026-12-15 / coordinator (literature + asset audits)
 ROUTE + SPEC HASH: divmatch-rt, spec c6de7013997452b9646765cad754725a707ca225f3ab9946e976df018150754b
 OLD SCORE -> NEW SCORE: 40/54 -> 40/54 (no score change; scope/evidence wording corrected)

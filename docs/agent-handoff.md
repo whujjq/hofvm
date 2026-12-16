@@ -86,6 +86,26 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 下一步：P1 参考三角形 `RT_1` 局部代数（8 维基、面矩/内部矩 unisolvence、
   `div RT_1 = P_1`、局部 W 对称 PD），再向仿射三角形网格/边界装配和误差分析推进。
 
+### 0.7 一般多边形扩展可行性审计（2026-12-16，E0）
+
+- 子代理 `polygon-general-audit` 已完成独立审计（未改现有代码/账本）；产物：
+  `research/lean/polygon-feasibility-audit-2026-12-16.md`、
+  `probe/energy/pf-rt-polygon/`（probe.py/results.json/report.md/probe.log）。
+- 当前 `pf-rt-tri` 的 adapter 有边数门禁 `len(cell)==3`；仿射四边形、非仿射四边形、
+  凸五边形 patch 均抛 `ValueError`，合同 `kershaw`/`sine` 只是先被对角三角化。
+- **E0 容量障碍**：若沿用多项式 `V_r=(P_r)^2+xH_r` 和每边 `deg≤r` 法向矩，
+  `dim V_r=(r+1)(r+3)`，必须 `n_e≤r+3`；五边形 r=1 面矩秩 8<10，六边形 r=1/r=2
+  秩 8<12、15<18；`div` 像仍满射（rank=dim P_r），所以障碍是面矩容量。
+- **MFD 路线**：五/六边形 r=1 的 DOF/DIV/N/R 精确代数闭合，但局部度量
+  `M_E=M_0+μ_E(I-...)` 有自由 `μ_E`；`μ=tr(M_0)` 与 `μ=2tr(M_0)` 都 SPD、同满足
+  `M N=R` 但矩阵不同。故 MFD 与 P4 空参数 registry 直接冲突；必须锁定一个规则并
+  另证网格无关谱界，不能把 MFD 当现成无参数答案。
+- **三角化后处理**不是一般多边形胞格式：D0 变成三角胞矩、P1 只到多边形零阶总平衡、
+  P4 有剖分选择非 canonical、高阶是三角网格高阶；不能据此声称原多边形覆盖。
+- 下一步最小实验（尚未做）：2-cell 精确有理多边形 patch，锁定 `μ=tr(M_0)` 做 MFD
+  r=1 装配，检查通量/压力复现、四边界与 pure-Neumann gauge，并比较 `μ` vs `2μ`
+  精确解差异。真四边形 ext 子代理（`polygon-quad-test`）仍在运行，结果另报。
+
 
 ## 1. 方向切换的决策链（本次会话，按序）
 

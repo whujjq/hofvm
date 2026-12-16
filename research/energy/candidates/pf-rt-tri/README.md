@@ -64,6 +64,14 @@ Probe: [`probe/energy/pf-rt-tri/`](../../../../probe/energy/pf-rt-tri/report.md)
   no proved error theorem (E1 only), no mesh-uniform stability/condition proof,
   no physical-operator Lean bridge; novelty is not claimed (standard mixed RT/FVE
   complementary-energy construction).
+- **General-polygon E0 audit (2026-12-16):** the adapter rejects non-triangles by
+  an arity gate; classical polynomial `V_r` face moments require `n_e <= r+3`
+  (pentagon r=1 rank 8<10; hexagon r=1/r=2 rank 8<12, 15<18). MFD local algebra
+  closes on pentagon/hexagon but has a free `μ_E` conflicting with P4
+  (`tr(M0)` and `2tr(M0)` both SPD/consistent but different). Triangulating
+  polygons is a triangle-grid fallback, not a polygon-cell `P_r` format.
+  See `research/lean/polygon-feasibility-audit-2026-12-16.md` and
+  `probe/energy/pf-rt-polygon/report.md`.
 - Energy pairing: mixed complementary energy `Wq = Bu`; physical flux
   `q = W^{-1}Bu`; **not** `face_flux = dE/dy`. Single-valued total face flux is
   `q_sigma^0`.
