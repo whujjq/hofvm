@@ -836,6 +836,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格 incidence/共享面 DOF、物理 Piola 约束、边界/gauge、P3–P5。
 
+### 0.9b66 Goal Round 68 进展：r=2 精确复现登记（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2Reproduction.lean` 并接入 `HOFVM.lean`：
+  - `referenceP2_flux_unique`：每个 P2 向量场有唯一 RT_2 系数；
+  - `referenceP2Pressure_reproduced`：每个 P2 压力是某个参考 RT_2 通量的散度；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是 r=2 参考复现陈述；没有一般误差界、P4 收敛、P5 物理桥或
+  全局网格/边界。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
