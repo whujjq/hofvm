@@ -100,7 +100,64 @@ theorem dofMatrixMomentsRT2_eq_dofMatrixRT2 :
       Fin.sum_univ_succ] <;>
     norm_num
 
+lemma referenceMomentRowRT2_add (i : Fin 15) (q r : VecPoly) :
+    referenceMomentRowRT2 i (q + r) =
+      referenceMomentRowRT2 i q + referenceMomentRowRT2 i r := by
+  fin_cases i <;>
+    simp [referenceMomentRowRT2, fin3OfNat, faceMomentRT2,
+      interiorMomentRT2, polyMoment_add] <;>
+    ring
+
+lemma referenceMomentRowRT2_smul (i : Fin 15) (a : ℚ) (q : VecPoly) :
+    referenceMomentRowRT2 i (a • q) =
+      a * referenceMomentRowRT2 i q := by
+  fin_cases i <;>
+    simp [referenceMomentRowRT2, fin3OfNat, faceMomentRT2,
+      interiorMomentRT2, polyMoment_add, polyMoment_smul] <;>
+    ring
+
+noncomputable def referenceMomentRowRT2Linear (i : Fin 15) :
+    VecPoly →ₗ[ℚ] ℚ where
+  toFun := referenceMomentRowRT2 i
+  map_add' := referenceMomentRowRT2_add i
+  map_smul' := referenceMomentRowRT2_smul i
+
+lemma referenceMomentRowRT2_basisLin (i : Fin 15) (c : Fin 15 → ℚ) :
+    referenceMomentRowRT2 i (basisLinRT2 c) =
+      (dofMatrixMomentsRT2.mulVec c) i := by
+  let f := referenceMomentRowRT2Linear i
+  change f (basisLinRT2 c) = _
+  simp [basisLinRT2, map_sum, map_smul, f, referenceMomentRowRT2Linear,
+    dofMatrixMomentsRT2, Matrix.mulVec_apply_eq_sum, smul_eq_mul, mul_comm]
+
+/-- The reference `r=2` face/interior moment map is injective on coefficient
+vectors; this is the explicit unisolvence theorem. -/
+theorem referenceRT2_unisolvence :
+    Function.Injective (fun c : Fin 15 → ℚ => fun i : Fin 15 =>
+      referenceMomentRowRT2 i (basisLinRT2 c)) := by
+  intro c d h
+  have h' : dofMatrixMomentsRT2.mulVec c = dofMatrixMomentsRT2.mulVec d := by
+    funext i
+    rw [← referenceMomentRowRT2_basisLin i c,
+      ← referenceMomentRowRT2_basisLin i d]
+    exact congrFun h i
+  have h'' : dofMatrixRT2.mulVec c = dofMatrixRT2.mulVec d := by
+    simpa [dofMatrixMomentsRT2_eq_dofMatrixRT2] using h'
+  exact dofMatrixRT2_mulVec_injective h''
+
+/-- The scaled reference `RT_2` basis is linearly independent. -/
+theorem basisLinRT2_injective : Function.Injective basisLinRT2 := by
+  intro c d h
+  apply referenceRT2_unisolvence
+  have hmom : (fun i : Fin 15 =>
+      referenceMomentRowRT2 i (basisLinRT2 c)) =
+      (fun i : Fin 15 => referenceMomentRowRT2 i (basisLinRT2 d)) := by
+    rw [h]
+  exact hmom
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.dofMatrixMomentsRT2_eq_dofMatrixRT2
+#print axioms HOFVM.PFRTTri.referenceRT2_unisolvence
+#print axioms HOFVM.PFRTTri.basisLinRT2_injective

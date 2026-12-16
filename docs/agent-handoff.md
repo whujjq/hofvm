@@ -649,6 +649,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：由该等式 + 矩映射线性/单射推出 r=2 逐项 unisolvence；解析面矩与符号
   泛函的整体评估链接、仿射 Piola/全局装配与 P3–P5。
 
+### 0.9b48 Goal Round 50 进展：r=2 符号 unisolvence（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT2Moments.lean`：
+  - `referenceMomentRowRT2_add`/`smul` 与 `referenceMomentRowRT2Linear`；
+  - `referenceMomentRowRT2_basisLin`；
+  - `referenceRT2_unisolvence`：r=2 符号 face/interior 矩映射在系数上单射；
+  - `basisLinRT2_injective`：15 维参考 `RT_2` 基线性无关；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这只是**符号矩泛函层**的 unisolvence；尚未证明这些符号权重与
+  Mathlib 解析面矩/内部 eval 积分逐项等同；仿射 Piola、全局装配/边界/gauge
+  与 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
