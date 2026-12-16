@@ -1,0 +1,195 @@
+\documentclass[11pt]{ctexart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{float}
+\usepackage{etoolbox}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\newtheorem{definition}{定义}
+\newtheorem{proposition}{命题}
+\newtheorem{remark}{注}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\bhat}[1]{\widehat{#1}}
+\newcommand{\ubar}{\bar u}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left(#1,#2\right)}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\title{HOFVM 无额外参数方案报告\\[2pt]
+——去除需额外参数方案后的复报}
+\author{HOFVM 项目}
+\date{技术报告，2026 年 12 月 16 日（过滤版）}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本报告是《HOFVM 格式报告：高阶守恒有限体积元方法的设计、数值验证与证伪》的过滤版：
+我们删除所有在定义中需要额外参数、未唯一固定权重/罚系数/稳定化幅度，或需要在非唯一方法族中
+人工选择稳定化形式的方案，只保留\textbf{无额外参数}（参数清单为空，或全部常数由几何与材料数据
+唯一确定）的方案，并重新整理其结论。按此标准，当前能量格式战役的 26 个候选规格中有 18 个保留，
+8 个因额外参数被删除；另有 1 个基线因罚参数 4 被删除；历史路线 A、P2-SIPG 等因罚参数被删除。
+保留内容包括 3 个早期精确探针、18 个候选、1 项精确筛选研究（\texttt{r3g-salvage}）以及无参数
+参考基线 SM-VFVM；合计 22 个参数自由格式/研究条目（另有 1 个参考基线）。
+筛选不改变任何既有裁决：保留方案中仍只有 \texttt{divmatch-rt} 是声明域内可用的受限参考，
+SM-VFVM 是二阶参考；其余绝大多数仍被证伪、部分有效或尚未验证。报告保留共同问题合同与测试标准、
+参数自由方案总表、逐方案详细结论、收敛结果、精确证书、门禁检查表、Lean 状态、失败分类与
+下一步门禁。被删除方案及原因列于附录 A。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{引言、筛选规则与项目测试标准}\label{sec:intro}
+
+\subsection{筛选规则：什么叫“需要额外参数”}
+
+项目合同把 P4 定义为：方法中不存在手调的罚参数、稳定化幅度或拟合常数；所有缩放常数必须由
+几何、材料张量和维度唯一确定，或由规格锁定的确定性规则产生。本过滤版据此采用如下硬筛选：
+\begin{enumerate}
+\item \textbf{保留}：规格中显式声明参数清单为空，或其中每个常数都是几何/材料/维度唯一确定的
+      闭式量（例如 $\kappa_F/h_F$、$|\sigma|/d_\sigma$、$|K|/h_K^2$、唯一有理解）。
+\item \textbf{保留}：参数由明确有限/确定性规则唯一输出（例如 \texttt{mim-2} 的离散
+      $\tau=\arg\max$ 规则、\texttt{r3g} 的两阶段凸规划唯一选定 $W$），且规格中没有可连续调节的
+      手调常数。
+\item \textbf{删除}：含自由罚系数、稳定化幅度、权重族、未固定闭合权重、或须在非唯一候选族中
+      人工选择（如标准 HHO 的稳定化形式选择、MFD 的自由 $\mu_E$）的格式。
+\item \textbf{删除}：不能给出唯一几何/材料定标且需要经验阈值的格式，即使它把某个参数称作
+      “固定设计值”而未给出证明。
+\end{enumerate}
+筛选只针对“定义是否需要额外参数”，不改变方法的守恒、精度、稳定性和边界证据。因此，被保留
+并不意味着有效；例如保留方案中的绝大多数仍被精确反例证伪或尚未验证。被删除的方案及原因见
+附录~\ref{app:excluded}。
+
+\subsection{项目测试标准（与新合同一致）}
+
+当前标准以锁定的共同问题合同 \texttt{hofvm-problem-contract-v1} 和验证工作流为准。需要注意：
+该合同刚锁定，目前尚无任何候选接入新测试 harness 跑完整套标准；历史结果大多是在各自声明的
+受限网格、受限边界或旧探针口径下取得的。
+
+\paragraph{问题与离散设置。}
+求解 $-\nabla\cdot(\Lambda\nabla u)=f$，通量 $q=-\Lambda\nabla u$。边界分为
+$\Gamma_D$ 与 $\Gamma_N$，Dirichlet 数据 $u=g_D$，Neumann 数据 $g_N=q\cdot n$。
+弱形式（Dirichlet 提升后）为
+\begin{equation}\label{eq:weak}
+\int_\Omega \Lambda\nabla u\cdot\nabla v\dd x=\int_\Omega f v\dd x-\int_{\Gamma_N}g_N v\dd s,
+\end{equation}
+其中 Neumann 项的负号由 $q=-\Lambda\nabla u$ 与 Green 恒等式强制。纯 Neumann 问题要求相容性
+\begin{equation}\label{eq:compat}
+\int_\Omega f\dd x-\int_{\Gamma_N}g_N\dd s=0
+\end{equation}
+以及 $\int_\Omega u\dd x=0$ 的规范。系数类为 C1 常各向同性、C2 常旋转各向异性（必须有非零
+非对角项）、C3 光滑变系数 SPD、C4 可选的界面协调分片常数。网格族为 \texttt{triangular}、
+\texttt{kershaw}、\texttt{sine}，五个层级 $n=4,8,16,32,64$；至少一个非正交族。制造问题为
+\texttt{poly2\_iso}、\texttt{poly2\_aniso}、\texttt{trig\_aniso}、\texttt{smooth\_var}，
+边界四种：\texttt{dirichlet}、\texttt{neumann}、\texttt{mixed\_lr}、\texttt{mixed\_bl}；
+共 $4\times4=16$ 种组合。
+
+\paragraph{自由度与阶数。}
+最低多项式次数 $k=2$。每个单元有 1 个平均值和 $1\le|\alpha|\le k$ 的中心矩
+$m_{K,\alpha}=|K|^{-1}\int_K((x-x_K)/h_K)^\alpha u\dd x$；$k=2$ 为 6 个标量（均值加 5 个矩），
+$k=3$ 为 10 个。面自由度由候选声明并计数。D0 必须验证矩唯一可解性、矩扰动活性以及去掉矩的
+消融实验。预注册阶为：解 $L^2$ 阶 $k+1$（$k\ge2$ 时目标至少 3 阶），能量/破碎 $H^1$ 阶 $k$，
+单元平均阶 $k+1$，单元矩阶 $k+1-|\alpha|$，物理通量 $L^2$ 阶 $k+1$。验收要求至少 5 层、
+误差递减、末段无持续欠阶、最细层最小二乘斜率在 $\pm0.25$ 容差内；误差求积至少 $2k+3$，
+求解器残差至少比离散误差低两个数量级。收敛阶观测只属于 E1 证据，不是收敛定理。
+
+\paragraph{门禁与证据等级。}
+门禁为：D0 新增解自由度；P1 严格局部守恒（单值面通量、两胞反号，且对任意自由度满足
+$r_K=\sum_{\sigma\in\partial K}s_{K\sigma}F_\sigma-\int_K f$ 恒等式，仅在解上成立算失败）；
+P2 SPD/核（对称、Dirichlet SPD、纯 Neumann 核恰为常数、网格一致稳定下界）；P3 精度分项
+（多项式复现、能量一致性、单元平衡残差、物理通量、荷载/边界分别报告）；P4 无手调参数；
+B 边界完备（非齐次 Dirichlet/Neumann、混合分区、纯 Neumann 相容/规范）；L Lean 物理算子桥。
+证据等级为 E0 精确代数/最小反例、E1 网格数值族、E2 离散定理、E3 收敛定理与文献比较。
+数值与 Lean 证据分开报告。每个候选先锁定规格 SHA-256，并分别记录
+\texttt{schemeStatus}（声明域内可用/条件/无效/开放）与 \texttt{targetStatus}
+（达成/受限/未达成/开放）。每条断言必须能在故意破坏的变异上变红。
+
+\paragraph{当前状态说明。}
+由上述标准，目前\textbf{没有任何方案}同时满足 D0、严格 P1、P2、至少三阶的误差定理、P4、
+完整边界和 Lean 物理算子桥。保留方案中 \texttt{divmatch-rt} 是声明域内可用的受限参考
+（有界结构化网格、常系数、$r=1,2$、弱全 Dirichlet 与齐次纯 Neumann），目标未达成；
+SM-VFVM 是无参数二阶参考；其余保留方案全部处于证伪、部分有效或未验证状态。
+
+\subsection{本报告覆盖范围}
+
+原始报告中当前战役的 26 个候选规格，按上述规则保留 18 个、删除 8 个；基线
+\texttt{cm-sipg-p1} 因固定罚系数 4 删除。早期 3 个精确探针（\texttt{ring-hi1}、
+\texttt{aug-cond}、\texttt{mimetic-flux}）均无额外参数，全部保留。精确筛选研究中
+\texttt{r3g-salvage} 保留；\texttt{hybrid-p1} 因标准 HHO 的稳定化形式非唯一（P4 部分）
+及其修改版 $W$ 为示例非规范规则而删除。参考基线 SM-VFVM 参数自由，作为二阶参考保留。
+历史方法中保留“无额外参数”的标准几乎全部不满足：路线 A、P2-SIPG、旧 CellMom SIPG 原型
+都依赖罚参数，CIM-FVM 的恢复权重/闭合未唯一固定，CMath 遗留尝试未验证且含空洞守恒；
+它们都在附录 A 统一说明。
+
+\section{参数自由方案总表}\label{sec:catalog}
+
+表~\ref{tab:catalog} 汇总本报告保留的全部无额外参数方案与筛选研究。符号含义：
+\emph{证伪/无效} 表示锁定规格的核心主张被精确反例推翻；\emph{部分} 表示部分主张获证而更高层
+主张失败或开放；\emph{未验证} 表示盘上无探针制品、不暗示通过；\emph{开放} 表示证据不足；
+\emph{声明域内可用} 表示在声明范围内有匹配证据；\emph{不可行} 表示精确可行性筛选给出
+Farkas 或强制零对角证书。表中 P4 栏给出参数自由的具体依据。
+
+\begin{longtable}{@{}L{0.10\textwidth}L{0.15\textwidth}L{0.16\textwidth}L{0.11\textwidth}L{0.27\textwidth}@{}}
+\caption{保留的无额外参数方案（按族列出）。}\label{tab:catalog}\\
+\toprule
+ID & 族/关键特征 & 声明范围/阶 & 裁决 & 决定性证据（证据等级）；P4 依据 \\
+\midrule
+\endfirsthead
+\toprule
+ID & 族/关键特征 & 声明范围/阶 & 裁决 & 决定性证据（证据等级）；P4 依据 \\
+\midrule
+\endhead
+\texttt{hke-1} & 环三角形 VEM 矩匹配；边矩+泡矩 & 任意 $k\ge3$ 多边形；$P_k$ 精确 & 证伪 & 四边形 $k=3$ DOF 12、秩 9、零空间 3（E0+E2）；参数为空 \\
+\texttt{fe-1} & 面矩富化；每面 3 槽；Gram+交叉项 & $P_2$ 能量/通量；核=常数 & 证伪 & 计数界 $\mathrm{nullity}\ge2F-4C$，$2\times2$ 四边形零空间 8（E0+E2）；参数为空 \\
+\texttt{fe-2} & 规则化 $5\times5$ 面交叉项 & $P_2$ 通量、对称、零参数 & 证伪 & Cartesian 不对称 $A_{01}-A_{10}=2987602/175660315$（E0+E2）；几何权重，无手调 \\
+\texttt{mim-1} & 凝聚 DDR $k=2$；仅面矩 & 核=常数，$P_2$ 精确 & 证伪 & 单侧通量非单值；望远镜缺陷 $-12$（E0+E2）；参数为空 \\
+\texttt{mim-2} & MFD 谱证书+确定性 $\tau$ 规则 & 有理解谱界，$P_2$ 精确 & 证伪 & P1 两单元差 $3/2$；562/302 条 R2 界失败；$L^2$ 阶 0.054（E0+E1+E2）；$\tau$ 由 argmax 规则唯一确定 \\
+\texttt{seed-2} & GeoRule-5 局部几何规则 & $Q_2$ 通量，核=常数 & 证伪 & 泄漏 $0.654$；远项 $0.393$；$\ker A=5$（E0+E2）；几何闭式，无拟合参数 \\
+\texttt{ring-hi1} & 环三角形 $P_2$ 梯度能量（对照） & 核=常数、均值反解、三阶 & 证伪 & $\partial u_K/\partial b_K\equiv0$；$\lambda_2\sim h^{1.919}$（E0+E1+E2）；参数为空 \\
+\texttt{aug-cond} & 无罚增广能量+凝聚 & $P_r$ 复现，$r=2$ 三阶 & 证伪 & $p=x^2$：$E(q^*)=5/36<1/6$；阶 $1.999/1.998$（E0+E1+E2）；无罚、参数为空 \\
+\texttt{mimetic-flux} & RT 面通量能量，硬守恒 & $r=1$ 三阶；$P_2$ 复现 & 证伪 & RT$_1$ 余项 $1/12$；阶 $\approx-0.002$，平台 $0.42$（E0+E1+E2）；参数为空 \\
+\texttt{dual-1} & Delaunay–Voronoi box+曲率矩 & P1 能量，P2 能量 & 未验证 & 仅规格；Delaunay 假设；1D 锚缺口 $-h^2/12$；零数值参数 \\
+\texttt{dual-2} & 中位对偶 box+交叉项 & P1 通量，P2 能量猜想 & 未验证 & 仅规格；交叉项正定性开放；零拟合参数 \\
+\texttt{cart-1} & Cartesian 紧致 4 阶，5 点核 & Q4 精确，零参数 & 部分 & 精确抽查：15/15 对 P4 零误差、通量恒等式、符号正定（E0）；边界/荷载/$\Lambda$ 开放；唯一有理解 \\
+\texttt{cart-2} & Cartesian 紧致 6 阶，7 点核 & Q6 精确，零参数 & 未验证 & 仅规格；无抽查/收敛；唯一有理解 \\
+\texttt{wex-1} & $W$ 空间面跳跃交叉能量 & P2 能量/通量，一致稳定 & 证伪 & 边界通量符号缺口 $2\phi_\partial$；$(xy,xy)$ 能量–通量缺口 $-h^2/6$（E0+E1+E2）；参数为空 \\
+\texttt{anq-1} & 全张量 $\Lambda$ 的 $Q_k$ 张量能量 & $Q_2$ 能量/通量/残差，$k\ge3$ & 证伪/部分 & $Q_2$ 通量仅 7/9，缺陷 $5/6,15/2$；边界行 $4441.8$；$k=3$ 缺陷 $-1/2800$（E0+E1+E2）；参数为空 \\
+\texttt{r3g-1} & 关联耦合 Gram $z=[D\ubar;m]$ & $P_2/P_3$，$L^2=2$，$H^1=2$ & 证伪 & 周期调和缺陷 1；Dirichlet Farkas $w^\top b=-1/6$（E0）；$W$ 由两阶段凸规划唯一选定，参数为空 \\
+\texttt{r3g-2} & 关联 Gram+边界能量 $W_\partial$ & P3c-b 边界通量精确 & 证伪 & $R_b$ Farkas $y^\top b=-1/6$；$W_\partial$ 被证无用；$S_{ac}$ 绿（E0）；参数为空 \\
+\texttt{r3g-salvage} & 对偶荷载/自伴筛选 & 修复行组的可行性 & 不可行 & 1D 强制 $W[m_2,m_2]=0$，永不正定；2D 秩 39/40，Farkas $y^\top b=1/6$（E0）；无额外参数 \\
+\texttt{r3t-1/r3t-1b-v2} & 全 $\Lambda$ $Q_k$ Cartesian 张量；边界重设计 & 周期/Dirichlet 二阶 & 开放/目标未达 & 周期阶 $2.007/2.004/1.998$；Dirichlet $0.845/0.830/0.662$；B2 欠定，B1 为唯一锁定边界规则（E0+E1+E2）；P4 为零手调（B2 因欠定被否决） \\
+\texttt{divmatch-rt} & div 匹配 RT/FVE 互补能量 & 有界结构化范围可用；$r+1$ 阶 & 声明域内可用/目标未达 & 复现 $\le1.192\times10^{-10}$；阶 $2.000/3.000$；纯 Neumann $\ker=1$；物理 Lean 桥开放（E0+E1+抽象 E2）；无参数、$W$ 为精确逆扩散质量矩阵 \\
+\texttt{hdg-schur} & HDG 迹能量+精确 Schur 凝聚 & $P_k$ 精确，$L^2\ge k+1$ & 证伪 & 包络 $-1/2$ 对字面 $1/12$（缺陷 $-7/12$）；矩阵不对称 $5.3\times10^{-3}$；$k=1$ 阶 $\approx0$（E0+E1+E2）；$\tau$ 为量纲唯一几何定标 \\
+\texttt{wg-stab} & 弱 Galerkin 弱梯度+凸稳定化 & P1 恒等式级反号 & 证伪 & $k=0$ 见证 $\hat F_0+\hat F_1=7/2$；$k=1$ 见证 $115/16$（E0+E1+E2）；$\rho$ 为量纲唯一几何定标 \\
+\texttt{SM-VFVM}（参考） & 顶点中心能量 FVM（外部方法复现） & 二阶、无参数、SPD & 参考/目标未达 & 逐单元通量非共享面单值（失配/通量比 $1.8$–$2.0$，解上亦然）；无额外参数 \\
+\bottomrule
+\end{longtable}
+
+需要再次强调：
+\begin{itemize}
+\item 表~\ref{tab:catalog} 中\textbf{只有} \texttt{divmatch-rt} 被记为“声明域内可用”，且其
+      目标未达成；其余保留候选均为证伪/部分/未验证/开放。
+\item P4 为空或几何唯一定标只是进入本报告的必要条件，不是格式有效的充分条件；
+      P1 严格离解恒等式、D0、P2、P3 与边界完备性仍须各自过门。
+\item 被删除的 8 个当前候选、1 个基线以及历史方法，不是“不存在”，而是\textbf{因需要额外参数
+      或非唯一参数选择而不在本报告主范围}，详见附录~\ref{app:excluded}。
+\end{itemize}
+
+\input{hopz-body}
+
+\end{document}

@@ -59,7 +59,7 @@
 
 > **2026-12-16 deliverable:** the comprehensive numerical-analysis-style scheme report is at
 > `reports/hofvm-scheme-report-2026-12-16.pdf` (LaTeX source `reports/hofvm-scheme-report-2026-12-16.tex`
-> with `horeport-{results,history,discussion}.tex`; extraction notes under `reports/paper-notes/`; Chinese version `reports/hofvm-scheme-report-2026-12-16-zh.pdf` with `hozh-{results,history,discussion}.tex`).
+> with `horeport-{results,history,discussion}.tex`; extraction notes under `reports/paper-notes/`; Chinese version `reports/hofvm-scheme-report-2026-12-16-zh.pdf` with `hozh-{results,history,discussion}.tex`; parameter-free filtered Chinese report `reports/hofvm-scheme-report-paramfree-2026-12-16-zh.pdf` with `hopz-body.tex`).
 > It catalogs every scheme, exact screen, baseline and archived historical method, and records the
 > corrected route-score arithmetic (route 1 40/54, route 5 25/54, route 4 24/54).
 
