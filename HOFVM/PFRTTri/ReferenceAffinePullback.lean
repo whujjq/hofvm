@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceAffineChange
 import Mathlib.Algebra.MvPolynomial.Eval
+import Mathlib.Algebra.MvPolynomial.Funext
 
 /-!
 # Affine pullback of scalar polynomials
@@ -50,7 +51,43 @@ theorem eval_affinePullback
       MvPolynomial.eval_mul, MvPolynomial.eval_C, MvPolynomial.eval_X,
       MvPolynomial.eval_sum]
 
+theorem affineMapFin_surjective
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0) :
+    Function.Surjective (affineMapFin J v) := by
+  intro y
+  let L : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ) := Matrix.toLin' J
+  have hLinj : Function.Injective L := by
+    intro x z h
+    have h' : J.mulVec x = J.mulVec z := by
+      simpa [L, Matrix.toLin'_apply] using h
+    exact Matrix.mulVec_injective_of_det_ne_zero hdet h'
+  have hLsurj : Function.Surjective L :=
+    (LinearMap.injective_iff_surjective (f := L)).mp hLinj
+  obtain ⟨x, hx⟩ := hLsurj (y - v)
+  refine ⟨x, ?_⟩
+  simp [affineMapFin, L, hx]
+
+theorem affinePullback_injective
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0) :
+    Function.Injective (affinePullback J v) := by
+  intro p q hpq
+  apply MvPolynomial.funext
+  intro y
+  obtain ⟨x, rfl⟩ := affineMapFin_surjective J v hdet y
+  have hx := congrArg
+    (MvPolynomial.eval (fun j : Fin 2 => x j)) hpq
+  simp only [eval_affinePullback] at hx
+  have hcoord : (v + J.mulVec x) =
+      (fun i : Fin 2 => v i + ∑ j : Fin 2, J i j * x j) := by
+    funext i
+    simp [Matrix.mulVec, Fin.sum_univ_two]
+  rw [show affineMapFin J v x = v + J.mulVec x by
+    simp [affineMapFin, Matrix.toLin'_apply]]
+  rw [hcoord]
+  exact hx
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.eval_affinePullback
+#print axioms HOFVM.PFRTTri.affinePullback_injective
