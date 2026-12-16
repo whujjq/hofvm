@@ -947,6 +947,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：r=2 物理 Piola 能量/压力/散度约束桥、变系数、真实网格 incidence/
   边界/gauge、P3 误差、P4 收敛、P5 完整桥。
 
+### 0.9b76 Goal Round 78 进展：degree-3 标量 Gram 桥（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMonomialMass3Bridge.lean` 并接入 `HOFVM.lean`：
+  - `scalarMonomials3`、`scalarPoly3`、`scalarMomentMatrix3`；
+  - `scalarMomentMatrix3_eq_monomialMassMatrix3`：十维 degree≤3 单项式的符号
+    Gram 矩阵等于显式 SPD 矩阵 `monomialMassMatrix3`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：将该桥接到 r=2 向量能量测度表达、仿射 Piola 物理能量/约束、变系数、
+  真实网格/边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

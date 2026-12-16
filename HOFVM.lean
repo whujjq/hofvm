@@ -61,3 +61,4 @@ import HOFVM.PFRTTri.ReferenceEnergyMeasure
 import HOFVM.PFRTTri.ReferenceAffineChange
 import HOFVM.PFRTTri.AffinePiolaMeasure
 import HOFVM.PFRTTri.ReferenceMeasureMoments
+import HOFVM.PFRTTri.ReferenceMonomialMass3Bridge
