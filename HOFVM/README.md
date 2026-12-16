@@ -38,6 +38,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceRT1Integrals` | **P1b integral/matrix link and reference unisolvence (2026-12-16):** symbolic reference moment functionals equal `dofMatrix`/`massMatrixRT1`, and the standard reference moments are injective on `RT_1` coefficient vectors. Measure-theoretic integral identity, Piola/geometry and P2–P5 remain. |
 | `PFRTTri/ReferenceMonomialMass` | **P2 energy ingredient (2026-12-16):** explicit 6×6 reference mass matrix for `{1,x,y,x²,xy,y²}` with rational `L D Lᵀ` certificate and `monomialMassMatrix_quadPosDef`; general tensor/affine `W_K` still open. |
 | `PFRTTri/ScalarMonomialEnergy` | **P2 scalar energy link (2026-12-16):** real symbolic monomial moments, square expansion `triIntegralR (p*p)=dᵀGd`, strict positivity for nonzero coefficient vectors, and link to the SPD-certified `monomialMassMatrix`; vector constant-tensor/affine assembly remains open. |
+| `PFRTTri/ReferenceTensorEnergy` | **P2 constant-tensor vector energy SPD (2026-12-16):** `RT_1` coefficient-to-scalar component maps, scalar bilinear form, and proof that `a∫q_x²+2b∫q_xq_y+c∫q_y²` is strictly positive for every nonzero coefficient vector when `a>0` and `ac-b²>0`. Reference cell/constant tensor only. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

@@ -226,6 +226,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：将标量平方正性组装成一般常系数 2×2 SPD 张量的向量能量 SPD、
   仿射 Piola、测度积分同一性、全局装配与 P2–P5。
 
+### 0.9b9 Goal Round 11 进展：参考 RT_1 常张量向量能量 SPD（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceTensorEnergy.lean` 并接入 `HOFVM.lean`：
+  - 将 8 维 `RT_1` 系数向量映射到 `x/y` 分量的六个标量单项式系数
+    `rt1D0/rt1D1`，并给出显式左逆 `rt1CoeffOfD`；
+  - 定义参考积分诱导的标量双线性形式 `scalarBilin`；
+  - 定义常张量能量 `rt1Energy a b c v = a∫q_x² + 2b∫q_x q_y + c∫q_y²`；
+  - 证明配平方 `rt1Energy_completeSquare`；
+  - 证明 `rt1Energy_pos`：当 `a>0`、`a*c-b²>0` 时，对任意非零系数向量能量严格正；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是**参考胞、常系数对称张量**的二次型正性；尚未做仿射 Piola、
+  一般变系数、Mathlib 测度积分同一性、全局矩阵 SPD/边界/gauge，也不是收敛定理。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

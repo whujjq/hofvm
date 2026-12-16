@@ -21,3 +21,4 @@ import HOFVM.PFRTTri.ReferenceRT1Mass
 import HOFVM.PFRTTri.ReferenceRT1Integrals
 import HOFVM.PFRTTri.ReferenceMonomialMass
 import HOFVM.PFRTTri.ScalarMonomialEnergy
+import HOFVM.PFRTTri.ReferenceTensorEnergy

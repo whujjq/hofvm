@@ -138,6 +138,37 @@ theorem triIntegralR_scalarPoly_sq_pos {d : Fin 6 → ℝ} (hd : d ≠ 0) :
   rw [triIntegralR_scalarPoly_sq]
   exact scalarMomentMatrix_quadPosDef.2 d hd
 
+theorem triIntegralR_add (p q : R2PolyR) :
+    triIntegralR (p + q) = triIntegralR p + triIntegralR q := by
+  change triIntegralRLinear (p + q) = triIntegralRLinear p + triIntegralRLinear q
+  simp [map_add]
+
+theorem triIntegralR_smul (a : ℝ) (p : R2PolyR) :
+    triIntegralR (a • p) = a * triIntegralR p := by
+  change triIntegralRLinear (a • p) = a * triIntegralRLinear p
+  simp [map_smul]
+
+theorem triIntegralR_zero : triIntegralR (0 : R2PolyR) = 0 := by
+  simp [triIntegralR, polyMomentR]
+
+theorem scalarPoly_add (d e : Fin 6 → ℝ) :
+    scalarPoly (d + e) = scalarPoly d + scalarPoly e := by
+  simp [scalarPoly, add_smul, Finset.sum_add_distrib]
+
+theorem scalarPoly_smul (a : ℝ) (d : Fin 6 → ℝ) :
+    scalarPoly (a • d) = a • scalarPoly d := by
+  simp [scalarPoly, smul_smul, Finset.smul_sum]
+
+theorem triIntegralR_scalarPoly_sq_nonneg (d : Fin 6 → ℝ) :
+    0 ≤ triIntegralR (scalarPoly d * scalarPoly d) := by
+  by_cases hd : d = 0
+  · subst hd
+    have h0 : scalarPoly (0 : Fin 6 → ℝ) = 0 := by
+      simp [scalarPoly]
+    rw [h0]
+    simp [triIntegralR, polyMomentR]
+  · exact le_of_lt (triIntegralR_scalarPoly_sq_pos hd)
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
