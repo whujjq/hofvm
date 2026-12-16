@@ -595,6 +595,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：r=2 参考向量质量矩阵 SPD 已证；仍缺 r=2 DOF/unisolvence、
   仿射 Piola 物理能量、全局装配/边界/gauge 与 P3–P5。
 
+### 0.9b43 Goal Round 45 进展：r=2 参考局部混合 KKT 双射（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2KKT.lean` 并接入 `HOFVM.lean`：
+  - 实约束矩阵 `constraintMatrixRT2R`（15×6）；
+  - `constraintMatrixRT2R_mulVec_injective`：列满秩；
+  - `referenceRT2_kktMap_bijective`：`a>0, ac-b²>0` 时参考 r=2
+    局部混合 KKT 映射双射，任意 RHS 唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：r=2 参考 DOF/unisolvence、仿射 Piola 约束/质量、全局装配、
+  边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
