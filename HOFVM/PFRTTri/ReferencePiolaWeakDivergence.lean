@@ -69,7 +69,57 @@ theorem piola_weak_divergence_eq
     field_simp [hdet]
   exact setIntegral_congr_fun referenceTriangleSetFin_measurable hcong
 
+noncomputable def piolaReferenceFluxComponent
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (qref : Fin 2 → R2PolyR) (j : Fin 2) : R2PolyR :=
+  MvPolynomial.C ((J.det)⁻¹) *
+    ∑ l : Fin 2, MvPolynomial.C (J j l) * qref l
+
+noncomputable def piolaFlux
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (qref : Fin 2 → R2PolyR) (j : Fin 2) : R2PolyR :=
+  Classical.choose (affinePullback_surjective J v hdet
+    (piolaReferenceFluxComponent J qref j))
+
+theorem affinePullback_piolaFlux
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (qref : Fin 2 → R2PolyR) (j : Fin 2) :
+    affinePullback J v (piolaFlux J v hdet qref j) =
+      piolaReferenceFluxComponent J qref j :=
+  Classical.choose_spec (affinePullback_surjective J v hdet
+    (piolaReferenceFluxComponent J qref j))
+
+noncomputable def piolaPressure
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (pref : R2PolyR) : R2PolyR :=
+  Classical.choose (affinePullback_surjective J v hdet pref)
+
+theorem affinePullback_piolaPressure
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (pref : R2PolyR) :
+    affinePullback J v (piolaPressure J v hdet pref) = pref :=
+  Classical.choose_spec (affinePullback_surjective J v hdet pref)
+
+theorem piola_weak_divergence_transport_eq
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ)
+    (hpos : 0 < J.det) (qref : Fin 2 → R2PolyR) (pref : R2PolyR) :
+    (∫ y in affineMapFin J v '' referenceTriangleSetFin,
+      MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux J v (ne_of_gt hpos) qref)) *
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (piolaPressure J v (ne_of_gt hpos) pref) ∂volume)
+      = ∫ x in referenceTriangleSetFin,
+          MvPolynomial.eval (fun j : Fin 2 => x j) (divVec qref) *
+            MvPolynomial.eval (fun j : Fin 2 => x j) pref ∂volume := by
+  apply piola_weak_divergence_eq J v hpos
+    (piolaFlux J v (ne_of_gt hpos) qref) qref
+    (piolaPressure J v (ne_of_gt hpos) pref) pref
+  · intro j
+    simpa [piolaFlux, piolaReferenceFluxComponent] using
+      affinePullback_piolaFlux J v (ne_of_gt hpos) qref j
+  · exact affinePullback_piolaPressure J v (ne_of_gt hpos) pref
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.piola_weak_divergence_eq
+#print axioms HOFVM.PFRTTri.piola_weak_divergence_transport_eq

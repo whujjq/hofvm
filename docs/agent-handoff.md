@@ -1277,6 +1277,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：一般变系数、真实多胞/全局装配、边界/gauge、P3 误差阶、P4 收敛与
   P5 完整桥。
 
+### 0.9b107 Goal Round 109 进展：Piola 场的存在型弱散度桥（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePiolaWeakDivergence.lean`：
+  - `piolaReferenceFluxComponent`、`piolaFlux`、`piolaPressure`；
+  - `affinePullback_piolaFlux` / `affinePullback_piolaPressure`；
+  - `piola_weak_divergence_transport_eq`：任意参考通量/压力均可选取满足 Piola
+    拉回关系的物理多项式场，且单胞物理弱散度积分等于参考弱散度积分；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：一般变系数、真实多胞/全局装配、边界/gauge、P3 误差阶、P4 收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
