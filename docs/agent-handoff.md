@@ -1012,6 +1012,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：仅有精确复现（误差为零）；一般光滑场的 P3 误差阶估计、P4 收敛
   和 P5 完整物理算子桥仍待补。
 
+### 0.9b82 Goal Round 84 进展：状态报告同步（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`：
+  - 登记 r=1/r=2 仿射 Piola 物理能量的二维测度/质量二次型桥；
+  - 登记有限 patch 能量正定、实际 L2 范数正性与 P1/P2 实际 L2 复现误差为零；
+  - 将剩余 P3/P4/P5 义务保持明确；
+- 未改 Lean 定义/定理；最新 `lake build HOFVM` 为 9117 jobs 成功。
+- 仍待：Piola 压力/散度约束桥、一般变系数、真实网格/边界/gauge、P3 误差、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
