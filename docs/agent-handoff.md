@@ -1178,6 +1178,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT 插值误差、共享面约束/全局 Schur/KKT、变系数、边界/gauge、P3
   误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b98 Goal Round 100 进展：参考 RT1 的 Taylor 逼近误差（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT1Taylor.lean` 并接入 `HOFVM.lean`：
+  - `referenceP1TaylorCoeffR`：用 `u(0)` 与 `fderiv u 0` 在一组基向量上的值
+    构造 RT1 系数；
+  - `eval_rt1Field_referenceP1TaylorCoeffR` / `_snd`：RT1 场精确表示一阶 Taylor
+    多项式；
+  - `referenceP1_taylor_L2_le`：对光滑向量场给出参考三角形上的实际 L2 逼近界
+    `((M0 h²/2)² + (M1 h²/2)²)·(1/2)`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：将参考三角形 `h` 缩放接到真实仿射网格、RT2 版本、全局一致性与
+  P3/P4 收敛。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
