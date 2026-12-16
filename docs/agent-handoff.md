@@ -1032,6 +1032,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：Piola 压力/散度约束桥、变系数、真实网格/边界/gauge、P3 误差、
   P4 收敛与 P5 完整桥。
 
+### 0.9b84 Goal Round 86 进展：标量实际 L2 范数正性（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceActualNorms.lean`：
+  - `referenceScalarL2Sq` 与 `referenceScalarL2Sq_eq_triIntegralR`；
+  - `referenceScalarL2Sq_scalarPoly_pos`、`referenceScalarL2Sq_scalarPoly3_pos`：
+    degree≤2/3 非零标量多项式的实际二维 L2 平方积分严格正；
+  - 另检查：`python3 scripts/lean_verify.py check HOFVM/PFRTTri/AffinePiolaRT2Measure.lean`
+    为 PASS（0.17s，占位/公理失败为 0）；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：误差界、插值估计、P4 收敛、Piola 约束/压力桥、真实网格/边界/gauge。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

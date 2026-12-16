@@ -25,6 +25,39 @@ noncomputable def referenceL2Sq (q : R2PolyR × R2PolyR) : ℝ :=
     (MvPolynomial.eval (fun j : Fin 2 => x j) q.1) ^ 2
       + (MvPolynomial.eval (fun j : Fin 2 => x j) q.2) ^ 2 ∂volume
 
+noncomputable def referenceScalarL2Sq (p : R2PolyR) : ℝ :=
+  ∫ x in referenceTriangleSetFin,
+    (MvPolynomial.eval (fun j : Fin 2 => x j) p) ^ 2 ∂volume
+
+theorem referenceScalarL2Sq_eq_triIntegralR (p : R2PolyR) :
+    referenceScalarL2Sq p = triIntegralR (p * p) := by
+  unfold referenceScalarL2Sq
+  rw [← eval_integral_referenceTriangleSetFin (p * p)]
+  apply setIntegral_congr_fun referenceTriangleSetFin_measurable
+  intro x hx
+  simp [MvPolynomial.eval_mul]
+  ring
+
+theorem referenceScalarL2Sq_scalarPoly_eq (d : Fin 6 → ℝ) :
+    referenceScalarL2Sq (scalarPoly d) =
+      triIntegralR (scalarPoly d * scalarPoly d) :=
+  referenceScalarL2Sq_eq_triIntegralR (scalarPoly d)
+
+theorem referenceScalarL2Sq_scalarPoly3_eq (d : Fin 10 → ℝ) :
+    referenceScalarL2Sq (scalarPoly3 d) =
+      triIntegralR (scalarPoly3 d * scalarPoly3 d) :=
+  referenceScalarL2Sq_eq_triIntegralR (scalarPoly3 d)
+
+theorem referenceScalarL2Sq_scalarPoly_pos {d : Fin 6 → ℝ} (hd : d ≠ 0) :
+    0 < referenceScalarL2Sq (scalarPoly d) := by
+  rw [referenceScalarL2Sq_scalarPoly_eq]
+  exact triIntegralR_scalarPoly_sq_pos hd
+
+theorem referenceScalarL2Sq_scalarPoly3_pos {d : Fin 10 → ℝ} (hd : d ≠ 0) :
+    0 < referenceScalarL2Sq (scalarPoly3 d) := by
+  rw [referenceScalarL2Sq_scalarPoly3_eq]
+  exact triIntegralR_scalarPoly3_sq_pos hd
+
 noncomputable def rt1Field (v : Fin 8 → ℝ) : R2PolyR × R2PolyR :=
   (scalarPoly (rt1D0 v), scalarPoly (rt1D1 v))
 
@@ -64,3 +97,5 @@ end HOFVM.PFRTTri
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.rt1Field_l2Sq_pos
 #print axioms HOFVM.PFRTTri.rt2Field_l2Sq_pos
+#print axioms HOFVM.PFRTTri.referenceScalarL2Sq_scalarPoly_pos
+#print axioms HOFVM.PFRTTri.referenceScalarL2Sq_scalarPoly3_pos
