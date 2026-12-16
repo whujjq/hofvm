@@ -1233,6 +1233,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：参考三角形到真实仿射网格缩放、共享面约束/全局 Schur/KKT、变系数、
   边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b103 Goal Round 105 进展：仿射压力拉回链式法则（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceAffineDerivative.lean` 并接入 `HOFVM.lean`：
+  - `pderiv_affinePullback`：
+    `pderiv k (affinePullback J v p) =
+      ∑ i, C (J i k) * affinePullback J v (pderiv i p)`；
+  - 使用 `MvPolynomial.induction_on`、仿射替换的乘法律与线性形式导数；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：用链式法则完成 Piola 压力/散度弱形式约束变换、变系数、真实网格/
+  边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
