@@ -83,7 +83,8 @@
   自由内部通量质量矩阵 SPD。
 - `ReferencePureNeumannGauge.lean`：参考单胞纯 Neumann gauge 方阵 KKT 双射及任意 RHS
   存在唯一解。
-- `ReferenceTriangleVolume.lean`：参考三角形体积 `1/2`。
+- `ReferenceTriangleVolume.lean`：参考三角形体积 `1/2`、有限/紧性，仿射像体积
+  `|det J|/2`。
 - `ReferenceTaylorTriangle.lean`：参考三角形 Taylor 逐点/标量 L2/向量 L2 余项界；
   一阶 Taylor 线性化。
 - `ReferenceRT1Taylor.lean`：参考三角形上光滑向量场的一阶 Taylor 多项式可由 RT_1
