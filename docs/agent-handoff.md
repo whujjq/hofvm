@@ -320,6 +320,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是**局部参考胞的向量 `P_1` 复现**，不是 P3 误差阶、物理 Piola 后
   复现或全局收敛定理；压力/通量误差分析仍未开始。
 
+### 0.9b17 Goal Round 19 进展：参考局部 KKT 双射/可解（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/LocalConstraintRT1.lean`：
+  - `referenceKKTLinear`：参考局部混合 KKT 的线性映射；
+  - `referenceRT1_kktMap_bijective`：当 `a>0, ac-b²>0` 时，实际参考质量矩阵
+    `rt1MassMatrix a b c` 与参考约束矩阵 `constraintMatrixRT1` 的局部 KKT
+    映射是有限维双射（单射 + 满射），即任意局部 RHS 存在唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：全局装配/共享面 DOF、物理 Piola 后的局部约束、Dirichlet/Neumann/mixed、
+  pure-Neumann gauge、一般变系数、测度积分与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

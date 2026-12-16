@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic
 import HOFVM.PFRTTri.KktAlgebra
 import HOFVM.PFRTTri.ReferenceTensorEnergy
@@ -74,6 +75,31 @@ theorem referenceRT1_kktMap_injective {a b c : ℝ} (ha : 0 < a)
     Function.Injective (kktMap (rt1MassMatrix a b c) constraintMatrixRT1) :=
   constraintMatrixRT1_kktMap_injective (rt1MassMatrix_quadPosDef ha hdet)
 
+noncomputable def referenceKKTLinear {a b c : ℝ} :
+    ((Fin 8 → ℝ) × (Fin 3 → ℝ)) →ₗ[ℝ] ((Fin 8 → ℝ) × (Fin 3 → ℝ)) where
+  toFun := kktMap (rt1MassMatrix a b c) constraintMatrixRT1
+  map_add' := by
+    intro z w
+    apply Prod.ext <;> funext i <;>
+      simp [kktMap, Matrix.mulVec_add, sub_eq_add_neg, add_assoc, add_left_comm,
+        add_comm]
+  map_smul' := by
+    intro s z
+    apply Prod.ext
+    · funext i
+      simp [kktMap, Matrix.mulVec_smul]
+      ring
+    · funext i
+      simp [kktMap, Matrix.mulVec_smul]
+
+theorem referenceRT1_kktMap_bijective {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    Function.Bijective (kktMap (rt1MassMatrix a b c) constraintMatrixRT1) := by
+  refine ⟨referenceRT1_kktMap_injective ha hdet, ?_⟩
+  have hinj : Function.Injective (referenceKKTLinear (a := a) (b := b) (c := c)) :=
+    referenceRT1_kktMap_injective ha hdet
+  exact (LinearMap.injective_iff_surjective.mp hinj)
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -83,3 +109,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.rt1MassMatrix_quadPosDef
 #print axioms HOFVM.PFRTTri.referenceRT1_schur_quadPosDef
 #print axioms HOFVM.PFRTTri.referenceRT1_kktMap_injective
+#print axioms HOFVM.PFRTTri.referenceRT1_kktMap_bijective
