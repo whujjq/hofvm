@@ -79,6 +79,9 @@
 - `ReferenceAffineDerivative.lean`：仿射 pullback 的多项式链式法则。
 - `ReferencePiolaDivergence.lean`：Piola 通量拉回的散度恒等式。
 - `ReferencePiolaWeakDivergence.lean`：单胞/有限 patch 的 Piola 弱散度积分恒等式。
+- `ReferenceWeakNeumannKernel.lean`：零边界面矩下自由弱散度约束矩阵与常数核；
+  自由内部通量质量矩阵 SPD。
+- `ReferencePureNeumannGauge.lean`：参考单胞纯 Neumann gauge 方阵 KKT 双射。
 - `ReferenceTriangleVolume.lean`：参考三角形体积 `1/2`。
 - `ReferenceTaylorTriangle.lean`：参考三角形 Taylor 逐点/标量 L2/向量 L2 余项界；
   一阶 Taylor 线性化。
