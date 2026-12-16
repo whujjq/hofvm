@@ -661,6 +661,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   Mathlib 解析面矩/内部 eval 积分逐项等同；仿射 Piola、全局装配/边界/gauge
   与 P3–P5 仍待补。
 
+### 0.9b49 Goal Round 51 进展：r=2 边矩的解析链接（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT2AnalyticMoments.lean` 并接入 `HOFVM.lean`：
+  - 定义 `legendre2` 与 `monoExponent`；
+  - `diagonal_weightRT2_eq_integral`、`bottom_weightRT2_eq_integral`、
+    `left_weightRT2_eq_integral`：三条边的 `L0,L1,L2` 符号权重等于 Mathlib
+    1D 区间积分（含边上的零延拓分支）；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：完成的是 r=2 边矩的**单项式层面**解析链接；内部 `1,x,y` 矩的
+  解析链接、任意多项式 eval 面矩、物理 Piola 与全局 P3–P5 仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
