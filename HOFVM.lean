@@ -73,3 +73,4 @@ import HOFVM.PFRTTri.ReferenceTaylorTriangle
 import HOFVM.PFRTTri.ReferenceRT1Taylor
 import HOFVM.PFRTTri.ReferenceRT2Taylor
 import HOFVM.PFRTTri.ReferenceAffineDerivative
+import HOFVM.PFRTTri.ReferencePiolaDivergence

@@ -1253,6 +1253,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：Piola 压力/散度弱形式变换、变系数、真实网格/边界/gauge、P3 误差阶、
   P4 收敛与 P5 完整桥。
 
+### 0.9b105 Goal Round 107 进展：Piola 散度拉回（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferencePiolaDivergence.lean` 并接入 `HOFVM.lean`：
+  - `divVec` 与 `affinePullback_divVec`：
+    在 `affinePullback J v (qphys j) = (det J)⁻¹ ∑ₗ J_jl qref_l` 下，
+    `affinePullback J v (div qphys) = (det J)⁻¹ div qref`；
+  - 证明使用仿射链式法则、多项式矩阵 `A*J = (detJ)⁻¹ J*B`、adjugate
+    与迹的循环恒等式；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：把强制散度拉回接入压力测试弱形式、积分换元、一般变系数、真实网格/
+  边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
