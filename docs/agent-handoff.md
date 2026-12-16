@@ -1127,6 +1127,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：RT 插值误差、全局网格/边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b93 Goal Round 95 进展：向量 Taylor L2 余项（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTaylorTriangle.lean`：
+  - `referenceTriangle_vecTaylor_remainder_L2_le`：两个标量分量同时 Taylor 逼近时，
+    实际二维 L2 平方误差以两个分量导数上界平方和计；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT 插值误差、全局网格/边界/gauge、P3 误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

@@ -121,8 +121,95 @@ theorem referenceTriangle_taylor_remainder_L2_le
   rw [Real.norm_eq_abs, abs_of_nonneg hnonneg, hvol] at hint
   simpa [C] using hint
 
+theorem referenceTriangle_vecTaylor_remainder_L2_le
+    (u0 u1 : (Fin 2 → ℝ) → ℝ) (k : ℕ) {M0 M1 h : ℝ}
+    (hu0 : ContDiff ℝ (k + 1) u0) (hu1 : ContDiff ℝ (k + 1) u1)
+    (hh : 0 ≤ h)
+    (hM0 : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ (k + 1) u0 x‖ ≤ M0)
+    (hM1 : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ (k + 1) u1 x‖ ≤ M1)
+    (hdiam : ∀ x ∈ referenceTriangleSetFin, ‖x‖ ≤ h) :
+    (∫ x in referenceTriangleSetFin,
+      (u0 x - HOFVM.taylorPolyAt u0 k 0 x) ^ 2
+        + (u1 x - HOFVM.taylorPolyAt u1 k 0 x) ^ 2
+        ∂volume)
+      ≤ ((M0 * h ^ (k + 1) / (Nat.factorial (k + 1) : ℝ)) ^ 2
+        + (M1 * h ^ (k + 1) / (Nat.factorial (k + 1) : ℝ)) ^ 2)
+        * (1 / 2) := by
+  let C0 : ℝ := M0 * h ^ (k + 1) / (Nat.factorial (k + 1) : ℝ)
+  let C1 : ℝ := M1 * h ^ (k + 1) / (Nat.factorial (k + 1) : ℝ)
+  have hM00 : 0 ≤ M0 := by
+    have h0 : (0 : Fin 2 → ℝ) ∈ referenceTriangleSetFin := by
+      simp [referenceTriangleSetFin]
+    have hb := hM0 0 h0
+    have : 0 ≤ ‖iteratedFDeriv ℝ (k + 1) u0 0‖ := norm_nonneg _
+    linarith
+  have hM10 : 0 ≤ M1 := by
+    have h0 : (0 : Fin 2 → ℝ) ∈ referenceTriangleSetFin := by
+      simp [referenceTriangleSetFin]
+    have hb := hM1 0 h0
+    have : 0 ≤ ‖iteratedFDeriv ℝ (k + 1) u1 0‖ := norm_nonneg _
+    linarith
+  have hC00 : 0 ≤ C0 := by dsimp [C0]; positivity
+  have hC10 : 0 ≤ C1 := by dsimp [C1]; positivity
+  have hvol : Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      referenceTriangleSetFin = 1 / 2 :=
+    volume_referenceTriangleSetFin_real
+  have hfinite : (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      referenceTriangleSetFin < ∞ := by
+    by_contra h
+    have htop : (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+        referenceTriangleSetFin = ⊤ :=
+      le_antisymm le_top (le_of_not_gt h)
+    have hvol' : ((MeasureTheory.volume : Measure (Fin 2 → ℝ))
+        referenceTriangleSetFin).toReal = 1 / 2 := by
+      simpa [Measure.real] using hvol
+    rw [htop, ENNReal.toReal_top] at hvol'
+    norm_num at hvol'
+  have hp0 := referenceTriangle_taylor_remainder_le u0 k hu0 hh hM0 hdiam
+  have hp1 := referenceTriangle_taylor_remainder_le u1 k hu1 hh hM1 hdiam
+  have hbounded : ∀ x ∈ referenceTriangleSetFin,
+      ‖(u0 x - HOFVM.taylorPolyAt u0 k 0 x) ^ 2
+        + (u1 x - HOFVM.taylorPolyAt u1 k 0 x) ^ 2‖ ≤ C0 ^ 2 + C1 ^ 2 := by
+    intro x hx
+    have h0 := hp0 x hx
+    have h1 := hp1 x hx
+    have hs0 := pow_le_pow_left₀ (abs_nonneg (u0 x - HOFVM.taylorPolyAt u0 k 0 x))
+      (by simpa [C0] using h0) 2
+    have hs1 := pow_le_pow_left₀ (abs_nonneg (u1 x - HOFVM.taylorPolyAt u1 k 0 x))
+      (by simpa [C1] using h1) 2
+    have habs0 : |u0 x - HOFVM.taylorPolyAt u0 k 0 x| ^ 2 =
+        (u0 x - HOFVM.taylorPolyAt u0 k 0 x) ^ 2 := by rw [sq_abs]
+    have habs1 : |u1 x - HOFVM.taylorPolyAt u1 k 0 x| ^ 2 =
+        (u1 x - HOFVM.taylorPolyAt u1 k 0 x) ^ 2 := by rw [sq_abs]
+    have hsq0 : (u0 x - HOFVM.taylorPolyAt u0 k 0 x) ^ 2 ≤ C0 ^ 2 := by
+      simpa [habs0] using hs0
+    have hsq1 : (u1 x - HOFVM.taylorPolyAt u1 k 0 x) ^ 2 ≤ C1 ^ 2 := by
+      simpa [habs1] using hs1
+    have hnonneg' : 0 ≤ (u0 x - HOFVM.taylorPolyAt u0 k 0 x) ^ 2
+        + (u1 x - HOFVM.taylorPolyAt u1 k 0 x) ^ 2 := by positivity
+    rw [Real.norm_eq_abs, abs_of_nonneg hnonneg']
+    linarith [hsq0, hsq1]
+  have hint := norm_setIntegral_le_of_norm_le_const
+    (μ := (MeasureTheory.volume : Measure (Fin 2 → ℝ)))
+    (s := referenceTriangleSetFin)
+    (f := fun x : Fin 2 → ℝ =>
+      (u0 x - HOFVM.taylorPolyAt u0 k 0 x) ^ 2
+        + (u1 x - HOFVM.taylorPolyAt u1 k 0 x) ^ 2)
+    (C := C0 ^ 2 + C1 ^ 2) hfinite hbounded
+  have hnonneg : 0 ≤ (∫ x in referenceTriangleSetFin,
+      (u0 x - HOFVM.taylorPolyAt u0 k 0 x) ^ 2
+        + (u1 x - HOFVM.taylorPolyAt u1 k 0 x) ^ 2 ∂volume) := by
+    apply setIntegral_nonneg referenceTriangleSetFin_measurable
+    intro x hx
+    positivity
+  rw [Real.norm_eq_abs, abs_of_nonneg hnonneg, hvol] at hint
+  simpa [C0, C1] using hint
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.referenceTriangle_taylor_remainder_le
 #print axioms HOFVM.PFRTTri.referenceTriangle_taylor_remainder_L2_le
+#print axioms HOFVM.PFRTTri.referenceTriangle_vecTaylor_remainder_L2_le
