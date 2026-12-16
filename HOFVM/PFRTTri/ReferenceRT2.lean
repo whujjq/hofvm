@@ -123,9 +123,19 @@ theorem referenceP2_mem_RT2
   ⟨referenceP2Coeff a b c d e f g h i j k l,
     referenceP2Vector_reproduced a b c d e f g h i j k l⟩
 
+theorem referenceP2Vector_div
+    (a b c d e f g h i j k l : ℚ) :
+    divRT2 (basisLinRT2 (referenceP2Coeff a b c d e f g h i j k l)) =
+      C (b + i) + C (2 * d + k) * X 0 + C (e + 2 * l) * X 1 := by
+  rw [referenceP2Vector_reproduced]
+  simp [referenceP2Vector, divRT2, pderiv_X, pderiv_mul, pderiv_pow,
+    pderiv_C, map_ofNat]
+  ring
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.div_surjective_on_P2
 #print axioms HOFVM.PFRTTri.referenceP2Vector_reproduced
 #print axioms HOFVM.PFRTTri.referenceP2_mem_RT2
+#print axioms HOFVM.PFRTTri.referenceP2Vector_div

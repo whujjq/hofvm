@@ -532,6 +532,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：已闭合 Mathlib 迭代区间积分与实符号 `triIntegralR` 对多项式的
   `eval`；尚未接入 Mathlib 2D Lebesgue/Fubini、仿射 Piola 与全局 P3–P5。
 
+### 0.9b37 Goal Round 39 进展：r=2 二次向量场散度兼容（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT2.lean`：
+  - `referenceP2Vector_div`：由 `RT_2` 系数复现的二次向量场
+    `(p₀,p₁)` 的散度精确等于
+    `C(b+i) + C(2d+k) X₀ + C(e+2l) X₁`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：r=2 参考 DOF/质量矩阵/DOF unisolvence/能量 SPD、仿射 Piola、
+  全局装配/边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
