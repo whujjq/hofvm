@@ -1001,6 +1001,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：共享面约束、全局 Schur/KKT、变系数、边界/gauge 与 P3–P5。
 
+### 0.9b81 Goal Round 83 进展：实际 L2 复现误差为零（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean` 并接入 `HOFVM.lean`：
+  - 实系数 `referenceP1VectorR`/`referenceP2VectorR` 与对应系数；
+  - `rt1Field_referenceP1VectorR`、`rt2Field_referenceP2VectorR`；
+  - `referenceP1_l2_error_zero`、`referenceP2_l2_error_zero`：线性/二次向量场
+    的实际二维 L2 复现误差为零；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：仅有精确复现（误差为零）；一般光滑场的 P3 误差阶估计、P4 收敛
+  和 P5 完整物理算子桥仍待补。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

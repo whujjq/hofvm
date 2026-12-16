@@ -66,3 +66,4 @@ import HOFVM.PFRTTri.ReferenceRT2EnergyMeasure
 import HOFVM.PFRTTri.AffinePiolaRT2Measure
 import HOFVM.PFRTTri.ReferenceActualNorms
 import HOFVM.PFRTTri.FinitePatchEnergy
+import HOFVM.PFRTTri.ReferenceReproductionNorms
