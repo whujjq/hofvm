@@ -98,10 +98,11 @@
 - `ReferenceAffineRT1Taylor.lean` / `ReferenceAffineRT2Taylor.lean`：仿射 Piola
   运输后的 RT1/RT2 Taylor flux 实际 L2 误差界。
 - `ReferenceFinitePatchTaylor.lean`：有限胞 RT1/RT2 Taylor 误差界求和。
+- `ReferenceMatrixNorm.lean`：2×2 矩阵乘向量的 Frobenius 范数平方估计。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。
-- `TwoCellRT2KKT.lean`：r=2 双胞完整共享面矩 KKT 零核、单射、双射。
+- `TwoCellRT2KKT.lean`：r=2 双胞完整共享面矩 KKT 零核、单射、双射及任意 RHS 有解唯一。
 - `ReferenceRT2Reproduction.lean`：r=2 通量/压力精确复现。
 - `FinitePatchConservation.lean`：有限 patch 组合守恒与其 r=1/r=2 测度级实例。
 

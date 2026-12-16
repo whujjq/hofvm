@@ -1535,6 +1535,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
   P4 收敛与 P5 完整桥。
 
+### 0.9b135 Goal Round 137 进展：状态报告同步矩阵范数与双胞唯一解（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`：
+  - 登记 2×2 矩阵范数估计；
+  - 登记 r=2 双胞共享面 KKT 任意 RHS 有解唯一；
+  - 保留完整 P3/P4/P5 未完成边界。
+- 最新 `lake build HOFVM` 为 9133 jobs 成功；
+- 仍待：真实网格 incidence、共享面物理 Piola、边界/gauge、P3 全局误差阶、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
