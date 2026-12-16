@@ -318,6 +318,30 @@ theorem twoCellKKTFull_eq_zero {a b c : ℝ} (ha : 0 < a)
     simpa using hBu1
   exact TwoCellStateFull.ext hc0 hu0 hc1 hu1 hm0 hm1
 
+/-- Positive definiteness of the product-cell flux energy for two reference
+cells with the actual constant-tensor mass matrix. -/
+theorem twoCellEnergy_pos {a b c : ℝ} (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) (v0 v1 : Fin 8 → ℝ)
+    (hv : v0 ≠ 0 ∨ v1 ≠ 0) :
+    0 < dotProduct v0 ((rt1MassMatrix a b c).mulVec v0)
+      + dotProduct v1 ((rt1MassMatrix a b c).mulVec v1) := by
+  have hW : QuadPosDef (rt1MassMatrix a b c) :=
+    rt1MassMatrix_quadPosDef ha hdet
+  have hnonneg : 0 ≤ dotProduct v0 ((rt1MassMatrix a b c).mulVec v0) ∧
+      0 ≤ dotProduct v1 ((rt1MassMatrix a b c).mulVec v1) := by
+    constructor
+    · by_cases h0 : v0 = 0
+      · simp [h0]
+      · exact le_of_lt (hW.2 v0 h0)
+    · by_cases h1 : v1 = 0
+      · simp [h1]
+      · exact le_of_lt (hW.2 v1 h1)
+  rcases hv with h0 | h1
+  · have hpos := hW.2 v0 h0
+    linarith
+  · have hpos := hW.2 v1 h1
+    linarith
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx

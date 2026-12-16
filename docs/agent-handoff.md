@@ -413,6 +413,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：P3 误差阶、Piola 后物理复现、全局装配/边界/gauge 与 P4/P5。
 
+### 0.9b26 Goal Round 28 进展：双胞乘积通量能量正定（2026-12-16）
+
+- 在 `HOFVM/PFRTTri/TwoCellKKT.lean` 中新增 `twoCellEnergy_pos`：
+  对两个参考胞的实际常张量质量矩阵 `rt1MassMatrix a b c`，若
+  `a>0, ac-b²>0` 且 `(v0,v1)≠(0,0)`，则乘积胞通量能量
+  `v0ᵀ W v0 + v1ᵀ W v1 > 0`；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：实际网格共享面 DOF 装配、物理 Piola 约束/压力变换、Dirichlet/
+  Neumann/mixed/pure-Neumann 边界、一般变系数与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
