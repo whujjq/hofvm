@@ -969,6 +969,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：r=2 仿射 Piola 物理能量/压力/散度约束桥、变系数、真实网格/边界/gauge
   与 P3–P5。
 
+### 0.9b78 Goal Round 80 进展：r=2 仿射 Piola 物理能量桥（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/AffinePiolaRT2Measure.lean` 并接入 `HOFVM.lean`：
+  - `affinePiolaRT2Energy`、`piolaEnergyDensityRT2`；
+  - `affinePiolaRT2Energy_eq_physical_integral`：r=2 物理能量等于仿射像三角形上
+    能量密度的二维 Lebesgue 积分；
+  - `affinePiolaRT2Energy_eq_mass_quadratic`：与显式 `affinePiolaRT2MassMatrix`
+    的二次型相等；
+  - `affinePiolaRT2Energy_pos`：由 Piola 质量矩阵 SPD 得到正性；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：Piola 压力/散度约束桥、变系数、真实网格/边界/gauge、P3 误差、P4
+  收敛、P5 完整物理算子桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
