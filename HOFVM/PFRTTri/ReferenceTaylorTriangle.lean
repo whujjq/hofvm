@@ -61,6 +61,24 @@ theorem referenceTriangle_taylor_remainder_le
     referenceTriangleSetFin_starConvex hdiam' x hx
   simpa using h
 
+theorem taylorPolyAt_one_eq_linear
+    (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 2 u) (x : Fin 2 → ℝ) :
+    HOFVM.taylorPolyAt u 1 0 x = u 0 + fderiv ℝ u 0 x := by
+  unfold HOFVM.taylorPolyAt
+  rw [taylor_within_apply]
+  simp [Finset.sum_range_succ, Finset.range_one]
+  have hu1 : ContDiff ℝ 1 u := hu.of_le (by norm_num)
+  have hlin : ContDiff ℝ 1 (fun s : ℝ => s • x) := by fun_prop
+  have hcont : ContDiff ℝ 1 (fun s : ℝ => u (s • x)) := hu1.comp hlin
+  have hderiv : derivWithin (fun s : ℝ => u (s • x))
+      (Icc (0 : ℝ) 1) 0 = fderiv ℝ u 0 x := by
+    rw [← iteratedDerivWithin_one]
+    rw [iteratedDerivWithin_eq_iteratedDeriv (n := 1)
+      (uniqueDiffOn_Icc (by norm_num : (0 : ℝ) < 1)) hcont.contDiffAt (by simp)]
+    simpa [iteratedFDeriv_one_apply] using
+      HOFVM.iteratedDeriv_line_eq u 0 x 1 0 hu1
+  rw [hderiv]
+
 theorem referenceTriangle_taylor_remainder_L2_le
     (u : (Fin 2 → ℝ) → ℝ) (k : ℕ) {M h : ℝ}
     (hu : ContDiff ℝ (k + 1) u) (hh : 0 ≤ h)
@@ -213,3 +231,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.referenceTriangle_taylor_remainder_le
 #print axioms HOFVM.PFRTTri.referenceTriangle_taylor_remainder_L2_le
 #print axioms HOFVM.PFRTTri.referenceTriangle_vecTaylor_remainder_L2_le
+#print axioms HOFVM.PFRTTri.taylorPolyAt_one_eq_linear

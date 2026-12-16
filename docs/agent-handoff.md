@@ -1168,6 +1168,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT 插值误差、共享面约束/全局 Schur/KKT、变系数、边界/gauge、P3
   误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b97 Goal Round 99 进展：一阶 Taylor 多项式线性化（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTaylorTriangle.lean`：
+  - `taylorPolyAt_one_eq_linear`：
+    `taylorPolyAt u 1 0 x = u 0 + fderiv ℝ u 0 x`；
+  - 使用 `taylor_within_apply`、区间内迭代导数与线限制公式；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT 插值误差、共享面约束/全局 Schur/KKT、变系数、边界/gauge、P3
+  误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
