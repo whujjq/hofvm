@@ -95,6 +95,9 @@
   表示与实际 L2 二阶 Taylor 逼近界。
 - `ReferenceAffineTaylorApprox.lean`：仿射像单元上 P1/P2 Taylor 压力的实际 L2
   逼近界。
+- `ReferenceAffineRT1Taylor.lean` / `ReferenceAffineRT2Taylor.lean`：仿射 Piola
+  运输后的 RT1/RT2 Taylor flux 实际 L2 误差界。
+- `ReferenceFinitePatchTaylor.lean`：有限胞 RT1/RT2 Taylor 误差界求和。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。

@@ -1517,6 +1517,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格拓扑、共享面约束、变系数、P3 全局误差阶、P4 收敛与 P5 完整桥。
 
+### 0.9b133 Goal Round 135 进展：状态报告同步 RT flux Taylor 与 patch 求和（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`：
+  - 登记仿射 Piola RT1/RT2 Taylor flux 实际 L2 误差界；
+  - 登记有限胞 RT1/RT2 Taylor 误差求和；
+  - 保留完整 P3/P4/P5 未完成边界。
+- 最新 `lake build HOFVM` 为 9133 jobs 成功；
+- 仍待：真实网格拓扑、共享面约束、变系数、P3 全局误差阶、P4 收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
