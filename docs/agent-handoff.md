@@ -1,7 +1,74 @@
-# 代理交接（energy-format 新主线，2026-12-15 更新）
+# 代理交接（energy-format 新主线，2026-12-16 更新）
 
 > 进门顺序：`AGENTS.md` → 本文 → `docs/energy-format-workflow.md` → `README.md` §1。
 > 旧主线交接见 `docs/archive/agent-handoff-2026-12-14.md`（G1–G4，已封存）。
+
+## 0. 2026-12-16 最新状态（当前从这里开始）
+
+### 0.1 方向与标准（用户最新澄清）
+
+- **cell moments 非必选**：任何真实高阶解自由度/机制均可（cell/face/edge/flux/trace moments、
+  RT/MFD/HHO 未知量、高阶重构等）；D0 不再绑定 cell moments。
+- **P4 零调优参数硬红线**：不得有罚参数、稳定化幅度、经验权重/阈值；除非给出可证明的闭式
+  最优/几何估计（默认不用）。
+- **核心目标**：声明的局部守恒口径（cell-centered 单值面通量或 dual-cell/vertex-centered
+  平衡）、SPD/核与有解易解、实际误差估计。
+- **LP 是充分性工具而非硬前提**：Lean 中优先直接由实际离散定义证明稳定性+逼近性+
+  一致性/误差方程 ⇒ 收敛阶，不以 LP 为假设。
+
+### 0.2 Lean 树已物理隔离（2026-12-16）
+
+- 旧 67 模块 LS+SIPG 罚参数树（含 `EndToEnd*`/`EnergyEndToEnd` 与
+  `ηs/η0/hbig/hηle/hηmin/C_grad`）已移到 `archive/lean-penalty-sipg/`（含旧 theorem-tree/
+  assumption-ledger 快照），冻结、不构建、不能作为当前证明。
+- 旧 `CMath/` 已移到 `archive/lean-legacy/`。
+- 当前 `HOFVM/` 只有 16 个经依赖清洗的参数自由通用模块（抽象 Strang/强制模板、
+  boundary telescoping、EnergyGram、moment/recovery/reconstruction 代数、
+  Taylor/Bramble–Hilbert、Gauss 求积）；`HOFVM/README.md` 明确范围；`lake build HOFVM`
+  已成功，报告定理的 `#print axioms` 仅标准三公理。
+- 当前**尚无具体新格式的 Lean 收敛根定理**；`docs/theorem-tree.md` 与
+  `docs/assumption-ledger.md` 已改写成当前参数自由树，旧快照在 archive。
+
+### 0.3 新候选 `pf-rt-tri`（2026-12-16，数值通道）
+
+- 规格：`research/energy/candidates/pf-rt-tri/spec.md`，镜像
+  `probe/energy/pf-rt-tri/spec.md`，SHA-256
+  `056d7308b43732d6d3a9e1fc0e3acb49ded7710a6f52f64dfecdba99574a544b`。
+- 定义：无参数混合 RT/FVE 互补能量——共享 `RT_r` 面通量矩、胞压力 `P_r` 矩、硬约束
+  `(div q, χ)_K=(f,χ)_K`、规范 `W_K=∫_K Λ^{-1} φ_i·φ_j`；无罚/稳定化/权重参数。
+- 声明域：仿射三角形（合同 `triangular` 与 `kershaw`/`sine` 的对角三角化），5 层，
+  C1/C2/C3，r=1/2，四种边界（含非齐次数据与 pure-Neumann gauge）。
+- 证据：E0 精确 patch（通量复现 ~1e-14，r=2 压力 ~1e-15，守恒 ≤2.3e-13，KKT 对称 0，
+  任意 DOF 平衡恒等式 ~7e-15）；小 patch SPD/核（Dirichlet/mixed 正定，Neumann 恰一零模，
+  gauge ~2e-16）；5 层 E1：r=1 末段 ~2.00，r=2 末段 ~3.00，含 nonhomogeneous
+  Neumann/mixed 与 C3 光滑变系数；稀疏直接求解残差 1.42e-13；4 个 adapter 测试 + 既有 32
+  个 = **36 py tests 全绿**。
+- 结论：`schemeStatus=usable-in-scope`，`targetStatus=limited`；无一般非仿射四边形/
+  多边形、无误差定理（E1 only）、无网格一致条件数证明、无物理 Lean 桥、新颖性不主张；
+  能量配对是混合互补 `Wq=Bu`，不是 `face_flux=dE/dy`。
+- 产物：`probe/energy/pf-rt-tri/{report.md,results.json,verdict-num.json,probe.log}`；
+  实现 `py/fvm_research/adapters/pf_rt_tri.py`；测试 `py/tests/test_pf_rt_tri.py`；
+  候选摘要 `research/energy/candidates/pf-rt-tri/README.md`。
+
+### 0.4 当前唯一下一步
+
+在干净的参数自由 Lean 树中，针对 `pf-rt-tri`（或后续扩展）**接入实际 RT_r/Piola/面矩自由度、
+胞压力空间、装配/边界**，并直接证明：
+1. 实际离散稳定性（混合 inf–sup 或等价 Brezzi 条件/常数核），常数与 h 无关但需证明或
+   作为明确待 discharge binder；
+2. 实际逼近性/一致性（各向异性/变系数按声明正则性）；
+3. 直接推出 r=1 二阶、r=2 三阶（或声明的）误差定理，**不以 LP 为假设**；
+4. 同时扩展数值到一般非仿射四边形/多边形并验证（如可行），再做独立审查与发布。
+
+### 0.5 通用契约已升级 v2（2026-12-16）
+
+`hofvm-problem-contract-v2` 已锁定：`research/energy/problem-contract.md` +
+`py/fvm_research/contract.py`，manifest SHA-256
+`60dc3d59df036faf8705c8695d02f74d63ff2273c36d05dadddaf09c28f6fe56`。
+v1→v2 只更新 D0/P4/LP/守恒口径文字（cell moments 可选、零调参、LP 非硬前提、声明的
+cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/阶数公式不变。
+旧 v1 记录保留其历史 manifest 语义；新运行记录 v2。
+
 
 ## 1. 方向切换的决策链（本次会话，按序）
 
@@ -38,7 +105,9 @@
 
 - 工作区已清理：旧方向彻底封存入 `docs/archive/`（含 paper 草稿、hofvm2 三方向、双审计）；
   /tmp 旧探针收编 `research/lean/probes-archive/`（6 件 G1–G4 原件）其余删除。
-- 代码与账本原地保留：`HOFVM/` 63 模块（0 sorry）是能量路线素材；`py/cim_fvm` 作反面对照。
+- 代码与账本：旧 `HOFVM/` 63 模块（LS+SIPG 罚参数）已于 2026-12-16 移到
+  `archive/lean-penalty-sipg/`；当前 `HOFVM/` 是新的 16 模块参数自由通用库。
+  `py/cim_fvm` 作反面对照保留。
 - 工作流就绪待跑：`SubagentWorkflow({name: 'energy-format', args: {round: 1, timestamp: '…'}})`。
 
 ## 3. 已知的坑与悬而未决
@@ -65,7 +134,7 @@
 
 `divmatch-rt` 是有限体积元（混合 RT）参考方法，不能仅因弱形式推导而排除；但当前互补能量梯度 `Wq=Bu` 不是物理面通量 q，`∇_u Ê=Bᵀq` 是胞残差，因此尚未满足面差变量的能量梯度契约。`r3t-1b-v2` 关闭为周期原型/Dirichlet 未达标路线（详见 `research/energy/r3t-1b-v2-closeout.md`）。
 
-最新目标纠正：**高阶必须增加并实际使用解自由度，cell moments 是首要构造方向；不得把研究限定为周期或全 Dirichlet。** README 已按这一要求重写，工作路线按可行性先比较 cell+face moments 的 hybrid FVE/HHO 基线，再并行检验 incidence-coupled cell-moment energy，保留 RT/MFD 为高阶守恒参考。所有候选都要覆盖声明的 Dirichlet、Neumann、混合边界，并验证面局部守恒、SPD/核、高阶误差与无手调参数。具体验收标准和分阶段计划以根 `README.md` 为当前权威；`smvfvm-q3-patch-design.md` 降为 vertex-only 比较资产，不作为主线限制。
+最新目标纠正（2026-12-16 更新）：**cell moments 是选项而非必选；高阶须由真实新增解自由度或声明的高阶机制承载；核心是声明的局部守恒口径、SPD/核与有解易解；P4 零调优参数是硬红线；LP 是充分性工具而非收敛阶前提；不得把研究限定为周期或全 Dirichlet。** README/AGENTS 已按这一要求更新；工作路线保留 hybrid FVE/HHO、mixed RT/FVE、MFD 与能量梯度路线，所有候选都要覆盖声明的 Dirichlet、Neumann、混合边界并验证守恒、SPD/核、高阶误差与无手调参数。具体验收标准以根 `README.md` 为当前权威；`smvfvm-q3-patch-design.md` 降为 vertex-only 比较资产，不作为主线限制。
 
 **本轮之后的唯一下一步（下个代理从这里开始）**：
 > 本轮新增硬结论：标准 primal HHO **不满足严格离解 P1**（`probe/energy/hybrid-p1/`：one-sided flux
@@ -86,7 +155,7 @@
    consistency+load，拿可行 rational witness + PD 证书，或 Farkas 证书；没有 witness 不再升 patch。
    注意两路都仍须处理：W 的**唯一几何/材料规则**（P4）与自伴荷载配对（`r3g` 旧死因）。
 2. **spec 锁定后**：写 `research/energy/candidates/<id>/spec.md`（含 spec_id/version/SHA-256、
-   M1 契约引用 `hofvm-problem-contract-v1` 与 manifest hash、DOF 计数/unisolvence、能量/通量/残差、
+   M1 契约引用当前 `hofvm-problem-contract-v2` 与 manifest hash、DOF 计数/unisolvence、能量/通量/残差、
    load/boundary、参数清单、预测阶、可证伪断言、红变异、与 MFD/RT/HHO 的等价/新颖性风险），
    再开数值 ∥ Lean 双通道。
 3. 实现窄 adapter（只做 `py/fvm_research` 的 `SchemeAdapter`；不复制测试套件），先过 P0 patch

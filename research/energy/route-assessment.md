@@ -2,6 +2,15 @@
 
 **Purpose.** Rank research routes by feasibility against the user's full technical target, not by novelty. This is a provisional planning estimate based on repository state through 2026-12-15 and the downloaded papers in `literature/`. It is not a theorem or measured probability. Update it only when a new source, exact patch, verified implementation, or proof changes a score; record the old and new score with evidence.
 
+> **Criteria update (2026-12-16).** The user clarified that cell moments are one
+> option, not a mandatory D0 requirement; zero tuning parameters (P4) is a hard
+> rule; linearity preservation (LP) is a sufficient consistency diagnostic/tool,
+> not a hypothesis of the convergence-order theorem; local conservation must
+> declare either cell-centered or dual-cell/vertex-centered control-volume
+> balance; SPD/kernel and solvability/ease of solve are core goals. Rows and
+> route scores below were written under the earlier D0 wording and are kept as
+> historical planning evidence; a new candidate-level decision record follows.
+
 ## Scoring rubric
 
 Score each dimension 0–3 using the definitions in the root README §3.1. Weighted total is out of 54. Scores describe current evidence and feasibility of reaching the project goal, not just the standard method family. A 0 on a hard requirement D0, P1, P2, or B blocks that route as a primary solution until the obstacle is resolved. Novelty is assessed separately.
@@ -50,6 +59,17 @@ NEXT SINGLE GATE:
 ```
 
 ## Decision records
+
+```text
+DATE / REVIEWER: 2026-12-16 / coordinator (new format wave)
+ROUTE + SPEC HASH: mixed RT/FVE candidate pf-rt-tri, spec sha256 056d7308b43732d6d3a9e1fc0e3acb49ded7710a6f52f64dfecdba99574a544b
+OLD SCORE -> NEW SCORE: route-2 candidate-level weighted score 43/54 (D0 3, P1 3, P2 2, P3 2, B 2, P4 3, L 1, A 3)
+CHANGED DIMENSIONS: D0/P1/P3/B/P4 evidence now includes full four-boundary nonhomogeneous data, affine-triangle 3 families x 5 levels, C1/C2/C3, r=1/2; P2 SPD/kernel verified on small patches but uniform condition bound open; L still open
+NEW EVIDENCE (paths, exact checks): probe/energy/pf-rt-tri/{spec.md,probe.py,results.json,report.md,verdict-num.json}; py/fvm_research/adapters/pf_rt_tri.py; py/tests/test_pf_rt_tri.py (36 py tests green); exact flux reproduction all 4 boundaries (~1e-14); r=2 L2 pressure/flux observed third order (five levels; last-three fits 2.997-3.019); r=1 second order; reduced operator SPD/Dirichlet and one zero mode Neumann; gauge ~2e-16
+HARD GATES PASSED / FAILED: D0/P1/P4 pass in declared scope; P2 SPD/kernel yes on patches, uniform stability unproved; P3 observed E1 only (no E2/E3 theorem); B tested all contract partitions in affine-triangle scope, general polygon/lean physical bridge open; L open
+UPDATED RANK AND WHY: pf-rt-tri becomes the strongest measured candidate under route 2; the route table above is not silently re-ranked until the theorem/Lean bridge exists. Next gate = physical RT_r/Piola/formulation Lean bridge and an error theorem on the declared scope; then general non-affine polygons.
+NEXT SINGLE GATE: state and prove the mixed RT_r convergence theorem (stability+approximation+consistency) without LP as an assumption, with physical mesh/DOF assembly in the clean parameter-free Lean tree.
+```
 
 ```text
 DATE / REVIEWER: 2026-12-15 / coordinator (literature + asset audits)

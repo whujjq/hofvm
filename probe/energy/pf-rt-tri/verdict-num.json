@@ -1,0 +1,29 @@
+{
+  "candidateId": "pf-rt-tri",
+  "spec_id": "pf-rt-tri-v1",
+  "spec_hash": "056d7308b43732d6d3a9e1fc0e3acb49ded7710a6f52f64dfecdba99574a544b",
+  "channel": "NUM",
+  "schemeStatus": "usable-in-scope",
+  "scope": "affine triangular meshes derived from contract triangular/kershaw/sine families, C1/C2/C3, r=1,2, all four boundary partitions incl. nonhomogeneous data and pure-Neumann gauge",
+  "targetStatus": "limited",
+  "evidenceLevel": "E0+E1",
+  "parameterAudit": "empty; no penalty/stabilization/weight/threshold",
+  "mainResults": {
+    "r1_observed_pressure_and_flux_order": "second (fitted tail near 2)",
+    "r2_observed_pressure_and_flux_order": "third (fitted tail near 3)",
+    "exact_flux_reproduction": true,
+    "exact_pressure_reproduction_r2": true,
+    "conservation_symmetry_balance": true,
+    "max_kkt_relative_residual": 1.4177222763811503e-13,
+    "max_cell_balance_residual": 2.4152473354632775e-09
+  },
+  "uncoveredObligations": [
+    "general non-affine quadrilateral/polygonal cells (v1 is affine triangles only)",
+    "proved high-order error theorem (only E1 rates; no E2/E3)",
+    "mesh-uniform condition-number/stability proof and explicit geometric constants",
+    "C4 interface-discontinuous coefficients",
+    "physical-operator Lean formalization; current clean Lean library is generic only",
+    "novelty comparison beyond standard mixed RT/FVE"
+  ],
+  "scopeNote": "Facet-flux = dE/dy is not claimed; energy pairing is the mixed complementary energy Wq=Bu, with physical flux q=W^{-1}Bu. The single-valued face total flux is q_sigma^0."
+}

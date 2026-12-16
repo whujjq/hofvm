@@ -40,3 +40,17 @@
 | `agent-handoff-2026-12-14.md` | 旧主线交接 | G1–G4 交接记录；新交接见 `../agent-handoff.md`。 |
 | `paper/` | 旧主线论文草稿（计算数学口径） | 格式本身被换 ⇒ 草稿封存；能量格式定型后按新口径另起。 |
 | `reproducibility.md` | 旧方向基线快照（2026-12-13 审计） | 钉在旧 commit 的环境/复现快照，随审计封存。 |
+
+---
+
+## 2026-12-16 Lean 树物理归档（参数依赖方向 vs 参数自由方向）
+
+> 用户要求把「需要调优参数」和「不需要调优参数」作为两个方向隔离，避免旧罚参数、
+> 旧稳定性假设、旧根定理通过 import 污染当前证明上下文。旧树不删除，物理移入归档并
+> 从默认构建、当前定理树与当前评分中移出。
+
+| 归档 | 是什么 | 一句话结论（为何归档） |
+|---|---|---|
+| `archive/lean-penalty-sipg/`（含 `HOFVM/`、`HOFVM.lean`） | 原 67 模块 LS 恢复 + 罚 SIPG Lean 证明树 | 含 `ηs/η0/hbig/hηle/ηmin/C_grad` 与条件根定理；参数依赖旧方向，冻结、不构建、不得作为当前证明引用；旧 theorem-tree / assumption-ledger 快照同目录保存 |
+| `archive/lean-legacy/`（含 `CMath/`、`CMath.lean`） | 旧 CMath 二阶/超收敛树 | 含 sorry 占位与历史假命题；与当前参数自由格式无直接帮助，冻结 |
+| 当前 `HOFVM/`（根模块 `HOFVM.lean`） | 16 个参数自由通用模块 | 仅保留抽象 Strang/强制模板、边界望远镜、Gram、矩/重构/恢复代数、Taylor/Bramble–Hilbert、Gauss 求积；无调优参数；尚无具体新格式根定理 |

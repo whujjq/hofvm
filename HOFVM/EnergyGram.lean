@@ -5,9 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib
 
 /-!
-# Assumption 5（§1–3）：能量 Gram 矩阵的对称性与正定性
-
-对应 `docs/deepseek-audit/03-stability.md` §1–3。
+# 能量 Gram 矩阵的对称性与正定性
 
 在干净的抽象层（无几何）上：离散能量型为 `Q(v) = ∑ᵢ qᵢ(v) + b(v)`，
 其中每个 `qᵢ` 是非负二次型（标准实例 `qᵢ v = ‖Tᵢ v‖²`，`Tᵢ` 线性），`b` 是边界跳项。

@@ -7,11 +7,10 @@ import HOFVM.EnergyInfSup
 /-!
 # 强制 ⇒ inf–sup（Lax–Milgram 路线的桥）
 
-对应 `paper/main.tex` §3 与 `docs/stability-diagnostic.md` 的数值判定：P2 小罚
-（`η₀ ∈ {1,4}`）情形下，消元算子 `a_h` 在能量范数下是**均匀强制**的
-（`α_h` 远离 0），而大罚反而破坏强制。本文件给出从**强制性**到 `EnergyInfSup` 里
-**离散 inf–sup 条件 (A5)** 的标准小代数桥，使小罚情形可以走更简单的
-Lax–Milgram 路线，而不用一般的 inf–sup 论证。
+本文件给出从**强制性** `Coercive a_h α` 到 `HOFVM.EnergyInfSup.InfSup` 里
+**离散 inf–sup 条件**的标准小代数桥，使强制情形可以走更简单的 Lax–Milgram
+路线，而不用一般的 inf–sup 论证。这里 `a_h` 和 `V` 是一般抽象对象，不含任何
+具体格式的罚参数或调节参数。
 
 三条内容（0 `sorry` / `admit` / `axiom`）：
 

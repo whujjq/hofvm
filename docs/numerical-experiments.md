@@ -276,3 +276,26 @@ r3t-1 | B2 定标 ℚ 线性组（1D 三窗 S_min/S_patch） | S_min Farkas y^Tb
 r3t-1 | probe.lean 编译+公理审计 | EXIT=0、43 定理仅三标准公理、0 sorry | exit 0 + 三公理 | 绿 | 排除『P1/核链条/1D 锚复现有形式化漏洞』（binder 显式不洗白）
 r3t-1 | M-D2 Lean 变异（h²/3→h²/4） | 变异后编译失败、残余 goal 180↔192 指对 1/3 定标 | 必须 KILLED | 红 | 变异有效（断言非永真）
 r3t-1 | G2 谱/G3/制造解/F7/其余变异 | not-run（probe.log 止于 PART 2c） | — | n.a. | 数值通道中断如实记（不做假阶）
+
+### pf-rt-tri：无参数混合 RT/FVE（2026-12-16）
+
+> 候选 `pf-rt-tri-v1`，spec SHA-256 `056d7308b43732d6d3a9e1fc0e3acb49ded7710a6f52f64dfecdba99574a544b`。
+> 通道：NUM（E0+E1）；合同：`hofvm-problem-contract-v2`（v2 仅修改 D0/P3/P4
+> 文字口径；PDE/网格/问题/边界/阶数公式与 v1 相同）。
+> 产物：`probe/energy/pf-rt-tri/{spec.md,probe.py,results.json,report.md,verdict-num.json}`；
+> 实现：`py/fvm_research/adapters/pf_rt_tri.py`；测试：`py/tests/test_pf_rt_tri.py`。
+
+| 实验 | 配方 | 关键指标 | 与断言比较 | 红/绿 | 排除了什么 |
+|---|---|---|---|---|---|
+| pf-rt-tri 精确性/守恒 | 三角 level0；r=1,2；`poly2_iso`/`poly2_aniso` × dirichlet/neumann/mixed_lr/mixed_bl；精确 W 与 RT 基 | 通量 L2 误差 1.2e-14–1.6e-13；r=2 压力 1.9e-15–7.3e-15；单元平衡 ≤2.3e-13；KKT 对称 0；任意 DOF 平衡恒等式 ~7e-15 | 全部通过（r=1 压力为 P1 投影误差，符合理论） | 绿（E0） | 排除边界符号、Neumann 本质面矩、gauge 与通量复现错误 |
+| pf-rt-tri 谱/可解性 | 三角 level0；trig_aniso；r=1,2；dirichlet/mixed_lr/neumann；显式约化算子 A=BᵀW⁻¹B 与压力质量矩阵广义特征值 | Dirichlet/mixed 最小特征值 23.7–33.4；Neumann 恰 1 个零特征值（gauge 残差 ~2e-16）；非零条件数 78.8/326.8/215.1/897.7 | SPD/核/SPD 通过；均匀条件数界未证 | 绿（有界 patch） | 排除可解性/常数核缺失；不声称 h 一致条件数 |
+| pf-rt-tri 收敛（C2） | 5 层（n=4..64）；三角/kershaw-tri/sine-tri；r=1,2；`trig_aniso`；dirichlet 与 kershaw-tri 上 neumann/mixed_lr/mixed_bl | r=1 压力/通量末段率 ~1.99–2.01；r=2 末段率 ~2.997–3.02；末三层拟合 r=1 1.985–2.008、r=2 2.997–3.019 | 观测阶符合 r+1；E1，不是定理 | 绿（E1） | 排除高阶机制仅结构化网格或全 Dirichlet 的假象（限仿射三角形） |
+| pf-rt-tri 收敛（C3） | 5 层；三角/kershaw-tri；r=1,2；`smooth_var`；dirichlet | r=1 末段率 ~2.00；r=2 末段率 ~3.00 | 观测阶符合；变系数复现未作解析证明 | 绿（E1） | 排除只对常系数工作的假象（限仿射三角形/光滑变系数） |
+| pf-rt-tri 求解器/变异 | 稀疏直接 KKT；r=2 精确 patch 扰动与单边界面通量反号 | 最大 KKT 相对残差 1.42e-13；收敛行最大单元平衡 2.42e-9；压力扰动 1e-2 使通量误差 1.5e-13→3.0e-2；翻一面符号使平衡 2.3e-13→3.1e-1 | 变异均红 | 绿+红 | 排除守恒断言永真/通量符号无效 |
+| pf-rt-tri 测试接入 | `py/tests/test_pf_rt_tri.py` 4 tests + 既有 32 tests | 36 tests OK（12.2s） | 全部通过 | 绿 | 排除 adapter 与 harness 接口/缓存状态错误 |
+
+**结论（如实）**：`schemeStatus=usable-in-scope`（仿射三角形、C1/C2/C3、r=1/2、四边界与 pure-Neumann gauge），
+`targetStatus=limited`。r=2 在声明域上 **E1 观测三阶且通量/压力均如此**，但不是 E2/E3 定理；
+无一般非仿射四边形/多边形、无网格一致条件数证明、无物理 Lean 桥；新颖性不主张（标准 mixed RT/FVE）。
+混合互补能量配对是 `Wq=Bu`，不是 `face_flux=dE/dy`。下一步是在干净的参数自由 Lean 树中
+接入实际 RT_r/Piola/装配并直接证明稳定性+逼近+一致性收敛定理（不以 LP 为假设）。

@@ -11,12 +11,9 @@ import Mathlib.LinearAlgebra.Pi
 import Mathlib.Tactic
 
 /-!
-# Assumption 3：一致稳定多项式恢复的谱界（恢复采样左逆的谱强化）
+# 一致稳定多项式恢复的谱界（恢复采样左逆的谱强化）
 
-`AverageLeftInverse.lean` 把「满列秩 ⇔ 正规矩阵可逆」在 **ℚ** 上建立为纯代数事实
-（`normal_det_unit_iff_fullColumnRank`、`lsLeftInverse_mul`），但**不给出**正规矩阵
-可逆性的**均匀程度**：网格细化下条件数是否保持有界？这正是论文新分析 Assumption 3
-（§3, `as:recovery`）要固化的一步。
+这里需要的是一个带均匀常数的谱界：网格细化下正规矩阵的条件数是否保持有界？
 
 ## 数学内容（ℝ 层，谱界是分析对象）
 
@@ -24,7 +21,7 @@ import Mathlib.Tactic
 
     M_{K,L,α} = 1/|L| ∫_L ψ_α^K dx
 
-`W_K` 为对角正权重矩阵。Assumption 3 是**一致谱界**
+`W_K` 为对角正权重矩阵。需要的是**一致谱界**
 
     c₀ I ≤ M_Kᵀ W_K M_K ≤ C₀ I ,   c₀, C₀ > 0 与 h, K 无关。
 
@@ -85,7 +82,7 @@ noncomputable def lsRecoverW (A : Matrix (Fin M) (Fin N) ℝ)
     (W : Matrix (Fin M) (Fin M) ℝ) (data : Fin M → ℝ) : Fin N → ℝ :=
   lsLeftInverseW A W *ᵥ data
 
-/-- **Assumption 3**：一致稳定多项式恢复谱界。
+/-- **一致谱界**：一致稳定多项式恢复的谱界。
 
 在缩放单项式基下要求一致谱界 `c₀ I ≤ MᵀWM ≤ C₀ I`，即对一切缩放系数向量 `d`：
 

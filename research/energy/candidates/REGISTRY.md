@@ -74,3 +74,12 @@
 | r3g-2 | incidence-coupled Gram·边界能量项 | W=W_int+W_∂ | — | **refuted**（invalid/E0：对称 W×非自伴荷载不相容；W_∂ 被 F10 证无用）→ salvage r3g-3=自伴化配对 |
 | r3t-1 | Cartesian 全张量 Λ 张量积 | anq-1 正统接班（主张三分立+边界三分解+deg≥2k） | B1 边界通量脱离严格能量梯度；Dirichlet 末段阶数 0.845/0.830/0.662；B2 已测支持欠定 | **周期原型 / target not met**（局部 Q₂ 能量与采样核/谱通过；周期观测阶约 2；不宣称完成 Dirichlet FVM） |
 | r3g-1p/r3g-3（salvage 屏幕） | incidence-coupled Gram·dual-load 修复 | ℓ*=T^{-T}ℓ0 后 R_a/R_b 行组精确可行性（1D n=1..4、2D 1×1 全 Dirichlet P2） | 1D 一致但强制 `W[m2,m2]=0`（永不正定）；2D 不一致（rank 39/40，Farkas） | **refuted/infeasible at E0**（`probe/energy/r3g-salvage/report.md`；仅定义级：去掉常矩坐标 + 2D 面矩/精确边界泛函后再重测；不跑 SDP/大 patch） |
+
+### round-4（2026-12-16）：parameter-free 方向与混合 RT/FVE
+
+> 2026-12-16 用户澄清：cell moments 非必选；P4 零调参为硬红线；LP 是充分性工具而非
+> 收敛阶前提；核心为局部守恒、SPD/核与有解易解。旧 LS+SIPG 罚参数 Lean 树已归档隔离。
+
+| id | 族 | 一句话定位 | 自报死穴（验证波靶点） | 状态 |
+|---|---|---|---|---|
+| pf-rt-tri | 混合 RT/FVE 互补能量（无参数） | 共享 RT_r 面通量矩 + 胞压力 P_r 矩 + 硬 div 匹配；W=∫Λ⁻¹φᵢ·φⱼ；完整 Dirichlet/Neumann/混合/pure-Neumann gauge；仿射三角形（含合同 kershaw/sine 对角三角化）；无任何罚/稳定化参数 | 一般非仿射四边形/多边形、误差定理、网格一致条件数、物理 Lean 桥、C4；新颖性不主张（标准 mixed RT/FVE） | **usable-in-scope / target limited**（spec sha256 `056d7308b43732d6d3a9e1fc0e3acb49ded7710a6f52f64dfecdba99574a544b`；r=1 观测二阶、r=2 观测三阶；所有 4 边界×poly2 精确通量复现；小 patch SPD/核；36 py tests 全绿；E0+E1；`probe/energy/pf-rt-tri/`） |

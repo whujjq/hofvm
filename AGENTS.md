@@ -6,7 +6,7 @@
 
 ## 0. 一句话主线
 
-**高阶保守 SPD FVM/FVE 战役**：高阶必须使用真实新增解自由度，优先研究 cell moments，并比较 hybrid HHO/FVE、mixed RT/FVE、MFD 与能量梯度路线；不得预设 periodic、vertex-only 或某一种弱形式为目标限制。
+**高阶保守 SPD FVM/FVE 战役**：高阶必须使用真实新增解自由度或声明的高阶机制（**cell moments 是选项而非必选**）；核心指标是声明的局部守恒口径（cell-centered 或 dual-cell/vertex-centered）、SPD/核与有解易解；**P4 零调优参数是硬红线**；**LP 是充分性诊断/工具，不是收敛阶证明的硬前提**，优先直接从实际离散定义证明稳定性 + 逼近性 + 一致性/误差方程。比较 hybrid HHO/FVE、mixed RT/FVE、MFD 与能量梯度路线；不得预设 periodic、vertex-only 或某一种弱形式为目标限制。
 过 P1–P4 义务（面局部守恒/核与严格凸/高阶一致/无手调参数），覆盖声明的 Dirichlet、Neumann、混合边界，并以 `energy-format` 子代理工作流驱动「规格锁 →（数值 ∥ Lean）验证 → 失败证反 → 裁决」（见 `docs/energy-format-workflow.md`）。
 前一主线（LS 恢复 + 罚 SIPG 的 G1–G4 卸 binder）**已彻底封存** `docs/archive/`，不再推进。
 **每波验证完成后固定动作（用户指令 2026-12-14）**：README §11 campaign log 补经验 → 更新相关账本与路线评分 → commit。

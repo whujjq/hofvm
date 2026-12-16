@@ -12,15 +12,12 @@ import Mathlib
 
     ∫ x in -1..1, p x = gauss3 p
 
-（`gauss3_exact`）。这是 HOFVM 缺口 G4（T4 求积）的核心引理：P2/P3/P4 面通量被积
-（常数 Λ、直边）次数 ≤ 4 < 5，故三点 Gauss 逐项精确，与精确面积分一致。
+（`gauss3_exact`）。这是可复用的精确求积引理：次数 ≤ 5 的一维多项式积分可精确计算。
 
 红灯断言：`lake env lean HOFVM/GaussQuadrature.lean` 退出 0 且 `#print axioms` 仅
 `[propext, Classical.choice, Quot.sound]`，无 `sorryAx`。
 
-**尚未覆盖**（单独义务）：把 HOFVM 的面几何（`cellMid` / `integratedNormal`）映射到
-参考面 [-1, 1] 的「transport」引理，即 `∫_σ g ds = |σ|/2 · ∫_{-1}^1 g(param(t)) dt`，
-再把 `gauss3` 接到 `sipgFlux` 的积分口径。
+**使用说明**：把具体网格的面几何映射到参考区间 [-1, 1] 的 transport 引理，以及将 `gauss3` 接到具体通量的积分口径，由新格式的规格与证明另行完成。
 -/
 
 open scoped Interval

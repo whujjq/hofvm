@@ -5,17 +5,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib
 
 /-!
-# Theorem 8：broken 能量范数误差估计（inf–sup 路线，Strang 模板）
+# 抽象 Strang 模板：逼近 + 离散 inf–sup + 对偶范数一致性 ⇒ 误差界
 
-对应 `paper/main.tex` §3 的 Theorem 8。用**离散 inf–sup 条件**（(A5)）替换经典
-SIPG 强制性作为稳定性腿，配合 (A4) 逼近与 (A6) 对偶范数一致性，经 Strang 分解
+本文件提供一个与具体网格/格式无关的抽象误差模板。用**离散 inf–sup 条件**作为
+稳定性腿，配合逼近与对偶范数一致性，经分解
 
     `u - p_h = (u - I_h u) + (I_h u - p_h)`
 
-推出能量范数误差界 `‖u - p_h‖_{1,h} ≤ C · h^k · |u|`。
+推出误差界 `‖u - p_h‖ ≤ (C_app + C_cons / β) · h^k · semi u`。
 
-本文件**不**引入任何 SIPG 强制性机制；`a_h` 一般非对称。三项解析假设
-(A4)/(A5)/(A6) 与误差方程均为显式 binder，无 `sorry` / `axiom` / `admit`。
+三项解析假设与误差方程均为显式 binder，无 `sorry` / `axiom` / `admit`；
+本模板不预设对称性、强制性或线性保持等特定格式性质。
 
 红灯断言：`lake env lean HOFVM/EnergyInfSup.lean` 退出 0，且
 `#print axioms` 仅列 `propext` / `Classical.choice` / `Quot.sound`。

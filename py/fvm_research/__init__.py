@@ -1,6 +1,6 @@
 """Shared research harness for high-order conservative SPD FVM/FVE candidates.
 
-This package implements the common problem contract ``hofvm-problem-contract-v1``
+This package implements the common problem contract ``hofvm-problem-contract-v2``
 (``research/energy/problem-contract.md``): mesh families, manufactured problems with
 boundary partitions, the narrow ``SchemeAdapter`` interface, and generic test-kit
 helpers.  It contains no candidate scheme implementation.

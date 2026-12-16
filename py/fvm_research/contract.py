@@ -1,4 +1,4 @@
-"""Machine-readable common problem contract (M1), v1.
+"""Machine-readable common problem contract (M1), v2.
 
 The human-readable source is ``research/energy/problem-contract.md``.  Both must
 change together; changing any value here creates a new contract version.
@@ -9,11 +9,11 @@ from __future__ import annotations
 import hashlib
 import json
 
-CONTRACT_ID = "hofvm-problem-contract-v1"
-CONTRACT_VERSION = "2026-12-15"
-#: Frozen SHA-256 of the v1 manifest; tests fail if any contract value changes
+CONTRACT_ID = "hofvm-problem-contract-v2"
+CONTRACT_VERSION = "2026-12-16"
+#: Frozen SHA-256 of the v2 manifest; tests fail if any contract value changes
 #: without a version bump.
-CONTRACT_SHA256 = "832791217f202a5eb7eaf3b354541acccf85fde94a654a8597c22e1e805fe654"
+CONTRACT_SHA256 = "60dc3d59df036faf8705c8695d02f74d63ff2273c36d05dadddaf09c28f6fe56"
 
 DOMAIN = (0.0, 0.0, 1.0, 1.0)
 PDE = "-div(Lambda grad u) = f"
@@ -42,6 +42,25 @@ COEFFICIENT_CLASSES = {
     "C3": "smooth variable SPD Lambda(x), uniformly elliptic",
     "C4": "interface-aligned piecewise constant (optional, declared scope)",
 }
+
+#: v2 criteria clarifications (2026-12-16).  They do not change the PDE,
+#: meshes, problems, boundary cases or expected order formula of v1.
+HIGH_ORDER_MECHANISM = (
+    "any genuine added solution DOFs or declared high-order mechanism; "
+    "cell moments are an option, not mandatory"
+)
+LOCAL_CONSERVATION = (
+    "declared cell-centered single-valued face flux or dual-cell/vertex-centered balance; "
+    "boundary/source terms included; structural for arbitrary DOFs"
+)
+TUNING_PARAMETER_POLICY = (
+    "no penalty, stabilization amplitude, weight or empirical threshold unless a "
+    "strictly derived closed-form optimal/geometric estimate is proved; default zero"
+)
+LINEARITY_PRESERVATION_POLICY = (
+    "LP is an optional sufficient diagnostic/tool, not a hypothesis of the "
+    "convergence-order theorem; prefer direct stability + approximation + consistency proofs"
+)
 
 
 def expected_orders(k: int) -> dict:
@@ -72,6 +91,10 @@ def contract_manifest() -> dict:
         "problem_ids": list(PROBLEM_IDS),
         "boundary_cases": BOUNDARY_CASES,
         "coefficient_classes": COEFFICIENT_CLASSES,
+        "high_order_mechanism": HIGH_ORDER_MECHANISM,
+        "local_conservation": LOCAL_CONSERVATION,
+        "tuning_parameter_policy": TUNING_PARAMETER_POLICY,
+        "linearity_preservation_policy": LINEARITY_PRESERVATION_POLICY,
         "expected_orders_k2": expected_orders(2),
     }
 

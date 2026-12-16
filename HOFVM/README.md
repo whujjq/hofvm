@@ -1,0 +1,58 @@
+# Current HOFVM Lean library (parameter-free tools only)
+
+This directory is the **current** Lean library root (`lake build HOFVM`).
+It contains only parameter-free generic mathematical tools that are useful
+for constructing and proving new parameter-free finite-volume/FVE schemes.
+
+## Separation from the archived tree
+
+- The former 67-module LS-recovery + penalty-SIPG proof tree (including its
+  penalty parameters `ηs`, `η0`, `hbig`, `hηle`, and the conditional roots
+  `fvm_end_to_end_energy*`, `l2_end_to_end_k3/k4`,
+  `hofvm_energy_convergence`) is archived at
+  `archive/lean-penalty-sipg/` and is **not** built or imported here.
+- The legacy `CMath/` tree is archived at `archive/lean-legacy/`.
+- Do not import anything from those archives into this library.
+
+## Modules currently included
+
+| Module | Contents / role |
+|---|---|
+| `EnergyInfSup` | Abstract Strang template: `Approximates`, `InfSup`, `DualConsistent`, `ErrorEquation`; `energy_error_of_infsup`. No symmetry/coercivity/linearity-preservation assumption; all analytic inputs are explicit binders. |
+| `CoerciveInfSup` | `Coercive a_h α`; `infSup_of_coercive`; `energy_error_of_coercive`. |
+| `P2Energy` | `k=2` specializations of the abstract error template. |
+| `BoundaryFace` | Abstract boundary-face / interior-antisymmetry model; `conservation_telescoping` with boundary sum. |
+| `GlobalConsistency` | Global residual pairing identity with boundary terms; cell-average difference bound. |
+| `EnergyGram` | Symmetry and positive-definiteness template for energy Gram forms. |
+| `MomentCancellation` | Polynomial shift/moment cancellation identities (useful if a new format chooses moments). |
+| `Recovery` | Generic least-squares recovery algebra. |
+| `Lagrange1D` | 1D Lagrange/dual-basis machinery. |
+| `RecoverySpectral` | Uniform spectral bound template for stable polynomial recovery; moment remainder bridge. |
+| `PkReconstruction` | Polynomial reconstruction basis/unisolvence helpers. |
+| `Taylor`, `LineRestriction`, `TaylorGeneric`, `BrambleHilbert` | Taylor remainder and Bramble–Hilbert-style approximation tools. |
+| `GaussQuadrature` | Exact three-point Gauss–Legendre quadrature for degree ≤ 5 on [-1,1]. |
+
+All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
+concrete new scheme yet**, and no penalty/tuning parameter is permitted in any
+new theorem statement (P4 hard rule).
+
+## Target for the next Lean work
+
+For the chosen parameter-free scheme:
+
+1. define the actual DOFs (cell moments are optional; any valid added solution
+   DOFs/mechanism is allowed), geometry, loads, boundary rows and assembled
+   operator;
+2. prove SPD / kernel / uniform stability (or inf–sup) without tuning
+   parameters;
+3. prove approximation and consistency/error-equation bounds directly;
+4. derive the claimed convergence order **directly**, without requiring
+   linearity preservation as a hypothesis (linearity preservation may be a
+   derived diagnostic/corollary only);
+5. audit `#print axioms` (standard three only), no `sorry`/`admit`/custom
+   `axiom`, and verify the physical operator bridge matches the locked spec.
+
+Use `lake build HOFVM` and `lake env lean HOFVM/<File>.lean` for checks.
+
+Build status (2026-12-16): `lake build HOFVM` succeeded (16 modules); the reported
+theorems depend only on `[propext, Classical.choice, Quot.sound]`.

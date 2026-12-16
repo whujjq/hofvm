@@ -1,11 +1,21 @@
-# Common problem contract (M1) — `hofvm-problem-contract-v1`
+# Common problem contract (M1) — `hofvm-problem-contract-v2`
 
-> Status: **locked v1** (2026-12-15). Every candidate verification wave (numerical and Lean)
+> Status: **locked v2** (2026-12-16). Every candidate verification wave (numerical and Lean)
 > records this contract id plus the candidate's own locked `spec_id`/SHA-256.
 > Machine-readable parameters live in `py/fvm_research/contract.py`
 > (`CONTRACT_ID`, `contract_hash()`); the harness must not cache across a changed candidate spec hash.
-> Manifest SHA-256: `832791217f202a5eb7eaf3b354541acccf85fde94a654a8597c22e1e805fe654`.
-> Changing any item below creates `hofvm-problem-contract-v2` and invalidates verdicts tied to v1.
+> Manifest SHA-256: `60dc3d59df036faf8705c8695d02f74d63ff2273c36d05dadddaf09c28f6fe56`.
+> Changing any item below creates `hofvm-problem-contract-v3` and invalidates verdicts tied to v2.
+>
+> **v1 → v2 (2026-12-16) changes only the criteria wording:**
+> cell moments are optional (any genuine high-order solution mechanism/added DOFs is
+> eligible); P4 forbids tuning parameters (default zero) unless a strictly derived
+> closed-form optimal/geometric estimate is proved; linearity preservation is a
+> sufficient diagnostic/tool, not a required hypothesis; local conservation must
+> declare either cell-centered single-valued face flux or dual-cell/vertex-centered
+> balance. The PDE, meshes, manufactured problems, boundary cases, coefficient
+> classes and expected-order formula are unchanged. Old v1 verdicts remain valid
+> for their recorded v1 manifest; new runs must record v2.
 
 This document fixes the common PDE, coefficient class, mesh families, boundary partitions,
 DOF/degree contract, manufactured problems, norms and target rates used by all high-order
@@ -75,23 +85,27 @@ stability constant degrade with $h$ or with the distortion amplitude via an unpr
 
 ## 4. DOF and degree contract (D0)
 
-- Minimum target polynomial degree: $k=2$; candidates may implement higher $k$.
-- Each cell $K$ has the mean $\bar u_K = |K|^{-1}\int_K u$ and independent centered cell moments
-  for multi-indices $1\le|\alpha|\le k$:
-  $$m_{K,\alpha} = \frac{1}{|K|}\int_K \left(\frac{x-x_K}{h_K}\right)^\alpha u(x)\,dx .$$
-  Count per cell: $\binom{k+2}{2}$ total ($\frac{k(k+3)}{2}$ moments $+1$ mean); e.g. $k=2$: 6 total
-  (5 moments), $k=3$: 10 total (9 moments). The exact normalization must be declared by the
-  candidate; the test harness checks unisolvence of the chosen polynomial basis.
-- Face unknowns (trace and/or flux moments) are candidate-specific; the candidate must state
-  the degree and count per face and whether they are retained globally or statically condensed.
-  Recommended face trace basis: polynomials of degree $\le k_f$ on each face, $k_f+1$ moments per face.
-- Every cell moment must enter the assembled equations or the discrete energy as an independent
-  solution DOF (retained or condensed only by exact local elimination). Post-processing only,
-  algebraically redundant moments, or moments not changing residual/energy are a D0 red light.
-- D0 verification required: (i) count table; (ii) unisolvence rank test on every cell at sampled
-  levels; (iii) moment-activity perturbation (fix the mean, perturb one moment, residual/energy
-  must change); (iv) ablation with moments removed/zeroed (order must drop or the advertised
-  mechanism must be explained).
+- **Cell moments are an option, not mandatory.** Candidates must declare a genuine
+  high-order solution mechanism / added solution degrees of freedom. Eligible mechanisms
+  include cell moments, face/edge/trace/flux moments, RT/MFD/HHO unknown sets,
+  higher-degree local spaces, or a justified high-order reconstruction that actually changes
+  the discrete equations/energy. Post-processing-only or reconstruction-scratch information
+  does not satisfy D0.
+- Minimum target polynomial degree: $k=2$ (target solution order at least 3 in
+  the v2 contract); candidates may implement higher $k$. If cell moments are used, the
+  cell mean and independent centered moments may be
+  $$m_{K,\alpha} = \frac{1}{|K|}\int_K \left(\frac{x-x_K}{h_K}\right)^\alpha u(x)\,dx,$$
+  with per-cell count $\binom{k+2}{2}$ (e.g. $k=2$: 6 total). This is one permitted
+  normalization, not a required DOF set; the candidate must declare its chosen basis.
+- Face/edge/flux/trace unknowns are candidate-specific; the candidate must state
+  degree/count per face and whether they are retained globally or statically condensed.
+- Every declared solution DOF/mechanism must enter the assembled equations or energy as an
+  independent entity (retained or condensed only by exact local elimination). Algebraically
+  redundant, post-processing-only or non-activating information is a D0 red light.
+- D0 verification required: (i) DOF/mechanism count table; (ii) unisolvence/rank test for the
+  chosen local space at sampled levels; (iii) activity perturbation (perturb a declared DOF,
+  residual/energy must change); (iv) ablation of the claimed high-order mechanism (order must
+  drop or the mechanism's role must be explained).
 
 ## 5. Boundary cases (B)
 
@@ -185,10 +199,11 @@ contract id, candidate spec id/hash, evidence level, covered domain (meshes/coef
 and uncovered obligations. Scheme validity (`schemeStatus`) and project-target attainment
 (`targetStatus`) are reported separately.
 
-## 10. Out of scope for v1
+## 10. Out of scope for v2
 
 - Non-convex polygonal cells, 3D polyhedra, unfitted interfaces, nonconforming mesh families.
-- Post-processing/reconstruction-only "higher order" without independent cell-moment DOFs.
+- Post-processing/reconstruction-only "higher order" without independent solution DOFs or a
+  declared high-order mechanism that enters the discrete equations.
 - Periodic-only evidence as the sole boundary justification.
 - Any candidate using a free hand-tuned parameter (P4); parameters must come from geometry and
   material data, or the candidate reports target not met.
