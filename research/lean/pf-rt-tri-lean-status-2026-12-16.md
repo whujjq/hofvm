@@ -1,138 +1,106 @@
-# `pf-rt-tri` Lean verification status (2026-12-16)
+# `pf-rt-tri` Lean verification status (2026-12-16 update)
 
-本次工作继续的是 `pf-rt-tri` 的 **r=1 参考层/局部层** 形式化。下面的
-“已证”只指所列 Lean 定理本身；不把它外推为尚未完成的一般网格/变系数/
-收敛/物理桥结论。
+本报告记录当前 Lean 形式化进展；结论只覆盖列出的定理本身。证据分级：
 
-## 0. 当前证据边界（先读）
+- **E1**：Lean 编译、`#print axioms` 通过，但仍为符号/参考/局部层；
+- **E2**：在 E1 基础上与 Mathlib 一维/迭代区间积分做了单项式或多项式 eval
+  链接；
+- **E3**：完整物理算子/全局网格/边界/收敛定理；**目前尚未达到**。
 
-1. 已形式化的积分是**符号精确积分**：由多项式系数和单项式积分公式定义；
-   与 Mathlib `MeasureTheory`/Lebesgue 积分的同一性尚未证明。
-2. 已形式化的能量限于：
-   - 参考三角形；
-   - 常系数对称 SPD 张量；
-   - 仿射 Piola 的代数拉回/显式质量矩阵。
-3. 已形式化的约束限于：
-   - 参考胞 `r=1` 的显式 `B`；
-   - 双胞 + 一个完整共享面矩对（`L0,L1`）的代数 KKT 测试；
-   - 抽象纯 Neumann gauge 代数。
-4. **没有** 一般变系数 `Λ(x)`、实际网格 incidence、全局面 DOF 全局装配、
-   Dirichlet/Neumann/mixed 的具体边界 RHS、`r=2`、P3 误差估计、P4 收敛定理
-   或 P5 物理算子桥的 Lean 定理。
-5. 已完成的定理的 `#print axioms` 均为标准三公理
-   `[propext, Classical.choice, Quot.sound]`；未见 `sorryAx`。
+## 0. 当前边界（先读）
 
-## 1. 模块与已证内容
+1. **没有**完成完整 `pf-rt-tri` 的 P3 误差估计、P4 收敛定理或 P5 物理算子桥。
+2. 已形式化的 2D 积分桥是 `intervalIntegral` / 迭代区间积分，不是 Mathlib
+   `MeasureTheory` 二维 Lebesgue 测度下的三角形 set integral/Fubini 同一性。
+3. 已形式化的能量是参考胞/常系数张量/仿射 Piola 的代数拉回；没有一般变系数
+   `Λ(x)`、真实网格全局装配、共享面 DOF 编号或全局 Schur/KKT 双射。
+4. 已形式化的约束仍是参考约束矩阵；仿射 Piola 后的压力基/约束变换尚未证明。
+5. 已形式化的边界/gauge 是抽象代数定理；没有 Dirichlet/Neumann/mixed/
+   pure-Neumann 的实际全局 `B`、右端兼容条件与边界 RHS 装配。
 
-### 1.1 P0：抽象 KKT 代数
+## 1. P0：抽象 KKT 代数
 
 - `HOFVM/PFRTTri/KktAlgebra.lean`
-  - `QuadPosDef` 定义及 `QuadPosDef.isUnit`、`schur_quadPosDef`、
-    `kktMap_injective`；
-  - 前提是抽象 `W` SPD、`B` 列满秩；不包含具体几何。
-
-### 1.2 P1a/P1b：参考 `RT_1` 基、散度、DOF 和矩
-
-- `HOFVM/PFRTTri/ReferenceRT1.lean`
-  - 参考 `RT_1` 缩放基、`divRT1`、`div_surjective_on_P1`。
-- `HOFVM/PFRTTri/ReferenceRT1DOF.lean`
-  - 显式 8×8 `dofMatrix`、显式左逆 `dofLeftInverse`、
-    `dofMatrix_mulVec_injective`、`dofMatrix_isUnit`。
-- `HOFVM/PFRTTri/ReferenceRT1Integrals.lean`
-  - `monomialIntegral`、`polyMoment`、`triIntegral`；
-  - 三边法向矩和胞内 `∫ q_x,∫ q_y` 泛函；
-  - `dofMatrixMoments_eq_dofMatrix`、
-    `massMatrixMoments_eq_massMatrixRT1`；
-  - `referenceMomentRow` 线性、`referenceMomentFun_injective`、
-    `basisLin_injective`。
-- `HOFVM/PFRTTri/ReferenceRT1Mass.lean`
-  - 显式参考质量矩阵 `massMatrixRT1` 的有理 `L D Lᵀ` 分解与
-    `massMatrixRT1_quadPosDef`。
-
-### 1.3 P2：参考能量、约束和局部 KKT
-
-- `HOFVM/PFRTTri/ReferenceMonomialMass.lean`
-  - 六个标量单项式 `{1,x,y,x²,xy,y²}` 的 6×6 质量矩阵 SPD 证书。
-- `HOFVM/PFRTTri/ScalarMonomialEnergy.lean`
-  - 实符号矩 `triIntegralR`、标量平方展开
-    `triIntegralR (p*p)=dᵀGd`、`triIntegralR_scalarPoly_sq_pos`。
-- `HOFVM/PFRTTri/ReferenceTensorEnergy.lean`
-  - 实际 `rt1MassMatrix a b c`、二次型一致性
-    `rt1MassMatrix_dotProduct`、SPD 条件
-    `rt1MassMatrix_quadPosDef`（`a>0, ac-b²>0`）。
-- `HOFVM/PFRTTri/AffinePiolaEnergy.lean`
-  - `affinePiolaM J LamInv = Jᵀ Λ⁻¹ J`、`affinePiolaM_pos`；
-  - 拉回能量正性 `affinePiolaEnergy_pos`；
-  - 物理局部质量矩阵 `affinePiolaMassMatrix_quadPosDef`。
-- `HOFVM/PFRTTri/LocalConstraintRT1.lean`
-  - 显式 `divergenceMatrixRT1`/`constraintMatrixRT1`；
-    `constraintMatrixRT1_mulVec_injective`；
-  - 对实际 `rt1MassMatrix` 的 `referenceRT1_schur_quadPosDef`、
-    `referenceRT1_kktMap_injective`、`referenceRT1_kktMap_bijective`。
-- `HOFVM/PFRTTri/AffinePiolaKKT.lean`
-  - `affinePiolaKKT_bijective`：物理局部质量矩阵 + 参考约束矩阵的
-    KKT 映射双射。
-
-### 1.4 P1/P2：守恒、Pila 兼容、双胞装配
-
-- `HOFVM/PFRTTri/ReferenceConservation.lean`
-  - 单胞 `basis_local_flux_balance`、`local_flux_balance`；
-  - 抽象双胞 `two_cell_global_flux_balance`。
-- `HOFVM/PFRTTri/ReferenceDivergenceCompatibility.lean`
-  - 实化后的 `divRT1 (basisRT1 j)` 与显式散度矩阵一致。
-- `HOFVM/PFRTTri/TwoCellKKT.lean`
-  - 双胞 + 单共享面矩 `twoCellKKT_eq_zero`；
-  - 双胞 + 完整 `r=1` 共享面矩对 `twoCellKKTFull_eq_zero`；
-  - 均为齐次 KKT 核为零的代数装配测试。
+  - `QuadPosDef`、Schur SPD、KKT 单射。
+- `HOFVM/PFRTTri/KktBijective.lean`
+  - `kktLinear`、`kktMap_bijective`：抽象 SPD `W` + 列满秩 `B` ⇒ KKT 双射。
 - `HOFVM/PFRTTri/GaugeAlgebra.lean`
-  - 抽象规范增广 KKT：`gaugeAugmentedKKT_eq_zero`
-    （`W` SPD、`ker B=span{1}`、`g·1≠0`）。
+  - `gaugeAugmentedKKT_eq_zero`：抽象纯 Neumann gauge 核为零。
+- `HOFVM/PFRTTri/GaugeBijective.lean`
+  - 方形 gauge 系统 `(Wc-Bu, -Bᵀc+λg, g·u)` 的零核与双射性。
 
-### 1.5 P3 复现
+## 2. `r=1` 参考层与符号/解析矩
 
-- `HOFVM/PFRTTri/ReferenceReproduction.lean`
-  - `(P_1)^2` 向量场含于参考 `RT_1` 张成；
-  - `referenceP1_flux_unique`：唯一系数复现（配合 `basisLin_injective`）。
+- `ReferenceRT1.lean`：参考 `RT_1` 基、`divRT1`、`div_surjective_on_P1`。
+- `ReferenceRT1DOF.lean`：显式 8×8 DOF 矩阵、左逆、可逆性。
+- `ReferenceRT1Integrals.lean`：符号矩、DOF/质量矩阵同一、矩泛函单射。
+- `ReferenceRT1Mass.lean`：6×6 参考质量矩阵 SPD。
+- `ReferenceDivergenceCompatibility.lean`：实化散度与显式散度矩阵一致。
+- `ReferenceConservation.lean`：单胞/双胞局部通量守恒。
+- `ReferenceReproduction.lean`：向量 `P_1` 唯一复现、散度兼容、压力 `P_1`
+  散度满射。
+- 解析积分基础：
+  - `ReferenceEdgeIntegral.lean`：底边/左边 `L0,L1` 区间积分；
+  - `ReferenceBetaIntegral.lean`：beta 递推、对角边 `L0,L1,L2`，底边/左边 `L2`；
+  - `ReferenceTriangleIntegral.lean`：迭代三角形单项式积分；
+  - `ReferenceIntegralCast.lean`：符号矩 ℚ→ℝ cast；
+  - `ReferenceEvalIntegral.lean`：任意多项式 eval 的迭代积分等于 `triIntegralR`；
+  - `ReferenceRT1PolynomialAnalytic.lean`：r=1 面矩/内部矩的多项式 eval 解析链接。
 
-## 2. 仍未闭合的根义务
+## 3. `r=2` 参考层
 
-### 2.1 P2 几何与全局
+- `ReferenceRT2.lean`：15 维基、散度满射、向量 `P_2` 复现、散度兼容。
+- `ReferenceRT2Constraint.lean`：6×15 散度矩阵、15×6 约束矩阵、列满秩。
+- `ReferenceRT2DOF.lean`：显式 15×15 DOF 矩阵与左逆。
+- `ReferenceRT2Moments.lean`：r=2 符号 face/interior 矩定义；
+  `dofMatrixMomentsRT2_eq_dofMatrixRT2`；
+  `referenceRT2_unisolvence`、`basisLinRT2_injective`。
+- `ReferenceRT2AnalyticMoments.lean`：r=2 边 `L0,L1,L2` 与内部 `1,x,y` 的单项式
+  解析积分链接；`interior_weightRT2_polyMoment_eq_eval`。
+- `ReferenceRT2PolynomialEdge.lean`：对角/底边/左边任意多项式 eval 面矩链接。
+- `ReferenceRT2PolynomialInterior.lean`：内部 `1,x,y` 任意多项式 eval 链接。
+- `ReferenceMonomialMass3.lean`：degree≤3 标量单项式 Gram SPD。
+- `ReferenceRT2Energy.lean`：`rt2Energy`、显式 15×15 `rt2MassMatrix`、
+  二次型一致性、对称性与 `rt2MassMatrix_quadPosDef`。
+- `ReferenceRT2KKT.lean`：实约束矩阵列满秩、r=2 参考局部 KKT 双射。
+- `AffinePiolaRT2.lean`：r=2 仿射 Piola 局部质量矩阵 SPD 与 KKT 双射
+  （仍使用参考约束矩阵）。
+- `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
+- `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 
-1. **测度积分同一性**：把 `triIntegral`/`triIntegralR` 与 Mathlib
-   `MeasureTheory` 参考三角形积分严格连接。
-2. **实际多边形/三角形网格**：cell/face incidence、共享面 DOF 编号、
-   方向符号和 `r=1` 全部面矩的全局装配矩阵。
-3. **物理约束变换**：仿射 Piola 下压力基与散度约束的严格推导
-   （当前物理 KKT 的约束矩阵仍用参考 `B`）。
-4. **一般变系数 `Λ(x)`**：非 B 样条/多项式积分与求积误差、SPD 证明。
-5. **边界条件**：Dirichlet/mixed 的弱边界 RHS、Neumann 固定面矩、
-   pure-Neumann 兼容条件，以及实际全局 `B` 的核刻画。
-6. **全局 Schur/KKT 双射与 SPD**：目前只有参考局部和双胞代数测试。
+## 4. 仍未闭合的根义务
 
-### 2.2 P3/P4/P5
+### P2 几何/全局
 
-1. 通量/压力的局部和全局 L² 逼近估计、插值误差、稳定性和 inf-sup。
-2. 直接收敛定理（不把 LP 当根假设）与网格一致常数。
-3. 物理算子桥、散度–拉格朗日乘子桥、`#print axioms`/变异测试/独立审查。
-4. `r=2` 的参考代数、局部能量、约束和收敛证明；当前 Lean 只形式化 `r=1`。
+1. Mathlib 二维 Lebesgue 测度/Fubini 与迭代积分的严格同一性；
+2. 真实网格 cell/face incidence、共享面 DOF 编号与方向符号；
+3. 仿射 Piola 后压力基与散度约束矩阵的严格推导；
+4. 一般变系数 `Λ(x)` 的积分/求积、SPD 与稳定性；
+5. Dirichlet/Neumann/mixed/pure-Neumann 的具体全局 `B`、边界 RHS、
+   兼容条件与 gauge 实例；
+6. 全局 Schur/KKT 双射、全局守恒/装配与 `r=2` 双胞完整共享面 KKT。
 
-## 3. 复现/检查
+### P3/P4/P5
+
+1. 通量/压力局部和全局 L² 误差估计、插值误差、inf-sup 与网格一致常数；
+2. 直接收敛定理（不把 LP 当根假设）；
+3. 物理算子桥、散度—拉格朗日乘子桥与最终 `pf-rt-tri` 完整验证报告；
+4. 独立审查、变异测试与最终 goal 完成证据。
+
+## 5. 复现/检查
 
 ```sh
 cd /Users/jage/AI/hofvm
 lake build HOFVM
-python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceTensorEnergy.lean
-python3 scripts/lean_verify.py check HOFVM/PFRTTri/LocalConstraintRT1.lean
-python3 scripts/lean_verify.py check HOFVM/PFRTTri/TwoCellKKT.lean
-python3 scripts/lean_verify.py check HOFVM/PFRTTri/GaugeAlgebra.lean
-python3 scripts/lean_verify.py check HOFVM/PFRTTri/AffinePiolaKKT.lean
+python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT2Conservation.lean
+python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT2KKT.lean
+python3 scripts/lean_verify.py check HOFVM/PFRTTri/AffinePiolaRT2.lean
+python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalytic.lean
 ```
 
-## 4. 结论
+## 6. 结论
 
-当前 Lean 工作已形成一个**参考 `RT_1`、常张量、局部/双胞的代数闭环**：
-基与矩可逆、符号积分与 DOF/质量矩阵对齐、参考/仿射质量矩阵 SPD、
-约束矩阵满列秩、局部/双胞 KKT 可解，以及抽象 gauge 代数。
-
-它还不是完整 `pf-rt-tri` 验证：测度积分、实际网格全局装配、
-一般变系数、全部边界分区、`r=2`、P3 误差/P4 收敛/P5 物理桥仍需补齐。
+当前形成的是 **r=1 与 r=2 的参考基/矩/局部质量矩阵/局部 KKT、若干双胞代数
+装配、解析积分桥（1D 与迭代区间积分）**的 E1/E2 闭环。它仍不是完整
+`pf-rt-tri` 验证：二维 Lebesgue/Fubini、物理约束变换、真实全局网格与边界、
+一般变系数、P3 误差、P4 收敛、P5 物理桥仍未完成。

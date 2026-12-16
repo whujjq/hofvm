@@ -766,6 +766,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格 incidence/共享面 DOF 编号、物理 Piola、边界/gauge 与 P3–P5。
 
+### 0.9b59 Goal Round 61 进展：Lean 状态报告刷新（2026-12-16）
+
+- 重写 `research/lean/pf-rt-tri-lean-status-2026-12-16.md`，按 E1/E2 证据
+  分级汇总 r=1、r=2、P0–P2 与解析积分桥的现有定理；
+- 明确列出仍未完成的二维 Lebesgue/Fubini、Piola 约束变换、真实全局网格/
+  边界/gauge、一般变系数、P3 误差/P4 收敛/P5 物理桥；
+- 未改任何 Lean 定义/定理，保持 `lake build HOFVM` 9101 jobs 成功状态。
+- 仍保持目标 active；下一步应先处理真实全局装配与 Piola 约束桥，或继续推进
+  Mathlib 二维测度与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
