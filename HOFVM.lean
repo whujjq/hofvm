@@ -60,3 +60,4 @@ import HOFVM.PFRTTri.ReferenceMeasureConservation
 import HOFVM.PFRTTri.ReferenceEnergyMeasure
 import HOFVM.PFRTTri.ReferenceAffineChange
 import HOFVM.PFRTTri.AffinePiolaMeasure
+import HOFVM.PFRTTri.ReferenceMeasureMoments

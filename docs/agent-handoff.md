@@ -936,6 +936,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：r=2 物理 Piola 能量/约束桥、变系数、真实网格 incidence/边界/gauge、
   P3 误差/P4 收敛/P5 完整桥。
 
+### 0.9b75 Goal Round 77 进展：测度级内部矩（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMeasureMoments.lean` 并接入 `HOFVM.lean`：
+  - `interiorMoment_volume_eval`：多项式乘 `interiorTest` 的二维 Lebesgue
+    积分等于 `triIntegralR (p * interiorTestPoly i)`；
+  - `actualInteriorMomentRT2_volume_eq_cast` 与
+    `actualInteriorMoment_volume_eq_cast`：r=2/r=1 内部矩泛函的测度级链接；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：r=2 物理 Piola 能量/压力/散度约束桥、变系数、真实网格 incidence/
+  边界/gauge、P3 误差、P4 收敛、P5 完整桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
