@@ -735,6 +735,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：只是两个独立参考胞的乘积能量正性；尚未加入共享面约束/真实
   网格 incidence/物理 Piola/边界/gauge 与 P3–P5。
 
+### 0.9b56 Goal Round 58 进展：r=1 多项式面/内部矩解析链接（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRT1PolynomialAnalytic.lean` 并接入 `HOFVM.lean`：
+  - `fin2ToFin3` 与 r=1/r=2 边权重符号关系；
+  - `polyMoment_cast_map` 将 ℚ 符号矩 cast 为 ℝ 符号矩；
+  - `bottom_polyMoment_cast`、`diagonal_polyMoment_cast`、
+    `left_polyMoment_cast`、`interior_polyMoment_cast`：r=1 符号面矩/内部矩
+    与任意多项式 eval 的 Mathlib 迭代积分一致；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：r=1 与 r=2 的符号面矩/内部矩都已在任意多项式 eval 层连接到
+  Mathlib 迭代区间积分；仍未接入 Mathlib 2D Lebesgue/Fubini、物理 Piola、
+  全局装配/边界/gauge 与 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
