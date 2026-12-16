@@ -796,6 +796,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：双胞满射/可解性、真实网格 incidence/物理 Piola 约束、边界/gauge、
   P3–P5。
 
+### 0.9b62 Goal Round 64 进展：r=1 整体面/内部矩解析链接（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceRT1PolynomialAnalytic.lean`：
+  - `actualFaceMoment`、`actualInteriorMoment`；
+  - `faceMoment_cast_eq_actual`：r=1 整体 `faceMoment` 与 `mapRatToReal` 后的
+    任意多项式 eval 实际积分一致；
+  - `interiorMoment_cast_eq_actual`：r=1 整体内部矩与实际迭代积分一致；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：Mathlib 2D Lebesgue/Fubini、物理 Piola、全局装配/边界/gauge、P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

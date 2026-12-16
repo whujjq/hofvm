@@ -117,6 +117,42 @@ lemma interior_polyMoment_cast (p : R2Poly) :
     simp [interiorWeightRT2]
   rw [hw, interior_weightRT2_polyMoment_eq_eval]
 
+noncomputable def actualFaceMoment (edge : Fin 3) (i : Fin 2) (q : VecPoly) : ℝ :=
+  if edge = 0 then
+    -(∫ t in (0 : ℝ)..1,
+      (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then t else 0)
+        (mapRatToReal q.2)) * legendre2 (fin2ToFin3 i) t)
+  else if edge = 1 then
+    ∫ t in (0 : ℝ)..1,
+      (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then 1 - t else t)
+        (mapRatToReal (q.1 + q.2))) * legendre2 (fin2ToFin3 i) t
+  else
+    -(∫ t in (0 : ℝ)..1,
+      (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then 0 else 1 - t)
+        (mapRatToReal q.1)) * legendre2 (fin2ToFin3 i) t)
+
+theorem faceMoment_cast_eq_actual (edge : Fin 3) (i : Fin 2) (q : VecPoly) :
+    ((faceMoment edge i q : ℚ) : ℝ) = actualFaceMoment edge i q := by
+  fin_cases edge
+  · simp [faceMoment, actualFaceMoment]
+    rw [bottom_polyMoment_cast i q.2]
+  · simp [faceMoment, actualFaceMoment]
+    rw [diagonal_polyMoment_cast i (q.1 + q.2)]
+    simp [mapRatToReal, map_add]
+  · simp [faceMoment, actualFaceMoment]
+    rw [left_polyMoment_cast i q.1]
+
+noncomputable def actualInteriorMoment (comp : Fin 2) (q : VecPoly) : ℝ :=
+  ∫ x in (0 : ℝ)..1,
+    ∫ y in (0 : ℝ)..(1 - x),
+      (MvPolynomial.eval (fun j : Fin 2 => if j = 0 then x else y)
+        (mapRatToReal (if comp = 0 then q.1 else q.2))) * interiorTest 0 x y
+
+theorem interiorMoment_cast_eq_actual (comp : Fin 2) (q : VecPoly) :
+    ((interiorMoment comp q : ℚ) : ℝ) = actualInteriorMoment comp q := by
+  fin_cases comp <;>
+    simp [interiorMoment, actualInteriorMoment, interior_polyMoment_cast]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -124,3 +160,5 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.diagonal_polyMoment_cast
 #print axioms HOFVM.PFRTTri.left_polyMoment_cast
 #print axioms HOFVM.PFRTTri.interior_polyMoment_cast
+#print axioms HOFVM.PFRTTri.faceMoment_cast_eq_actual
+#print axioms HOFVM.PFRTTri.interiorMoment_cast_eq_actual
