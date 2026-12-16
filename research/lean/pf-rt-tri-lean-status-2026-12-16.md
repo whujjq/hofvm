@@ -73,6 +73,7 @@
   二次型与正性。
 - `ReferenceActualNorms.lean`：RT_1/RT_2 参考场实际 L2 平方积分正性。
 - `FinitePatchEnergy.lean`：有限 patch affine-Piola 能量正性。
+- `ReferenceReproductionNorms.lean`：实系数 P1/P2 向量场的实际二维 L2 复现误差为零。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。

@@ -134,8 +134,18 @@ theorem affinePiolaEnergy_eq_physical_integral
   field_simp [hdetn]
   ring
 
+theorem affinePiolaEnergy_eq_mass_quadratic
+    (J LamInv : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 8 → ℝ) :
+    affinePiolaEnergy J LamInv v =
+      dotProduct v ((affinePiolaMassMatrix (J := J) (LamInv := LamInv)).mulVec v) := by
+  unfold affinePiolaEnergy affinePiolaMassMatrix
+  dsimp only
+  rw [Matrix.smul_mulVec, dotProduct_smul, rt1MassMatrix_dotProduct]
+  simp [smul_eq_mul]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.rt1Energy_eq_fin_integral
 #print axioms HOFVM.PFRTTri.affinePiolaEnergy_eq_physical_integral
+#print axioms HOFVM.PFRTTri.affinePiolaEnergy_eq_mass_quadratic

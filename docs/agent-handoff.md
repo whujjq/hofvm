@@ -1022,6 +1022,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：Piola 压力/散度约束桥、一般变系数、真实网格/边界/gauge、P3 误差、
   P4 收敛与 P5 完整桥。
 
+### 0.9b83 Goal Round 85 进展：r=1 Piola 质量二次型对齐（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/AffinePiolaMeasure.lean`：
+  - `affinePiolaEnergy_eq_mass_quadratic`：r=1 仿射 Piola 能量等于显式
+    `affinePiolaMassMatrix` 的二次型；
+- 同步报告中的实际 L2 复现模块记录；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：Piola 压力/散度约束桥、变系数、真实网格/边界/gauge、P3 误差、
+  P4 收敛与 P5 完整桥。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：
