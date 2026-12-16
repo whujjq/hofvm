@@ -215,6 +215,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：标量平方展开 `triIntegralR (p*p)=dᵀGd`、一般常系数向量 `W_K` 的 SPD、
   仿射 Piola、测度积分同一性和全局装配/边界/gauge/P2–P5。
 
+### 0.9b8 Goal Round 10 进展：标量平方正性（2026-12-16）
+
+- 在 `HOFVM/PFRTTri/ScalarMonomialEnergy.lean` 中新增：
+  - `polyMomentR_add`、`polyMomentR_smul`、`polyMomentRLinear`；
+  - `scalarPoly d = ∑ d_i m_i` 与 `scalarPoly_mul`；
+  - `triIntegralR_scalarPoly_mul`、`triIntegralR_scalarPoly_sq`（`dᵀ G d`）；
+  - `triIntegralR_scalarPoly_sq_pos`：非零系数向量 `d` 的标量平方积分严格为正；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：将标量平方正性组装成一般常系数 2×2 SPD 张量的向量能量 SPD、
+  仿射 Piola、测度积分同一性、全局装配与 P2–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

@@ -37,7 +37,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceRT1Mass` | **P1b partial (2026-12-16):** explicit reference `RT_1` mass matrix for `Λ=I`, rational `L D Lᵀ` certificate, SPD proof (`massMatrixRT1_quadPosDef`); symbolic functional/integral link and general coefficient `W` are next. |
 | `PFRTTri/ReferenceRT1Integrals` | **P1b integral/matrix link and reference unisolvence (2026-12-16):** symbolic reference moment functionals equal `dofMatrix`/`massMatrixRT1`, and the standard reference moments are injective on `RT_1` coefficient vectors. Measure-theoretic integral identity, Piola/geometry and P2–P5 remain. |
 | `PFRTTri/ReferenceMonomialMass` | **P2 energy ingredient (2026-12-16):** explicit 6×6 reference mass matrix for `{1,x,y,x²,xy,y²}` with rational `L D Lᵀ` certificate and `monomialMassMatrix_quadPosDef`; general tensor/affine `W_K` still open. |
-| `PFRTTri/ScalarMonomialEnergy` | **P2 scalar energy link (2026-12-16):** real symbolic monomial moments and proof that the actual scalar moment matrix equals the explicit SPD-certified `monomialMassMatrix`; vector constant-tensor/affine assembly remains open. |
+| `PFRTTri/ScalarMonomialEnergy` | **P2 scalar energy link (2026-12-16):** real symbolic monomial moments, square expansion `triIntegralR (p*p)=dᵀGd`, strict positivity for nonzero coefficient vectors, and link to the SPD-certified `monomialMassMatrix`; vector constant-tensor/affine assembly remains open. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

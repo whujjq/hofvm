@@ -53,7 +53,7 @@
 | `HOFVM/PFRTTri/ReferenceRT1Mass.lean` | **P1b 部分（2026-12-16）**：参考 `RT_1` `Λ=I` 的显式 8×8 质量矩阵 `massMatrixRT1`、有理 `L D Lᵀ` 分解、`massL` 左逆、`massMatrixRT1_quadPosDef` 证明对称正定；标准三公理 | SPD 仅针对显式有理参考矩阵；符号面/内部矩泛函链接与一般常系数/变系数 `W` 仍待补；不是收敛根定理 |
 | `HOFVM/PFRTTri/ReferenceRT1Integrals.lean` | **P1b 积分/矩阵链接 + 参考 unisolvence（2026-12-16）**：`monomialIntegral`、`polyMoment`/`triIntegral`、三边法向矩与内部矩泛函；`dofMatrixMoments_eq_dofMatrix`、`massMatrixMoments_eq_massMatrixRT1`；行的加法/数乘线性与 `referenceMomentFun_injective`（标准参考矩在 `RT_1` 系数上单射）；标准三公理 | 参考三角形 `RT_1` 的符号积分/DOF/质量矩阵链接与参考 DOF 单射已闭合；**尚未**证明与 Mathlib `MeasureTheory`/Lebesgue 积分的同一性，也未做仿射 Piola/一般 Λ/P2–P5 |
 | `HOFVM/PFRTTri/ReferenceMonomialMass.lean` | **P2 能量积木（2026-12-16）**：`{1,x,y,x²,xy,y²}` 的显式 6×6 参考质量矩阵、有理 `L D Lᵀ` 分解、`monomialMassMatrix_quadPosDef`（SPD）；标准三公理 | 这是标量 Gram 积木；尚未接入一般常系数 `Λ` 的向量 `W_K`、仿射 Piola 或全局装配 |
-| `HOFVM/PFRTTri/ScalarMonomialEnergy.lean` | **P2 标量能量链接（2026-12-16）**：`R2PolyR`、六标量单项式、实符号矩 `triIntegralR`、`scalarMomentMatrix_eq_monomialMassMatrix` 与 `scalarMomentMatrix_quadPosDef`；标准三公理 | 实际符号标量矩矩阵已接到显式 SPD 证书；尚未证明标量平方展开/一般常系数向量 `W_K`/仿射 Piola/全局装配 |
+| `HOFVM/PFRTTri/ScalarMonomialEnergy.lean` | **P2 标量能量链接（2026-12-16）**：`R2PolyR`、六标量单项式、实符号矩 `triIntegralR`；`scalarPoly` 的乘法展开、平方展开 `triIntegralR (p*p)=dᵀGd`、`triIntegralR_scalarPoly_sq_pos`（非零系数向量给出正平方积分）与 `scalarMomentMatrix_quadPosDef`；标准三公理 | 标量平方积分正性已证；尚未接入一般常系数向量 `W_K`/仿射 Piola/全局装配 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。
