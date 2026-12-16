@@ -383,6 +383,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：这是**抽象 gauge 代数**；尚未证明实际全局约束矩阵 `B` 的核为常数
   压力线，也未做 Dirichlet/mixed 的具体边界装配与右端兼容性。
 
+### 0.9b23 Goal Round 25 进展：仿射物理局部 KKT 可解性（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/AffinePiolaKKT.lean` 并接入 `HOFVM.lean`：
+  - `affinePiolaKKTLinear`：物理局部质量矩阵 `affinePiolaMassMatrix` 与参考
+    约束矩阵的 KKT 线性映射；
+  - `affinePiolaKKT_bijective`：`0<J.det`、`LamInv` SPD 时，该局部 KKT
+    映射是双射，任意局部 RHS 有唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：物理局部质量矩阵的 KKT 可解性已证；约束矩阵仍用参考 `B`，
+  尚未形式化 Piola 后的压力基/散度约束变换、测度换元、全局装配、边界/gauge
+  或 P3–P5。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

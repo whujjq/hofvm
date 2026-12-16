@@ -49,6 +49,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceDivergenceCompatibility` | **P2 reference differential compatibility (2026-12-16):** realified `divRT1` on the scaled `RT_1` basis is exactly the linear combination prescribed by `divergenceMatrixRT1` in the `(1,x,y)` pressure basis. Physical Piola/global layers remain open. |
 | `PFRTTri/TwoCellKKT` | **P2 two-cell KKT assembly test (2026-12-16):** two reference `RT_1` cells sharing the full `r=1` pair of face moments; homogeneous two-cell KKT residual has only the zero solution for `a>0, ac-b²>0`. Real mesh incidence, physical Piola and boundary/gauge remain open. |
 | `PFRTTri/GaugeAlgebra` | **P2 pure-Neumann gauge algebra (2026-12-16):** gauge-augmented KKT with `g ⬝ u = 0` has trivial kernel when `W` is SPD, `ker B = span{1}`, and `g ⬝ 1 ≠ 0`. This is abstract; concrete global `B`/boundary data remain next. |
+| `PFRTTri/AffinePiolaKKT` | **P2 affine physical local KKT solvability (2026-12-16):** for `detJ>0` and SPD `LamInv`, the local KKT map with the physical affine-Piola mass matrix and reference constraint matrix is bijective. The physical constraint transform and global assembly remain open. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any
