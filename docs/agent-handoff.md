@@ -299,6 +299,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 这是**单胞参考局部守恒**；共享面反号抵消、全局装配、Dirichlet/Neumann/mixed/gauge
   仍未形式化。
 
+### 0.9b15 Goal Round 17 进展：双胞全局守恒（2026-12-16）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceConservation.lean`：
+  - 新增 `triIntegral` 的线性/常数/线性多项式引理；
+  - `two_cell_global_flux_balance`：当共享面（edge 1）两边矩反号抵消时，
+    两胞局部平衡求和给出全局散度平衡；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是**抽象双胞守恒**，尚未构造实际网格 incidence、物理 Piola 面矩、
+  全局装配矩阵或 Dirichlet/Neumann/mixed/gauge 条件。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

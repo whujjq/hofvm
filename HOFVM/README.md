@@ -44,6 +44,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/AffinePiolaEnergy` (update) | **physical local mass matrix (2026-12-16):** `affinePiolaMassMatrix = (1/J.det) • rt1MassMatrix(M₀₀,M₀₁,M₁₁)` and `affinePiolaMassMatrix_quadPosDef`; measure-theoretic change of variables and global assembly remain open. |
 | `PFRTTri/LocalConstraintRT1` | **P2 reference constraint matrix + concrete W KKT (2026-12-16):** `B` full column rank, and for `W = rt1MassMatrix a b c` with `a>0, ac-b²>0`, the Schur complement is SPD and the mixed KKT map is injective. Global assembly and boundary/gauge remain next. |
 | `PFRTTri/ReferenceConservation` | **P1 reference local conservation (2026-12-16):** total constant outward face flux equals the reference divergence integral for every scaled `RT_1` basis vector and every coefficient vector. Global shared-face cancellation and boundary conditions remain next. |
+| `PFRTTri/ReferenceConservation` (update) | **two-cell global conservation:** with shared face moments anti-cancelling, the sum of local balances gives the two-cell global divergence balance; actual mesh incidence and boundary conditions remain next. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

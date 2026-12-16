@@ -97,8 +97,20 @@ theorem local_flux_balance (c : Fin 8 → ℚ) :
   intro j _
   rw [basis_local_flux_balance j]
 
+/-- Two-cell patch conservation: shared-face moment cancellation gives the
+global divergence balance.  The shared face is edge `1` of both reference
+cells; the shared flux moments have opposite orientation. -/
+theorem two_cell_global_flux_balance (c0 c1 : Fin 8 → ℚ)
+    (hshare : faceMoment 1 0 (basisLin c0) + faceMoment 1 0 (basisLin c1) = 0) :
+    (totalFaceFlux (basisLin c0) - faceMoment 1 0 (basisLin c0))
+      + (totalFaceFlux (basisLin c1) - faceMoment 1 0 (basisLin c1))
+      = divergenceIntegral (basisLin c0) + divergenceIntegral (basisLin c1) := by
+  rw [local_flux_balance c0, local_flux_balance c1]
+  linarith
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.basis_local_flux_balance
 #print axioms HOFVM.PFRTTri.local_flux_balance
+#print axioms HOFVM.PFRTTri.two_cell_global_flux_balance
