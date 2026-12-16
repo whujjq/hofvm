@@ -373,6 +373,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 证据边界：参考双胞、完整 r=1 共享面矩的代数 KKT 测试；真实网格 incidence、
   物理 Piola、边界/gauge、一般变系数与 P3–P5 仍待完成。
 
+### 0.9b22 Goal Round 24 进展：纯 Neumann 规范增广代数（2026-12-16）
+
+- 新增 `HOFVM/PFRTTri/GaugeAlgebra.lean` 并接入 `HOFVM.lean`：
+  - `gaugeAugmentedKKT`：在 KKT 残差上增加规范行 `g ⬝ u`；
+  - `gaugeAugmentedKKT_eq_zero`：若 `W` SPD、`ker B = span{1_m}` 且
+    `g ⬝ 1_m ≠ 0`，则规范增广齐次 KKT 只有零解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 证据边界：这是**抽象 gauge 代数**；尚未证明实际全局约束矩阵 `B` 的核为常数
+  压力线，也未做 Dirichlet/mixed 的具体边界装配与右端兼容性。
+
 ### 0.9c Compatible local flux spaces 研究任务完成（2026-12-16）
 
 - 按用户要求用 6 个子代理完成 `research/energy/compatible-flux-spaces/`：

@@ -61,6 +61,7 @@
 | `HOFVM/PFRTTri/ReferenceReproduction.lean` | **P3 参考多项式复现（2026-12-16）**：`referenceP1Vector`、`referenceP1Coeff`；`referenceP1Vector_reproduced`、`referenceP1_mem_RT1`、`referenceP1_flux_unique`（唯一 `RT_1` 系数复现）；配合 `basisLin_injective`；标准三公理 | 仅参考胞局部向量 `P_1` 唯一复现；尚无压力/通量误差估计、Piola 后物理复现或全局收敛定理 |
 | `HOFVM/PFRTTri/ReferenceDivergenceCompatibility.lean` | **P2 参考微分兼容（2026-12-16）**：`divergenceMatrixRT1_apply`：将 `divRT1` 作用于缩放 `RT_1` 基后实化，等于显式 `3×8` 散度矩阵给出的 `(1,X0,X1)` 系数组合；标准三公理 | 参考胞散度矩阵与解析散度已对齐；物理 Piola 散度、全局装配/边界与 P3–P5 仍待补 |
 | `HOFVM/PFRTTri/TwoCellKKT.lean` | **P2 双胞 KKT 装配测试（2026-12-16）**：两个参考 `RT_1` 胞共享完整 `r=1` 面矩对；`twoCellKKT_eq_zero` 与 `twoCellKKTFull_eq_zero` 证明在 `a>0, ac-b²>0` 时齐次双胞 KKT 残差只有零解（用实际 `W`、`B` 与两组共享矩行）；标准三公理 | 单共享面完整 2 矩的双胞代数测试已过；尚未含真实网格 incidence、物理 Piola、边界/gauge 与 P3–P5 |
+| `HOFVM/PFRTTri/GaugeAlgebra.lean` | **P2 纯 Neumann gauge 代数（2026-12-16）**：`gaugeAugmentedKKT` 增加 `g ⬝ u` 规范行；`gaugeAugmentedKKT_eq_zero` 在 `W` SPD、`ker B = span{1}`、`g ⬝ 1 ≠ 0` 下证明规范增广 KKT 核为零；标准三公理 | 抽象 gauge 结构已证；实际全局 `B` 的核刻画、Dirichlet/mixed 边界与右端兼容性仍待装配 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。

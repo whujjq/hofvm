@@ -48,6 +48,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceReproduction` | **P3 local vector polynomial reproduction (2026-12-16):** explicit P1 vector fields, unique `RT_1` coefficient reproduction, and basis injectivity. No error estimate or global convergence theorem yet. |
 | `PFRTTri/ReferenceDivergenceCompatibility` | **P2 reference differential compatibility (2026-12-16):** realified `divRT1` on the scaled `RT_1` basis is exactly the linear combination prescribed by `divergenceMatrixRT1` in the `(1,x,y)` pressure basis. Physical Piola/global layers remain open. |
 | `PFRTTri/TwoCellKKT` | **P2 two-cell KKT assembly test (2026-12-16):** two reference `RT_1` cells sharing the full `r=1` pair of face moments; homogeneous two-cell KKT residual has only the zero solution for `a>0, ac-b²>0`. Real mesh incidence, physical Piola and boundary/gauge remain open. |
+| `PFRTTri/GaugeAlgebra` | **P2 pure-Neumann gauge algebra (2026-12-16):** gauge-augmented KKT with `g ⬝ u = 0` has trivial kernel when `W` is SPD, `ker B = span{1}`, and `g ⬝ 1 ≠ 0`. This is abstract; concrete global `B`/boundary data remain next. |
 
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any

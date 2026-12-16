@@ -28,3 +28,4 @@ import HOFVM.PFRTTri.ReferenceConservation
 import HOFVM.PFRTTri.ReferenceReproduction
 import HOFVM.PFRTTri.ReferenceDivergenceCompatibility
 import HOFVM.PFRTTri.TwoCellKKT
+import HOFVM.PFRTTri.GaugeAlgebra
