@@ -2921,6 +2921,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 四类场（RT1/RT2/P1/P2）在递归二进网格上的全局 P4 收敛；
 - 仍待：共享面 incidence、完整边界、变系数、P5 全局桥与最终独立收口。
 
+### 0.9b269 Goal Round 265 补充：二进收敛的紧性正则性去全局界（2026-12-18）
+
+- 新增/改进：
+  - `ReferenceDyadicScaling.lean`：`norm_iteratedFDeriv_dyadicMap_pullback_le_on`
+    （导数界仅需在参考三角形上）；`exists_norm_iteratedFDeriv_bound_on_referenceTriangle`
+    （由 `ContDiff` 与紧性自动取得 `M`）；
+  - `ReferenceDyadicTaylor.lean`：P1/P2 局部和界仅需参考三角形上的导数界；
+  - `ReferenceDyadicGlobalP1/P2` 与 `ReferenceDyadicRT1/RT2`：全局收敛定理均改为
+    参考三角形上的导数界，并新增 `_of_contDiff` 无条件版本（无全局
+    `Fin 2 → ℝ` 导数界假设）；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：共享面 incidence、完整边界、变系数、P5 全局桥、最终 gate 与独立
+  收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

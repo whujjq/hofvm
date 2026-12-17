@@ -96,10 +96,10 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceFinitePartition` | **finite a.e. partition integral decomposition (2026-12-18):** integrals over a finite union of measurable sets with null pairwise intersections split as a sum of piece integrals. |
 | `PFRTTri/ReferenceDyadicScaling` | **dyadic scaling estimates (2026-12-18):** scalar affine pullback derivative formulas and the dyadic pullback derivative bound `((1/2)^d)^n M`. |
 | `PFRTTri/ReferenceDyadicTaylor` | **dyadic P1 pressure sum bound (2026-12-18):** sums cell-wise P1 pressure squared Taylor errors over all depth-`d` dyadic cells with explicit scaling. |
-| `PFRTTri/ReferenceDyadicGlobalP1` | **global dyadic P1 pressure error (2026-12-18):** piecewise global P1 pressure error equals the sum of cell error integrals, satisfies `M²/8·((1/2)^d)^4`, and tends to zero as `d → ∞`. |
-| `PFRTTri/ReferenceDyadicGlobalP2` | **global dyadic P2 pressure error (2026-12-18):** piecewise global P2 pressure error equals the sum of cell error integrals, satisfies `M²/72·((1/2)^d)^6`, and tends to zero as `d → ∞`. |
-| `PFRTTri/ReferenceDyadicRT1` | **global dyadic RT1 flux error (2026-12-18):** scalar RT1 flux continuity and reference-field scaling give the global bound `(M0²+M1²)/4·((1/2)^d)^4`, tending to zero as `d → ∞`. |
-| `PFRTTri/ReferenceDyadicRT2` | **global dyadic RT2 flux error (2026-12-18):** global bound `(M0²+M1²)/36·((1/2)^d)^6`, tending to zero as `d → ∞`. |
+| `PFRTTri/ReferenceDyadicGlobalP1` | **global dyadic P1 pressure error (2026-12-18):** piecewise error integral bound and convergence, including an unconditional `ContDiff` version (derivative bound on the compact reference triangle). |
+| `PFRTTri/ReferenceDyadicGlobalP2` | **global dyadic P2 pressure error (2026-12-18):** piecewise error integral bound and `ContDiff` convergence without a global derivative-bound assumption. |
+| `PFRTTri/ReferenceDyadicRT1` | **global dyadic RT1 flux error (2026-12-18):** scalar-flux continuity and convergence, including an unconditional `ContDiff` version. |
+| `PFRTTri/ReferenceDyadicRT2` | **global dyadic RT2 flux error (2026-12-18):** global error bound and `ContDiff` convergence without a global derivative-bound assumption. |
 | `PFRTTri/ReferenceTranslatedScaling` | **translated scaling finite-patch convergence (2026-12-17):** shrinking a fixed finite family of cells around arbitrary centers makes the RT1 and RT2 physical squared L2 errors tend to zero. |
 | `PFRTTri/ReferenceTranslatedPressureScaling` | **translated-scaling pressure convergence (2026-12-17):** P1 `O(h^6)` and P2 `O(h^8)` bounds and finite-patch convergence around arbitrary translation centers. |
 | `PFRTTri/ReferenceFinitePatchConvergence` | **combined finite-patch convergence (2026-12-17):** RT1/RT2 flux and P1/P2 pressure errors tend to zero simultaneously on a fixed finite family of shrinking translated cells. |

@@ -20,7 +20,7 @@ open scoped BigOperators
 
 theorem dyadic_P1_pressure_sum_le
     (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 2 u)
-    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u y‖ ≤ M)
+    {M : ℝ} (hM : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u y‖ ≤ M)
     (d : ℕ) :
     (∑ c : Fin d → Fin 4,
       ∫ y in dyadicMap d c '' referenceTriangleSetFin,
@@ -45,13 +45,13 @@ theorem dyadic_P1_pressure_sum_le
     (hU := hU) (hh := hhpos)
     (hM := fun c x hx => by
       simpa [dyadicMap] using
-        norm_iteratedFDeriv_dyadicMap_pullback_le u 2 hu hM d c x)
+        norm_iteratedFDeriv_dyadicMap_pullback_le_on u 2 hu hM d c hx)
     (hdiam := fun _ x hx => by simpa using referenceTriangleSetFin_norm_le_one x hx)
   simpa [dyadicMap] using hbound
 
 theorem dyadic_P2_pressure_sum_le
     (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 3 u)
-    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u y‖ ≤ M)
+    {M : ℝ} (hM : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 3 u y‖ ≤ M)
     (d : ℕ) :
     (∑ c : Fin d → Fin 4,
       ∫ y in dyadicMap d c '' referenceTriangleSetFin,
@@ -77,7 +77,7 @@ theorem dyadic_P2_pressure_sum_le
     (hU := hU) (hh := hhpos)
     (hM := fun c x hx => by
       simpa [dyadicMap] using
-        norm_iteratedFDeriv_dyadicMap_pullback_le u 3 hu hM d c x)
+        norm_iteratedFDeriv_dyadicMap_pullback_le_on u 3 hu hM d c hx)
     (hdiam := fun _ x hx => by
       simpa using referenceTriangleSetFin_norm_le_one x hx)
   simpa [dyadicMap] using hbound

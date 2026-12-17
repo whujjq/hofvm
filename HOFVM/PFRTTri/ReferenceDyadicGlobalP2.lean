@@ -39,7 +39,7 @@ theorem dyadicP2GlobalError_integral_eq_sum
 
 theorem dyadicP2GlobalError_integral_le
     (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 3 u)
-    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u y‖ ≤ M)
+    {M : ℝ} (hM : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 3 u y‖ ≤ M)
     (d : ℕ) :
     (∫ y in referenceTriangleSetFin, dyadicP2GlobalError u d y ∂volume)
       ≤ ∑ c : Fin d → Fin 4,
@@ -51,7 +51,7 @@ theorem dyadicP2GlobalError_integral_le
 
 theorem dyadicP2GlobalError_integral_le_closed
     (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 3 u)
-    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u y‖ ≤ M)
+    {M : ℝ} (hM : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 3 u y‖ ≤ M)
     (d : ℕ) :
     (∫ y in referenceTriangleSetFin, dyadicP2GlobalError u d y ∂volume)
       ≤ M ^ 2 / 72 * ((1 / 2) ^ d) ^ 6 := by
@@ -94,7 +94,7 @@ theorem dyadicP2GlobalError_integral_le_closed
 
 theorem dyadicP2GlobalError_integral_tendsto_zero
     (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 3 u)
-    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u y‖ ≤ M) :
+    {M : ℝ} (hM : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 3 u y‖ ≤ M) :
     Filter.Tendsto (fun d => ∫ y in referenceTriangleSetFin,
       dyadicP2GlobalError u d y ∂volume) Filter.atTop (nhds 0) := by
   have hlim : Filter.Tendsto (fun d : ℕ => M ^ 2 / 72 * ((1 / 2) ^ d) ^ 6)
@@ -121,6 +121,13 @@ theorem dyadicP2GlobalError_integral_tendsto_zero
         unfold p2TaylorErrorFunction
         positivity
       · simp [Set.indicator, hmem])
+
+theorem dyadicP2GlobalError_integral_tendsto_zero_of_contDiff
+    (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 3 u) :
+    Filter.Tendsto (fun d => ∫ y in referenceTriangleSetFin,
+      dyadicP2GlobalError u d y ∂volume) Filter.atTop (nhds 0) := by
+  obtain ⟨M, hM⟩ := exists_norm_iteratedFDeriv_bound_on_referenceTriangle u 3 hu
+  exact dyadicP2GlobalError_integral_tendsto_zero u hu hM
 
 end HOFVM.PFRTTri
 

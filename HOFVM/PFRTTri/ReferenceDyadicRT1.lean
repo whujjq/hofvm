@@ -30,6 +30,22 @@ lemma norm_iteratedFDeriv_translatedReferenceField_abs_le
   exact mul_le_mul_of_nonneg_left (hM (v + h • x))
     (pow_nonneg (abs_nonneg h) _)
 
+lemma norm_iteratedFDeriv_translatedReferenceField_abs_le_on
+    (u : (Fin 2 → ℝ) → ℝ) (n : ℕ) (hu : ContDiff ℝ n u)
+    {M : ℝ} (hM : ∀ y ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ n u y‖ ≤ M)
+    (v x : Fin 2 → ℝ) (h : ℝ)
+    (hx : v + h • x ∈ referenceTriangleSetFin) :
+    ‖iteratedFDeriv ℝ n (translatedReferenceField v h u) x‖
+      ≤ |h| ^ (n + 1) * M := by
+  rw [iteratedFDeriv_translatedReferenceField u n hu v h x]
+  rw [norm_smul, Real.norm_eq_abs]
+  have habs : |h * h ^ n| = |h| ^ (n + 1) := by
+    rw [abs_mul, abs_pow, pow_succ']
+  rw [habs]
+  exact mul_le_mul_of_nonneg_left (hM (v + h • x) hx)
+    (pow_nonneg (abs_nonneg h) _)
+
 lemma scalarMatrix_det_ne_zero (h : ℝ) (hh : h ≠ 0) :
     (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det ≠ 0 := by
   rw [Matrix.det_smul, Matrix.det_one, mul_one]
@@ -132,8 +148,8 @@ theorem dyadic_RT1_flux_sum_le
     (u0 u1 : (Fin 2 → ℝ) → ℝ)
     (hu0 : ContDiff ℝ 2 u0) (hu1 : ContDiff ℝ 2 u1)
     {M0 M1 : ℝ}
-    (hM0 : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u0 y‖ ≤ M0)
-    (hM1 : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u1 y‖ ≤ M1)
+    (hM0 : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u0 y‖ ≤ M0)
+    (hM1 : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u1 y‖ ≤ M1)
     (d : ℕ) :
     (∑ c : Fin d → Fin 4,
       ∫ y in dyadicMap d c '' referenceTriangleSetFin,
@@ -167,15 +183,29 @@ theorem dyadic_RT1_flux_sum_le
     (dyadicJ d c) (dyadicV d c) (dyadicJ_det_ne_zero d c)
     hU0 hU1 (hh := hh0)
     (hM0 := fun x hx => by
-      have h := norm_iteratedFDeriv_translatedReferenceField_abs_le
+      have hmem : dyadicV d c + (dyadicSign d c * (1 / 2) ^ d) • x ∈
+          referenceTriangleSetFin := by
+        have hF : dyadicMap d c x =
+            dyadicV d c + (dyadicSign d c * (1 / 2) ^ d) • x := by
+          rw [dyadicMap_eq_scalar, affineMapFin_scalar_apply]
+        rw [← hF]
+        exact dyadicCellSet_subset d c ⟨x, hx, rfl⟩
+      have h := norm_iteratedFDeriv_translatedReferenceField_abs_le_on
         u0 2 hu0 hM0 (dyadicV d c) x
-        (dyadicSign d c * (1 / 2) ^ d)
+        (dyadicSign d c * (1 / 2) ^ d) hmem
       rw [abs_dyadicCellScale] at h
       simpa using h)
     (hM1 := fun x hx => by
-      have h := norm_iteratedFDeriv_translatedReferenceField_abs_le
+      have hmem : dyadicV d c + (dyadicSign d c * (1 / 2) ^ d) • x ∈
+          referenceTriangleSetFin := by
+        have hF : dyadicMap d c x =
+            dyadicV d c + (dyadicSign d c * (1 / 2) ^ d) • x := by
+          rw [dyadicMap_eq_scalar, affineMapFin_scalar_apply]
+        rw [← hF]
+        exact dyadicCellSet_subset d c ⟨x, hx, rfl⟩
+      have h := norm_iteratedFDeriv_translatedReferenceField_abs_le_on
         u1 2 hu1 hM1 (dyadicV d c) x
-        (dyadicSign d c * (1 / 2) ^ d)
+        (dyadicSign d c * (1 / 2) ^ d) hmem
       rw [abs_dyadicCellScale] at h
       simpa using h)
     (hdiam := fun x hx => by
@@ -242,8 +272,8 @@ theorem dyadicRT1GlobalError_integral_le
     (u0 u1 : (Fin 2 → ℝ) → ℝ)
     (hu0 : ContDiff ℝ 2 u0) (hu1 : ContDiff ℝ 2 u1)
     {M0 M1 : ℝ}
-    (hM0 : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u0 y‖ ≤ M0)
-    (hM1 : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u1 y‖ ≤ M1)
+    (hM0 : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u0 y‖ ≤ M0)
+    (hM1 : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u1 y‖ ≤ M1)
     (d : ℕ) :
     (∫ y in referenceTriangleSetFin, dyadicRT1GlobalError u0 u1 d y ∂volume)
       ≤ ∑ c : Fin d → Fin 4,
@@ -275,8 +305,8 @@ theorem dyadicRT1GlobalError_integral_le_closed
     (u0 u1 : (Fin 2 → ℝ) → ℝ)
     (hu0 : ContDiff ℝ 2 u0) (hu1 : ContDiff ℝ 2 u1)
     {M0 M1 : ℝ}
-    (hM0 : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u0 y‖ ≤ M0)
-    (hM1 : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u1 y‖ ≤ M1)
+    (hM0 : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u0 y‖ ≤ M0)
+    (hM1 : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u1 y‖ ≤ M1)
     (d : ℕ) :
     (∫ y in referenceTriangleSetFin, dyadicRT1GlobalError u0 u1 d y ∂volume)
       ≤ (M0 ^ 2 + M1 ^ 2) / 4 * ((1 / 2) ^ d) ^ 4 := by
@@ -325,8 +355,8 @@ theorem dyadicRT1GlobalError_integral_tendsto_zero
     (u0 u1 : (Fin 2 → ℝ) → ℝ)
     (hu0 : ContDiff ℝ 2 u0) (hu1 : ContDiff ℝ 2 u1)
     {M0 M1 : ℝ}
-    (hM0 : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u0 y‖ ≤ M0)
-    (hM1 : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u1 y‖ ≤ M1) :
+    (hM0 : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u0 y‖ ≤ M0)
+    (hM1 : ∀ y ∈ referenceTriangleSetFin, ‖iteratedFDeriv ℝ 2 u1 y‖ ≤ M1) :
     Filter.Tendsto (fun d => ∫ y in referenceTriangleSetFin,
       dyadicRT1GlobalError u0 u1 d y ∂volume) Filter.atTop (nhds 0) := by
   have hlim : Filter.Tendsto (fun d : ℕ =>
@@ -354,6 +384,15 @@ theorem dyadicRT1GlobalError_integral_tendsto_zero
         unfold rt1TaylorErrorFunction
         positivity
       · simp [Set.indicator, hmem])
+
+theorem dyadicRT1GlobalError_integral_tendsto_zero_of_contDiff
+    (u0 u1 : (Fin 2 → ℝ) → ℝ)
+    (hu0 : ContDiff ℝ 2 u0) (hu1 : ContDiff ℝ 2 u1) :
+    Filter.Tendsto (fun d => ∫ y in referenceTriangleSetFin,
+      dyadicRT1GlobalError u0 u1 d y ∂volume) Filter.atTop (nhds 0) := by
+  obtain ⟨M0, hM0⟩ := exists_norm_iteratedFDeriv_bound_on_referenceTriangle u0 2 hu0
+  obtain ⟨M1, hM1⟩ := exists_norm_iteratedFDeriv_bound_on_referenceTriangle u1 2 hu1
+  exact dyadicRT1GlobalError_integral_tendsto_zero u0 u1 hu0 hu1 hM0 hM1
 
 end HOFVM.PFRTTri
 
