@@ -2507,6 +2507,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 确认显式异号面矩守恒定理依赖非零异号系数对，并非空证明；
 - 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
 
+### 0.9b231 Goal Round 233 进展：双胞物理场耦合 RT 误差界（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceSquareRTPhysicalError.lean` 并接入 `HOFVM.lean`：
+  - `norm_iteratedFDeriv_translatedReferenceField_neg_one`；
+  - `two_cell_unitSquare_RT1_physical_taylor_L2_le`；
+  - `two_cell_unitSquare_RT2_physical_taylor_L2_le`；
+  - 上单元使用物理场本身，下单元使用拉回场
+    `translatedReferenceField (1,1) (-1) u`，即 `u ↦ -u(1-x)`；
+    同一全局导数界控制两胞，RT1/RT2 全局平方 L2 Taylor 界分别为
+    `(M0²+M1²)/2` 与 `(M0²+M1²)/18`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实 RT 插值/离散解算子链接、网格细化、边界条件与 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
