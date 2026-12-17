@@ -3112,6 +3112,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 假设 F10 现对 r=1/r=2 参考胞矩阵 W SPD 完全 discharge；仍待真实插值/
   离散解、共享面 incidence、完整边界、变系数全局装配、P5 全局桥与最终收口。
 
+### 0.9b282 Goal Round 271 补充：变系数 RT2 W SPD 变异测试与 789 定理 gate（2026-12-18）
+
+- 对 `ReferencePointwiseCoercivity.lean` 的
+  `rt2VarMassMatrix_quadPosDef_of_pointwise` 做结论 → `QuadPosDef 0` 变异：
+  **MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 115；
+  - Placeholders/axioms 0；
+  - 789 theorems checked，0 failures；
+  - 758 unconditional、31 conditional；
+  - theorem-tree sync files=115，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：真实插值/离散解、共享面 incidence、完整边界、变系数全局装配、P5
+  全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
