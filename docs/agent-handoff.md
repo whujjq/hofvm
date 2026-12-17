@@ -1805,6 +1805,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：胞数随 h 增长的网格序列、全局 P4 收敛、共享面几何、变系数与
   P5 完整桥。
 
+### 0.9b161 Goal Round 163 进展：平移缩放 RT2 通量有限 patch 收敛（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean`：
+  - `translatedUniformScaling_RT2_taylor_L2_le`；
+  - `finite_patch_translatedUniformScaling_RT2_error_tendsto_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：胞数随 h 增长的网格序列、全局 P4 收敛、共享面几何、变系数与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
