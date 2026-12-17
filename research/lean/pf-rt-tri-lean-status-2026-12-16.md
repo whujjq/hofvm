@@ -104,6 +104,8 @@
   `O(h^8)` 物理 L2 平方误差局部界，以及 `h→0` 时误差趋于零的局部收敛定理。
 - `ReferencePhysicalConservation.lean`：单胞与有限 patch 上 Piola 物理散度积分
   到实际参考面矩的守恒链接；内部面配对消去后得到边界参考面矩之和。
+- `ReferencePiolaAlgebra.lean`：Piola 压力/通量的加法与数乘齐性、压力常量作用
+  与零通量。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。
