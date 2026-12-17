@@ -152,8 +152,40 @@ theorem physicalFaceMomentRT2_eq_actual
   · simpa [actualFaceMomentRT2, edgeParam] using
       physicalFaceMoment_edge2 J v hpos q (legendre2 i)
 
+theorem physical_local_flux_balance_physicalFaceRT1
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hpos : 0 < J.det)
+    (c : Fin 8 → ℚ) :
+    (∫ y in affineMapFin J v '' referenceTriangleSetFin,
+      MvPolynomial.eval (fun j : Fin 2 => y j)
+        (divVec (piolaFlux J v (ne_of_gt hpos)
+          (realVec (basisLin c))))) =
+      ∑ edge : Fin 3,
+        physicalFaceMoment J v (ne_of_gt hpos) (basisLin c) edge
+          (legendre2 (fin2ToFin3 0)) := by
+  rw [physical_local_flux_balanceRT1 J v hpos c]
+  apply Finset.sum_congr rfl
+  intro edge hedge
+  exact (physicalFaceMomentRT1_eq_actual J v hpos (basisLin c) edge 0).symm
+
+theorem physical_local_flux_balance_physicalFaceRT2
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hpos : 0 < J.det)
+    (c : Fin 15 → ℚ) :
+    (∫ y in affineMapFin J v '' referenceTriangleSetFin,
+      MvPolynomial.eval (fun j : Fin 2 => y j)
+        (divVec (piolaFlux J v (ne_of_gt hpos)
+          (realVec (basisLinRT2 c))))) =
+      ∑ edge : Fin 3,
+        physicalFaceMoment J v (ne_of_gt hpos) (basisLinRT2 c) edge
+          (legendre2 0) := by
+  rw [physical_local_flux_balanceRT2 J v hpos c]
+  apply Finset.sum_congr rfl
+  intro edge hedge
+  exact (physicalFaceMomentRT2_eq_actual J v hpos (basisLinRT2 c) edge 0).symm
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.physicalFaceMomentRT1_eq_actual
 #print axioms HOFVM.PFRTTri.physicalFaceMomentRT2_eq_actual
+#print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT1
+#print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT2

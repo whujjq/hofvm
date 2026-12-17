@@ -1935,6 +1935,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实共享面几何与完整边界装配、变系数与 P5 全局桥。
 
+### 0.9b174 Goal Round 177 进展：单胞物理边界通量桥（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean`：
+  - `physical_local_flux_balance_physicalFaceRT1`；
+  - `physical_local_flux_balance_physicalFaceRT2`；
+  - 单胞物理散度积分等于 `physicalFaceMoment` 三条边之和；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实共享面 incidence、边界条件装配、变系数与 P5 全局桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
