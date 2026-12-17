@@ -2874,6 +2874,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT1/RT2 二进全局收敛、共享面 incidence、完整边界、变系数、P5 与
   最终独立收口。
 
+### 0.9b266 Goal Round 265 进展：二进 RT1 通量全局 P4 收敛（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicRT1.lean` 并接入 `HOFVM.lean`：
+  - `norm_iteratedFDeriv_translatedReferenceField_abs_le`；
+  - 标量仿射逆映射公式、标量 Piola RT1 平滑通量连续性；
+  - `dyadic_RT1_flux_sum_le`；
+  - `dyadicRT1GlobalError_integral_eq_sum`；
+  - `dyadicRT1GlobalError_integral_le_closed`：上界
+    `(M0²+M1²)/4·((1/2)^d)^4`；
+  - `dyadicRT1GlobalError_integral_tendsto_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT2 二进全局收敛、共享面 incidence、完整边界、变系数、P5 与最终
+  独立收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
