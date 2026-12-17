@@ -125,9 +125,73 @@ lemma triMMap_image_subset :
   rw [h0, h1]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith [hx.1, hx.2.1, hx.2.2.1, hx.2.2.2]
 
+theorem referenceTriangle_cover_four :
+    referenceTriangleSetFin =
+      triHalfMap '' referenceTriangleSetFin ∪ triBMap '' referenceTriangleSetFin ∪
+        triCMap '' referenceTriangleSetFin ∪ triMMap '' referenceTriangleSetFin := by
+  ext y
+  constructor
+  · intro hy
+    simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hy
+    have hsumle : y 0 + y 1 ≤ 1 := by linarith [hy.2.2.2]
+    have hmem : y ∈ triHalfMap '' referenceTriangleSetFin ∨
+        y ∈ triBMap '' referenceTriangleSetFin ∨
+        y ∈ triCMap '' referenceTriangleSetFin ∨
+        y ∈ triMMap '' referenceTriangleSetFin := by
+      by_cases hA : y 0 + y 1 ≤ 1 / 2
+      · left
+        refine ⟨fun j => 2 * y j, ?_, ?_⟩
+        · simp only [referenceTriangleSetFin, Set.mem_setOf_eq]
+          refine ⟨by linarith [hy.1], ?_, by linarith [hy.2.2.1], ?_⟩
+          · linarith [hA, hy.2.2.1]
+          · linarith [hA]
+        · rw [triHalfMap_apply]
+          funext j
+          fin_cases j <;> simp <;> ring
+      · right
+        by_cases hB : (1 / 2 : ℝ) ≤ y 0
+        · left
+          refine ⟨fun j => if j = 0 then 2 * y 1 else 2 * (1 - y 0 - y 1), ?_, ?_⟩
+          · simp [referenceTriangleSetFin, Set.mem_setOf_eq]
+            refine ⟨by linarith [hy.2.2.1], ?_, by linarith [hsumle], ?_⟩
+            · linarith [hB, hsumle]
+            · linarith [hB]
+          · rw [triBMap_apply]
+            funext j
+            fin_cases j <;> simp <;> ring
+        · right
+          by_cases hC : (1 / 2 : ℝ) ≤ y 1
+          · left
+            refine ⟨fun j => if j = 0 then 2 * (1 - y 0 - y 1) else 2 * y 0, ?_, ?_⟩
+            · simp [referenceTriangleSetFin, Set.mem_setOf_eq]
+              refine ⟨by linarith [hsumle], ?_, by linarith [hy.1], ?_⟩
+              · linarith [hA]
+              · linarith [hB]
+            · rw [triCMap_apply]
+              funext j
+              fin_cases j <;> simp <;> ring
+          · right
+            refine ⟨fun j => 1 - 2 * y j, ?_, ?_⟩
+            · simp [referenceTriangleSetFin, Set.mem_setOf_eq]
+              refine ⟨by linarith [hB], ?_, by linarith [hC], ?_⟩
+              · linarith [hy.1]
+              · linarith [hA]
+            · rw [triMMap_apply]
+              funext j
+              ring
+    simpa [Set.mem_union, or_assoc] using hmem
+  · intro hy
+    simp only [Set.mem_union, or_assoc] at hy
+    rcases hy with hA | hB | hC | hD
+    · exact triHalfMap_image_subset hA
+    · exact triBMap_image_subset hB
+    · exact triCMap_image_subset hC
+    · exact triMMap_image_subset hD
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.referenceTriangle_cover_four
 #print axioms HOFVM.PFRTTri.triBMap_image_subset
 #print axioms HOFVM.PFRTTri.triCMap_image_subset
 #print axioms HOFVM.PFRTTri.triMMap_image_subset
