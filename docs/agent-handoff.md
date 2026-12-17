@@ -2935,6 +2935,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：共享面 incidence、完整边界、变系数、P5 全局桥、最终 gate 与独立
   收口。
 
+### 0.9b270 Goal Round 265 补充：758 定理最终 gate 与正则性去全局界记录（2026-12-18）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 112；
+  - Placeholders/axioms 0；
+  - 758 theorems checked，0 failures；
+  - 731 unconditional、27 conditional；
+  - theorem-tree sync files=112，missing_files=[]；
+- 更新 `HOFVM/README.md` 与状态报告 §10：
+  - `lake build HOFVM` 9160 jobs；
+  - 二进 P1/P2/RT1/RT2 收敛包括 `_of_contDiff` 版本（无全局导数界假设）；
+- 仍待：共享面 incidence、完整边界、变系数、P5 全局桥、最终独立审查与
+  收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
