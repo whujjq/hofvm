@@ -273,12 +273,33 @@ lemma volume_unitSquare_edges_eq_zero :
   exact measure_mono_null hsubset
     (measure_union_null (measure_union_null (measure_union_null h0 h1) h2) h3)
 
+lemma volume_unitSquare_diagonal_eq_zero :
+    volume {y : Fin 2 → ℝ | y ∈ unitSquare ∧ y 0 + y 1 = 1} = 0 := by
+  apply measure_mono_null _ (by simpa using volume_line_eq_zero 1 1 1 (by norm_num))
+  intro y hy
+  exact hy.2
+
+lemma volume_unitSquare_sdiff_diagonal_real :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      (unitSquare \ {y : Fin 2 → ℝ | y 0 + y 1 = 1}) = 1 := by
+  have hinter : unitSquare ∩ {y : Fin 2 → ℝ | y 0 + y 1 = 1} =
+      {y : Fin 2 → ℝ | y ∈ unitSquare ∧ y 0 + y 1 = 1} := by
+    ext y
+    simp [Set.mem_inter_iff, and_comm]
+  have h := measure_sdiff_null' (μ := volume) (s₁ := unitSquare)
+    (s₂ := {y : Fin 2 → ℝ | y 0 + y 1 = 1})
+    (by rw [hinter]; exact volume_unitSquare_diagonal_eq_zero)
+  rw [Measure.real, h]
+  exact volume_unitSquare_real
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.downImage_eq
 #print axioms HOFVM.PFRTTri.unitSquare_eq_union
 #print axioms HOFVM.PFRTTri.volume_unitSquare_real
+#print axioms HOFVM.PFRTTri.volume_unitSquare_diagonal_eq_zero
+#print axioms HOFVM.PFRTTri.volume_unitSquare_sdiff_diagonal_real
 #print axioms HOFVM.PFRTTri.volume_unitSquare_edges_eq_zero
 #print axioms HOFVM.PFRTTri.volume_upImage_inter_downImage_eq_zero
 #print axioms HOFVM.PFRTTri.volume_upImage_real

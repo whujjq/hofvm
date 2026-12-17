@@ -2425,6 +2425,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 627；
 - 仍待：多胞细化网格、完整边界条件、变系数与全局 P4/P5。
 
+### 0.9b223 Goal Round 226 进展：正方形对角线零测度与去对角线面积（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
+  - `volume_unitSquare_diagonal_eq_zero`；
+  - `volume_unitSquare_sdiff_diagonal_real`：单位正方形去除对角线后实际面积为 1；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、完整边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

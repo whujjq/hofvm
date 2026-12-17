@@ -99,7 +99,7 @@
 | `HOFVM/PFRTTri/ReferencePiolaAlgebra.lean` | **P5 Piola 代数（2026-12-17）**：仿射拉回与 Piola 压力/通量的加法与数乘、压力常量作用、零通量及 `divVec` 线性；标准三公理 | Piola 压力/通量及散度代数性质已证；P5 连续/全局弱形式仍待完成 |
 | `HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean` | **P5/P1b 物理面矩（2026-12-17）**：逐边 Piola 物理面矩等于 `actualFaceMoment`，零场面矩为零，单胞/双胞/有限 patch 与闭合 patch 的物理通量守恒；标准三公理 | 单胞/双胞/有限 patch/闭合 patch 物理边界通量桥已证；真实全局共享面 incidence、边界条件装配与 P5 全局桥仍待完成 |
 | `HOFVM/PFRTTri/ReferenceLineMeasure.lean` | **P4 几何测度预备（2026-12-17）**：仿射直线、参考边集及其仿射像零测度，参考/仿射三角形内部面积，仿射像与边集可测；标准三公理 | 零测度、内部面积与可测性工具已证；真实三角网格覆盖与内部零测度交叠、全局 P4 仍待完成 |
-| `HOFVM/PFRTTri/ReferenceSquareMesh.lean` | **P4 单位正方形双三角网格（2026-12-17）**：单位正方形紧且可测、面积为 1，四条外边界零测度，等于两个仿射参考三角形之并，交集零测度，单元面积 `1/2`，积分分解成立；标准三公理 | 双三角网格覆盖/零测度交叠、外边界零测度与积分分解已证；多胞网格细化与全局 P4 仍待完成 |
+| `HOFVM/PFRTTri/ReferenceSquareMesh.lean` | **P4 单位正方形双三角网格（2026-12-17）**：单位正方形紧且可测、面积为 1，外边界与共享对角线零测度，去对角线后面积为 1，双三角覆盖/零测度交集、积分分解与单元刻画成立；标准三公理 | 双三角网格覆盖/零测度交叠与积分分解已证；多胞网格细化与全局 P4 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceSquareRT1Error.lean` | **P3 双胞 RT1 全局 L2 误差界（2026-12-17）**：两个仿射 RT1 Taylor 局部界经单位正方形分段积分分解合并为 `(M0²+M1²)/4` 之和；局部误差函数由显式 piolaSmoothFlux 公式证明连续并在紧单元上可积；标准三公理 | 双胞物理网格全局 L2 合并与可积性下界已证；多胞细化网格与全局 P4 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceSquareP1Error.lean` | **P3 双胞 P1 压力全局 L2 误差界（2026-12-17）**：两个仿射 P1 压力 Taylor 局部界合并为 `Mup²/8+Mdown²/8`，误差函数连续、紧单元可积；标准三公理 | 双胞压力全局 L2 合并已证；多胞细化网格与全局 P4 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceSquareP2Error.lean` | **P3 双胞 P2 压力全局 L2 误差界（2026-12-17）**：两个仿射 P2 压力 Taylor 局部界合并为 `Mup²/72+Mdown²/72`，误差函数连续、紧单元可积；标准三公理 | 双胞高阶压力全局 L2 合并已证；多胞细化网格与全局 P4 仍待完成 |

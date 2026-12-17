@@ -83,7 +83,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferencePiolaAlgebra` | **Piola algebra (2026-12-17):** additivity and homogeneity of affine pullbacks, Piola pressure/flux, and polynomial divergence, plus constant-pressure and zero-flux rules. |
 | `PFRTTri/ReferencePhysicalFaceMoment` | **physical face moments (2026-12-17):** edgewise Piola normal flux equals the actual reference face moment, yielding local, two-cell, and finite-patch physical boundary-flux conservation. |
 | `PFRTTri/ReferenceLineMeasure` | **line measure zero (2026-12-17):** affine lines/edge images have zero measure, affine triangle and edge images are measurable, and triangle-minus-edge measures are `1/2` and `|det J|/2`. |
-| `PFRTTri/ReferenceSquareMesh` | **two-triangle unit square mesh (2026-12-17):** compact measurable unit square with zero-measure outer edges and inner diagonal, explicit cells, and integral decomposition. |
+| `PFRTTri/ReferenceSquareMesh` | **two-triangle unit square mesh (2026-12-17):** zero-measure outer edges and shared diagonal, area 1 after removing the diagonal, explicit cells, and integral decomposition. |
 | `PFRTTri/ReferenceSquareRT1Error` | **two-cell RT1 global L2 bound (2026-12-17):** combines the two affine RT1 Taylor local bounds over the unit square; local error continuity and compact-node integrability are proved. |
 | `PFRTTri/ReferenceSquareP1Error` | **two-cell P1 pressure global L2 bound (2026-12-17):** combines the two affine P1 Taylor bounds over the unit square and proves local error integrability. |
 | `PFRTTri/ReferenceSquareP2Error` | **two-cell P2 pressure global L2 bound (2026-12-17):** combines the two affine P2 Taylor bounds over the unit square and proves local error integrability. |
