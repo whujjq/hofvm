@@ -2016,7 +2016,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 
 - 扩展 `HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean`：
   - `physicalFaceMoment_zero`：零参考向量场的物理面矩为零；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
+
+### 0.9b183 Goal Round 186 进展：递归 gate 通过 561 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 94；
+  - Placeholders/axioms 0；
+  - 561 theorems checked，0 failures；
+  - 536 unconditional、25 conditional；
+  - theorem-tree sync files=94，missing_files=[]；
+- 状态报告 gate 计数更新为 561；
 - 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
