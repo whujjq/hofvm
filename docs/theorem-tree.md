@@ -102,6 +102,7 @@
 | `HOFVM/PFRTTri/ReferenceSquareMesh.lean` | **P4 单位正方形双三角网格（2026-12-17）**：单位正方形面积为 1，等于两个仿射参考三角形之并，交集零测度，单元面积 `1/2`，普通与分段函数积分分解成立，单元显式刻画；标准三公理 | 双三角网格覆盖/零测度交叠、积分分解与单元刻画已证；多胞网格细化与全局 P4 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceSquareRT1Error.lean` | **P3 双胞 RT1 全局 L2 误差界（2026-12-17）**：两个仿射 RT1 Taylor 局部界经单位正方形分段积分分解合并为 `(M0²+M1²)/4` 之和；局部误差函数由显式 piolaSmoothFlux 公式证明连续并在紧单元上可积；标准三公理 | 双胞物理网格全局 L2 合并与可积性下界已证；多胞细化网格与全局 P4 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceSquareP1Error.lean` | **P3 双胞 P1 压力全局 L2 误差界（2026-12-17）**：两个仿射 P1 压力 Taylor 局部界合并为 `Mup²/8+Mdown²/8`，误差函数连续、紧单元可积；标准三公理 | 双胞压力全局 L2 合并已证；多胞细化网格与全局 P4 仍待完成 |
+| `HOFVM/PFRTTri/ReferenceSquareP2Error.lean` | **P3 双胞 P2 压力全局 L2 误差界（2026-12-17）**：两个仿射 P2 压力 Taylor 局部界合并为 `Mup²/72+Mdown²/72`，误差函数连续、紧单元可积；标准三公理 | 双胞高阶压力全局 L2 合并已证；多胞细化网格与全局 P4 仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |
