@@ -2430,6 +2430,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
   - `volume_unitSquare_diagonal_eq_zero`；
   - `volume_unitSquare_sdiff_diagonal_real`：单位正方形去除对角线后实际面积为 1；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、完整边界条件、变系数与全局 P4/P5。
+
+### 0.9b224 Goal Round 227 进展：双胞交集恰好为对角线段（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
+  - `upImage_inter_downImage_eq_diagonal`：上、下三角单元交集恰好是单位
+    正方形中 `x₀+x₁=1` 的对角线段；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：多胞细化网格、完整边界条件、变系数与全局 P4/P5。
 

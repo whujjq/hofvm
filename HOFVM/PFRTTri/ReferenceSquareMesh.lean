@@ -162,6 +162,22 @@ lemma volume_unitSquare_real :
   rw [Measure.real, unitSquare_eq_Icc, Real.volume_Icc_pi]
   simp
 
+
+lemma upImage_inter_downImage_eq_diagonal :
+    upImage ∩ downImage = {y : Fin 2 → ℝ | y ∈ unitSquare ∧ y 0 + y 1 = 1} := by
+  ext y
+  constructor
+  · intro hy
+    exact ⟨upImage_subset_square hy.1, upImage_inter_downImage_subset_diagonal hy⟩
+  · rintro ⟨hy, hdiag⟩
+    constructor
+    · rw [upImage_eq_referenceTriangleSetFin]
+      simp only [referenceTriangleSetFin, Set.mem_setOf_eq]
+      simp only [unitSquare, Set.mem_setOf_eq] at hy
+      exact ⟨hy.1, hy.2.1, hy.2.2.1, by linarith [hdiag]⟩
+    · rw [downImage_eq]
+      exact ⟨hy, by linarith [hdiag]⟩
+
 lemma volume_upImage_inter_downImage_eq_zero :
     volume (upImage ∩ downImage) = 0 := by
   apply measure_mono_null upImage_inter_downImage_subset_diagonal
@@ -298,6 +314,7 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.downImage_eq
 #print axioms HOFVM.PFRTTri.unitSquare_eq_union
 #print axioms HOFVM.PFRTTri.volume_unitSquare_real
+#print axioms HOFVM.PFRTTri.upImage_inter_downImage_eq_diagonal
 #print axioms HOFVM.PFRTTri.volume_unitSquare_diagonal_eq_zero
 #print axioms HOFVM.PFRTTri.volume_unitSquare_sdiff_diagonal_real
 #print axioms HOFVM.PFRTTri.volume_unitSquare_edges_eq_zero
