@@ -3214,6 +3214,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 该层是逐胞乘积 KKT（无共享面连续性/incidence、无压力跨胞耦合、无边界）；
   仍待真实全局耦合装配、边界、真实插值/离散解与 P5。
 
+### 0.9b289 Goal Round 275 补充：乘积 KKT 变异测试与 804 定理 gate（2026-12-18）
+
+- 对 `finite_patch_rt1Var_product_kkt_bijective` 做
+  `constraintMatrixRT1 → 0` 变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 117；
+  - Placeholders/axioms 0；
+  - 804 theorems checked，0 failures；
+  - 773 unconditional、31 conditional；
+  - theorem-tree sync files=117，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：共享面 incidence、耦合全局装配、完整边界、真实插值/离散解、P5
+  全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
