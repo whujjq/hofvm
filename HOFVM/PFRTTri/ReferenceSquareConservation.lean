@@ -225,6 +225,41 @@ theorem two_cell_unitSquare_physical_flux_balanceRT2_sharedCancel :
     squareSharedCancelCoeffRT2 squareSharedCancelCoeffRT2
     squareSharedCancelCoeffRT2_hshare
 
+theorem two_cell_unitSquare_physical_flux_balanceRT1_oppositeMoments :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (squareJ c) (squareV c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (squareJ c) (squareV c)
+            (ne_of_gt (squareJ_det_pos c))
+            (realVec (basisLin (if c = 0 then squareSharedPosCoeff
+              else squareSharedNegCoeff)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        physicalFaceMoment (squareJ x.1) (squareV x.1)
+          (ne_of_gt (squareJ_det_pos x.1))
+          (basisLin (if x.1 = 0 then squareSharedPosCoeff
+            else squareSharedNegCoeff)) x.2
+          (legendre2 (fin2ToFin3 0)) := by
+  simpa using two_cell_unitSquare_physical_flux_balanceRT1
+    squareSharedPosCoeff squareSharedNegCoeff squareSharedPosCoeff_hshare
+
+theorem two_cell_unitSquare_physical_flux_balanceRT2_oppositeMoments :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (squareJ c) (squareV c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (squareJ c) (squareV c)
+            (ne_of_gt (squareJ_det_pos c))
+            (realVec (basisLinRT2 (if c = 0 then squareSharedPosCoeffRT2
+              else squareSharedNegCoeffRT2)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        physicalFaceMoment (squareJ x.1) (squareV x.1)
+          (ne_of_gt (squareJ_det_pos x.1))
+          (basisLinRT2 (if x.1 = 0 then squareSharedPosCoeffRT2
+            else squareSharedNegCoeffRT2)) x.2
+          (legendre2 0) := by
+  simpa using two_cell_unitSquare_physical_flux_balanceRT2
+    squareSharedPosCoeffRT2 squareSharedNegCoeffRT2
+    squareSharedPosCoeffRT2_hshare
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -232,3 +267,5 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2
 #print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT1_sharedCancel
 #print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2_sharedCancel
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT1_oppositeMoments
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2_oppositeMoments
