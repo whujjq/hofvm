@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.KktBijective
 import HOFVM.PFRTTri.ReferenceVariableFinitePatch
+import HOFVM.PFRTTri.LocalConstraintRT1
+import HOFVM.PFRTTri.ReferenceRT2KKT
 
 /-!
 # Block-diagonal finite-cell assembly
@@ -176,9 +178,83 @@ theorem blockDiagMatrix_rt2VarMass_quadratic_pos
     (fun x hx w hw => hpos c x hx w hw)).2 z hz
   exact hv
 
+theorem finite_patch_product_kkt_bijective
+    {Cell : Type*} [Fintype Cell] {nq nu : ℕ}
+    (W : Cell → Matrix (Fin nq) (Fin nq) ℝ)
+    (B : Cell → Matrix (Fin nq) (Fin nu) ℝ)
+    (hW : ∀ c, QuadPosDef (W c))
+    (hB : ∀ c, Function.Injective (B c).mulVec) :
+    Function.Bijective (fun z : Cell → ((Fin nq → ℝ) × (Fin nu → ℝ)) =>
+      fun c => kktMap (W c) (B c) (z c)) := by
+  constructor
+  · intro z w hzw
+    funext c
+    exact (kktMap_bijective (hW c) (hB c)).1 (congrFun hzw c)
+  · intro rhs
+    choose z hz using fun c => (kktMap_bijective (hW c) (hB c)).2 (rhs c)
+    exact ⟨z, funext hz⟩
+
+theorem finite_patch_product_kkt_exists_unique
+    {Cell : Type*} [Fintype Cell] {nq nu : ℕ}
+    (W : Cell → Matrix (Fin nq) (Fin nq) ℝ)
+    (B : Cell → Matrix (Fin nq) (Fin nu) ℝ)
+    (hW : ∀ c, QuadPosDef (W c))
+    (hB : ∀ c, Function.Injective (B c).mulVec)
+    (rhs : Cell → ((Fin nq → ℝ) × (Fin nu → ℝ))) :
+    ∃! z : Cell → ((Fin nq → ℝ) × (Fin nu → ℝ)),
+      (fun z c => kktMap (W c) (B c) (z c)) z = rhs := by
+  have hb := finite_patch_product_kkt_bijective W B hW hB
+  obtain ⟨z, hz⟩ := hb.2 rhs
+  refine ⟨z, hz, ?_⟩
+  intro w hw
+  exact hb.1 (by rw [hw, hz])
+
+theorem finite_patch_rt1Var_product_kkt_bijective
+    {Cell : Type*} [Fintype Cell]
+    (a00 a01 a10 a11 : Cell → ℝ × ℝ → ℝ)
+    (h00 : ∀ c, Continuous (a00 c)) (h01 : ∀ c, Continuous (a01 c))
+    (h10 : ∀ c, Continuous (a10 c)) (h11 : ∀ c, Continuous (a11 c))
+    (hsym : ∀ c, a01 c = a10 c)
+    (hpos : ∀ c z, z ∈ referenceTriangleSet → ∀ w : Fin 2 → ℝ, w ≠ 0 →
+      0 < a00 c z * w 0 ^ 2 + a01 c z * w 0 * w 1
+        + a10 c z * w 1 * w 0 + a11 c z * w 1 ^ 2) :
+    Function.Bijective (fun z : Cell → ((Fin 8 → ℝ) × (Fin 3 → ℝ)) =>
+      fun c => kktMap (rt1VarMassMatrix (a00 c) (a01 c) (a10 c) (a11 c))
+        constraintMatrixRT1 (z c)) := by
+  apply finite_patch_product_kkt_bijective
+  · intro c
+    exact rt1VarMassMatrix_quadPosDef_of_pointwise (a00 c) (a01 c) (a10 c) (a11 c)
+      (h00 c) (h01 c) (h10 c) (h11 c) (hsym c)
+      (fun z hz w hw => hpos c z hz w hw)
+  · intro c
+    exact constraintMatrixRT1_mulVec_injective
+
+theorem finite_patch_rt2Var_product_kkt_bijective
+    {Cell : Type*} [Fintype Cell]
+    (a00 a01 a10 a11 : Cell → (Fin 2 → ℝ) → ℝ)
+    (h00 : ∀ c, Continuous (a00 c)) (h01 : ∀ c, Continuous (a01 c))
+    (h10 : ∀ c, Continuous (a10 c)) (h11 : ∀ c, Continuous (a11 c))
+    (hsym : ∀ c, a01 c = a10 c)
+    (hpos : ∀ c x, x ∈ referenceTriangleSetFin → ∀ w : Fin 2 → ℝ, w ≠ 0 →
+      0 < a00 c x * w 0 ^ 2 + a01 c x * w 0 * w 1
+        + a10 c x * w 1 * w 0 + a11 c x * w 1 ^ 2) :
+    Function.Bijective (fun z : Cell → ((Fin 15 → ℝ) × (Fin 6 → ℝ)) =>
+      fun c => kktMap (rt2VarMassMatrix (a00 c) (a01 c) (a10 c) (a11 c))
+        constraintMatrixRT2R (z c)) := by
+  apply finite_patch_product_kkt_bijective
+  · intro c
+    exact rt2VarMassMatrix_quadPosDef_of_pointwise (a00 c) (a01 c) (a10 c) (a11 c)
+      (h00 c) (h01 c) (h10 c) (h11 c) (hsym c)
+      (fun x hx w hw => hpos c x hx w hw)
+  · intro c
+    exact constraintMatrixRT2R_mulVec_injective
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.finite_patch_rt2Var_product_kkt_bijective
+#print axioms HOFVM.PFRTTri.finite_patch_rt1Var_product_kkt_bijective
+#print axioms HOFVM.PFRTTri.finite_patch_product_kkt_bijective
 #print axioms HOFVM.PFRTTri.blockDiagMatrix_rt2VarMass_quadratic_pos
 #print axioms HOFVM.PFRTTri.blockDiagMatrix_rt1VarMass_quadratic_pos
 #print axioms HOFVM.PFRTTri.blockDiagMatrix_symm

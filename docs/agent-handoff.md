@@ -3198,6 +3198,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：共享面 incidence、耦合全局装配、完整边界、真实插值/离散解、P5
   全局桥与最终收口。
 
+### 0.9b288 Goal Round 275 进展：有限 patch 乘积 KKT 双射（2026-12-18）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceGlobalBlockAssembly.lean`：
+  - `finite_patch_product_kkt_bijective`：任意有限胞局部 KKT 映射的乘积
+    双射；
+  - `finite_patch_product_kkt_exists_unique`：任意胞逐点 RHS 有唯一解；
+  - `finite_patch_rt1Var_product_kkt_bijective`：
+    变系数 RT1 质量矩阵 + 参考约束矩阵 `constraintMatrixRT1` 的乘积 KKT
+    双射；
+  - `finite_patch_rt2Var_product_kkt_bijective`：
+    变系数 RT2 质量矩阵 + 参考约束矩阵 `constraintMatrixRT2R` 的乘积 KKT
+    双射；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 该层是逐胞乘积 KKT（无共享面连续性/incidence、无压力跨胞耦合、无边界）；
+  仍待真实全局耦合装配、边界、真实插值/离散解与 P5。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
