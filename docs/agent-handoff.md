@@ -2722,8 +2722,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 扩展 `HOFVM/PFRTTri/ReferenceLineMeasure.lean`：
   - `volume_affine_image_null`：非退化仿射映射的像保持零测度；
   - 证明使用 `Measure.addHaar_image_linearMap`、行列式与平移不变性；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：递归网格、共享面 incidence、边界条件与全局 P4/P5。
+
+### 0.9b253 Goal Round 259 进展：递归二进胞映射（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicMesh.lean` 并接入 `HOFVM.lean`：
+  - `dyadicChildJ`、`dyadicChildV`、`dyadicChildMap` 及四个单步映射等式；
+  - `affineMapFin_comp`：仿射映射复合公式；
+  - 深度 `n` 胞索引 `Fin n → Fin 4`；
+  - `dyadicJ`、`dyadicV`、`dyadicMap` 递归定义；
+  - `dyadicMap_succ`：递归单步组合公式；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归覆盖/零测度交叠、共享面 incidence、边界条件与全局 P4/P5。
 
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
