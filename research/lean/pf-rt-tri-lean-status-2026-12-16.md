@@ -161,3 +161,29 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
 装配、解析积分桥（1D 与迭代区间积分）**的 E1/E2 闭环。它仍不是完整
 `pf-rt-tri` 验证：二维 Lebesgue/Fubini、物理约束变换、真实全局网格与边界、
 一般变系数、P3 误差、P4 收敛、P5 物理桥仍未完成。
+
+## 7. 2026-12-17 新增进展（Round 188–213）
+
+- 递归 gate（2026-12-17 最新）：100 files，610 theorems，0 failures，
+  placeholders/axioms 0；全部仅标准三公理 `[propext, Classical.choice,
+  Quot.sound]`；theorem-tree sync files=100，missing_files=[]。
+- 几何测度/真实网格预备：
+  - `ReferenceLineMeasure.lean`：平面仿射直线及其仿射像零测度、参考三角形
+    及其仿射像边集零测度、参考/仿射三角形内部面积、仿射像与边集可测；
+  - `ReferenceSquareMesh.lean`：单位正方形双三角网格覆盖、零测度对角交集、
+    单元面积 1/2、正方形面积 1、普通/分段函数积分分解、上下单元显式刻画；
+- 二维双胞全局 P3 合并：
+  - `ReferenceSquareRT1Error.lean`：RT1 flux 全局 L2 Taylor 界
+    `(M0²+M1²)/4` 两项之和，且局部误差连续/可积；
+  - `ReferenceSquareRT2Error.lean`：RT2 flux 全局 L2 Taylor 界
+    `(M0²+M1²)/36` 两项之和；
+  - `ReferenceSquareP1Error.lean`：P1 pressure 全局 L2 Taylor 界
+    `Mup²/8+Mdown²/8`；
+  - `ReferenceSquareP2Error.lean`：P2 pressure 全局 L2 Taylor 界
+    `Mup²/72+Mdown²/72`；
+- 仍待完成：
+  - 多胞/任意真实网格细化、覆盖与共享面 incidence 的 Lean 形式化；
+  - Dirichlet/Neumann/mixed/pure-Neumann 全局边界装配与 gauge；
+  - 一般变系数 `Λ(x)`、SPD 与稳定性；
+  - 真实网格上的全局 P3/收敛 P4 与 P5 物理桥；
+  - 最终独立审查与目标完成证据。
