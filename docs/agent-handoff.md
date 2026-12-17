@@ -3081,6 +3081,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：r=2 变系数矩阵 W、真实插值/离散解、共享面 incidence、完整边界、
   变系数全局装配、P5 全局桥与最终收口。
 
+### 0.9b280 Goal Round 270 补充：点态 SPD 推论变异测试与 780 定理 gate（2026-12-18）
+
+- 对 `ReferencePointwiseCoercivity.lean` 的
+  `rt1VarMassMatrix_quadPosDef_of_pointwise` 做结论 → `QuadPosDef 0` 变异：
+  **MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 115；
+  - Placeholders/axioms 0；
+  - 780 theorems checked，0 failures；
+  - 750 unconditional、30 conditional；
+  - theorem-tree sync files=115，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：r=2 变系数矩阵 W、真实插值/离散解、共享面 incidence、完整边界、
+  变系数全局装配、P5 全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
