@@ -2153,6 +2153,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 
 - 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
   - `volume_unitSquare_real`：单位正方形实际二维测度为 1；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b197 Goal Round 200 进展：双三角网格积分分解（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
+  - `volume_upImage_real`、`volume_downImage_real`：两个单元面积均为 `1/2`；
+  - `setIntegral_unitSquare_eq_sum`：正方形上的可积函数积分等于两个单元积分之和；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 

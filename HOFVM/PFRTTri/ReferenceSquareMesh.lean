@@ -119,6 +119,35 @@ lemma volume_upImage_inter_downImage_eq_zero :
   apply measure_mono_null upImage_inter_downImage_subset_diagonal
   simpa using volume_line_eq_zero 1 1 1 (by norm_num)
 
+lemma volume_upImage_real :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ)) upImage = 1 / 2 := by
+  simpa [upImage] using
+    volume_affineImage_referenceTriangleSetFin_real
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 (by norm_num)
+
+lemma volume_downImage_real :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ)) downImage = 1 / 2 := by
+  have hdet : Jdown.det ≠ 0 := by
+    norm_num [Jdown, Matrix.det_fin_two]
+  have h := volume_affineImage_referenceTriangleSetFin_real Jdown
+    (fun _ : Fin 2 => (1 : ℝ)) hdet
+  simpa [downImage, Jdown, Matrix.det_fin_two] using h
+
+lemma setIntegral_unitSquare_eq_sum
+    (f : (Fin 2 → ℝ) → ℝ)
+    (hf_up : IntegrableOn f upImage volume)
+    (hf_down : IntegrableOn f downImage volume) :
+    (∫ y in unitSquare, f y ∂volume)
+      = (∫ y in upImage, f y ∂volume) + (∫ y in downImage, f y ∂volume) := by
+  rw [unitSquare_eq_union]
+  have hae : AEDisjoint volume upImage downImage := by
+    change volume (upImage ∩ downImage) = 0
+    exact volume_upImage_inter_downImage_eq_zero
+  have hmeas : NullMeasurableSet downImage volume :=
+    (measurableSet_affineImage_referenceTriangleSetFin Jdown
+      (fun _ : Fin 2 => (1 : ℝ))).nullMeasurableSet
+  rw [setIntegral_union₀ hae hmeas hf_up hf_down]
+
 
 end HOFVM.PFRTTri
 
@@ -126,3 +155,6 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.unitSquare_eq_union
 #print axioms HOFVM.PFRTTri.volume_unitSquare_real
 #print axioms HOFVM.PFRTTri.volume_upImage_inter_downImage_eq_zero
+#print axioms HOFVM.PFRTTri.volume_upImage_real
+#print axioms HOFVM.PFRTTri.volume_downImage_real
+#print axioms HOFVM.PFRTTri.setIntegral_unitSquare_eq_sum
