@@ -116,6 +116,7 @@
 | `HOFVM/PFRTTri/ReferenceDyadicGlobalP2.lean` | **P4 二进参考三角形 P2 压力分段 Taylor L2 收敛（2026-12-18）**：分段 P2 误差全局积分等于逐胞积分之和，闭式上界 `M²/72·((1/2)^d)^6`，`tendsto_zero` 与 `_of_contDiff` 版本；标准三公理 | 仅参考三角形自相似二进网格上的分段 Taylor 误差收敛已证（非离散格式/一般网格根定理）；真实插值/离散解、incidence、边界、变系数与 P5 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceDyadicRT1.lean` | **P4 二进参考三角形 RT1 通量分段 Taylor L2 收敛（2026-12-18）**：标量 RT1 通量连续性、显式 Piola 拉回恒等式与参考场导数界；分段全局 RT1 误差积分等于逐胞积分之和，闭式上界 `(M0²+M1²)/4·((1/2)^d)^4`，`tendsto_zero` 与 `_of_contDiff` 版本；标准三公理 | 仅参考三角形自相似二进网格上的分段 Taylor 误差收敛已证（非离散格式/一般网格根定理）；RT2 已有同类结果；incidence、边界、变系数、P5 与真实离散解链接仍待完成 |
 | `HOFVM/PFRTTri/ReferenceDyadicRT2.lean` | **P4 二进参考三角形 RT2 通量分段 Taylor L2 收敛（2026-12-18）**：标量 RT2 通量连续性与参考场导数界；全局积分等于逐胞积分之和，闭式上界 `(M0²+M1²)/36·((1/2)^d)^6`，`tendsto_zero` 与 `_of_contDiff` 版本；标准三公理 | 仅参考三角形自相似二进网格上的分段 Taylor 误差收敛已证（非离散格式/一般网格根定理）；incidence、边界、变系数、P5 与真实离散解链接仍待完成 |
+| `HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean` | **P2 变系数 RT1 参考能量正性（2026-12-18）**：对参考三角形上连续、满足统一强制性 `α>0` 的四分量变系数，证明任意非零 RT1 系数向量的二次能量严格为正；以 `rt1Energy 1 0 1` 的已证正性作下界；标准三公理 | 连续变系数能量正性在统一强制性假设下已证（参考胞，非矩阵 W/全局装配）；矩阵 W SPD、点态 SPD→统一强制性、变系数全局装配仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |
