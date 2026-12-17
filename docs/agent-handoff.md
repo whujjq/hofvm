@@ -3243,6 +3243,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：递归多层 incidence、面朝向/通量反号、共享面 DOF 耦合、完整边界、
   真实全局装配、P5 全局物理桥与最终收口。
 
+### 0.9b291 Goal Round 276 补充：第一层 incidence 变异测试与 815 定理 gate（2026-12-18）
+
+- 对 `dyadicChildFace_0_1_eq_3_1` 做 `(3,1) → (3,2)` 变异：
+  **MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 118；
+  - Placeholders/axioms 0；
+  - 815 theorems checked，0 failures；
+  - 784 unconditional、31 conditional；
+  - theorem-tree sync files=118，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：递归多层 incidence、面朝向/通量反号、共享面 DOF 耦合、完整边界、
+  真实全局装配、P5 全局物理桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
