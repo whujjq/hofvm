@@ -2359,6 +2359,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `actualFaceMoment_squareSharedCancelCoeff`；
   - `squareSharedCancelCoeff_one` 与 `squareSharedCancelCoeff_hshare`：
     确认该非零系数满足共享对角线消去条件；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
+
+### 0.9b217 Goal Round 220 进展：非零共享面对消 RT2 系数（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareConservation.lean`：
+  - `squareSharedCancelCoeffRT2`；
+  - `basisLinRT2_squareSharedCancelCoeff_sum_zero`；
+  - `actualFaceMomentRT2_squareSharedCancelCoeff`；
+  - `squareSharedCancelCoeffRT2_one` 与
+    `squareSharedCancelCoeffRT2_hshare`；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
 

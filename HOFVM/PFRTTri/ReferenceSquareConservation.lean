@@ -52,6 +52,31 @@ lemma squareSharedCancelCoeff_hshare :
   rw [actualFaceMoment_squareSharedCancelCoeff]
   norm_num
 
+
+noncomputable def squareSharedCancelCoeffRT2 : Fin 15 → ℚ :=
+  fun i => if i = 1 then 1 else if i = 7 then -1 else 0
+
+lemma basisLinRT2_squareSharedCancelCoeff_sum_zero :
+    (basisLinRT2 squareSharedCancelCoeffRT2).1
+      + (basisLinRT2 squareSharedCancelCoeffRT2).2 = 0 := by
+  unfold basisLinRT2 squareSharedCancelCoeffRT2 basisRT2
+  simp [Fin.sum_univ_succ]
+
+lemma actualFaceMomentRT2_squareSharedCancelCoeff :
+    actualFaceMomentRT2 1 0 (basisLinRT2 squareSharedCancelCoeffRT2) = 0 := by
+  have hsum := basisLinRT2_squareSharedCancelCoeff_sum_zero
+  unfold actualFaceMomentRT2
+  simp [hsum]
+
+lemma squareSharedCancelCoeffRT2_one : squareSharedCancelCoeffRT2 1 = 1 := by
+  simp [squareSharedCancelCoeffRT2]
+
+lemma squareSharedCancelCoeffRT2_hshare :
+    actualFaceMomentRT2 1 0 (basisLinRT2 squareSharedCancelCoeffRT2)
+      + actualFaceMomentRT2 1 0 (basisLinRT2 squareSharedCancelCoeffRT2) = 0 := by
+  rw [actualFaceMomentRT2_squareSharedCancelCoeff]
+  norm_num
+
 theorem two_cell_unitSquare_physical_flux_balanceRT1
     (c0 c1 : Fin 8 → ℚ)
     (hshare : actualFaceMoment 1 0 (basisLin c0)
