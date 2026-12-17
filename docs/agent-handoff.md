@@ -1857,6 +1857,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 更新状态报告登记增殖 patch 收敛；
 - 仍待：真实几何覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
 
+### 0.9b166 Goal Round 168 进展：增殖 patch 收敛界变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceGrowingPatchConvergence.lean
+  --find "C * (((M0 ^ 2 + M1 ^ 2) / 4) * (hs n) ^ 4)" --replace "0"`：
+  **MUTATION KILLED**（预期失败），确认显式网格计数条件下的收敛界并非空证明；
+- 最新 `lake build HOFVM` 为 9140 jobs 成功；
+- 仍待：真实几何覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
