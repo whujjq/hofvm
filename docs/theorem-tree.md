@@ -119,6 +119,7 @@
 | `HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean` | **P2 变系数 RT1 参考能量正性与矩阵 W SPD（2026-12-18）**：连续四分量变系数在统一强制性 `α>0` 与非对角对称 `a01=a10` 下，`rt1VarEnergy_pos` 给出能量严格正；`rt1VarMassMatrix_quadPosDef` 证明对应变系数 RT1 参考质量矩阵 `QuadPosDef`；标准三公理 | 参考胞变系数矩阵 W SPD 在统一强制性+对称假设下已证；点态 SPD→统一强制性、RT2 变系数矩阵 W、变系数全局装配仍待完成 |
 | `HOFVM/PFRTTri/ReferenceVariableEnergyRT2.lean` | **P2 变系数 RT2 参考能量正性与矩阵 W SPD（2026-12-18）**：连续四分量变系数在统一强制性 `α>0` 与非对角对称 `a01=a10` 下，`rt2VarMassMatrix_quadPosDef` 证明变系数 RT2 参考质量矩阵 `QuadPosDef`；标准三公理 | 参考胞变系数 RT2 矩阵 W SPD 在统一强制性+对称假设下已证；点态 SPD→统一强制性已由 `ReferencePointwiseCoercivity` 完成；变系数全局装配仍待完成 |
 | `HOFVM/PFRTTri/ReferencePointwiseCoercivity.lean` | **P2 点态 SPD→统一强制性与变系数 W（2026-12-18）**：参考三角形上连续二次型若逐点严格正，则由紧球面上的极小值存在统一 `α>0`；并推出 `rt1VarMassMatrix_quadPosDef_of_pointwise`、`rt2VarMassMatrix_quadPosDef_of_pointwise` 与 `rt2VarEnergy_pos_of_pointwise`；标准三公理 | 参考胞点态 SPD 推出的统一下界及 r=1/r=2 变系数矩阵 W SPD 已证；真实插值与全局装配仍待完成 |
+| `HOFVM/PFRTTri/ReferenceVariableFinitePatch.lean` | **P2 有限 patch 变系数参考质量能量正性（2026-12-18）**：在有限胞集上对每胞使用点态 SPD 的变系数 RT1/RT2 质量矩阵，若某胞通量向量非零则总质量能量严格为正；标准三公理 | 有限 patch 参考质量能量正性已证；真实物理胞几何/共享面 incidence、全局约束装配与边界仍未完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |

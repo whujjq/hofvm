@@ -3128,6 +3128,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实插值/离散解、共享面 incidence、完整边界、变系数全局装配、P5
   全局桥与最终收口。
 
+### 0.9b283 Goal Round 272 进展：有限 patch 变系数参考质量能量正性（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceVariableFinitePatch.lean` 并接入 `HOFVM.lean`：
+  - `finite_patch_rt1VarMass_energy_pos`；
+  - `finite_patch_rt2VarMass_energy_pos`；
+  - 对任意有限胞集，若每胞系数点态 SPD 且对称，则总变系数参考质量
+    能量在某胞通量向量非零时严格为正；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实插值/离散解、共享面 incidence、完整边界、物理几何/全局约束
+  装配、P5 全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
