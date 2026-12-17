@@ -88,8 +88,48 @@ lemma triMMap_apply (x : Fin 2 → ℝ) :
   fin_cases j <;>
     simp [triMMatrix, affineMapFin, Matrix.toLin'_apply, Matrix.mulVec] <;> ring
 
+lemma triBMap_image_subset :
+    triBMap '' referenceTriangleSetFin ⊆ referenceTriangleSetFin := by
+  rintro y ⟨x, hx, rfl⟩
+  have h0 : (triBMap x) 0 = 1 - (x 0 + x 1) / 2 := by
+    rw [triBMap_apply]
+    simp
+  have h1 : (triBMap x) 1 = x 0 / 2 := by
+    rw [triBMap_apply]
+    simp
+  simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hx ⊢
+  rw [h0, h1]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith [hx.1, hx.2.1, hx.2.2.1, hx.2.2.2]
+
+lemma triCMap_image_subset :
+    triCMap '' referenceTriangleSetFin ⊆ referenceTriangleSetFin := by
+  rintro y ⟨x, hx, rfl⟩
+  have h0 : (triCMap x) 0 = x 1 / 2 := by
+    rw [triCMap_apply]
+    simp
+  have h1 : (triCMap x) 1 = 1 - (x 0 + x 1) / 2 := by
+    rw [triCMap_apply]
+    simp
+  simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hx ⊢
+  rw [h0, h1]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith [hx.1, hx.2.1, hx.2.2.1, hx.2.2.2]
+
+lemma triMMap_image_subset :
+    triMMap '' referenceTriangleSetFin ⊆ referenceTriangleSetFin := by
+  rintro y ⟨x, hx, rfl⟩
+  have h0 : (triMMap x) 0 = (1 - x 0) / 2 := by
+    rw [triMMap_apply]
+  have h1 : (triMMap x) 1 = (1 - x 1) / 2 := by
+    rw [triMMap_apply]
+  simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hx ⊢
+  rw [h0, h1]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith [hx.1, hx.2.1, hx.2.2.1, hx.2.2.2]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.triBMap_image_subset
+#print axioms HOFVM.PFRTTri.triCMap_image_subset
+#print axioms HOFVM.PFRTTri.triMMap_image_subset
 #print axioms HOFVM.PFRTTri.triHalfMap_image_subset
 #print axioms HOFVM.PFRTTri.volume_triHalfMap_image_real

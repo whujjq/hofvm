@@ -2585,6 +2585,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 四个子三角形映射均已有坐标公式；标准三公理，`lake build HOFVM` 成功。
 - 仍待：四子覆盖/零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
 
+### 0.9b239 Goal Round 241 进展：二进子三角形包含关系（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean`：
+  - `triBMap_image_subset`；
+  - `triCMap_image_subset`；
+  - `triMMap_image_subset`；
+  - 与已有 `triHalfMap_image_subset` 合并后，四子三角形均包含于参考三角形；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：四子覆盖/零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
