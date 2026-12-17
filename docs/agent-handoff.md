@@ -2703,8 +2703,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `triQMap`：`v=(1/2,0)`、`J=(1/2)I`，坐标公式；
   - `triRMap`：`v=(0,1/2)`、`J=(1/2)I`，坐标公式；
   - 用于后续把四个二进子映射统一为标量同伦形式；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：同伦角映射与旧 B/C 图像相等、递归网格、边界条件与全局 P4/P5。
+
+### 0.9b251 Goal Round 258 进展：同伦角映射与旧 B/C 图像等价（2026-12-18）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean`：
+  - `mem_triBMap_image_of_half_le`、`triQMap_image_subset_region`、
+    `triQMap_image_eq_triBMap_image`；
+  - `mem_triCMap_image_of_half_le`、`triRMap_image_subset_region`、
+    `triRMap_image_eq_triCMap_image`；
+  - 确认标量同伦角映射与旧 B/C 子映射图像一致；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归网格、共享面 incidence、边界条件与全局 P4/P5。
 
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 

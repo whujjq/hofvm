@@ -376,9 +376,104 @@ lemma triRMap_apply (x : Fin 2 → ℝ) :
   fin_cases j <;>
     simp [affineMapFin, Matrix.toLin'_apply, Matrix.mulVec] <;> ring
 
+lemma mem_triBMap_image_of_half_le {y : Fin 2 → ℝ}
+    (hyT : y ∈ referenceTriangleSetFin) (h0 : (1 / 2 : ℝ) ≤ y 0) :
+    y ∈ triBMap '' referenceTriangleSetFin := by
+  have hsumle : y 0 + y 1 ≤ 1 := by linarith [hyT.2.2.2]
+  refine ⟨fun j => if j = 0 then 2 * y 1 else 2 * (1 - y 0 - y 1), ?_, ?_⟩
+  · simp [referenceTriangleSetFin, Set.mem_setOf_eq]
+    refine ⟨by linarith [hyT.2.2.1], ?_, by linarith [hsumle], ?_⟩
+    · linarith [h0, hsumle]
+    · linarith [h0]
+  · rw [triBMap_apply]
+    funext j
+    fin_cases j <;> simp <;> ring
+
+lemma triQMap_image_subset_region :
+    triQMap '' referenceTriangleSetFin ⊆
+      {y : Fin 2 → ℝ | y ∈ referenceTriangleSetFin ∧ (1 / 2 : ℝ) ≤ y 0} := by
+  rintro y ⟨x, hx, rfl⟩
+  have h0 : (triQMap x) 0 = (1 + x 0) / 2 := by rw [triQMap_apply]; simp
+  have h1 : (triQMap x) 1 = x 1 / 2 := by rw [triQMap_apply]; simp
+  simp only [Set.mem_setOf_eq]
+  constructor
+  · simp only [referenceTriangleSetFin, Set.mem_setOf_eq]
+    rw [h0, h1]
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith [hx.1, hx.2.1, hx.2.2.1, hx.2.2.2]
+  · rw [h0]
+    linarith [hx.1]
+
+lemma triQMap_image_eq_triBMap_image :
+    triQMap '' referenceTriangleSetFin = triBMap '' referenceTriangleSetFin := by
+  ext y
+  constructor
+  · intro hy
+    have h := triQMap_image_subset_region hy
+    exact mem_triBMap_image_of_half_le h.1 h.2
+  · intro hy
+    have hyT := triBMap_image_subset hy
+    have h0 := half_le_zero_of_mem_triBMap_image hy
+    refine ⟨fun j => if j = 0 then 2 * y 0 - 1 else 2 * y 1, ?_, ?_⟩
+    · simp [referenceTriangleSetFin, Set.mem_setOf_eq]
+      refine ⟨by linarith [h0], ?_, by linarith [hyT.2.2.1], ?_⟩
+      · linarith [hyT.2.1]
+      · linarith [hyT.2.2.2]
+    · rw [triQMap_apply]
+      funext j
+      fin_cases j <;> simp <;> ring
+
+lemma mem_triCMap_image_of_half_le {y : Fin 2 → ℝ}
+    (hyT : y ∈ referenceTriangleSetFin) (h1 : (1 / 2 : ℝ) ≤ y 1) :
+    y ∈ triCMap '' referenceTriangleSetFin := by
+  have hsumle : y 0 + y 1 ≤ 1 := by linarith [hyT.2.2.2]
+  refine ⟨fun j => if j = 0 then 2 * (1 - y 0 - y 1) else 2 * y 0, ?_, ?_⟩
+  · simp [referenceTriangleSetFin, Set.mem_setOf_eq]
+    refine ⟨by linarith [hsumle], ?_, by linarith [hyT.1], ?_⟩
+    · linarith [h1, hyT.1]
+    · linarith [h1]
+  · rw [triCMap_apply]
+    funext j
+    fin_cases j <;> simp <;> ring
+
+lemma triRMap_image_subset_region :
+    triRMap '' referenceTriangleSetFin ⊆
+      {y : Fin 2 → ℝ | y ∈ referenceTriangleSetFin ∧ (1 / 2 : ℝ) ≤ y 1} := by
+  rintro y ⟨x, hx, rfl⟩
+  have h0 : (triRMap x) 0 = x 0 / 2 := by rw [triRMap_apply]; simp
+  have h1 : (triRMap x) 1 = (1 + x 1) / 2 := by rw [triRMap_apply]; simp
+  simp only [Set.mem_setOf_eq]
+  constructor
+  · simp only [referenceTriangleSetFin, Set.mem_setOf_eq]
+    rw [h0, h1]
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith [hx.1, hx.2.1, hx.2.2.1, hx.2.2.2]
+  · rw [h1]
+    linarith [hx.2.2.1]
+
+lemma triRMap_image_eq_triCMap_image :
+    triRMap '' referenceTriangleSetFin = triCMap '' referenceTriangleSetFin := by
+  ext y
+  constructor
+  · intro hy
+    have h := triRMap_image_subset_region hy
+    exact mem_triCMap_image_of_half_le h.1 h.2
+  · intro hy
+    have hyT := triCMap_image_subset hy
+    have h1 := half_le_one_of_mem_triCMap_image hy
+    have hsumle : y 0 + y 1 ≤ 1 := by linarith [hyT.2.2.2]
+    refine ⟨fun j => if j = 0 then 2 * y 0 else 2 * y 1 - 1, ?_, ?_⟩
+    · simp [referenceTriangleSetFin, Set.mem_setOf_eq]
+      refine ⟨by linarith [hyT.1], ?_, by linarith [h1], ?_⟩
+      · linarith [h1, hsumle]
+      · linarith [hsumle]
+    · rw [triRMap_apply]
+      funext j
+      fin_cases j <;> simp <;> ring
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.triRMap_image_eq_triCMap_image
+#print axioms HOFVM.PFRTTri.triQMap_image_eq_triBMap_image
 #print axioms HOFVM.PFRTTri.volume_triHalf_inter_triB_eq_zero
 #print axioms HOFVM.PFRTTri.volume_triHalf_inter_triC_eq_zero
 #print axioms HOFVM.PFRTTri.volume_triHalf_inter_triM_eq_zero
