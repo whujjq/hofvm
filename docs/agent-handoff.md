@@ -3286,6 +3286,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：递归多层 incidence、实际系数胶合/朝向证明、真实全局边界与 P5
   全局根定理、真实插值/离散解与最终收口。
 
+### 0.9b294 Goal Round 278 进展：第一层非零物理守恒实例（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicFirstPatchWitness.lean` 并接入
+  `HOFVM.lean`：
+  - `dofMatrix_mul_left_inverse`；
+  - `actualFaceMoment_basisLin_eq`：把 RT1 系数向量的面矩连接到
+    `dofMatrix.mulVec`；
+  - 显式系数 `firstPatchCoeffA/M`（构造矩向量 `e0` / `e6` 的逆像）及
+    `firstPatchCoeff`；
+  - `firstPatchCoeff_hanti`：所有内部共享面面矩反号（为零）成立；
+  - `first_level_dyadic_physical_balanceRT1_witness`：四子物理散度积分之和
+    等于非零边界值 `1`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归多层 incidence、一般共享面胶合条件/朝向、完整边界、真实
+  插值/离散解、P5 全局根定理与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
