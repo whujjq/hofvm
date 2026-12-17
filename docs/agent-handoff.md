@@ -2328,8 +2328,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
     `two_cell_unitSquare_physical_flux_balanceRT2`：将通用双胞物理守恒实例化到
     两个三角形覆盖的单位正方形；共享对角线为 edge 1，在显式 `hshare` 条件下
     消去；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：一般网格 incidence、边界条件装配、变系数与全局 P4。
+
+### 0.9b214 Goal Round 217 进展：单位正方形外边界零测度（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
+  - `volume_unitSquare_edges_eq_zero`：单位正方形四条外边界组成的集合具有
+    二维零测度；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、完整边界条件装配、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
