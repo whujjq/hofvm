@@ -27,6 +27,31 @@ lemma squareJ_det_pos : ∀ c : Fin 2, 0 < (squareJ c).det := by
   intro c
   fin_cases c <;> norm_num [squareJ, Jdown, Matrix.det_fin_two]
 
+
+noncomputable def squareSharedCancelCoeff : Fin 8 → ℚ :=
+  fun i => if i = 1 then 1 else if i = 4 then -1 else 0
+
+lemma basisLin_squareSharedCancelCoeff_sum_zero :
+    (basisLin squareSharedCancelCoeff).1 + (basisLin squareSharedCancelCoeff).2 = 0 := by
+  unfold basisLin squareSharedCancelCoeff basisRT1
+  simp [Fin.sum_univ_succ]
+
+lemma actualFaceMoment_squareSharedCancelCoeff :
+    actualFaceMoment 1 0 (basisLin squareSharedCancelCoeff) = 0 := by
+  have hsum := basisLin_squareSharedCancelCoeff_sum_zero
+  unfold actualFaceMoment
+  simp [hsum]
+
+lemma squareSharedCancelCoeff_one : squareSharedCancelCoeff 1 = 1 := by
+  simp [squareSharedCancelCoeff]
+
+
+lemma squareSharedCancelCoeff_hshare :
+    actualFaceMoment 1 0 (basisLin squareSharedCancelCoeff)
+      + actualFaceMoment 1 0 (basisLin squareSharedCancelCoeff) = 0 := by
+  rw [actualFaceMoment_squareSharedCancelCoeff]
+  norm_num
+
 theorem two_cell_unitSquare_physical_flux_balanceRT1
     (c0 c1 : Fin 8 → ℚ)
     (hshare : actualFaceMoment 1 0 (basisLin c0)

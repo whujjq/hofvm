@@ -2351,6 +2351,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 617；
 - 仍待：多胞细化网格、完整边界条件装配、变系数与全局 P4/P5。
 
+### 0.9b216 Goal Round 219 进展：非零共享面对消 RT1 系数（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareConservation.lean`：
+  - `squareSharedCancelCoeff`：含非零系数的 RT1 系数；
+  - `basisLin_squareSharedCancelCoeff_sum_zero`；
+  - `actualFaceMoment_squareSharedCancelCoeff`；
+  - `squareSharedCancelCoeff_one` 与 `squareSharedCancelCoeff_hshare`：
+    确认该非零系数满足共享对角线消去条件；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
