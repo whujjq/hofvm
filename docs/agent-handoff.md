@@ -2968,6 +2968,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实 RT/P 插值与离散解、共享面 incidence、完整边界、变系数、P5
   全局桥与最终收口。
 
+### 0.9b272 Goal Round 266 补充：759 定理 gate 与审查修复记录（2026-12-18）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 112；
+  - Placeholders/axioms 0；
+  - 759 theorems checked，0 failures；
+  - 732 unconditional、27 conditional；
+  - theorem-tree sync files=112，missing_files=[]；
+- 更新 README/状态报告计数，并保留独立审查的范围限定（参考三角形自相似
+  二进网格分段 Taylor L2 收敛，非离散格式/一般网格根定理）；
+- 仍待：真实插值/离散解、共享面 incidence、完整边界、变系数、P5 全局桥与
+  最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
