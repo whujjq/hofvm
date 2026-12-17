@@ -236,6 +236,46 @@ theorem finite_patch_physical_measure_balance_physicalFaceRT2
   exact (physicalFaceMomentRT2_eq_actual (J x.1) (v x.1) (hpos x.1)
     (basisLinRT2 (coeff x.1)) x.2 0).symm
 
+theorem two_cell_physical_flux_balance_physicalFaceRT1
+    (J : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → Fin 2 → ℝ)
+    (hpos : ∀ c, 0 < (J c).det) (c0 c1 : Fin 8 → ℚ)
+    (hshare : actualFaceMoment 1 0 (basisLin c0)
+      + actualFaceMoment 1 0 (basisLin c1) = 0) :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (J c) (v c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (J c) (v c) (ne_of_gt (hpos c))
+            (realVec (basisLin (if c = 0 then c0 else c1)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        physicalFaceMoment (J x.1) (v x.1) (ne_of_gt (hpos x.1))
+          (basisLin (if x.1 = 0 then c0 else c1)) x.2 (legendre2 (fin2ToFin3 0)) := by
+  have h := two_cell_physical_flux_balanceRT1 J v hpos c0 c1 hshare
+  rw [h]
+  apply Finset.sum_congr rfl
+  intro x hx
+  exact (physicalFaceMomentRT1_eq_actual (J x.1) (v x.1) (hpos x.1)
+    (basisLin (if x.1 = 0 then c0 else c1)) x.2 0).symm
+
+theorem two_cell_physical_flux_balance_physicalFaceRT2
+    (J : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → Fin 2 → ℝ)
+    (hpos : ∀ c, 0 < (J c).det) (c0 c1 : Fin 15 → ℚ)
+    (hshare : actualFaceMomentRT2 1 0 (basisLinRT2 c0)
+      + actualFaceMomentRT2 1 0 (basisLinRT2 c1) = 0) :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (J c) (v c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (J c) (v c) (ne_of_gt (hpos c))
+            (realVec (basisLinRT2 (if c = 0 then c0 else c1)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        physicalFaceMoment (J x.1) (v x.1) (ne_of_gt (hpos x.1))
+          (basisLinRT2 (if x.1 = 0 then c0 else c1)) x.2 (legendre2 0) := by
+  have h := two_cell_physical_flux_balanceRT2 J v hpos c0 c1 hshare
+  rw [h]
+  apply Finset.sum_congr rfl
+  intro x hx
+  exact (physicalFaceMomentRT2_eq_actual (J x.1) (v x.1) (hpos x.1)
+    (basisLinRT2 (if x.1 = 0 then c0 else c1)) x.2 0).symm
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -245,3 +285,5 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT2
 #print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT1
 #print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT2
+#print axioms HOFVM.PFRTTri.two_cell_physical_flux_balance_physicalFaceRT1
+#print axioms HOFVM.PFRTTri.two_cell_physical_flux_balance_physicalFaceRT2
