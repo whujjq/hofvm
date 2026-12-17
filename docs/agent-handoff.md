@@ -2996,6 +2996,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实插值/离散解、共享面 incidence、完整边界、变系数矩阵 W/全局
   装配、P5 全局桥与最终收口。
 
+### 0.9b274 Goal Round 267 补充：变系数能量正性变异测试与 762 定理 gate（2026-12-18）
+
+- 对 `ReferenceVariableEnergyRT1.lean` 的 `rt1VarEnergy_pos` 做
+  `0 < rt1VarEnergy ...` → `0 < 0` 变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 113；
+  - Placeholders/axioms 0；
+  - 762 theorems checked，0 failures；
+  - 734 unconditional、28 conditional；
+  - theorem-tree sync files=113，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：真实插值/离散解、共享面 incidence、完整边界、变系数矩阵 W/全局
+  装配、P5 全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
