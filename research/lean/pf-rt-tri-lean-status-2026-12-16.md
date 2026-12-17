@@ -107,7 +107,7 @@
 - `ReferencePiolaAlgebra.lean`：Piola 压力/通量的加法与数乘齐性、压力常量作用
   与零通量。
 - `ReferencePhysicalFaceMoment.lean`：逐边 Piola 物理面矩等于实际参考面矩，
-  单胞/有限 patch 物理散度积分等于物理边界通量面矩之和。
+  单胞、双胞与有限 patch 物理散度积分等于物理边界通量面矩之和。
 - `ReferenceTranslatedScaling.lean` / `ReferenceTranslatedPressureScaling.lean`：
   固定有限胞集绕平移中心均匀缩小时，RT1/RT2 flux 与 P1/P2 pressure 的局部
   物理 L2 平方误差 `O(h^6)`/`O(h^8)` 及总误差趋于零。
