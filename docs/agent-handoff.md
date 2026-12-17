@@ -3097,6 +3097,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：r=2 变系数矩阵 W、真实插值/离散解、共享面 incidence、完整边界、
   变系数全局装配、P5 全局桥与最终收口。
 
+### 0.9b281 Goal Round 271 进展：变系数 RT2 矩阵 W SPD 与点态 discharge（2026-12-18）
+
+- 扩展 `ReferenceVariableEnergyRT2.lean`：
+  - `rt2BasisVec`、`rt2XVec/rt2YVec` 基展开；
+  - `scalarPoly3` 线性性与 `rt2EvalX/Y_eq_sum`；
+  - `rt2VarCrossIntegrand`、`rt2VarMassMatrix`、`continuous_rt2VarCrossIntegrand`；
+  - `rt2VarMassMatrix_quadPosDef`：统一强制性 + 对称 `a01=a10` 推出变系数
+    RT2 参考质量矩阵 SPD；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 扩展 `ReferencePointwiseCoercivity.lean`：
+  - `rt2VarMassMatrix_quadPosDef_of_pointwise`：点态 SPD + 对称性直接推出
+    RT2 变系数矩阵 W SPD；
+- 假设 F10 现对 r=1/r=2 参考胞矩阵 W SPD 完全 discharge；仍待真实插值/
+  离散解、共享面 incidence、完整边界、变系数全局装配、P5 全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
