@@ -2638,6 +2638,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - theorem-tree sync files=104；
   - 仍保留二进四子覆盖与零测度交叠未完成声明。
 
+### 0.9b245 Goal Round 247 进展：README 构建状态最新化（2026-12-17）
+
+- 更新 `HOFVM/README.md` Build status：
+  - `lake build HOFVM` 9152 jobs；
+  - 递归 gate 104 files / 659 theorems / 0 failures；
+  - 补充两胞正方形耦合 RT1/RT2/P1/P2 界与二进四子细分预备；
+  - 保留真实网格、递归细化、完整边界/gauge、变系数与全局 P3/P4/P5
+    未完成声明。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
