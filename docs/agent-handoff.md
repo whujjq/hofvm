@@ -2647,6 +2647,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 保留真实网格、递归细化、完整边界/gauge、变系数与全局 P3/P4/P5
     未完成声明。
 
+### 0.9b246 Goal Round 248 进展：物理场耦合 P2 界变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceSquarePPhysicalError.lean
+  --find "≤ M ^ 2 / 36" --replace "≤ 0"`：
+  **MUTATION KILLED**；
+- 确认物理场耦合 P2 全局界不是空证明；
+- 已启动第二轮独立审查子代理 `pfrttri-reviewer-2`，审查二进细分与物理场
+  耦合界文件。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
