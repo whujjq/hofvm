@@ -149,13 +149,14 @@ For the chosen parameter-free scheme:
 Use `lake build HOFVM` and `lake env lean HOFVM/<File>.lean` for checks.
 
 Build status (2026-12-17): `lake build HOFVM` succeeds with 9152 jobs; the
-recursive gate audits 104 files and 659 theorems with 0 failures, and every
+recursive gate audits 104 files and 674 theorems with 0 failures, and every
 reported theorem depends only on `[propext, Classical.choice, Quot.sound]`.
 The PFRTTri work now includes local reference/affine Taylor estimates,
 finite-patch and growing-count convergence, physical face moments and
 finite-patch/closed-patch physical conservation, planar line/triangle
 measure-zero geometry, a two-cell unit-square mesh with coupled physical
 RT1/RT2/P1/P2 bounds, and the first four-child dyadic reference subdivision.
-Real mesh generation/incidence, recursive refinement, full
+Real mesh generation/incidence, recursive refinement beyond the first a.e.
+four-child partition, full
 boundary/gauge assembly, variable coefficient `Λ(x)`, and a global P3/P4/P5
 root theorem remain open and are not claimed complete.

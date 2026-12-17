@@ -2709,6 +2709,13 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 674；
 - 仍待：递归网格、共享面 incidence、边界条件、变系数与全局 P4/P5。
 
+### 0.9b251 Goal Round 252 进展：报告同步第一层 a.e. 二进分区（2026-12-17）
+
+- 更新状态报告 §7 与 `HOFVM/README.md` Build status：
+  - gate 更新为 104 files / 674 theorems；
+  - 记录四子面积 `1/8`、覆盖与六对两两零测度交叠；
+  - 明确递归细化仅完成第一层 a.e. 分区，后续层与全局 P4 仍未完成。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

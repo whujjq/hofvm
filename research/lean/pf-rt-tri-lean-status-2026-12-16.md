@@ -164,7 +164,7 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
 
 ## 7. 2026-12-17 新增进展（Round 188–213）
 
-- 递归 gate（2026-12-17 最新）：104 files，659 theorems，0 failures，
+- 递归 gate（2026-12-17 最新）：104 files，674 theorems，0 failures，
   placeholders/axioms 0；全部仅标准三公理 `[propext, Classical.choice,
   Quot.sound]`；theorem-tree sync files=104，missing_files=[]。
 - 几何测度/真实网格预备：
@@ -194,8 +194,9 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
   - RT1/RT2/P1/P2 双胞全局界及其物理场耦合界均已通过变异测试。
 - 二进细分预备：
   - `ReferenceTriangleSubdivision.lean`：四个二进仿射子三角形映射、
-    坐标公式、像包含于参考三角形、四子覆盖参考三角形，角子三角形面积 `1/8`；
-  - 仍缺四子零测度交叠、递归网格与全局收敛定理。
+    坐标公式、像包含于参考三角形、四子覆盖参考三角形，四子面积均为 `1/8`，
+    六对两两交叠均零测度（第一层 a.e. 分区）；
+  - 仍缺递归网格与全局收敛定理。
 - 仍待完成：
   - 多胞/任意真实网格细化、覆盖与共享面 incidence 的 Lean 形式化；
   - Dirichlet/Neumann/mixed/pure-Neumann 全局边界装配与 gauge；
