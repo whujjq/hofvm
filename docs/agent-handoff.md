@@ -1913,6 +1913,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
 
+### 0.9b172 Goal Round 174–175 进展：物理面矩草稿失败回滚（2026-12-17）
+
+- 尝试新增 `ReferencePhysicalFaceMoment.lean`，把 Piola 物理面矩写为参考边上的
+  1D 积分并化归到 `actualFaceMoment`；
+- 局部矩阵恒等式 `piola_dot_cofactor` / `eval_piolaFlux_dot_cofactor` 可证，
+  但 `fin_cases edge` 后积分目标中的 lambda 未 beta 归约导致 `rw` 失配；
+- 按协议将失败写入 `docs/FAILURES-hofvm.md` 与
+  `research/lean/proof_attempts.jsonl`，删除未提交草稿，工作区恢复 clean；
+- 下一步：拆成三条边独立引理，先显式 `change` 被积函数再走 `piola_dot_cofactor`。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

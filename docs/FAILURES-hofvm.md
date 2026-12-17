@@ -20,6 +20,12 @@
 
 ## 账本（倒序）
 
+### Piola 物理面矩等式接口尝试（2026-12-17，B/C 类）
+
+| 节点 | 尝试 | 配方 | 关键指标 | 红/绿 | 失败类型 | 排除了什么 | 下一步 |
+|---|---|---|---|---|---|---|---|
+| `physicalFaceMomentRT1_eq_actual` | 定义 `cofactor2`、三条参考边参数/测度向量与物理面积分，拟用 `intervalIntegral.integral_congr` 与 `eval_piolaFlux_dot_cofactor` 逐边化归 | 新草稿 `ReferencePhysicalFaceMoment.lean`（未提交，已回滚） | 局部矩阵恒等式 `piola_dot_cofactor` 已能通过显式 2×2 展开；但 `fin_cases edge` 后目标里的 `(fun x => ...) t` 未 beta 归约，导致 `rw [eval_piolaFlux_dot_cofactor]` 找不到目标；RT2 同样的 `dsimp only` 报无进展 | 红 | B/C（形式化接口/证明工程；数学恒等式本身未证否） | 排除「直接把三条 if-case 合并后用一次 integral_congr 处理」这一写法；未排除物理面矩定理本身 | 拆成每条边独立引理，先用 `change`/`dsimp only` 将被积函数显式交给 `intervalIntegral.integral_congr`，再对每条边单独调用 `piola_dot_cofactor`；或先证明 `edgeParam` 与边参数化的显式 `lint` 等式 |
+
 ### 标准 HHO 不满足严格离解 P1（2026-12-15，E0 精确筛选）
 
 | 节点 | 尝试 | 配方 | 关键指标 | 红/绿 | 失败类型 | 排除了什么 | 下一步 |
