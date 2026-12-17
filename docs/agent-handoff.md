@@ -1657,6 +1657,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
 
+### 0.9b147 Goal Round 149 进展：递归 gate 全量通过 505 定理（2026-12-17）
+
+- 调整 `scripts/lean_verify.py` 的根文件 Lean elaboration timeout 为 300 秒；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 86；
+  - Placeholders/axioms 0；
+  - 505 theorems checked，0 failures；
+  - 484 unconditional、21 conditional；
+  - theorem-tree sync files=86，missing_files=[]。
+- 更新状态报告登记均匀缩放局部收敛结果；
+- 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

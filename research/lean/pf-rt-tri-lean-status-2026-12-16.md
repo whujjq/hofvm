@@ -100,6 +100,8 @@
 - `ReferenceFinitePatchTaylor.lean`：有限胞 RT1/RT2 flux 与 P1/P2 pressure Taylor
   误差界求和。
 - `ReferenceMatrixNorm.lean`：2×2 矩阵乘向量的 Frobenius 范数平方估计。
+- `ReferenceUniformScaling.lean`：均匀缩放 `J=hI` 下 RT1/P1 的 `O(h^6)`、RT2/P2 的
+  `O(h^8)` 物理 L2 平方误差局部界，以及 `h→0` 时误差趋于零的局部收敛定理。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。

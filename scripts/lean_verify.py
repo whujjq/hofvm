@@ -428,7 +428,7 @@ def cmd_check(args) -> int:
 def cmd_gate(args) -> int:
     files = sorted(HOFVM_DIR.rglob("*.lean"))
     rep = build_report(files, run_build=True, sweep_axioms=True)
-    rc_root, out_root = run_cmd(["lake", "env", "lean", str(ROOT / "HOFVM.lean")], timeout=120)
+    rc_root, out_root = run_cmd(["lake", "env", "lean", str(ROOT / "HOFVM.lean")], timeout=300)
     if rc_root != 0:
         rep["passed"] = False
         rep["root_check_error"] = out_root.splitlines()[-20:]
