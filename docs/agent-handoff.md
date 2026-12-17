@@ -2031,6 +2031,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 561；
 - 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
 
+### 0.9b184 Goal Round 187 进展：闭合 patch 物理守恒（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean`：
+  - `closed_patch_physical_measure_balance_physicalFaceRT1`；
+  - `closed_patch_physical_measure_balance_physicalFaceRT2`；
+  - 无边界闭合 patch 上内部物理面矩反对称消去，物理散度积分总和为 0；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
