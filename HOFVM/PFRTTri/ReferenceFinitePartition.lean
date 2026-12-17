@@ -46,7 +46,40 @@ lemma setIntegral_iUnion_eq_sum_of_pairwise_null
   rw [h]
   exact tsum_fintype (fun i => ∫ x in s i, f x ∂μ)
 
+lemma integrable_finset_sum {ι X E : Type*} [MeasurableSpace X] [DecidableEq ι]
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (s : Finset ι) {f : ι → X → E} {μ : Measure X}
+    (h : ∀ i ∈ s, Integrable (f i) μ) :
+    Integrable (fun x => ∑ i ∈ s, f i x) μ := by
+  induction s using Finset.induction_on with
+  | empty => simpa using integrable_zero E μ
+  | insert a s ha ih =>
+      simp only [Finset.sum_insert ha]
+      exact (h a (by simp)).add (ih (fun i hi => h i (by simp [hi])))
+
+lemma setIntegral_piecewise_sum_eq_sum
+    {ι X : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace X]
+    {μ : Measure X} {U : Set X} {s : ι → Set X} {e : ι → X → ℝ}
+    (hsub : ∀ i, s i ⊆ U)
+    (hmeas : ∀ i, MeasurableSet (s i))
+    (hint : ∀ i, IntegrableOn ((s i).indicator (e i)) U μ) :
+    (∫ x in U, (∑ i, (s i).indicator (e i) x) ∂μ)
+      = ∑ i, ∫ x in s i, e i x ∂μ := by
+  have hIndicator : ∀ i, IntegrableOn ((s i).indicator (e i)) U μ := hint
+  have hsum : IntegrableOn (fun x => ∑ i, (s i).indicator (e i) x) U μ := by
+    exact integrable_finset_sum (μ := μ.restrict U) (Finset.univ)
+      (f := fun i x => (s i).indicator (e i) x)
+      (fun i _ => hIndicator i)
+  rw [integral_finsetSum Finset.univ
+    (f := fun i x => (s i).indicator (e i) x)
+    (fun i _ => hIndicator i)]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [setIntegral_indicator (hmeas i)]
+  rw [Set.inter_eq_right.mpr (hsub i)]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.setIntegral_piecewise_sum_eq_sum
 #print axioms HOFVM.PFRTTri.setIntegral_iUnion_eq_sum_of_pairwise_null

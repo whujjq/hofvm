@@ -2810,6 +2810,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：全局误差函数装配、其他阶/向量局部和界、共享面 incidence、边界
   条件与全局 P4/P5。
 
+### 0.9b261 Goal Round 267 进展：二进 P1 压力全局误差（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean` 并接入 `HOFVM.lean`：
+  - `dyadicCellSet_measurable`、`dyadicCellSet_compact`；
+  - `integrableOn_indicator_dyadicCellSet`；
+  - `dyadicP1GlobalError`；
+  - `dyadicP1GlobalError_integral_eq_sum`；
+  - `dyadicP1GlobalError_integral_le`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：显式 `tendsto_zero` 收敛定理、其他阶/向量全局误差、共享面 incidence、
+  边界条件与全局 P4/P5。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
