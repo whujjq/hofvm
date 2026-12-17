@@ -1,0 +1,108 @@
+/-
+Copyright (c) 2026 Jage. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import HOFVM.PFRTTri.ReferenceLineMeasure
+
+/-!
+# Two-triangle mesh of the unit square
+
+The unit square is covered by two affine images of the reference triangle; their
+intersection is contained in the diagonal line `x₀ + x₁ = 1`, hence has measure
+zero.
+-/
+
+namespace HOFVM.PFRTTri
+
+open MeasureTheory
+open scoped BigOperators
+
+noncomputable def unitSquare : Set (Fin 2 → ℝ) :=
+  {x | 0 ≤ x 0 ∧ x 0 ≤ 1 ∧ 0 ≤ x 1 ∧ x 1 ≤ 1}
+
+noncomputable def Jdown : Matrix (Fin 2) (Fin 2) ℝ := -1
+
+noncomputable def upImage : Set (Fin 2 → ℝ) :=
+  affineMapFin (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 '' referenceTriangleSetFin
+
+noncomputable def downImage : Set (Fin 2 → ℝ) :=
+  affineMapFin Jdown (fun _ : Fin 2 => (1 : ℝ)) '' referenceTriangleSetFin
+
+lemma affineMapFin_one_zero (x : Fin 2 → ℝ) :
+    affineMapFin (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 x = x := by
+  simp [affineMapFin]
+
+lemma affineMapFin_down_apply (x : Fin 2 → ℝ) :
+    affineMapFin Jdown (fun _ : Fin 2 => (1 : ℝ)) x = fun j => 1 - x j := by
+  funext j
+  fin_cases j <;> simp [affineMapFin, Jdown, Matrix.toLin'_apply, Matrix.mulVec] <;> ring
+
+lemma upImage_subset_square : upImage ⊆ unitSquare := by
+  rintro y ⟨x, hx, rfl⟩
+  rw [affineMapFin_one_zero]
+  simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hx
+  simp only [unitSquare, Set.mem_setOf_eq]
+  exact ⟨hx.1, hx.2.1, hx.2.2.1, by linarith [hx.2.2.2, hx.1]⟩
+
+lemma downImage_subset_square : downImage ⊆ unitSquare := by
+  rintro y ⟨x, hx, rfl⟩
+  rw [affineMapFin_down_apply]
+  simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hx
+  simp only [unitSquare, Set.mem_setOf_eq]
+  exact ⟨by linarith [hx.2.1], by linarith [hx.1],
+    by linarith [hx.2.2.2, hx.1], by linarith [hx.2.2.1]⟩
+
+lemma unitSquare_subset_union : unitSquare ⊆ upImage ∪ downImage := by
+  intro y hy
+  simp only [unitSquare, Set.mem_setOf_eq] at hy
+  by_cases hsum : y 0 + y 1 ≤ 1
+  · left
+    refine ⟨y, ?_, affineMapFin_one_zero y⟩
+    simp only [referenceTriangleSetFin, Set.mem_setOf_eq]
+    exact ⟨hy.1, hy.2.1, hy.2.2.1, by linarith [hsum]⟩
+  · right
+    push_neg at hsum
+    refine ⟨fun j => 1 - y j, ?_, ?_⟩
+    · simp only [referenceTriangleSetFin, Set.mem_setOf_eq]
+      exact ⟨by linarith [hy.2.1], by linarith [hy.1],
+        by linarith [hy.2.2.2], by linarith [hsum]⟩
+    · rw [affineMapFin_down_apply]
+      funext j
+      ring
+
+theorem unitSquare_eq_union : unitSquare = upImage ∪ downImage := by
+  ext y
+  constructor
+  · intro hy
+    exact unitSquare_subset_union hy
+  · intro hy
+    rcases hy with hy | hy
+    · exact upImage_subset_square hy
+    · exact downImage_subset_square hy
+
+lemma upImage_inter_downImage_subset_diagonal :
+    upImage ∩ downImage ⊆ {y : Fin 2 → ℝ | y 0 + y 1 = 1} := by
+  rintro y ⟨⟨x, hx, rfl⟩, ⟨z, hz, hzmap⟩⟩
+  simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hx hz
+  rw [affineMapFin_one_zero] at hzmap
+  have hF := affineMapFin_down_apply z
+  have hsum_le : x 0 + x 1 ≤ 1 := by linarith [hx.2.2.2]
+  have hsum_ge : 1 ≤ x 0 + x 1 := by
+    rw [← hzmap]
+    simp only [hF]
+    linarith [hz.2.2.2]
+  simp only [Set.mem_setOf_eq]
+  rw [affineMapFin_one_zero]
+  exact le_antisymm hsum_le hsum_ge
+
+lemma volume_upImage_inter_downImage_eq_zero :
+    volume (upImage ∩ downImage) = 0 := by
+  apply measure_mono_null upImage_inter_downImage_subset_diagonal
+  simpa using volume_line_eq_zero 1 1 1 (by norm_num)
+
+
+end HOFVM.PFRTTri
+
+-- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.unitSquare_eq_union
+#print axioms HOFVM.PFRTTri.volume_upImage_inter_downImage_eq_zero

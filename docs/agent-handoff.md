@@ -2123,8 +2123,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `measurableSet_affineImage_referenceTriangleSetFin`；
   - `measurableSet_affineImage_referenceTriangle_edges`；
   - 用紧集在连续仿射映射下的像由 `IsCompact.image` 得到可测；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实三角网格覆盖与内部零测度交叠、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b194 Goal Round 197 进展：单位正方形双三角网格几何（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceSquareMesh.lean` 并接入 `HOFVM.lean`：
+  - `unitSquare`、`upImage`、`downImage`；
+  - `unitSquare_eq_union`：单位正方形为两个仿射参考三角形之并；
+  - `upImage_inter_downImage_subset_diagonal` 与
+    `volume_upImage_inter_downImage_eq_zero`：交集包含于对角线 `x₀+x₁=1`，
+    测度为零；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
