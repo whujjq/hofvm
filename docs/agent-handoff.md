@@ -3156,6 +3156,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实插值/离散解、共享面 incidence、完整边界、物理几何/全局约束
   装配、P5 全局桥与最终收口。
 
+### 0.9b285 Goal Round 273 补充：变系数结果独立审查与 792 定理 gate（2026-12-18）
+
+- 独立审查 `pfrttri-varcoefficient-reviewer` 结论：**无 blocker、无数学
+  major error**；范围是参考胞变系数能源/质量矩阵；
+  - 矩阵方向、基展开、积分常数、紧性强制性、点态推论与有限 patch 求和
+    均检查正确；
+  - 指出 F10 与 theorem-tree 上“完全 discharge”易被过度解读，需要限定为
+    固定参考胞、连续性 + 点态 SPD + 对称性；
+- 本次处理：
+  - 新增 `rt1VarEnergy_pos_of_pointwise`，补齐 r=1 点态能源 API；
+  - 更新 theorem-tree 119–121 行与 handoff/F10 范围表述；
+  - 运行 gate：116 files、792 theorems、0 failures；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实 RT/P 插值与离散解、共享面 incidence、完整边界、物理几何/
+  全局约束装配、P5 全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
