@@ -2054,8 +2054,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 扩展 `HOFVM/PFRTTri/ReferenceLineMeasure.lean`：
   - `volume_three_reference_lines_eq_zero`；
   - `volume_referenceTriangle_edges_eq_zero`；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：仿射像边界的零测度、真实三角网格覆盖与内部零测度交叠、全局 P4 收敛。
+
+### 0.9b187 Goal Round 190 进展：递归 gate 通过 566 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 95；
+  - Placeholders/axioms 0；
+  - 566 theorems checked，0 failures；
+  - 539 unconditional、27 conditional；
+  - theorem-tree sync files=95，missing_files=[]；
+- 状态报告 gate 计数更新为 566；
+- 仍待：真实三角网格覆盖、仿射边界零测度、变系数与 P4/P5 全局桥。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
