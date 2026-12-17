@@ -1827,6 +1827,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：胞数随 h 增长的网格序列、全局 P4 收敛、共享面几何、变系数与
   P5 完整桥。
 
+### 0.9b163 Goal Round 165 进展：有限 patch 六项误差联合收敛（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceFinitePatchConvergence.lean` 并接入 `HOFVM.lean`：
+  - `finite_patch_translatedUniformScaling_total_error_tendsto_zero`；
+  - 将 RT1/RT2 flux 与 P1/P2 pressure 的双分量误差合并，随 `h→0` 同时趋于 0；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：胞数随 h 增长的网格序列、全局 P4 收敛、共享面几何、变系数与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

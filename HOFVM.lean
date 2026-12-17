@@ -88,3 +88,4 @@ import HOFVM.PFRTTri.ReferencePhysicalConservation
 import HOFVM.PFRTTri.ReferencePiolaAlgebra
 import HOFVM.PFRTTri.ReferenceTranslatedScaling
 import HOFVM.PFRTTri.ReferenceTranslatedPressureScaling
+import HOFVM.PFRTTri.ReferenceFinitePatchConvergence
