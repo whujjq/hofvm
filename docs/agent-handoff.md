@@ -2736,6 +2736,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：递归覆盖/零测度交叠、共享面 incidence、边界条件与全局 P4/P5。
 
+### 0.9b254 Goal Round 260 进展：递归映射顺序修正与子图像覆盖（2026-12-18）
+
+- 修正 `ReferenceDyadicMesh.lean` 递归组合顺序为“父映射 ∘ 子映射”：
+  `dyadicMap_succ` 现为
+  `dyadicMap (n+1) c = fun x => dyadicMap n (tail c) (dyadicChildMap (c 0) x)`；
+  `dyadicJ`/`dyadicV` 同步修正；
+- 新增 `dyadicChildSet`、`dyadicChildSet_union` 与
+  `dyadicChildSet_pairwise_null`：四个二进子映射图像覆盖参考三角形，任意
+  两个不同子图像交叠零测度；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归层的覆盖/零测度交叠、共享面 incidence、边界条件与全局 P4/P5。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
