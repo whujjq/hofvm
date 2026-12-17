@@ -2694,7 +2694,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
     `volume_triB_inter_triM_eq_zero`、
     `volume_triC_inter_triM_eq_zero`；
   - 第一层四子三角形形成 a.e. 分区；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归网格、共享面 incidence、边界条件、变系数与全局 P4/P5。
+
+### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 104；
+  - Placeholders/axioms 0；
+  - 674 theorems checked，0 failures；
+  - 647 unconditional、27 conditional；
+  - theorem-tree sync files=104，missing_files=[]；
+- 状态报告 gate 计数更新为 674；
 - 仍待：递归网格、共享面 incidence、边界条件、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
