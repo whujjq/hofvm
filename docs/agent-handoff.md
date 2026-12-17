@@ -2317,8 +2317,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `isCompact_unitSquare`；
   - `measurableSet_unitSquare`；
   - 原有单位正方形体积证明复用 `unitSquare_eq_Icc`；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b213 Goal Round 216 进展：双胞正方形物理守恒实例（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceSquareConservation.lean` 并接入 `HOFVM.lean`：
+  - `squareJ`、`squareV`、`squareJ_det_pos`；
+  - `two_cell_unitSquare_physical_flux_balanceRT1` 与
+    `two_cell_unitSquare_physical_flux_balanceRT2`：将通用双胞物理守恒实例化到
+    两个三角形覆盖的单位正方形；共享对角线为 edge 1，在显式 `hshare` 条件下
+    消去；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：一般网格 incidence、边界条件装配、变系数与全局 P4。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 

@@ -98,3 +98,4 @@ import HOFVM.PFRTTri.ReferenceSquareRT1Error
 import HOFVM.PFRTTri.ReferenceSquareP1Error
 import HOFVM.PFRTTri.ReferenceSquareP2Error
 import HOFVM.PFRTTri.ReferenceSquareRT2Error
+import HOFVM.PFRTTri.ReferenceSquareConservation

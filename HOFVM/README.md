@@ -88,6 +88,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceSquareP1Error` | **two-cell P1 pressure global L2 bound (2026-12-17):** combines the two affine P1 Taylor bounds over the unit square and proves local error integrability. |
 | `PFRTTri/ReferenceSquareP2Error` | **two-cell P2 pressure global L2 bound (2026-12-17):** combines the two affine P2 Taylor bounds over the unit square and proves local error integrability. |
 | `PFRTTri/ReferenceSquareRT2Error` | **two-cell RT2 global L2 bound (2026-12-17):** combines the two affine RT2 Taylor local bounds over the unit square and proves local error integrability. |
+| `PFRTTri/ReferenceSquareConservation` | **two-cell square physical conservation (2026-12-17):** RT1/RT2 physical divergence integrals equal boundary physical face-moment sums, removing the shared diagonal via `hshare`. |
 | `PFRTTri/ReferenceTranslatedScaling` | **translated scaling finite-patch convergence (2026-12-17):** shrinking a fixed finite family of cells around arbitrary centers makes the RT1 and RT2 physical squared L2 errors tend to zero. |
 | `PFRTTri/ReferenceTranslatedPressureScaling` | **translated-scaling pressure convergence (2026-12-17):** P1 `O(h^6)` and P2 `O(h^8)` bounds and finite-patch convergence around arbitrary translation centers. |
 | `PFRTTri/ReferenceFinitePatchConvergence` | **combined finite-patch convergence (2026-12-17):** RT1/RT2 flux and P1/P2 pressure errors tend to zero simultaneously on a fixed finite family of shrinking translated cells. |

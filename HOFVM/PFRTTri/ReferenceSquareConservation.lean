@@ -1,0 +1,72 @@
+/-
+Copyright (c) 2026 Jage. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import HOFVM.PFRTTri.ReferencePhysicalFaceMoment
+import HOFVM.PFRTTri.ReferenceSquareMesh
+
+/-!
+# Physical conservation on the two-triangle unit square mesh
+
+Instantiates the two-cell physical divergence/face-moment balance on the
+two-triangle unit square mesh.  The shared diagonal is edge 1 of both cells;
+its face-moment cancellation is kept as the explicit hypothesis `hshare`.
+-/
+
+namespace HOFVM.PFRTTri
+
+open MvPolynomial
+
+noncomputable def squareJ (c : Fin 2) : Matrix (Fin 2) (Fin 2) ℝ :=
+  if c = 0 then 1 else Jdown
+
+noncomputable def squareV (c : Fin 2) : Fin 2 → ℝ :=
+  if c = 0 then 0 else fun _ : Fin 2 => (1 : ℝ)
+
+lemma squareJ_det_pos : ∀ c : Fin 2, 0 < (squareJ c).det := by
+  intro c
+  fin_cases c <;> norm_num [squareJ, Jdown, Matrix.det_fin_two]
+
+theorem two_cell_unitSquare_physical_flux_balanceRT1
+    (c0 c1 : Fin 8 → ℚ)
+    (hshare : actualFaceMoment 1 0 (basisLin c0)
+      + actualFaceMoment 1 0 (basisLin c1) = 0) :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (squareJ c) (squareV c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (squareJ c) (squareV c)
+            (ne_of_gt (squareJ_det_pos c))
+            (realVec (basisLin (if c = 0 then c0 else c1)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        physicalFaceMoment (squareJ x.1) (squareV x.1)
+          (ne_of_gt (squareJ_det_pos x.1))
+          (basisLin (if x.1 = 0 then c0 else c1)) x.2
+          (legendre2 (fin2ToFin3 0)) := by
+  simpa [squareJ, squareV] using
+    two_cell_physical_flux_balance_physicalFaceRT1
+      squareJ squareV squareJ_det_pos c0 c1 hshare
+
+theorem two_cell_unitSquare_physical_flux_balanceRT2
+    (c0 c1 : Fin 15 → ℚ)
+    (hshare : actualFaceMomentRT2 1 0 (basisLinRT2 c0)
+      + actualFaceMomentRT2 1 0 (basisLinRT2 c1) = 0) :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (squareJ c) (squareV c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (squareJ c) (squareV c)
+            (ne_of_gt (squareJ_det_pos c))
+            (realVec (basisLinRT2 (if c = 0 then c0 else c1)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        physicalFaceMoment (squareJ x.1) (squareV x.1)
+          (ne_of_gt (squareJ_det_pos x.1))
+          (basisLinRT2 (if x.1 = 0 then c0 else c1)) x.2
+          (legendre2 0) := by
+  simpa [squareJ, squareV] using
+    two_cell_physical_flux_balance_physicalFaceRT2
+      squareJ squareV squareJ_det_pos c0 c1 hshare
+
+end HOFVM.PFRTTri
+
+-- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT1
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2
