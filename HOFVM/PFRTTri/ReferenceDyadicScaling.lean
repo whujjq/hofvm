@@ -1,0 +1,98 @@
+/-
+Copyright (c) 2026 Jage. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import HOFVM.PFRTTri.ReferenceDyadicMesh
+import HOFVM.PFRTTri.ReferenceAffineTaylorApprox
+
+/-!
+# Scaling estimates for recursive dyadic cells
+
+The Jacobian of a depth-`n` cell is a scalar matrix `sign * (1/2)^n I`.
+This file records the induced derivative bound for scalar affine pullbacks.
+-/
+
+namespace HOFVM.PFRTTri
+
+open MvPolynomial
+open MeasureTheory
+open scoped BigOperators
+
+lemma affineMapFin_scalar_apply (h : ℝ) (v x : Fin 2 → ℝ) :
+    affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v x = v + h • x := by
+  simp [affineMapFin]
+
+lemma iteratedFDeriv_affineMapFin_scalar
+    (u : (Fin 2 → ℝ) → ℝ) (n : ℕ) (hu : ContDiff ℝ n u)
+    (v x : Fin 2 → ℝ) (h : ℝ) :
+    iteratedFDeriv ℝ n
+      (fun z : Fin 2 → ℝ => u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v z)) x
+      = h ^ n • iteratedFDeriv ℝ n u (v + h • x) := by
+  have hmap : (fun z : Fin 2 → ℝ =>
+      u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v z))
+      = fun z : Fin 2 → ℝ => u (v + h • z) := by
+    funext z
+    rw [affineMapFin_scalar_apply]
+  rw [hmap]
+  let g : (Fin 2 → ℝ) → ℝ := fun w => u (v + w)
+  have hg : ContDiff ℝ n g := by
+    unfold g
+    exact hu.comp (by fun_prop : ContDiff ℝ n (fun w : Fin 2 → ℝ => v + w))
+  have h1 : iteratedFDeriv ℝ n (fun z : Fin 2 → ℝ => g (h • z)) x =
+      h ^ n • iteratedFDeriv ℝ n g (h • x) := by
+    have hcomp := iteratedFDeriv_comp_const_smul (𝕜 := ℝ) (f := g) (a := h) (i := n) hg
+    simpa using congrFun hcomp x
+  have h1' : iteratedFDeriv ℝ n (fun z : Fin 2 → ℝ => u (v + h • z)) x =
+      h ^ n • iteratedFDeriv ℝ n u (v + h • x) := by
+    have htrans : iteratedFDeriv ℝ n g (h • x) =
+        iteratedFDeriv ℝ n u (v + h • x) := by
+      simpa [g] using
+        (iteratedFDeriv_comp_add_left (𝕜 := ℝ) (f := u) (n := n)
+          (a := v) (x := h • x))
+    simpa [g] using h1.trans (by rw [htrans])
+  exact h1'
+
+lemma norm_iteratedFDeriv_affineMapFin_scalar_le
+    (u : (Fin 2 → ℝ) → ℝ) (n : ℕ) (hu : ContDiff ℝ n u)
+    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ n u y‖ ≤ M)
+    (v x : Fin 2 → ℝ) (h : ℝ) :
+    ‖iteratedFDeriv ℝ n
+      (fun z : Fin 2 → ℝ => u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v z)) x‖
+      ≤ |h| ^ n * M := by
+  rw [iteratedFDeriv_affineMapFin_scalar u n hu v x h, norm_smul,
+    Real.norm_eq_abs, abs_pow]
+  exact mul_le_mul_of_nonneg_left (hM (v + h • x)) (pow_nonneg (abs_nonneg h) n)
+
+lemma abs_dyadicSign : ∀ (n : ℕ) (c : Fin n → Fin 4),
+    |dyadicSign n c| = 1
+  | 0, _ => by simp [dyadicSign]
+  | n + 1, c => by
+      rw [dyadicSign, abs_mul, abs_dyadicSign n (Fin.tail c)]
+      by_cases h : c 0 = 3 <;> simp [h]
+
+lemma dyadicMap_eq_scalar (n : ℕ) (c : Fin n → Fin 4) :
+    dyadicMap n c =
+      affineMapFin ((dyadicSign n c * (1 / 2) ^ n) •
+        (1 : Matrix (Fin 2) (Fin 2) ℝ)) (dyadicV n c) := by
+  unfold dyadicMap
+  rw [dyadicJ_eq]
+
+lemma norm_iteratedFDeriv_dyadicMap_pullback_le
+    (u : (Fin 2 → ℝ) → ℝ) (n : ℕ) (hu : ContDiff ℝ n u)
+    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ n u y‖ ≤ M)
+    (d : ℕ) (c : Fin d → Fin 4) (x : Fin 2 → ℝ) :
+    ‖iteratedFDeriv ℝ n (fun z : Fin 2 → ℝ => u (dyadicMap d c z)) x‖
+      ≤ ((1 / 2) ^ d) ^ n * M := by
+  rw [dyadicMap_eq_scalar]
+  have h := norm_iteratedFDeriv_affineMapFin_scalar_le u n hu hM
+    (dyadicV d c) x (dyadicSign d c * (1 / 2) ^ d)
+  have habs : |dyadicSign d c * (1 / 2) ^ d| = (1 / 2) ^ d := by
+    rw [abs_mul, abs_dyadicSign, one_mul]
+    exact abs_of_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) d)
+  rw [habs] at h
+  simpa [inv_pow, pow_mul, div_eq_mul_inv] using h
+
+end HOFVM.PFRTTri
+
+-- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_dyadicMap_pullback_le

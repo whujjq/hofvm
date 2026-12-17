@@ -2784,8 +2784,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `dyadicSign` 递归定义；
   - `dyadicJ_eq`：任意深度 `n`、任意胞的 Jacobian 均为
     `dyadicSign n c * (1/2)^n • 1`；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：递归网格全局误差求和、共享面 incidence、边界条件与全局 P4/P5。
+
+### 0.9b259 Goal Round 265 进展：二进缩放导数界（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicScaling.lean` 并接入 `HOFVM.lean`：
+  - `affineMapFin_scalar_apply`；
+  - `iteratedFDeriv_affineMapFin_scalar`；
+  - `norm_iteratedFDeriv_affineMapFin_scalar_le`；
+  - `abs_dyadicSign`；
+  - `dyadicMap_eq_scalar`；
+  - `norm_iteratedFDeriv_dyadicMap_pullback_le`：递归深度 `d` 胞的拉回导数界为
+    `((1/2)^d)^n M`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：全局局部误差求和、共享面 incidence、边界条件与全局 P4/P5。
 
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
