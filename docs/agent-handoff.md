@@ -2199,6 +2199,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   单文件 `check` 的 Lean elaboration 超时从 120 秒提高到 300 秒；
 - 本轮未重新完成全量 gate 运行，不宣称新的 gate PASS；下一次继续运行。
 
+### 0.9b202 Goal Round 205 进展：递归 gate 通过 587 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 96；
+  - Placeholders/axioms 0；
+  - 587 theorems checked，0 failures；
+  - 560 unconditional、27 conditional；
+  - theorem-tree sync files=96，missing_files=[]；
+  - 耗时 469.53s，600 秒批量审计超时设置生效；
+- 状态报告 gate 计数更新为 587；
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
