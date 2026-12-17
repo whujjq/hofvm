@@ -2413,6 +2413,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 四个双胞全局 L2 界（RT1/RT2/P1/P2）均已有变异测试记录；
 - 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
 
+### 0.9b222 Goal Round 225 进展：递归 gate 通过 627 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 101；
+  - Placeholders/axioms 0；
+  - 627 theorems checked，0 failures；
+  - 600 unconditional、27 conditional；
+  - theorem-tree sync files=101，missing_files=[]；
+- 状态报告 gate 计数更新为 627；
+- 仍待：多胞细化网格、完整边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
