@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceAffineChange
 import HOFVM.PFRTTri.ReferenceAffinePullback
+import HOFVM.PFRTTri.ReferenceTriangleVolume
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
@@ -182,6 +183,23 @@ lemma volume_affine_image_referenceTriangle_edges_eq_zero
     · exact Or.inr ⟨x, hxsum, rfl⟩
   exact measure_mono_null hsubset (measure_union_null (measure_union_null h0 h1) h2)
 
+lemma volume_referenceTriangleSetFin_sdiff_edges :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      (referenceTriangleSetFin \
+        {x : Fin 2 → ℝ | x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1}) = 1 / 2 := by
+  have hinter : referenceTriangleSetFin ∩
+      {x : Fin 2 → ℝ | x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1} =
+      {x : Fin 2 → ℝ |
+        x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)} := by
+    ext x
+    simp [Set.mem_inter_iff, and_comm]
+  have h := measure_sdiff_null'
+    (μ := volume) (s₁ := referenceTriangleSetFin)
+    (s₂ := {x : Fin 2 → ℝ | x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1})
+    (by rw [hinter]; exact volume_referenceTriangle_edges_eq_zero)
+  rw [Measure.real, h]
+  exact volume_referenceTriangleSetFin_real
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -190,3 +208,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.volume_referenceTriangle_edges_eq_zero
 #print axioms HOFVM.PFRTTri.volume_affine_image_line_eq_zero
 #print axioms HOFVM.PFRTTri.volume_affine_image_referenceTriangle_edges_eq_zero
+#print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_sdiff_edges
