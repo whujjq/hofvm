@@ -232,6 +232,37 @@ lemma volume_affineImage_sdiff_edges_real
   rw [Measure.real, h]
   exact volume_affineImage_referenceTriangleSetFin_real J v hdet
 
+lemma measurableSet_affineImage_referenceTriangleSetFin
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) :
+    MeasurableSet (affineMapFin J v '' referenceTriangleSetFin) :=
+  (referenceTriangleSetFin_isCompact.image (affineMapFin_continuous J v)).measurableSet
+
+lemma measurableSet_affineImage_referenceTriangle_edges
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) :
+    MeasurableSet (affineMapFin J v ''
+      {x : Fin 2 → ℝ |
+        x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)}) := by
+  have hcompact : IsCompact
+      {x : Fin 2 → ℝ |
+        x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)} := by
+    have h0 : IsClosed {x : Fin 2 → ℝ | x 0 = 0} :=
+      isClosed_eq (continuous_apply 0) continuous_const
+    have h1 : IsClosed {x : Fin 2 → ℝ | x 1 = 0} :=
+      isClosed_eq (continuous_apply 1) continuous_const
+    have h2 : IsClosed {x : Fin 2 → ℝ | x 0 + x 1 = 1} :=
+      isClosed_eq ((continuous_apply 0).add (continuous_apply 1)) continuous_const
+    have hclosed : IsClosed
+        {x : Fin 2 → ℝ | x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1} := by
+      have hset : {x : Fin 2 → ℝ | x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1} =
+          {x : Fin 2 → ℝ | x 0 = 0} ∪ {x : Fin 2 → ℝ | x 1 = 0} ∪
+            {x : Fin 2 → ℝ | x 0 + x 1 = 1} := by
+        ext x
+        simp [or_assoc]
+      rw [hset]
+      exact (h0.union h1).union h2
+    exact referenceTriangleSetFin_isCompact.inter_right hclosed
+  exact (hcompact.image (affineMapFin_continuous J v)).measurableSet
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -242,3 +273,5 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.volume_affine_image_referenceTriangle_edges_eq_zero
 #print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_sdiff_edges
 #print axioms HOFVM.PFRTTri.volume_affineImage_sdiff_edges_real
+#print axioms HOFVM.PFRTTri.measurableSet_affineImage_referenceTriangleSetFin
+#print axioms HOFVM.PFRTTri.measurableSet_affineImage_referenceTriangle_edges

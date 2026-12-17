@@ -2117,6 +2117,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 保留真实网格、完整边界/gauge、变系数与全局 P3/P4/P5 未完成声明；
 - 仍待：真实三角网格覆盖、内部零测度交叠、共享面/边界装配、变系数与全局桥。
 
+### 0.9b193 Goal Round 196 进展：仿射像与边集可测性（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceLineMeasure.lean`：
+  - `measurableSet_affineImage_referenceTriangleSetFin`；
+  - `measurableSet_affineImage_referenceTriangle_edges`；
+  - 用紧集在连续仿射映射下的像由 `IsCompact.image` 得到可测；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实三角网格覆盖与内部零测度交叠、共享面/边界装配、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
