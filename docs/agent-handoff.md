@@ -1700,6 +1700,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实物理边界法向积分、真实共享面组装、变系数、P4 全局收敛与
   P5 完整桥。
 
+### 0.9b151 Goal Round 153 进展：递归 gate 通过 513 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 87；
+  - Placeholders/axioms 0；
+  - 513 theorems checked，0 failures；
+  - 490 unconditional、23 conditional；
+  - theorem-tree sync files=87，missing_files=[]；
+- 更新状态报告登记物理守恒结果；
+- 仍待：真实物理边界法向积分、真实共享面组装、变系数、P4 全局收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
