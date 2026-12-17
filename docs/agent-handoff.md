@@ -2161,7 +2161,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
   - `volume_upImage_real`、`volume_downImage_real`：两个单元面积均为 `1/2`；
   - `setIntegral_unitSquare_eq_sum`：正方形上的可积函数积分等于两个单元积分之和；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b198 Goal Round 201 进展：递归 gate 通过 584 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 96；
+  - Placeholders/axioms 0；
+  - 584 theorems checked，0 failures；
+  - 557 unconditional、27 conditional；
+  - theorem-tree sync files=96，missing_files=[]；
+- 状态报告 gate 计数更新为 584；
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
