@@ -2526,8 +2526,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `norm_iteratedFDeriv_down_pullback_le`；
   - `two_cell_unitSquare_P1_physical_taylor_L2_le`：`M²/4`；
   - `two_cell_unitSquare_P2_physical_taylor_L2_le`：`M²/36`；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实插值/离散解算子、网格细化、边界条件与 P4/P5。
+
+### 0.9b233 Goal Round 235 进展：递归 gate 通过 649 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 103；
+  - Placeholders/axioms 0；
+  - 649 theorems checked，0 failures；
+  - 622 unconditional、27 conditional；
+  - theorem-tree sync files=103，missing_files=[]；
+- 状态报告 gate 计数更新为 649；
+- 仍待：一般网格 incidence、边界条件、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
