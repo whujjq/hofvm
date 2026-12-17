@@ -2773,6 +2773,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `integrableOn_iUnion_finset`；
   - `setIntegral_iUnion_eq_sum_of_pairwise_null`：有限可测集族两两零测度交叠时，
     并集上的积分等于逐块积分之和；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归网格全局误差求和、共享面 incidence、边界条件与全局 P4/P5。
+
+### 0.9b258 Goal Round 264 进展：递归胞 Jacobian 标量结构（2026-12-18）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceDyadicMesh.lean`：
+  - `triMMatrix_scalar`；
+  - `dyadicChildJ_eq`；
+  - `dyadicSign` 递归定义；
+  - `dyadicJ_eq`：任意深度 `n`、任意胞的 Jacobian 均为
+    `dyadicSign n c * (1/2)^n • 1`；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：递归网格全局误差求和、共享面 incidence、边界条件与全局 P4/P5。
 

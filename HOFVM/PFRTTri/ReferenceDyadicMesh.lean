@@ -251,9 +251,34 @@ lemma dyadicCellSet_pairwise_null : ∀ (n : ℕ) {c d : Fin n → Fin 4},
         exact measure_mono_null hsub
           (dyadicCellSet_pairwise_null n htail)
 
+lemma triMMatrix_scalar :
+    triMMatrix = (-(1 / 2 : ℝ)) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [triMMatrix]
+
+lemma dyadicChildJ_eq (i : Fin 4) :
+    dyadicChildJ i = (((if i = 3 then (-1 : ℝ) else 1) * (1 / 2))) •
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  fin_cases i <;> simp [dyadicChildJ, triMMatrix_scalar]
+
+noncomputable def dyadicSign : (n : ℕ) → (Fin n → Fin 4) → ℝ
+  | 0, _ => 1
+  | n + 1, c => dyadicSign n (Fin.tail c) * (if c 0 = 3 then (-1 : ℝ) else 1)
+
+lemma dyadicJ_eq : ∀ (n : ℕ) (c : Fin n → Fin 4),
+    dyadicJ n c = (dyadicSign n c * (1 / 2) ^ n) •
+      (1 : Matrix (Fin 2) (Fin 2) ℝ)
+  | 0, _ => by simp [dyadicJ, dyadicSign]
+  | n + 1, c => by
+      rw [dyadicJ, dyadicChildJ_eq, dyadicJ_eq]
+      by_cases h : c 0 = 3 <;>
+        simp [dyadicSign, h, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one,
+          pow_succ, smul_smul, mul_assoc, mul_comm]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.dyadicJ_eq
 #print axioms HOFVM.PFRTTri.dyadicCellSet_pairwise_null
 #print axioms HOFVM.PFRTTri.dyadicCellSet_cover
 #print axioms HOFVM.PFRTTri.dyadicChildSet_union
