@@ -3,6 +3,7 @@ Copyright (c) 2026 Jage. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceLineMeasure
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # Two-triangle mesh of the unit square
@@ -95,6 +96,24 @@ lemma upImage_inter_downImage_subset_diagonal :
   rw [affineMapFin_one_zero]
   exact le_antisymm hsum_le hsum_ge
 
+lemma volume_unitSquare_real :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ)) unitSquare = 1 := by
+  have hsq : unitSquare =
+      Set.Icc (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) := by
+    ext x
+    simp only [unitSquare, Set.mem_setOf_eq, Set.mem_Icc, Pi.le_def]
+    constructor
+    · intro h
+      constructor
+      · intro i
+        fin_cases i <;> simp [h]
+      · intro i
+        fin_cases i <;> simp [h]
+    · intro h
+      exact ⟨h.1 0, h.2 0, h.1 1, h.2 1⟩
+  rw [Measure.real, hsq, Real.volume_Icc_pi]
+  simp
+
 lemma volume_upImage_inter_downImage_eq_zero :
     volume (upImage ∩ downImage) = 0 := by
   apply measure_mono_null upImage_inter_downImage_subset_diagonal
@@ -105,4 +124,5 @@ end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.unitSquare_eq_union
+#print axioms HOFVM.PFRTTri.volume_unitSquare_real
 #print axioms HOFVM.PFRTTri.volume_upImage_inter_downImage_eq_zero
