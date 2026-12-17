@@ -84,8 +84,95 @@ theorem dyadicP1GlobalError_integral_le
   simpa [p1TaylorErrorFunction, dyadicMap] using
     dyadic_P1_pressure_sum_le u hu hM d
 
+lemma abs_det_dyadicJ (d : ℕ) (c : Fin d → Fin 4) :
+    |(dyadicJ d c).det| = ((1 / 2) ^ d) ^ 2 := by
+  rw [dyadicJ_eq]
+  have hdet : ((((dyadicSign d c * (1 / 2) ^ d) •
+      (1 : Matrix (Fin 2) (Fin 2) ℝ)).det)) =
+      (dyadicSign d c * (1 / 2) ^ d) ^ 2 := by
+    rw [Matrix.det_smul, Matrix.det_one, mul_one]
+    norm_num
+  rw [hdet, abs_pow, abs_mul, abs_dyadicSign, one_mul,
+    abs_of_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) d)]
+
+theorem dyadicP1GlobalError_integral_le_closed
+    (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 2 u)
+    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u y‖ ≤ M)
+    (d : ℕ) :
+    (∫ y in referenceTriangleSetFin, dyadicP1GlobalError u d y ∂volume)
+      ≤ M ^ 2 / 8 * ((1 / 2) ^ d) ^ 4 := by
+  have hbound := dyadicP1GlobalError_integral_le u hu hM d
+  have hterm : ∀ c : Fin d → Fin 4,
+      |(dyadicJ d c).det| *
+        ((((1 / 2) ^ d) ^ 2 * M) * 1 ^ 2 / (2 : ℝ)) ^ 2 * (1 / 2)
+        = M ^ 2 / 8 * ((1 / 2) ^ d) ^ 6 := by
+    intro c
+    rw [abs_det_dyadicJ]
+    ring
+  have hsum : (∑ c : Fin d → Fin 4,
+      |(dyadicJ d c).det| *
+        ((((1 / 2) ^ d) ^ 2 * M) * 1 ^ 2 / (2 : ℝ)) ^ 2 * (1 / 2))
+      = (Fintype.card (Fin d → Fin 4) : ℝ) * (M ^ 2 / 8 * ((1 / 2) ^ d) ^ 6) := by
+    simp only [hterm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have hcard : (Fintype.card (Fin d → Fin 4) : ℝ) = 4 ^ d := by
+    simp [Fintype.card_fun]
+  calc
+    (∫ y in referenceTriangleSetFin, dyadicP1GlobalError u d y ∂volume)
+        ≤ ∑ c : Fin d → Fin 4,
+          |(dyadicJ d c).det| *
+            ((((1 / 2) ^ d) ^ 2 * M) * 1 ^ 2 / (2 : ℝ)) ^ 2 * (1 / 2) := hbound
+    _ = (Fintype.card (Fin d → Fin 4) : ℝ) *
+          (M ^ 2 / 8 * ((1 / 2) ^ d) ^ 6) := hsum
+    _ = M ^ 2 / 8 * ((1 / 2) ^ d) ^ 4 := by
+      rw [hcard]
+      have hpow : (4 : ℝ) ^ d * ((1 / 2) ^ d) ^ 6 = ((1 / 2) ^ d) ^ 4 := by
+        have hd : (2 : ℝ) ^ d ≠ 0 := pow_ne_zero _ (by norm_num)
+        have h2 : ((1 / 2 : ℝ) ^ d) = ((2 : ℝ) ^ d)⁻¹ := by
+          rw [div_pow, one_pow, one_div]
+        rw [show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul, h2]
+        field_simp [hd]
+        ring
+      calc
+        (4 : ℝ) ^ d * (M ^ 2 / 8 * ((1 / 2) ^ d) ^ 6)
+            = M ^ 2 / 8 * ((4 : ℝ) ^ d * ((1 / 2) ^ d) ^ 6) := by ring
+        _ = M ^ 2 / 8 * ((1 / 2) ^ d) ^ 4 := by rw [hpow]
+
+theorem dyadicP1GlobalError_integral_tendsto_zero
+    (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 2 u)
+    {M : ℝ} (hM : ∀ y : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u y‖ ≤ M) :
+    Filter.Tendsto (fun d => ∫ y in referenceTriangleSetFin,
+      dyadicP1GlobalError u d y ∂volume) Filter.atTop (nhds 0) := by
+  have hlim : Filter.Tendsto (fun d : ℕ => M ^ 2 / 8 * ((1 / 2) ^ d) ^ 4)
+      Filter.atTop (nhds 0) := by
+    have hbase : |((1 / 2 : ℝ) ^ 4)| < 1 := by norm_num
+    have h := (tendsto_pow_atTop_nhds_zero_of_abs_lt_one hbase).const_mul (M ^ 2 / 8)
+    have hEq : (fun d : ℕ => M ^ 2 / 8 * ((1 / 2) ^ d) ^ 4)
+        = fun d : ℕ => M ^ 2 / 8 * ((1 / 2) ^ 4) ^ d := by
+      funext d
+      congr 1
+      rw [← pow_mul, ← pow_mul]
+      ring_nf
+    rw [hEq]
+    simpa using h
+  refine squeeze_zero
+    (fun d => ?_)
+    (fun d => dyadicP1GlobalError_integral_le_closed u hu hM d)
+    hlim
+  exact setIntegral_nonneg (referenceTriangleSetFin_measurable)
+    (fun y hy => by
+      unfold dyadicP1GlobalError
+      apply Finset.sum_nonneg
+      intro c hc
+      by_cases hmem : y ∈ dyadicMap d c '' referenceTriangleSetFin
+      · simp [Set.indicator, hmem]
+        unfold p1TaylorErrorFunction
+        positivity
+      · simp [Set.indicator, hmem])
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_tendsto_zero
+#print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_le_closed
 #print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_le
 #print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_eq_sum
