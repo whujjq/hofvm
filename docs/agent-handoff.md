@@ -2573,8 +2573,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `triHalfMap`：`x ↦ x/2` 的仿射映射；
   - `triHalfMap_image_subset`：其像包含于参考三角形；
   - `volume_triHalfMap_image_real`：角子三角形实际面积为 `1/8`；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：四子三角形完整覆盖、递归网格、边界条件、变系数与全局 P4/P5。
+
+### 0.9b238 Goal Round 240 进展：二进四个子三角形映射（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean`：
+  - `triBMatrix` / `triBMap` / `triBMap_apply`；
+  - `triCMatrix` / `triCMap` / `triCMap_apply`；
+  - `triMMatrix` / `triMMap` / `triMMap_apply`；
+  - 四个子三角形映射均已有坐标公式；标准三公理，`lake build HOFVM` 成功。
+- 仍待：四子覆盖/零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 

@@ -47,6 +47,47 @@ lemma volume_triHalfMap_image_real :
   have hEq : (2 ^ 2)⁻¹ * 2⁻¹ = (8 : ℝ)⁻¹ := by norm_num
   simpa [Matrix.det_fin_two, hEq] using h
 
+noncomputable def triBMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of (fun i j => if i = 0 then if j = 0 then (-1 / 2 : ℝ) else -1 / 2
+    else if j = 0 then (1 / 2 : ℝ) else 0)
+
+noncomputable def triBMap :=
+  affineMapFin triBMatrix (fun j : Fin 2 => if j = 0 then (1 : ℝ) else 0)
+
+lemma triBMap_apply (x : Fin 2 → ℝ) :
+    triBMap x = fun j => if j = 0 then 1 - (x 0 + x 1) / 2 else x 0 / 2 := by
+  unfold triBMap
+  funext j
+  fin_cases j <;>
+    simp [triBMatrix, affineMapFin, Matrix.toLin'_apply, Matrix.mulVec] <;> ring
+
+noncomputable def triCMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of (fun i j => if i = 0 then if j = 0 then (0 : ℝ) else 1 / 2
+    else if j = 0 then (-1 / 2 : ℝ) else -1 / 2)
+
+noncomputable def triCMap :=
+  affineMapFin triCMatrix (fun j : Fin 2 => if j = 0 then (0 : ℝ) else 1)
+
+lemma triCMap_apply (x : Fin 2 → ℝ) :
+    triCMap x = fun j => if j = 0 then x 1 / 2 else 1 - (x 0 + x 1) / 2 := by
+  unfold triCMap
+  funext j
+  fin_cases j <;>
+    simp [triCMatrix, affineMapFin, Matrix.toLin'_apply, Matrix.mulVec] <;> ring
+
+noncomputable def triMMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
+  ((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) * (-1)
+
+noncomputable def triMMap :=
+  affineMapFin triMMatrix (fun _ : Fin 2 => (1 / 2 : ℝ))
+
+lemma triMMap_apply (x : Fin 2 → ℝ) :
+    triMMap x = fun j => (1 - x j) / 2 := by
+  unfold triMMap
+  funext j
+  fin_cases j <;>
+    simp [triMMatrix, affineMapFin, Matrix.toLin'_apply, Matrix.mulVec] <;> ring
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
