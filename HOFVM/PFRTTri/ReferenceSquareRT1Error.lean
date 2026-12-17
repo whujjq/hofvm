@@ -9,8 +9,8 @@ import HOFVM.PFRTTri.ReferenceSquareMesh
 # Two-cell RT1 Taylor error over the unit square
 
 Combines the two local affine RT1 Taylor bounds with the two-triangle square
-mesh decomposition.  Integrability of the two local error integrands is kept
-as an explicit technical hypothesis.
+mesh decomposition.  The two local error integrands are proved continuous and
+hence integrable on the compact cells.
 -/
 
 namespace HOFVM.PFRTTri

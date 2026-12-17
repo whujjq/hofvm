@@ -2462,6 +2462,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 已启动独立审查子代理 `pfrttri-reviewer`，审查几何/全局 L2/守恒定理的假设
   与陈述完整性。
 
+### 0.9b227 Goal Round 229 补充：独立审查与文档/实例修正（2026-12-17）
+
+- 独立审查确认几何零测度、双三角积分分解、四个全局平方 L2 界常数、
+  `hshare` 符号条件及当前不完整声明均一致；
+- 修正 `ReferenceSquareRT1Error.lean` 中关于“仍保留可积性假设”的过时
+  docstring（该假设已在 Round 209 消除）；
+- 为共享面消去增加真正的非零异号面矩系数对：
+  - `squareSharedPosCoeff` / `squareSharedNegCoeff`，其 RT1 共享面矩分别为
+    `+1/2` 与 `-1/2`，满足 `squareSharedPosCoeff_hshare`；
+  - `squareSharedPosCoeffRT2` / `squareSharedNegCoeffRT2`，其 RT2 共享面矩分别
+    为 `+1/2` 与 `-1/2`，满足 `squareSharedPosCoeffRT2_hshare`；
+- 标准三公理，`lake build HOFVM` 成功。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

@@ -115,6 +115,80 @@ theorem two_cell_unitSquare_physical_flux_balanceRT2
     two_cell_physical_flux_balance_physicalFaceRT2
       squareJ squareV squareJ_det_pos c0 c1 hshare
 
+
+noncomputable def squareSharedPosCoeff : Fin 8 → ℚ :=
+  fun i => if i = 1 then 1 else 0
+
+noncomputable def squareSharedNegCoeff : Fin 8 → ℚ :=
+  fun i => if i = 4 then -1 else 0
+
+lemma actualFaceMoment_squareSharedPosCoeff :
+    actualFaceMoment 1 0 (basisLin squareSharedPosCoeff) = 1 / 2 := by
+  unfold actualFaceMoment
+  simp [basisLin, squareSharedPosCoeff, basisRT1, Fin.sum_univ_succ,
+    mapRatToReal, legendre2, fin2ToFin3]
+  rw [intervalIntegral.integral_sub]
+  · norm_num
+  · exact continuous_const.intervalIntegrable _ _
+  · exact continuous_id.intervalIntegrable _ _
+
+lemma actualFaceMoment_squareSharedNegCoeff :
+    actualFaceMoment 1 0 (basisLin squareSharedNegCoeff) = -1 / 2 := by
+  unfold actualFaceMoment
+  simp [basisLin, squareSharedNegCoeff, basisRT1, Fin.sum_univ_succ,
+    mapRatToReal, legendre2, fin2ToFin3]
+  norm_num
+
+lemma squareSharedPosCoeff_hshare :
+    actualFaceMoment 1 0 (basisLin squareSharedPosCoeff)
+      + actualFaceMoment 1 0 (basisLin squareSharedNegCoeff) = 0 := by
+  rw [actualFaceMoment_squareSharedPosCoeff,
+    actualFaceMoment_squareSharedNegCoeff]
+  norm_num
+
+lemma squareSharedPosCoeff_one : squareSharedPosCoeff 1 = 1 := by
+  simp [squareSharedPosCoeff]
+
+lemma squareSharedNegCoeff_four : squareSharedNegCoeff 4 = -1 := by
+  simp [squareSharedNegCoeff]
+
+
+noncomputable def squareSharedPosCoeffRT2 : Fin 15 → ℚ :=
+  fun i => if i = 1 then 1 else 0
+
+noncomputable def squareSharedNegCoeffRT2 : Fin 15 → ℚ :=
+  fun i => if i = 7 then -1 else 0
+
+lemma actualFaceMomentRT2_squareSharedPosCoeff :
+    actualFaceMomentRT2 1 0 (basisLinRT2 squareSharedPosCoeffRT2) = 1 / 2 := by
+  unfold actualFaceMomentRT2
+  simp [basisLinRT2, squareSharedPosCoeffRT2, basisRT2, Fin.sum_univ_succ,
+    mapRatToReal, legendre2, fin2ToFin3]
+  rw [intervalIntegral.integral_sub]
+  · norm_num
+  · exact continuous_const.intervalIntegrable _ _
+  · exact continuous_id.intervalIntegrable _ _
+
+lemma actualFaceMomentRT2_squareSharedNegCoeff :
+    actualFaceMomentRT2 1 0 (basisLinRT2 squareSharedNegCoeffRT2) = -1 / 2 := by
+  unfold actualFaceMomentRT2
+  simp [basisLinRT2, squareSharedNegCoeffRT2, basisRT2, Fin.sum_univ_succ,
+    mapRatToReal, legendre2, fin2ToFin3]
+  norm_num
+
+lemma squareSharedPosCoeffRT2_hshare :
+    actualFaceMomentRT2 1 0 (basisLinRT2 squareSharedPosCoeffRT2)
+      + actualFaceMomentRT2 1 0 (basisLinRT2 squareSharedNegCoeffRT2) = 0 := by
+  rw [actualFaceMomentRT2_squareSharedPosCoeff,
+    actualFaceMomentRT2_squareSharedNegCoeff]
+  norm_num
+
+lemma squareSharedPosCoeffRT2_one : squareSharedPosCoeffRT2 1 = 1 := by
+  simp [squareSharedPosCoeffRT2]
+
+lemma squareSharedNegCoeffRT2_seven : squareSharedNegCoeffRT2 7 = -1 := by
+  simp [squareSharedNegCoeffRT2]
+
 theorem two_cell_unitSquare_physical_flux_balanceRT1_sharedCancel :
     (∑ c : Fin 2,
       ∫ y in affineMapFin (squareJ c) (squareV c) '' referenceTriangleSetFin,
