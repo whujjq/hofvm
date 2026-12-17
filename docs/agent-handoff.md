@@ -2716,6 +2716,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 记录四子面积 `1/8`、覆盖与六对两两零测度交叠；
   - 明确递归细化仅完成第一层 a.e. 分区，后续层与全局 P4 仍未完成。
 
+### 0.9b252 Goal Round 253 进展：二进交叠零测度定理变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean
+  --find "volume (triHalfMap '' referenceTriangleSetFin ∩ triBMap '' referenceTriangleSetFin) = 0"
+  --replace "volume (triHalfMap '' referenceTriangleSetFin ∩ triBMap '' referenceTriangleSetFin) = 1"`：
+  **MUTATION KILLED**；
+- 确认二进子三角形两两交叠零测度定理不是空证明；
+- 仍待：递归网格、共享面 incidence、边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
