@@ -2494,7 +2494,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `two_cell_unitSquare_physical_flux_balanceRT2_oppositeMoments`；
   - 对应共享面对矩分别为 `+1/2` 与 `-1/2` 的非零系数对，给出实际
     守恒等式；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
+
+### 0.9b230 Goal Round 232 进展：异号面矩守恒定理变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceSquareConservation.lean
+  --find "squareSharedPosCoeff squareSharedNegCoeff squareSharedPosCoeff_hshare"
+  --replace "squareSharedPosCoeff squareSharedPosCoeff squareSharedPosCoeff_hshare"`：
+  **MUTATION KILLED**；
+- 确认显式异号面矩守恒定理依赖非零异号系数对，并非空证明；
 - 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
