@@ -101,3 +101,4 @@ import HOFVM.PFRTTri.ReferenceSquareRT2Error
 import HOFVM.PFRTTri.ReferenceSquareConservation
 import HOFVM.PFRTTri.ReferenceSquareRTPhysicalError
 import HOFVM.PFRTTri.ReferenceSquarePPhysicalError
+import HOFVM.PFRTTri.ReferenceTriangleSubdivision

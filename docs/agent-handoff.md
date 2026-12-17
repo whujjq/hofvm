@@ -2567,6 +2567,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 记录独立审查结论、已修正的文档/实例问题及变异测试结果；
   - 保留多胞细化、边界条件、变系数与全局 P4/P5 未完成清单。
 
+### 0.9b237 Goal Round 239 进展：二进细分第一角子三角形（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean` 并接入 `HOFVM.lean`：
+  - `triHalfMap`：`x ↦ x/2` 的仿射映射；
+  - `triHalfMap_image_subset`：其像包含于参考三角形；
+  - `volume_triHalfMap_image_real`：角子三角形实际面积为 `1/8`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：四子三角形完整覆盖、递归网格、边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
