@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import HOFVM.PFRTTri.ReferencePiolaWeakDivergence
 import HOFVM.PFRTTri.ReferenceMeasureConservation
 import HOFVM.PFRTTri.FinitePatchConservation
+import Mathlib.Tactic
 
 /-!
 # Physical local conservation under the affine Piola map
@@ -192,6 +193,97 @@ theorem finite_patch_physical_measure_balanceRT2 {Cell : Type*} [Fintype Cell]
     _ = ∑ x ∈ boundary, actualFaceMomentRT2 x.2 0 (basisLinRT2 (coeff x.1)) :=
           finite_patch_measure_balanceRT2 coeff boundary mate hboundary hmate hanti
 
+theorem two_cell_physical_flux_balanceRT1
+    (J : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → Fin 2 → ℝ)
+    (hpos : ∀ c, 0 < (J c).det) (c0 c1 : Fin 8 → ℚ)
+    (hshare : actualFaceMoment 1 0 (basisLin c0)
+      + actualFaceMoment 1 0 (basisLin c1) = 0) :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (J c) (v c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (J c) (v c) (ne_of_gt (hpos c))
+            (realVec (basisLin (if c = 0 then c0 else c1)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        actualFaceMoment x.2 0
+          (basisLin (if x.1 = 0 then c0 else c1)) := by
+  let coeff : Fin 2 → Fin 8 → ℚ := fun c => if c = 0 then c0 else c1
+  let boundary : Finset (Fin 2 × Fin 3) :=
+    (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1)
+  let mate : Fin 2 × Fin 3 → Fin 2 × Fin 3 := fun x =>
+    if x.2 = 1 then (1 - x.1, 1) else x
+  have hboundary : ∀ x, x ∈ boundary ↔ mate x = x := by
+    intro x
+    rcases x with ⟨c, f⟩
+    by_cases h : f = 1
+    · simp [boundary, mate, h]
+      fin_cases c <;> simp
+    · simp [boundary, mate, h]
+  have hmate : ∀ x, mate (mate x) = x := by
+    intro x
+    rcases x with ⟨c, f⟩
+    by_cases h : f = 1
+    · fin_cases c <;> simp [mate, h]
+    · simp [mate, h]
+  have hanti : ∀ x, x ∉ boundary →
+      actualFaceMoment (mate x).2 0 (basisLin (coeff (mate x).1))
+        = - actualFaceMoment x.2 0 (basisLin (coeff x.1)) := by
+    intro x hx
+    rcases x with ⟨c, f⟩
+    have hf : f = 1 := by
+      by_contra h
+      exact hx (by simp [boundary, h])
+    fin_cases c <;> simp [mate, hf, coeff] <;> linarith [hshare]
+  have h := finite_patch_physical_measure_balanceRT1
+    (Cell := Fin 2) (fun c => J c) (fun c => v c) (fun c => hpos c)
+    coeff boundary mate hboundary hmate hanti
+  simpa [coeff, boundary] using h
+
+
+theorem two_cell_physical_flux_balanceRT2
+    (J : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → Fin 2 → ℝ)
+    (hpos : ∀ c, 0 < (J c).det) (c0 c1 : Fin 15 → ℚ)
+    (hshare : actualFaceMomentRT2 1 0 (basisLinRT2 c0)
+      + actualFaceMomentRT2 1 0 (basisLinRT2 c1) = 0) :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (J c) (v c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (J c) (v c) (ne_of_gt (hpos c))
+            (realVec (basisLinRT2 (if c = 0 then c0 else c1)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        actualFaceMomentRT2 x.2 0
+          (basisLinRT2 (if x.1 = 0 then c0 else c1)) := by
+  let coeff : Fin 2 → Fin 15 → ℚ := fun c => if c = 0 then c0 else c1
+  let boundary : Finset (Fin 2 × Fin 3) :=
+    (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1)
+  let mate : Fin 2 × Fin 3 → Fin 2 × Fin 3 := fun x =>
+    if x.2 = 1 then (1 - x.1, 1) else x
+  have hboundary : ∀ x, x ∈ boundary ↔ mate x = x := by
+    intro x
+    rcases x with ⟨c, f⟩
+    by_cases h : f = 1
+    · simp [boundary, mate, h]
+      fin_cases c <;> simp
+    · simp [boundary, mate, h]
+  have hmate : ∀ x, mate (mate x) = x := by
+    intro x
+    rcases x with ⟨c, f⟩
+    by_cases h : f = 1
+    · fin_cases c <;> simp [mate, h]
+    · simp [mate, h]
+  have hanti : ∀ x, x ∉ boundary →
+      actualFaceMomentRT2 (mate x).2 0 (basisLinRT2 (coeff (mate x).1))
+        = - actualFaceMomentRT2 x.2 0 (basisLinRT2 (coeff x.1)) := by
+    intro x hx
+    rcases x with ⟨c, f⟩
+    have hf : f = 1 := by
+      by_contra h
+      exact hx (by simp [boundary, h])
+    fin_cases c <;> simp [mate, hf, coeff] <;> linarith [hshare]
+  have h := finite_patch_physical_measure_balanceRT2
+    (Cell := Fin 2) (fun c => J c) (fun c => v c) (fun c => hpos c)
+    coeff boundary mate hboundary hmate hanti
+  simpa [coeff, boundary] using h
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -199,3 +291,5 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.physical_local_flux_balanceRT2
 #print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balanceRT1
 #print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balanceRT2
+#print axioms HOFVM.PFRTTri.two_cell_physical_flux_balanceRT1
+#print axioms HOFVM.PFRTTri.two_cell_physical_flux_balanceRT2
