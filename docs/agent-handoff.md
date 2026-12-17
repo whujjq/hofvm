@@ -2241,6 +2241,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：消除可积性技术假设、多胞细化网格、共享面/边界装配、变系数与 P4/P5。
 
+### 0.9b206 Goal Round 209 进展：消除双胞 RT1 可积性假设（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareRT1Error.lean`：
+  - `affineMapFin_down_invFun`、`piolaSmoothFlux_one_zero_apply`、
+    `piolaSmoothFlux_down_apply`；
+  - `continuous_piolaSmoothFlux_one_zero`、`continuous_piolaSmoothFlux_down`、
+    `continuous_rt1TaylorErrorFunction`；
+  - `integrableOn_up_rt1TaylorErrorFunction`、`integrableOn_down_rt1TaylorErrorFunction`；
+  - `two_cell_unitSquare_RT1_taylor_L2_le` 现在不再需要
+    `hintUp`/`hintDown` 技术假设，局部误差在紧单元上可积由连续性推出；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

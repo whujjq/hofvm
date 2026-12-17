@@ -31,6 +31,123 @@ noncomputable def rt1TaylorErrorFunction
 lemma Jdown_det_ne_zero : Jdown.det ≠ 0 := by
   norm_num [Jdown, Matrix.det_fin_two]
 
+lemma affineMapFin_down_invFun (y : Fin 2 → ℝ) :
+    Function.invFun (affineMapFin Jdown (fun _ : Fin 2 => (1 : ℝ))) y
+      = fun j => 1 - y j := by
+  have hinj := affineMapFin_injective Jdown (fun _ : Fin 2 => (1 : ℝ))
+    Jdown_det_ne_zero
+  have hleft := Function.leftInverse_invFun hinj (fun j => 1 - y j)
+  have hF : affineMapFin Jdown (fun _ : Fin 2 => (1 : ℝ))
+      (fun j => 1 - y j) = y := by
+    rw [affineMapFin_down_apply]
+    funext j
+    ring
+  rw [hF] at hleft
+  exact hleft
+
+lemma piolaSmoothFlux_one_zero_apply
+    (U0 U1 : (Fin 2 → ℝ) → ℝ) (y : Fin 2 → ℝ) (j : Fin 2) :
+    piolaSmoothFlux (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 U0 U1 y j
+      = if j = 0 then U0 y else U1 y := by
+  unfold piolaSmoothFlux
+  have hinv : Function.invFun
+      (affineMapFin (1 : Matrix (Fin 2) (Fin 2) ℝ) 0) y = y := by
+    have h := Function.leftInverse_invFun
+      (affineMapFin_injective (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 (by norm_num)) y
+    simpa [affineMapFin_one_zero] using h
+  simp [hinv, affineMapFin_one_zero, Matrix.det_one]
+
+lemma piolaSmoothFlux_down_apply
+    (U0 U1 : (Fin 2 → ℝ) → ℝ) (y : Fin 2 → ℝ) (j : Fin 2) :
+    piolaSmoothFlux Jdown (fun _ : Fin 2 => (1 : ℝ)) U0 U1 y j
+      = -(if j = 0 then U0 (fun k => 1 - y k) else U1 (fun k => 1 - y k)) := by
+  unfold piolaSmoothFlux
+  rw [affineMapFin_down_invFun y]
+  fin_cases j <;> simp [Jdown, Matrix.det_fin_two, Matrix.mulVec, Fin.sum_univ_two]
+
+
+lemma continuous_piolaSmoothFlux_one_zero
+    (U0 U1 : (Fin 2 → ℝ) → ℝ) (hU0 : Continuous U0) (hU1 : Continuous U1)
+    (j : Fin 2) :
+    Continuous (fun y : Fin 2 → ℝ =>
+      piolaSmoothFlux (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 U0 U1 y j) := by
+  have hfun : (fun y : Fin 2 → ℝ =>
+      piolaSmoothFlux (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 U0 U1 y j)
+      = fun y => if j = 0 then U0 y else U1 y := by
+    funext y
+    exact piolaSmoothFlux_one_zero_apply U0 U1 y j
+  rw [hfun]
+  by_cases hj : j = 0
+  · simp [hj, hU0]
+  · simp [hj, hU1]
+
+lemma continuous_piolaSmoothFlux_down
+    (U0 U1 : (Fin 2 → ℝ) → ℝ) (hU0 : Continuous U0) (hU1 : Continuous U1)
+    (j : Fin 2) :
+    Continuous (fun y : Fin 2 → ℝ =>
+      piolaSmoothFlux Jdown (fun _ : Fin 2 => (1 : ℝ)) U0 U1 y j) := by
+  have hfun : (fun y : Fin 2 → ℝ =>
+      piolaSmoothFlux Jdown (fun _ : Fin 2 => (1 : ℝ)) U0 U1 y j)
+      = fun y => -(if j = 0 then U0 (fun k => 1 - y k)
+        else U1 (fun k => 1 - y k)) := by
+    funext y
+    exact piolaSmoothFlux_down_apply U0 U1 y j
+  rw [hfun]
+  have haff : Continuous (fun y : Fin 2 → ℝ => fun k : Fin 2 => 1 - y k) := by
+    apply continuous_pi
+    intro k
+    exact continuous_const.sub (continuous_apply k)
+  by_cases hj : j = 0
+  · simp only [hj, ↓reduceIte]
+    exact (hU0.comp haff).neg
+  · simp only [hj, ↓reduceIte]
+    exact (hU1.comp haff).neg
+
+lemma continuous_rt1TaylorErrorFunction
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (U0 U1 : (Fin 2 → ℝ) → ℝ)
+    (hflux : ∀ j : Fin 2, Continuous (fun y : Fin 2 → ℝ =>
+      piolaSmoothFlux J v U0 U1 y j)) :
+    Continuous (rt1TaylorErrorFunction J v hdet U0 U1) := by
+  unfold rt1TaylorErrorFunction
+  apply continuous_finsetSum
+  intro j _
+  apply Continuous.pow
+  apply Continuous.sub
+  · exact hflux j
+  · simpa using MvPolynomial.continuous_eval
+      (p := piolaFlux J v hdet
+        (rt1FieldComponent (referenceP1TaylorCoeffR U0 U1)) j)
+
+
+lemma integrableOn_up_rt1TaylorErrorFunction
+    (U0 U1 : (Fin 2 → ℝ) → ℝ)
+    (hU0 : ContDiff ℝ 2 U0) (hU1 : ContDiff ℝ 2 U1) :
+    IntegrableOn
+      (rt1TaylorErrorFunction (1 : Matrix (Fin 2) (Fin 2) ℝ) 0
+        (by norm_num) U0 U1) upImage volume := by
+  apply ContinuousOn.integrableOn_compact
+  · simpa [upImage] using referenceTriangleSetFin_isCompact.image
+      (affineMapFin_continuous (1 : Matrix (Fin 2) (Fin 2) ℝ) 0)
+  · exact (continuous_rt1TaylorErrorFunction
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) 0 (by norm_num) U0 U1
+      (fun j => continuous_piolaSmoothFlux_one_zero U0 U1
+        hU0.continuous hU1.continuous j)).continuousOn
+
+lemma integrableOn_down_rt1TaylorErrorFunction
+    (U0 U1 : (Fin 2 → ℝ) → ℝ)
+    (hU0 : ContDiff ℝ 2 U0) (hU1 : ContDiff ℝ 2 U1) :
+    IntegrableOn
+      (rt1TaylorErrorFunction Jdown (fun _ : Fin 2 => (1 : ℝ))
+        Jdown_det_ne_zero U0 U1) downImage volume := by
+  apply ContinuousOn.integrableOn_compact
+  · simpa [downImage] using referenceTriangleSetFin_isCompact.image
+      (affineMapFin_continuous Jdown (fun _ : Fin 2 => (1 : ℝ)))
+  · exact (continuous_rt1TaylorErrorFunction
+      Jdown (fun _ : Fin 2 => (1 : ℝ)) Jdown_det_ne_zero U0 U1
+      (fun j => continuous_piolaSmoothFlux_down U0 U1
+        hU0.continuous hU1.continuous j)).continuousOn
+
 theorem two_cell_unitSquare_RT1_taylor_L2_le
     (Uu0 Uu1 Ud0 Ud1 : (Fin 2 → ℝ) → ℝ)
     (huu0 : ContDiff ℝ 2 Uu0) (huu1 : ContDiff ℝ 2 Uu1)
@@ -43,13 +160,7 @@ theorem two_cell_unitSquare_RT1_taylor_L2_le
     (hMud0 : ∀ x ∈ referenceTriangleSetFin,
       ‖iteratedFDeriv ℝ 2 Ud0 x‖ ≤ Mud0)
     (hMud1 : ∀ x ∈ referenceTriangleSetFin,
-      ‖iteratedFDeriv ℝ 2 Ud1 x‖ ≤ Mud1)
-    (hintUp : IntegrableOn
-      (rt1TaylorErrorFunction (1 : Matrix (Fin 2) (Fin 2) ℝ) 0
-        (by norm_num) Uu0 Uu1) upImage volume)
-    (hintDown : IntegrableOn
-      (rt1TaylorErrorFunction Jdown (fun _ : Fin 2 => (1 : ℝ))
-        Jdown_det_ne_zero Ud0 Ud1) downImage volume) :
+      ‖iteratedFDeriv ℝ 2 Ud1 x‖ ≤ Mud1) :
     (∫ y in unitSquare,
       upDownPiecewise
         (rt1TaylorErrorFunction (1 : Matrix (Fin 2) (Fin 2) ℝ) 0
@@ -90,6 +201,8 @@ theorem two_cell_unitSquare_RT1_taylor_L2_le
       ring
     rw [hR] at h
     simpa [downImage, rt1TaylorErrorFunction] using h
+  have hintUp := integrableOn_up_rt1TaylorErrorFunction Uu0 Uu1 huu0 huu1
+  have hintDown := integrableOn_down_rt1TaylorErrorFunction Ud0 Ud1 hud0 hud1
   have hsplit := setIntegral_unitSquare_piecewise_eq_sum
     (rt1TaylorErrorFunction (1 : Matrix (Fin 2) (Fin 2) ℝ) 0
       (by norm_num) Uu0 Uu1)
