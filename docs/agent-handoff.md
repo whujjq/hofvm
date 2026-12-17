@@ -3037,6 +3037,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实插值/离散解、共享面 incidence、完整边界、变系数矩阵 W/全局
   装配、P5 全局桥与最终收口。
 
+### 0.9b277 Goal Round 269 进展：变系数 RT1 质量矩阵 W SPD（2026-12-18）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean`：
+  - `rt1Eval0/rt1Eval1` 线性性、基展开；
+  - `rt1VarCrossIntegrand`、`rt1VarMassMatrix`；
+  - `continuous_rt1VarCrossIntegrand`；
+  - `rt1VarMassMatrix_quadPosDef`：在连续、统一强制性 `α>0` 与
+    `a01=a10` 对称条件下，变系数 RT1 参考质量矩阵对称正定；
+  - 证明通过将该矩阵的二次型展开为 `rt1VarEnergy` 并调用
+    `rt1VarEnergy_pos`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：点态 SPD→统一强制性、RT2 变系数矩阵 W、真实插值/离散解、
+  共享面 incidence、完整边界、变系数全局装配、P5 全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

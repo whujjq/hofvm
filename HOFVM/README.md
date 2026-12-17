@@ -100,7 +100,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceDyadicGlobalP2` | **global dyadic P2 pressure error (2026-12-18):** piecewise error integral bound and `ContDiff` convergence without a global derivative-bound assumption. |
 | `PFRTTri/ReferenceDyadicRT1` | **global dyadic RT1 flux error (2026-12-18):** scalar-flux continuity and convergence, including an unconditional `ContDiff` version. |
 | `PFRTTri/ReferenceDyadicRT2` | **global dyadic RT2 flux error (2026-12-18):** global error bound and `ContDiff` convergence without a global derivative-bound assumption. |
-| `PFRTTri/ReferenceVariableEnergyRT1` | **variable-coefficient RT1 energy positivity (2026-12-18):** continuous coefficient entries with uniform coercivity give strictly positive reference RT1 energy for every nonzero coefficient vector. |
+| `PFRTTri/ReferenceVariableEnergyRT1` | **variable-coefficient RT1 energy and mass SPD (2026-12-18):** uniform coercivity and symmetry give positive reference energy and a positive-definite variable-coefficient RT1 mass matrix. |
 | `PFRTTri/ReferenceVariableEnergyRT2` | **variable-coefficient RT2 energy positivity (2026-12-18):** continuous coefficient entries with uniform coercivity give strictly positive reference RT2 energy for every nonzero coefficient vector. |
 | `PFRTTri/ReferenceTranslatedScaling` | **translated scaling finite-patch convergence (2026-12-17):** shrinking a fixed finite family of cells around arbitrary centers makes the RT1 and RT2 physical squared L2 errors tend to zero. |
 | `PFRTTri/ReferenceTranslatedPressureScaling` | **translated-scaling pressure convergence (2026-12-17):** P1 `O(h^6)` and P2 `O(h^8)` bounds and finite-patch convergence around arbitrary translation centers. |
