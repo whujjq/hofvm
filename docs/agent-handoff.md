@@ -2657,6 +2657,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 已启动第二轮独立审查子代理 `pfrttri-reviewer-2`，审查二进细分与物理场
   耦合界文件。
 
+### 0.9b247 Goal Round 248 补充：第二轮审查与四子面积（2026-12-17）
+
+- 第二轮独立审查确认耦合 RT/P 界的定义域、导数阶与常数正确，四子覆盖
+  定理正确且不声称分区；指出假设账本滞后与 B/C/M 子面积未记录；
+- 扩展 `ReferenceTriangleSubdivision.lean`：
+  - `volume_triBMap_image_real`；
+  - `volume_triCMap_image_real`；
+  - `volume_triMMap_image_real`；
+  - 四个二进子三角形面积均为 `1/8`；
+- 更新 `docs/assumption-ledger.md` §F，新增 F7（全空间导数界）、F8
+  （`hshare` 零阶面矩）与 F9（第一层二进覆盖无额外假设）；
+- 标准三公理，`lake build HOFVM` 成功。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

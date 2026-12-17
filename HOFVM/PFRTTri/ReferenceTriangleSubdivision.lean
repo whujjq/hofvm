@@ -188,10 +188,55 @@ theorem referenceTriangle_cover_four :
     · exact triCMap_image_subset hC
     · exact triMMap_image_subset hD
 
+lemma volume_triBMap_image_real :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      (triBMap '' referenceTriangleSetFin) = 1 / 8 := by
+  unfold triBMap
+  have hdet : triBMatrix.det ≠ 0 := by
+    norm_num [triBMatrix, Matrix.det_fin_two]
+  have h := volume_affineImage_referenceTriangleSetFin_real
+    triBMatrix (fun j : Fin 2 => if j = 0 then (1 : ℝ) else 0) hdet
+  have hdetval : |triBMatrix.det| = 1 / 4 := by
+    norm_num [triBMatrix, Matrix.det_fin_two]
+  rw [hdetval] at h
+  have hEq : (4 : ℝ)⁻¹ * 2⁻¹ = (8 : ℝ)⁻¹ := by norm_num
+  simpa [hEq] using h
+
+lemma volume_triCMap_image_real :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      (triCMap '' referenceTriangleSetFin) = 1 / 8 := by
+  unfold triCMap
+  have hdet : triCMatrix.det ≠ 0 := by
+    norm_num [triCMatrix, Matrix.det_fin_two]
+  have h := volume_affineImage_referenceTriangleSetFin_real
+    triCMatrix (fun j : Fin 2 => if j = 0 then (0 : ℝ) else 1) hdet
+  have hdetval : |triCMatrix.det| = 1 / 4 := by
+    norm_num [triCMatrix, Matrix.det_fin_two]
+  rw [hdetval] at h
+  have hEq : (4 : ℝ)⁻¹ * 2⁻¹ = (8 : ℝ)⁻¹ := by norm_num
+  simpa [hEq] using h
+
+lemma volume_triMMap_image_real :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      (triMMap '' referenceTriangleSetFin) = 1 / 8 := by
+  unfold triMMap
+  have hdet : triMMatrix.det ≠ 0 := by
+    norm_num [triMMatrix, Matrix.det_fin_two]
+  have h := volume_affineImage_referenceTriangleSetFin_real
+    triMMatrix (fun _ : Fin 2 => (1 / 2 : ℝ)) hdet
+  have hdetval : |triMMatrix.det| = 1 / 4 := by
+    norm_num [triMMatrix, Matrix.det_fin_two]
+  rw [hdetval] at h
+  have hEq : (4 : ℝ)⁻¹ * 2⁻¹ = (8 : ℝ)⁻¹ := by norm_num
+  simpa [hEq] using h
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.referenceTriangle_cover_four
+#print axioms HOFVM.PFRTTri.volume_triBMap_image_real
+#print axioms HOFVM.PFRTTri.volume_triCMap_image_real
+#print axioms HOFVM.PFRTTri.volume_triMMap_image_real
 #print axioms HOFVM.PFRTTri.triBMap_image_subset
 #print axioms HOFVM.PFRTTri.triCMap_image_subset
 #print axioms HOFVM.PFRTTri.triMMap_image_subset
