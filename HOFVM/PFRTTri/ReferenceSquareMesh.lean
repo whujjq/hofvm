@@ -61,6 +61,7 @@ lemma upImage_eq_referenceTriangleSetFin :
   · intro hy
     exact ⟨y, hy, affineMapFin_one_zero y⟩
 
+
 lemma downImage_subset_square : downImage ⊆ unitSquare := by
   rintro y ⟨x, hx, rfl⟩
   rw [affineMapFin_down_apply]
@@ -68,6 +69,28 @@ lemma downImage_subset_square : downImage ⊆ unitSquare := by
   simp only [unitSquare, Set.mem_setOf_eq]
   exact ⟨by linarith [hx.2.1], by linarith [hx.1],
     by linarith [hx.2.2.2, hx.1], by linarith [hx.2.2.1]⟩
+
+lemma downImage_eq :
+    downImage = {y : Fin 2 → ℝ | y ∈ unitSquare ∧ 1 ≤ y 0 + y 1} := by
+  ext y
+  constructor
+  · intro hy
+    have hsq : y ∈ unitSquare := downImage_subset_square hy
+    rcases hy with ⟨x, hx, rfl⟩
+    simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hx
+    rw [affineMapFin_down_apply] at hsq ⊢
+    refine ⟨hsq, ?_⟩
+    simp only
+    linarith [hx.2.2.2]
+  · rintro ⟨hy, hsum⟩
+    simp only [unitSquare, Set.mem_setOf_eq] at hy
+    refine ⟨fun j => 1 - y j, ?_, ?_⟩
+    · simp only [referenceTriangleSetFin, Set.mem_setOf_eq]
+      exact ⟨by linarith [hy.2.1], by linarith [hy.1],
+        by linarith [hy.2.2.2], by linarith [hsum]⟩
+    · rw [affineMapFin_down_apply]
+      funext j
+      ring
 
 lemma unitSquare_subset_union : unitSquare ⊆ upImage ∪ downImage := by
   intro y hy
@@ -168,6 +191,7 @@ lemma setIntegral_unitSquare_eq_sum
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.downImage_eq
 #print axioms HOFVM.PFRTTri.unitSquare_eq_union
 #print axioms HOFVM.PFRTTri.volume_unitSquare_real
 #print axioms HOFVM.PFRTTri.volume_upImage_inter_downImage_eq_zero

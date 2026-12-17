@@ -2181,6 +2181,13 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
   - `referenceTriangleSetFin_subset_unitSquare`；
   - `upImage_eq_referenceTriangleSetFin`；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b200 Goal Round 203 进展：下三角单元显式刻画（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
+  - `downImage_eq`：下三角单元等于正方形中 `x₀+x₁ ≥ 1` 的部分；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
