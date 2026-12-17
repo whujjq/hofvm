@@ -2888,6 +2888,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT2 二进全局收敛、共享面 incidence、完整边界、变系数、P5 与最终
   独立收口。
 
+### 0.9b267 Goal Round 265 进展：二进 RT2 通量全局 P4 收敛（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicRT2.lean` 并接入 `HOFVM.lean`：
+  - `continuous_rt2TaylorErrorFunction_dyadic`；
+  - `dyadic_RT2_flux_sum_le`；
+  - `dyadicRT2GlobalError_integral_eq_sum`；
+  - `dyadicRT2GlobalError_integral_le_closed`：上界
+    `(M0²+M1²)/36·((1/2)^d)^6`；
+  - `dyadicRT2GlobalError_integral_tendsto_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 至此 RT1/RT2/P1/P2 四类物理场在递归二进网格上均有全局平方 L2
+  泰勒误差趋于 0 的 P4 结果；
+- 仍待：共享面 incidence、完整边界、变系数、P5 全局桥、mutation/gate
+  更新与最终独立收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
