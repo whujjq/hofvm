@@ -236,7 +236,7 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
     `((1/2)^d)^n M`；
   - `ReferenceFinitePartition.lean` 提供有限 a.e. 分区积分分解与分段指示
     函数积分引理。
-- 二进全局 P4 收敛（压力）：
+- 二进参考三角形分段 Taylor 误差收敛（压力；非离散格式/一般网格根定理）：
   - `ReferenceDyadicGlobalP1.lean`：分段 P1 压力误差全局积分等于逐胞积分
     之和，闭式上界 `M²/8·((1/2)^d)^4`，并在 `d→∞` 时趋于 0；
   - `ReferenceDyadicGlobalP2.lean`：分段 P2 压力误差全局积分上界

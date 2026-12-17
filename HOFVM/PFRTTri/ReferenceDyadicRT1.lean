@@ -46,11 +46,34 @@ lemma norm_iteratedFDeriv_translatedReferenceField_abs_le_on
   exact mul_le_mul_of_nonneg_left (hM (v + h • x) hx)
     (pow_nonneg (abs_nonneg h) _)
 
+
 lemma scalarMatrix_det_ne_zero (h : ℝ) (hh : h ≠ 0) :
     (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det ≠ 0 := by
   rw [Matrix.det_smul, Matrix.det_one, mul_one]
   simpa [Fintype.card_fin] using pow_ne_zero 2 hh
 
+lemma piolaSmoothFlux_scalar_translatedReferenceField
+    (h : ℝ) (hh : h ≠ 0) (v x : Fin 2 → ℝ)
+    (u0 u1 : (Fin 2 → ℝ) → ℝ) (j : Fin 2) :
+    piolaSmoothFlux (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v
+      (translatedReferenceField v h u0) (translatedReferenceField v h u1)
+      (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v x) j
+      = if j = 0 then u0 (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v x)
+        else u1 (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v x) := by
+  have hinj := affineMapFin_injective (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v
+    (scalarMatrix_det_ne_zero h hh)
+  have hinv : Function.invFun (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v)
+      (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v x) = x := by
+    simpa using Function.leftInverse_invFun hinj x
+  unfold piolaSmoothFlux
+  rw [hinv, affineMapFin_scalar_apply]
+  have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+    rw [Matrix.det_smul, Matrix.det_one, mul_one]
+    simp [Fintype.card_fin]
+  rw [hdet]
+  fin_cases j <;> simp [translatedReferenceField, Matrix.mulVec, Matrix.one_apply]
+  · field_simp [hh]
+  · field_simp [hh]
 lemma affineMapFin_scalar_invFun (h : ℝ) (hh : h ≠ 0)
     (v y : Fin 2 → ℝ) :
     Function.invFun (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) v) y
@@ -397,6 +420,7 @@ theorem dyadicRT1GlobalError_integral_tendsto_zero_of_contDiff
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.piolaSmoothFlux_scalar_translatedReferenceField
 #print axioms HOFVM.PFRTTri.dyadicRT1GlobalError_integral_tendsto_zero
 #print axioms HOFVM.PFRTTri.continuous_rt1TaylorErrorFunction_dyadic
 #print axioms HOFVM.PFRTTri.dyadic_RT1_flux_sum_le

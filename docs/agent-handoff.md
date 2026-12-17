@@ -2918,7 +2918,8 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - theorem-tree sync files=112，missing_files=[]；
 - 更新 `HOFVM/README.md` 与状态报告 §10：
   - `lake build HOFVM` 9160 jobs；
-  - 四类场（RT1/RT2/P1/P2）在递归二进网格上的全局 P4 收敛；
+  - 四类场（RT1/RT2/P1/P2）在递归二进网格上的分段 Taylor L2 误差收敛
+    （非离散格式/一般网格根定理）；
 - 仍待：共享面 incidence、完整边界、变系数、P5 全局桥与最终独立收口。
 
 ### 0.9b269 Goal Round 265 补充：二进收敛的紧性正则性去全局界（2026-12-18）
@@ -2949,6 +2950,23 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 二进 P1/P2/RT1/RT2 收敛包括 `_of_contDiff` 版本（无全局导数界假设）；
 - 仍待：共享面 incidence、完整边界、变系数、P5 全局桥、最终独立审查与
   收口。
+
+### 0.9b271 Goal Round 266 补充：二进收敛独立审查（2026-12-18）
+
+- 独立审查 `pfrttri-dyadic-reviewer` 结论：**无 blocker**；
+  - 递归胞映射顺序、同深度 a.e. 分区、缩放导数界与闭式常数均正确；
+  - `_on` 与 `_of_contDiff` 真正去掉了全局导数界假设；
+  - P1/P2/RT1/RT2 全局误差确为参考三角形上的分段 Taylor L2 误差，
+    RT 标量 Piola 拉回选择正确；
+  - 主要 issue 是范围表述：这些定理不是离散格式/一般网格根定理；
+- 本次处理：
+  - `ReferenceDyadicRT1.lean` 新增显式标量 Piola 拉回恒等式
+    `piolaSmoothFlux_scalar_translatedReferenceField`；
+  - theorem-tree 111–118 行改写为“参考三角形自相似二进网格上的分段
+    Taylor 误差收敛”，并同步 F9 为“同一深度”两两零测度交叠；
+  - 状态报告与 handoff 同步限定 scope；
+- 仍待：真实 RT/P 插值与离散解、共享面 incidence、完整边界、变系数、P5
+  全局桥与最终收口。
 
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
