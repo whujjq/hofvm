@@ -2218,7 +2218,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `upDownPiecewise`；
   - `setIntegral_unitSquare_piecewise_eq_sum`：可积的上下单元分段函数在单位
     正方形上的积分等于两个单元积分之和；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b204 Goal Round 207 进展：分段积分分解变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceSquareMesh.lean
+  --find "= (∫ y in upImage, fup y ∂volume)" --replace "= 0"`：
+  **MUTATION KILLED**（预期失败），确认双三角网格分段积分分解并非空证明；
+- 最新 `lake build HOFVM` 为 9144 jobs 成功；
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
