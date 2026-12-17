@@ -2758,6 +2758,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：递归层两两零测度交叠、共享面 incidence、边界条件与全局 P4/P5。
 
+### 0.9b256 Goal Round 262 进展：递归二进 a.e. 分区（2026-12-18）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceDyadicMesh.lean`：
+  - `dyadicChildJ_det_ne_zero`、`dyadicJ_det_ne_zero`、`dyadicMap_injective`；
+  - `dyadicCellSet_succ`：深度 `n+1` 胞图像为父胞图像下的一步子图像；
+  - `dyadicCellSet_pairwise_null`：深度 `n` 任意两个不同胞图像交集零测度；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：共享面 incidence、边界条件、变系数与全局 P4/P5。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

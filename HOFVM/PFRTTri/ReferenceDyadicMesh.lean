@@ -3,6 +3,7 @@ Copyright (c) 2026 Jage. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceTriangleSubdivision
+import HOFVM.PFRTTri.AffinePiolaMeasure
 
 /-!
 # Recursive dyadic cell maps
@@ -172,9 +173,88 @@ lemma dyadicCellSet_cover : ∀ (n : ℕ),
         rw [dyadicMap_succ]
         simp [hxmap, hzmap]
 
+lemma dyadicChildJ_det_ne_zero (i : Fin 4) : (dyadicChildJ i).det ≠ 0 := by
+  fin_cases i <;> norm_num [dyadicChildJ, triMMatrix, Matrix.det_fin_two]
+
+lemma dyadicJ_det_ne_zero : ∀ (n : ℕ) (c : Fin n → Fin 4),
+    (dyadicJ n c).det ≠ 0
+  | 0, _ => by
+      simp [dyadicJ]
+  | n + 1, c => by
+      rw [dyadicJ, Matrix.det_mul]
+      exact mul_ne_zero (dyadicJ_det_ne_zero n (Fin.tail c))
+        (dyadicChildJ_det_ne_zero (c 0))
+
+lemma dyadicMap_injective (n : ℕ) (c : Fin n → Fin 4) :
+    Function.Injective (dyadicMap n c) := by
+  unfold dyadicMap
+  exact affineMapFin_injective (dyadicJ n c) (dyadicV n c)
+    (dyadicJ_det_ne_zero n c)
+
+lemma dyadicCellSet_succ (n : ℕ) (c : Fin (n + 1) → Fin 4) :
+    dyadicMap (n + 1) c '' referenceTriangleSetFin
+      = dyadicMap n (Fin.tail c) '' dyadicChildSet (c 0) := by
+  unfold dyadicChildSet
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rw [dyadicMap_succ]
+    exact ⟨dyadicChildMap (c 0) x, ⟨x, hx, rfl⟩, rfl⟩
+  · rintro ⟨z, ⟨x, hx, rfl⟩, rfl⟩
+    refine ⟨x, hx, ?_⟩
+    rw [dyadicMap_succ]
+
+lemma dyadicCellSet_pairwise_null : ∀ (n : ℕ) {c d : Fin n → Fin 4},
+    c ≠ d → volume
+      (dyadicMap n c '' referenceTriangleSetFin ∩
+        dyadicMap n d '' referenceTriangleSetFin) = 0
+  | 0, c, d, hcd => by
+      exfalso
+      apply hcd
+      funext i
+      exact Fin.elim0 i
+  | n + 1, c, d, hcd => by
+      by_cases htail : Fin.tail c = Fin.tail d
+      · have hhead : c 0 ≠ d 0 := by
+          intro h0
+          apply hcd
+          funext i
+          cases i using Fin.cases with
+          | zero => exact h0
+          | succ j => exact congrFun htail j
+        calc
+          volume (dyadicMap (n + 1) c '' referenceTriangleSetFin ∩
+              dyadicMap (n + 1) d '' referenceTriangleSetFin)
+              = volume (dyadicMap n (Fin.tail c) '' dyadicChildSet (c 0) ∩
+                  dyadicMap n (Fin.tail d) '' dyadicChildSet (d 0)) := by
+                rw [dyadicCellSet_succ n c, dyadicCellSet_succ n d]
+          _ = volume (dyadicMap n (Fin.tail c) ''
+                (dyadicChildSet (c 0) ∩ dyadicChildSet (d 0))) := by
+                rw [htail, Set.image_inter (dyadicMap_injective n (Fin.tail d))]
+          _ = 0 := volume_affine_image_null
+                (dyadicJ n (Fin.tail c)) (dyadicV n (Fin.tail c))
+                (dyadicJ_det_ne_zero n (Fin.tail c))
+                (dyadicChildSet_pairwise_null hhead)
+      · have hsub :
+            dyadicMap (n + 1) c '' referenceTriangleSetFin ∩
+              dyadicMap (n + 1) d '' referenceTriangleSetFin ⊆
+              dyadicMap n (Fin.tail c) '' referenceTriangleSetFin ∩
+                dyadicMap n (Fin.tail d) '' referenceTriangleSetFin := by
+          intro y hy
+          constructor
+          · rw [dyadicCellSet_succ n c] at hy
+            rcases hy.1 with ⟨z, hz, rfl⟩
+            exact ⟨z, dyadicChildSet_subset (c 0) hz, rfl⟩
+          · rw [dyadicCellSet_succ n d] at hy
+            rcases hy.2 with ⟨z, hz, rfl⟩
+            exact ⟨z, dyadicChildSet_subset (d 0) hz, rfl⟩
+        exact measure_mono_null hsub
+          (dyadicCellSet_pairwise_null n htail)
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.dyadicCellSet_pairwise_null
 #print axioms HOFVM.PFRTTri.dyadicCellSet_cover
 #print axioms HOFVM.PFRTTri.dyadicChildSet_union
 #print axioms HOFVM.PFRTTri.dyadicChildSet_pairwise_null

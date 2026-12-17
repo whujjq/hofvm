@@ -108,7 +108,7 @@
 | `HOFVM/PFRTTri/ReferenceSquareRTPhysicalError.lean` | **P3 双胞物理场耦合 RT 误差界（2026-12-17）**：上单元取物理场本身、下单元取拉回场 `translatedReferenceField (1,1) (-1) u`，在同一全局导数界下得到 RT1 `(M0²+M1²)/2`、RT2 `(M0²+M1²)/18` 的全局平方 L2 Taylor 界；标准三公理 | 双胞物理场耦合 Taylor 界已证；真实 RT 插值/离散解算子与网格细化仍待完成 |
 | `HOFVM/PFRTTri/ReferenceSquarePPhysicalError.lean` | **P3 双胞物理场耦合压力界（2026-12-17）**：同一全局压力导数界控制两胞，P1/P2 全局平方 L2 Taylor 界分别为 `M²/4`、`M²/36`；标准三公理 | 双胞物理场耦合压力界已证；真实插值算子与网格细化仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean` | **P4 二进细分第一步（2026-12-17）**：四个仿射子三角形映射已定义并给出坐标公式；四者像包含于参考三角形、覆盖整个参考三角形，四个子三角形面积均为 `1/8`，六对两两交集均零测度（a.e. 分区）；同伦角映射 `triQMap/triRMap` 已证与旧 B/C 子图像相等；标准三公理 | 第一层 a.e. 四子分区与同伦角映射等价已证；递归网格、共享面 incidence 与全局 P4 仍待完成 |
-| `HOFVM/PFRTTri/ReferenceDyadicMesh.lean` | **P4 递归二进胞映射（2026-12-18）**：深度 `n` 胞为字 `Fin n → Fin 4`，递归组合四个同伦子映射（父映射 ∘ 子映射）；四子图像覆盖参考三角形且两两零测度交叠；所有深度 `n` 的胞图像包含于参考三角形且并覆盖参考三角形；标准三公理 | 递归映射、单层子图像与递归覆盖已证；递归层两两零测度交叠、共享面 incidence 与全局 P4 仍待完成 |
+| `HOFVM/PFRTTri/ReferenceDyadicMesh.lean` | **P4 递归二进胞映射（2026-12-18）**：深度 `n` 胞为字 `Fin n → Fin 4`，递归组合四个同伦子映射（父映射 ∘ 子映射）；四子图像覆盖参考三角形且两两零测度交叠；所有深度 `n` 的胞图像包含于参考三角形、并覆盖参考三角形、且任意不同胞两两交集零测度（递归 a.e. 分区）；标准三公理 | 递归覆盖与 a.e. 两两零测度交叠已证；共享面 incidence、边界条件与全局 P4/P5 仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |
