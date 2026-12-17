@@ -1725,6 +1725,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实物理边界法向积分、真实共享面组装、变系数、P4 全局收敛与
   P5 完整桥。
 
+### 0.9b153 Goal Round 155 进展：Piola 压力/通量加性与常量作用（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferencePiolaAlgebra.lean` 并接入 `HOFVM.lean`：
+  - `affinePullback_add`；
+  - `piolaPressure_add`、`piolaFlux_add`；
+  - `piolaPressure_const`、`piolaFlux_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实物理边界法向积分、真实共享面组装、变系数、P4 全局收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
