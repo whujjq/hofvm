@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import HOFVM.PFRTTri.ReferenceAffineChange
 import HOFVM.PFRTTri.ReferenceAffinePullback
 import HOFVM.PFRTTri.ReferenceTriangleVolume
+import Mathlib.LinearAlgebra.Determinant
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
@@ -263,12 +264,45 @@ lemma measurableSet_affineImage_referenceTriangle_edges
     exact referenceTriangleSetFin_isCompact.inter_right hclosed
   exact (hcompact.image (affineMapFin_continuous J v)).measurableSet
 
+lemma volume_affine_image_null
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    {s : Set (Fin 2 → ℝ)} (hs : volume s = 0) :
+    volume (affineMapFin J v '' s) = 0 := by
+  let L : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ) := Matrix.toLin' J
+  have hdetL : LinearMap.det L ≠ 0 := by
+    simpa [L, LinearMap.det_toLin'] using hdet
+  have hlin : volume (L '' s) = 0 := by
+    rw [Measure.addHaar_image_linearMap (μ := volume) L s,
+      hs, mul_zero]
+  have himg : affineMapFin J v '' s
+      = (fun x : Fin 2 → ℝ => v + x) '' (L '' s) := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨L x, ⟨x, hx, rfl⟩, by simp [affineMapFin, L]⟩
+    · rintro ⟨z, ⟨x, hx, rfl⟩, rfl⟩
+      exact ⟨x, hx, by simp [affineMapFin, L]⟩
+  rw [himg]
+  have hpre : (fun x : Fin 2 → ℝ => v + x) ⁻¹'
+      ((fun x : Fin 2 → ℝ => v + x) '' (L '' s)) = L '' s := by
+    ext x
+    constructor
+    · rintro ⟨z, hz, hzx⟩
+      have : z = x := by simpa using hzx
+      simpa [this] using hz
+    · intro hx
+      exact ⟨x, hx, rfl⟩
+  have h := measure_preimage_add volume v ((fun x : Fin 2 → ℝ => v + x) '' (L '' s))
+  rw [hpre, hlin] at h
+  exact h.symm
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.volume_line_eq_zero
 #print axioms HOFVM.PFRTTri.volume_three_reference_lines_eq_zero
 #print axioms HOFVM.PFRTTri.volume_referenceTriangle_edges_eq_zero
+#print axioms HOFVM.PFRTTri.volume_affine_image_null
 #print axioms HOFVM.PFRTTri.volume_affine_image_line_eq_zero
 #print axioms HOFVM.PFRTTri.volume_affine_image_referenceTriangle_edges_eq_zero
 #print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_sdiff_edges

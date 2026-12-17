@@ -2714,6 +2714,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `mem_triCMap_image_of_half_le`、`triRMap_image_subset_region`、
     `triRMap_image_eq_triCMap_image`；
   - 确认标量同伦角映射与旧 B/C 子映射图像一致；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归网格、共享面 incidence、边界条件与全局 P4/P5。
+
+### 0.9b252 Goal Round 258 补充：仿射映射保持零测度（2026-12-18）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceLineMeasure.lean`：
+  - `volume_affine_image_null`：非退化仿射映射的像保持零测度；
+  - 证明使用 `Measure.addHaar_image_linearMap`、行列式与平移不变性；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：递归网格、共享面 incidence、边界条件与全局 P4/P5。
 
