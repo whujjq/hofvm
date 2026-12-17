@@ -308,6 +308,22 @@ lemma volume_unitSquare_sdiff_diagonal_real :
   rw [Measure.real, h]
   exact volume_unitSquare_real
 
+lemma volume_unitSquare_sdiff_edges_real :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      (unitSquare \ {y : Fin 2 → ℝ |
+        y 0 = 0 ∨ y 0 = 1 ∨ y 1 = 0 ∨ y 1 = 1}) = 1 := by
+  have hinter : unitSquare ∩ {y : Fin 2 → ℝ |
+      y 0 = 0 ∨ y 0 = 1 ∨ y 1 = 0 ∨ y 1 = 1} =
+      {y : Fin 2 → ℝ |
+        y ∈ unitSquare ∧ (y 0 = 0 ∨ y 0 = 1 ∨ y 1 = 0 ∨ y 1 = 1)} := by
+    ext y
+    simp [Set.mem_inter_iff, and_comm]
+  have h := measure_sdiff_null' (μ := volume) (s₁ := unitSquare)
+    (s₂ := {y : Fin 2 → ℝ | y 0 = 0 ∨ y 0 = 1 ∨ y 1 = 0 ∨ y 1 = 1})
+    (by rw [hinter]; exact volume_unitSquare_edges_eq_zero)
+  rw [Measure.real, h]
+  exact volume_unitSquare_real
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -317,6 +333,7 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.upImage_inter_downImage_eq_diagonal
 #print axioms HOFVM.PFRTTri.volume_unitSquare_diagonal_eq_zero
 #print axioms HOFVM.PFRTTri.volume_unitSquare_sdiff_diagonal_real
+#print axioms HOFVM.PFRTTri.volume_unitSquare_sdiff_edges_real
 #print axioms HOFVM.PFRTTri.volume_unitSquare_edges_eq_zero
 #print axioms HOFVM.PFRTTri.volume_upImage_inter_downImage_eq_zero
 #print axioms HOFVM.PFRTTri.volume_upImage_real
