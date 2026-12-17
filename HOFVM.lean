@@ -107,3 +107,4 @@ import HOFVM.PFRTTri.ReferenceFinitePartition
 import HOFVM.PFRTTri.ReferenceDyadicScaling
 import HOFVM.PFRTTri.ReferenceDyadicTaylor
 import HOFVM.PFRTTri.ReferenceDyadicGlobalP1
+import HOFVM.PFRTTri.ReferenceDyadicGlobalP2

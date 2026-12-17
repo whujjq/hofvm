@@ -2834,6 +2834,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：P2/RT1/RT2 二进全局收敛、共享面 incidence、完整边界条件、变系数与
   P5 全局桥。
 
+### 0.9b263 Goal Round 264 补充：二进 P2 压力全局 P4 收敛（2026-12-18）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceDyadicTaylor.lean`：
+  - `dyadic_P2_pressure_sum_le`（深度 `d` 全部胞的二进 P2 压力积分和界）；
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicGlobalP2.lean` 并接入 `HOFVM.lean`：
+  - `dyadicP2GlobalError`、`dyadicP2GlobalError_integral_eq_sum`；
+  - `dyadicP2GlobalError_integral_le_closed`：上界 `M²/72·((1/2)^d)^6`；
+  - `dyadicP2GlobalError_integral_tendsto_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：RT1/RT2 二进全局收敛、共享面 incidence、完整边界条件、变系数与 P5
+  全局桥。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
