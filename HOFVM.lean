@@ -116,3 +116,4 @@ import HOFVM.PFRTTri.ReferencePointwiseCoercivity
 import HOFVM.PFRTTri.ReferenceVariableFinitePatch
 import HOFVM.PFRTTri.ReferenceGlobalBlockAssembly
 import HOFVM.PFRTTri.ReferenceDyadicIncidence
+import HOFVM.PFRTTri.ReferenceDyadicFirstPatchConservation

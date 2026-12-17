@@ -122,6 +122,7 @@
 | `HOFVM/PFRTTri/ReferenceVariableFinitePatch.lean` | **P2 有限 patch 变系数参考质量能量正性（2026-12-18）**：在有限胞集上对每胞使用点态 SPD 的变系数 RT1/RT2 质量矩阵，若某胞通量向量非零则总质量能量严格为正；标准三公理 | 有限 patch 参考质量能量正性已证；真实物理胞几何/共享面 incidence、全局约束装配与边界仍未完成 |
 | `HOFVM/PFRTTri/ReferenceGlobalBlockAssembly.lean` | **P2 全局块对角装配与乘积 KKT（2026-12-18）**：块对角质量矩阵对称、二次型正定、块对角约束单射；`finite_patch_product_kkt_bijective` 证明任意有限胞集的局部 KKT 映射乘积双射，并给出变系数 RT1/RT2（参考约束矩阵）的乘积 KKT 双射；标准三公理 | 块对角/乘积 KKT 已证（未施加共享面连续性/incidence、压力跨胞耦合或边界）；实际全局耦合装配、边界与 P5 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceDyadicIncidence.lean` | **P5 第一层二进面 incidence（2026-12-18）**：定义参考边、四子面集与几何对偶 `faceMate`；证明 `faceMate` 对合、边界集合恰为六个固定面、三个内部面对合相等，且边界子面位于参考三角形外边界；标准三公理 | 第一层二进共享面 incidence/边界集合已证；递归多层 incidence、面朝向/通量反号与一般物理装配仍待完成 |
+| `HOFVM/PFRTTri/ReferenceDyadicFirstPatchConservation.lean` | **P5 第一层二进物理守恒（2026-12-18）**：将显式四子面 incidence 接入有限 patch 物理守恒；在共享面 reference 面矩反号胶合假设下，RT1/RT2 四子物理散度积分之和等于六条边界子面的物理面矩之和；标准三公理 | 第一层二进物理守恒在共享面反号胶合假设下已证；递归多层 incidence、实际系数胶合/朝向证明、真实全局边界与 P5 根定理仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |

@@ -3258,6 +3258,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：递归多层 incidence、面朝向/通量反号、共享面 DOF 耦合、完整边界、
   真实全局装配、P5 全局物理桥与最终收口。
 
+### 0.9b292 Goal Round 277 进展：第一层二进物理守恒（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicFirstPatchConservation.lean` 并接入
+  `HOFVM.lean`：
+  - `dyadicChildJ_det_pos`；
+  - `first_level_dyadic_physical_balanceRT1`；
+  - `first_level_dyadic_physical_balanceRT2`；
+  - 通过 `dyadicBoundary`、`faceMate` 接入有限 patch 物理守恒；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 该守恒定理仍显式假设共享面 reference 面矩反号胶合 `hanti`；
+  递归多层 incidence、实际系数胶合/朝向证明、真实全局边界与 P5 根定理仍
+  待完成。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
