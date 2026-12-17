@@ -2621,6 +2621,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 记录角子三角形面积 `1/8`；
   - 保留四子零测度交叠、递归网格与全局 P4 未完成声明。
 
+### 0.9b243 Goal Round 245 进展：二进覆盖定理变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean
+  --find "triHalfMap '' referenceTriangleSetFin ∪ triBMap" --replace "∅ ∪ triBMap"`：
+  **MUTATION KILLED**；
+- 确认四子覆盖定理依赖角子三角形非空贡献，并非空证明；
+- 仍待：四子零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
