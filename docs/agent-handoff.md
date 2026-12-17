@@ -3067,6 +3067,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：点态 SPD→统一强制性、RT2 变系数矩阵 W、真实插值/离散解、共享面
   incidence、完整边界、变系数全局装配、P5 全局桥与最终收口。
 
+### 0.9b279 Goal Round 270 进展：点态 SPD→统一强制性与变系数 W 点态版本（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferencePointwiseCoercivity.lean` 并接入 `HOFVM.lean`：
+  - `exists_uniform_coercivity_of_pointwise_pos_on`：任意紧集上的连续逐点
+    严格正二次型存在统一 `α>0`；证明在紧球面上取最小值；
+  - `rt1VarMassMatrix_quadPosDef_of_pointwise`：点态 SPD + 对称性直接推出
+    变系数 RT1 质量矩阵 W SPD；
+  - `rt2VarEnergy_pos_of_pointwise`：点态 SPD 直接推出变系数 RT2 能量正性；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 假设 F10 已更新：显式 `α` 版本现可由点态 SPD + 紧性推出；r=1 矩阵 W SPD
+  与 r=2 能量正性已 discharge；
+- 仍待：r=2 变系数矩阵 W、真实插值/离散解、共享面 incidence、完整边界、
+  变系数全局装配、P5 全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

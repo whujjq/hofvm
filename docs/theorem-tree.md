@@ -118,6 +118,7 @@
 | `HOFVM/PFRTTri/ReferenceDyadicRT2.lean` | **P4 二进参考三角形 RT2 通量分段 Taylor L2 收敛（2026-12-18）**：标量 RT2 通量连续性与参考场导数界；全局积分等于逐胞积分之和，闭式上界 `(M0²+M1²)/36·((1/2)^d)^6`，`tendsto_zero` 与 `_of_contDiff` 版本；标准三公理 | 仅参考三角形自相似二进网格上的分段 Taylor 误差收敛已证（非离散格式/一般网格根定理）；incidence、边界、变系数、P5 与真实离散解链接仍待完成 |
 | `HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean` | **P2 变系数 RT1 参考能量正性与矩阵 W SPD（2026-12-18）**：连续四分量变系数在统一强制性 `α>0` 与非对角对称 `a01=a10` 下，`rt1VarEnergy_pos` 给出能量严格正；`rt1VarMassMatrix_quadPosDef` 证明对应变系数 RT1 参考质量矩阵 `QuadPosDef`；标准三公理 | 参考胞变系数矩阵 W SPD 在统一强制性+对称假设下已证；点态 SPD→统一强制性、RT2 变系数矩阵 W、变系数全局装配仍待完成 |
 | `HOFVM/PFRTTri/ReferenceVariableEnergyRT2.lean` | **P2 变系数 RT2 参考能量正性（2026-12-18）**：对参考三角形上连续、满足统一强制性 `α>0` 的四分量变系数，证明任意非零 RT2 系数向量的二次能量严格为正；以 `rt2Energy 1 0 1` 的已证正性作下界；标准三公理 | 连续变系数 RT2 能量正性在统一强制性假设下已证（参考胞，非矩阵 W/全局装配）；矩阵 W SPD、点态 SPD→统一强制性、变系数全局装配仍待完成 |
+| `HOFVM/PFRTTri/ReferencePointwiseCoercivity.lean` | **P2 点态 SPD→统一强制性（2026-12-18）**：参考三角形上连续二次型若逐点严格正，则由紧球面上的极小值存在统一 `α>0`；并推出 `rt1VarMassMatrix_quadPosDef_of_pointwise` 与 `rt2VarEnergy_pos_of_pointwise`；标准三公理 | 参考胞点态 SPD 推出的统一下界与 r=1 变系数矩阵 W SPD、r=2 变系数能量正性已证；r=2 变系数矩阵 W、真实插值与全局装配仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |
