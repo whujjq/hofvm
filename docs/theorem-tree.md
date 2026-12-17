@@ -96,7 +96,7 @@
 | `HOFVM/PFRTTri/ReferenceFinitePatchTaylor.lean` | **P3 有限 patch Taylor 误差和（2026-12-17）**：RT1/RT2 flux 与 P1/P2 pressure 的局部仿射 Taylor L2 误差界求和；标准三公理 | 有限胞 flux/pressure 误差求和已证；真实网格拓扑、共享面约束、变系数与 P3/P4 全局收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceUniformScaling.lean` | **P4 局部均匀缩放收敛率（2026-12-17）**：RT1/RT2 通量与 P1/P2 压力在 `hI` 下的 `O(h^6)`/`O(h^8)` 物理 L2 平方误差界，及 `h→0` 误差趋于 0 的 `tendsto` 定理；标准三公理 | 单胞 r=1/r=2 flux/pressure 局部收敛率及趋于零已证；真实网格序列、全局误差与 P4 全局收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferencePhysicalConservation.lean` | **P5/P1b 物理局部守恒（2026-12-17）**：单胞、有限 patch 与双胞共享面物理散度积分到参考面矩的守恒链接；标准三公理 | RT1/RT2 单胞/双胞/有限 patch 物理散度积分到参考面矩的链接已证；真实物理边界法向积分、共享面几何组装与 P5 全局桥仍待完成 |
-| `HOFVM/PFRTTri/ReferencePiolaAlgebra.lean` | **P5 Piola 代数（2026-12-17）**：仿射拉回与 Piola 压力/通量的加法与数乘、压力常量作用与零通量；标准三公理 | Piola 压力/通量代数性质已证；P5 连续/全局弱形式仍待完成 |
+| `HOFVM/PFRTTri/ReferencePiolaAlgebra.lean` | **P5 Piola 代数（2026-12-17）**：仿射拉回与 Piola 压力/通量的加法与数乘、压力常量作用、零通量及 `divVec` 线性；标准三公理 | Piola 压力/通量及散度代数性质已证；P5 连续/全局弱形式仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceFinitePatchConvergence.lean` | **P4 有限 patch 综合收敛（2026-12-17）**：`finite_patch_translatedUniformScaling_total_error_tendsto_zero`：固定有限胞集上 RT1/RT2 flux 与 P1/P2 pressure 六项局部物理误差之和随 `h→0` 同时趋于 0；标准三公理 | 固定有限 patch 的四类误差联合收敛已证；增殖网格、共享面几何与全局 P4 仍待完成 |

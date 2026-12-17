@@ -1906,6 +1906,13 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9141 jobs 成功；
 - 仍待：真实网格覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
 
+### 0.9b171 Goal Round 173 进展：散度代数线性（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePiolaAlgebra.lean`：
+  - `divVec_add`、`divVec_smul`、`divVec_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

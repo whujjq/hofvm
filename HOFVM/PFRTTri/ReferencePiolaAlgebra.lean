@@ -78,6 +78,17 @@ lemma piolaFlux_zero
   rw [affinePullback_piolaFlux]
   simp [piolaReferenceFluxComponent, affinePullback]
 
+lemma divVec_add (q1 q2 : Fin 2 → R2PolyR) :
+    divVec (fun j => q1 j + q2 j) = divVec q1 + divVec q2 := by
+  simp [divVec, Finset.sum_add_distrib]
+
+lemma divVec_smul (a : ℝ) (q : Fin 2 → R2PolyR) :
+    divVec (fun j => a • q j) = a • divVec q := by
+  simp [divVec]
+
+lemma divVec_zero : divVec (fun _ : Fin 2 => (0 : R2PolyR)) = 0 := by
+  simp [divVec]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -89,3 +100,6 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.piolaFlux_smul
 #print axioms HOFVM.PFRTTri.piolaPressure_const
 #print axioms HOFVM.PFRTTri.piolaFlux_zero
+#print axioms HOFVM.PFRTTri.divVec_add
+#print axioms HOFVM.PFRTTri.divVec_smul
+#print axioms HOFVM.PFRTTri.divVec_zero
