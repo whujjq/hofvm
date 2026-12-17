@@ -2230,6 +2230,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9144 jobs 成功；
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
+### 0.9b205 Goal Round 208 进展：双胞 RT1 全局 L2 合并（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceSquareRT1Error.lean` 并接入 `HOFVM.lean`：
+  - `rt1TaylorErrorFunction`：统一表示单个仿射 RT1 Taylor 误差积分项；
+  - `Jdown_det_ne_zero`；
+  - `two_cell_unitSquare_RT1_taylor_L2_le`：将单位正方形上下两个仿射 RT1
+    Taylor 局部界合并为 `(Muu0²+Muu1²)/4 + (Mud0²+Mud1²)/4`；
+  - 局部误差可积性目前作为显式假设 `hintUp`/`hintDown`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：消除可积性技术假设、多胞细化网格、共享面/边界装配、变系数与 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
