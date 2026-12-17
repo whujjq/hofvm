@@ -2670,6 +2670,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   （`hshare` 零阶面矩）与 F9（第一层二进覆盖无额外假设）；
 - 标准三公理，`lake build HOFVM` 成功。
 
+### 0.9b248 Goal Round 249 进展：递归 gate 通过 662 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 104；
+  - Placeholders/axioms 0；
+  - 662 theorems checked，0 failures；
+  - 635 unconditional、27 conditional；
+  - theorem-tree sync files=104，missing_files=[]；
+- 状态报告 gate 计数更新为 662；
+- 仍待：四子零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
