@@ -2846,6 +2846,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：RT1/RT2 二进全局收敛、共享面 incidence、完整边界条件、变系数与 P5
   全局桥。
 
+### 0.9b264 Goal Round 264 补充：递归 gate 通过 729 定理（2026-12-18）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 110；
+  - Placeholders/axioms 0；
+  - 729 theorems checked，0 failures；
+  - 702 unconditional、27 conditional；
+  - theorem-tree sync files=110，missing_files=[]；
+- 更新 `HOFVM/README.md` Build status 与状态报告 §9：
+  - `lake build HOFVM` 9158 jobs；
+  - 递归二进 a.e. 分区、标量 Jacobian 与导数界；
+  - 二进 P1/P2 压力全局 P4 收敛；
+  - 明确 RT1/RT2 全局收敛、incidence、边界、变系数、P5 与最终 mutation
+    记录仍未完成。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

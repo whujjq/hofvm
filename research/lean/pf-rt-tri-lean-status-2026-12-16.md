@@ -1,6 +1,6 @@
-# `pf-rt-tri` Lean verification status (2026-12-17 update)
+# `pf-rt-tri` Lean verification status (2026-12-18 update)
 
-递归 gate（2026-12-17 最新）：104 files，674 theorems，0 failures，placeholders/axioms 0；仅标准三公理。
+递归 gate（2026-12-18 最新）：110 files，729 theorems，0 failures，placeholders/axioms 0；仅标准三公理。
 本报告记录当前 Lean 形式化进展；结论只覆盖列出的定理本身。证据分级：
 
 - **E1**：Lean 编译、`#print axioms` 通过，但仍为符号/参考/局部层；
@@ -222,3 +222,28 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
   3. 一般变系数 `Λ(x)`、SPD/稳定性与真实 RT 插值/离散解算子链接；
   4. 真实网格序列上的全局 P3 误差阶与 P4 零调优收敛定理；
   5. P5 全网格物理桥与最终独立收口。
+
+## 9. 2026-12-18 检查点（二进网格与 P1/P2 压力全局收敛）
+
+- 递归 gate（最新）：110 files，729 theorems，0 failures，placeholders/axioms 0；
+  全部仅标准三公理；`lake build HOFVM` 成功（9158 jobs）；
+  theorem-tree sync files=110，missing_files=[]。
+- 递归二进网格：
+  - 深度 `n` 胞为 `Fin n → Fin 4`，`dyadicJ/dyadicV/dyadicMap` 递归定义；
+  - 任意深度全部胞图像覆盖参考三角形，任意不同胞两两零测度交叠（递归 a.e.
+    分区）；
+  - 任意胞 Jacobian 为 `dyadicSign · (1/2)^n · I`，并有拉回导数界
+    `((1/2)^d)^n M`；
+  - `ReferenceFinitePartition.lean` 提供有限 a.e. 分区积分分解与分段指示
+    函数积分引理。
+- 二进全局 P4 收敛（压力）：
+  - `ReferenceDyadicGlobalP1.lean`：分段 P1 压力误差全局积分等于逐胞积分
+    之和，闭式上界 `M²/8·((1/2)^d)^4`，并在 `d→∞` 时趋于 0；
+  - `ReferenceDyadicGlobalP2.lean`：分段 P2 压力误差全局积分上界
+    `M²/72·((1/2)^d)^6`，并在 `d→∞` 时趋于 0；
+- 仍未完成（不得宣称完成）：
+  1. RT1/RT2 二进全局收敛；
+  2. 共享面 incidence、方向符号、局部/全局 DOF 装配；
+  3. Dirichlet/Neumann/mixed/pure-Neumann 完整边界装配与 gauge；
+  4. 一般变系数 `Λ(x)`、SPD/稳定性以及真实 RT 插值与离散解链接；
+  5. P5 全网格物理桥、完整 P3/P4 根定理、最终独立审查与 mutation 记录。
