@@ -229,7 +229,7 @@ def audit_axioms_batch(files: List[Path], decls: List[DeclInfo]) -> Tuple[bool, 
         tf.write("\n".join(lines) + "\n")
         tmp_path = Path(tf.name)
     try:
-        rc, out = run_cmd(["lake", "env", "lean", str(tmp_path)], timeout=180)
+        rc, out = run_cmd(["lake", "env", "lean", str(tmp_path)], timeout=600)
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -416,7 +416,7 @@ def cmd_check(args) -> int:
     if not target.exists():
         print(f"File not found: {args.file}", file=sys.stderr)
         return 2
-    rc, out = run_cmd(["lake", "env", "lean", str(target)], timeout=120)
+    rc, out = run_cmd(["lake", "env", "lean", str(target)], timeout=300)
     if rc != 0:
         print(out)
         return rc

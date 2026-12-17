@@ -2188,8 +2188,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 
 - 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
   - `downImage_eq`：下三角单元等于正方形中 `x₀+x₁ ≥ 1` 的部分；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b201 Goal Round 204 进展：递归 gate 超时修复（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate` 时在 `#print axioms` 批量审计阶段
+  触发 180 秒子进程超时（不是 Lean 定理失败）；
+- 将 `scripts/lean_verify.py` 的批量 axiom 超时从 180 秒提高到 600 秒，
+  单文件 `check` 的 Lean elaboration 超时从 120 秒提高到 300 秒；
+- 本轮未重新完成全量 gate 运行，不宣称新的 gate PASS；下一次继续运行。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
