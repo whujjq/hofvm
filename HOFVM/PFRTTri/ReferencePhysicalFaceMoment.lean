@@ -182,6 +182,60 @@ theorem physical_local_flux_balance_physicalFaceRT2
   intro edge hedge
   exact (physicalFaceMomentRT2_eq_actual J v hpos (basisLinRT2 c) edge 0).symm
 
+theorem finite_patch_physical_measure_balance_physicalFaceRT1
+    {Cell : Type*} [Fintype Cell]
+    (J : Cell → Matrix (Fin 2) (Fin 2) ℝ) (v : Cell → Fin 2 → ℝ)
+    (hpos : ∀ c, 0 < (J c).det) (coeff : Cell → Fin 8 → ℚ)
+    (boundary : Finset (Cell × Fin 3))
+    (mate : Cell × Fin 3 → Cell × Fin 3)
+    (hboundary : ∀ x, x ∈ boundary ↔ mate x = x)
+    (hmate : ∀ x, mate (mate x) = x)
+    (hanti : ∀ x, x ∉ boundary →
+      actualFaceMoment (mate x).2 0 (basisLin (coeff (mate x).1))
+        = - actualFaceMoment x.2 0 (basisLin (coeff x.1))) :
+    (∑ c : Cell,
+      ∫ y in affineMapFin (J c) (v c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (J c) (v c) (ne_of_gt (hpos c))
+            (realVec (basisLin (coeff c)))))) =
+      ∑ x ∈ boundary,
+        physicalFaceMoment (J x.1) (v x.1) (ne_of_gt (hpos x.1))
+          (basisLin (coeff x.1)) x.2 (legendre2 (fin2ToFin3 0)) := by
+  have h := finite_patch_physical_measure_balanceRT1 J v hpos coeff
+    boundary mate hboundary hmate hanti
+  rw [h]
+  apply Finset.sum_congr rfl
+  intro x hx
+  exact (physicalFaceMomentRT1_eq_actual (J x.1) (v x.1) (hpos x.1)
+    (basisLin (coeff x.1)) x.2 0).symm
+
+theorem finite_patch_physical_measure_balance_physicalFaceRT2
+    {Cell : Type*} [Fintype Cell]
+    (J : Cell → Matrix (Fin 2) (Fin 2) ℝ) (v : Cell → Fin 2 → ℝ)
+    (hpos : ∀ c, 0 < (J c).det) (coeff : Cell → Fin 15 → ℚ)
+    (boundary : Finset (Cell × Fin 3))
+    (mate : Cell × Fin 3 → Cell × Fin 3)
+    (hboundary : ∀ x, x ∈ boundary ↔ mate x = x)
+    (hmate : ∀ x, mate (mate x) = x)
+    (hanti : ∀ x, x ∉ boundary →
+      actualFaceMomentRT2 (mate x).2 0 (basisLinRT2 (coeff (mate x).1))
+        = - actualFaceMomentRT2 x.2 0 (basisLinRT2 (coeff x.1))) :
+    (∑ c : Cell,
+      ∫ y in affineMapFin (J c) (v c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (J c) (v c) (ne_of_gt (hpos c))
+            (realVec (basisLinRT2 (coeff c)))))) =
+      ∑ x ∈ boundary,
+        physicalFaceMoment (J x.1) (v x.1) (ne_of_gt (hpos x.1))
+          (basisLinRT2 (coeff x.1)) x.2 (legendre2 0) := by
+  have h := finite_patch_physical_measure_balanceRT2 J v hpos coeff
+    boundary mate hboundary hmate hanti
+  rw [h]
+  apply Finset.sum_congr rfl
+  intro x hx
+  exact (physicalFaceMomentRT2_eq_actual (J x.1) (v x.1) (hpos x.1)
+    (basisLinRT2 (coeff x.1)) x.2 0).symm
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -189,3 +243,5 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.physicalFaceMomentRT2_eq_actual
 #print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT1
 #print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT2
+#print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT1
+#print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT2

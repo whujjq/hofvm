@@ -1944,6 +1944,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实共享面 incidence、边界条件装配、变系数与 P5 全局桥。
 
+### 0.9b175 Goal Round 178 进展：有限 patch 物理面矩守恒（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean`：
+  - `finite_patch_physical_measure_balance_physicalFaceRT1`；
+  - `finite_patch_physical_measure_balance_physicalFaceRT2`；
+  - 有限 patch 上内部面物理面矩配对消去，物理散度积分等于物理边界通量面矩之和；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实共享面 incidence 与边界条件装配、变系数与 P5 全局桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
