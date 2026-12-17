@@ -1679,6 +1679,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9134 jobs 成功；
 - 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
 
+### 0.9b149 Goal Round 151 进展：物理局部守恒链接（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferencePhysicalConservation.lean` 并接入 `HOFVM.lean`：
+  - `realVec` 与 `mapRatToReal_pderiv`；
+  - `divVec_realVec`/`divVec_realVecRT2`；
+  - `piolaPressure_one`；
+  - `physical_local_flux_balanceRT1` 与 `physical_local_flux_balanceRT2`：
+    Piola 物理通量散度的实际面积分等于参考面矩实际积分之和；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实物理边界法向积分、共享面组装、变系数、P4 全局收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

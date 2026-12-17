@@ -84,3 +84,4 @@ import HOFVM.PFRTTri.ReferenceAffineRT1Taylor
 import HOFVM.PFRTTri.ReferenceAffineRT2Taylor
 import HOFVM.PFRTTri.ReferenceFinitePatchTaylor
 import HOFVM.PFRTTri.ReferenceUniformScaling
+import HOFVM.PFRTTri.ReferencePhysicalConservation

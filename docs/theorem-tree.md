@@ -95,6 +95,7 @@
 | `HOFVM/PFRTTri/ReferenceAffineRT2Taylor.lean` | **P3 仿射像 RT2 flux Taylor 逼近（2026-12-17）**：`affineImage_RT2_taylor_L2_le` 及其 `_simplified` 版本；标准三公理 | 单胞仿射像 RT2 flux 局部逼近界已证；全局网格耦合、变系数、P3/P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceFinitePatchTaylor.lean` | **P3 有限 patch Taylor 误差和（2026-12-17）**：RT1/RT2 flux 与 P1/P2 pressure 的局部仿射 Taylor L2 误差界求和；标准三公理 | 有限胞 flux/pressure 误差求和已证；真实网格拓扑、共享面约束、变系数与 P3/P4 全局收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceUniformScaling.lean` | **P4 局部均匀缩放收敛率（2026-12-17）**：RT1/RT2 通量与 P1/P2 压力在 `hI` 下的 `O(h^6)`/`O(h^8)` 物理 L2 平方误差界，及 `h→0` 误差趋于 0 的 `tendsto` 定理；标准三公理 | 单胞 r=1/r=2 flux/pressure 局部收敛率及趋于零已证；真实网格序列、全局误差与 P4 全局收敛仍待完成 |
+| `HOFVM/PFRTTri/ReferencePhysicalConservation.lean` | **P5/P1b 物理局部守恒（2026-12-17）**：`physical_local_flux_balanceRT1` 与 `physical_local_flux_balanceRT2`：Piola 物理通量散度的面积分等于实际参考面矩之和；标准三公理 | RT1/RT2 单胞物理散度积分到参考面矩的链接已证；真实物理边界法向积分、共享面组装与 P5 全局桥仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTriangleVolume.lean` | **P1b/P3 参考三角形测度（2026-12-17）**：参考三角形体积 `1/2`、有限性、紧性，以及仿射像体积 `|det J|/2`；标准三公理 | 参考与仿射像体积/紧性已证；Taylor/逼近积分与全局 P3–P5 仍待补 |
 | `HOFVM/PFRTTri/ReferenceTaylorTriangle.lean` | **P3 Taylor 余项（2026-12-17）**：逐点、标量 L2、向量 L2 Taylor 余项界，以及一阶 Taylor 多项式线性化 `taylorPolyAt_one_eq_linear`；标准三公理 | 参考三角形逐点/L2 Taylor 余项与一阶线性化已证；还需接入 RT 插值误差与全局收敛 |
 | `HOFVM/PFRTTri/ReferenceRT1Taylor.lean` | **P3 参考 RT1 Taylor 逼近（2026-12-17）**：`referenceP1TaylorCoeffR` 用一阶 Taylor 导数给出 RT1 系数；`referenceP1_taylor_L2_le` 给出参考三角形上对光滑向量的实际 L2 逼近误差界；标准三公理 | 参考 RT1 局部 Taylor 逼近界已证；全局网格缩放、RT2 与 P3/P4 收敛仍待完成 |
