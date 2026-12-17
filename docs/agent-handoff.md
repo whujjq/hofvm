@@ -2275,6 +2275,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
     `integrableOn_down_p2TaylorErrorFunction`；
   - `two_cell_unitSquare_P2_taylor_L2_le`：两个仿射 P2 压力 Taylor 局部界
     合并为 `Mup²/72 + Mdown²/72`，无额外可积性假设；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b209 Goal Round 212 进展：双胞 RT2 全局 L2 界（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceSquareRT2Error.lean` 并接入 `HOFVM.lean`：
+  - `rt2TaylorErrorFunction`；
+  - `continuous_rt2TaylorErrorFunction`；
+  - `integrableOn_up_rt2TaylorErrorFunction`、
+    `integrableOn_down_rt2TaylorErrorFunction`；
+  - `two_cell_unitSquare_RT2_taylor_L2_le`：两个仿射 RT2 Taylor 局部界合并为
+    `(Muu0²+Muu1²)/36 + (Mud0²+Mud1²)/36`；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
