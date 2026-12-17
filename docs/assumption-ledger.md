@@ -118,3 +118,8 @@ stability/approximation/consistency/convergence result without assuming LP.
 真实共享面 incidence 与装配、Dirichlet/Neumann/mixed 全部边界及 gauge、一般
 变系数 `Λ(x)`、物理边界法向通量积分、真实网格序列的全局 P3/P4 收敛。
 不得把 F4 的计数假设或 F3 的有限 patch 结果宣称为全局 P4 完成。
+
+**2026-12-17 更新**：`ReferencePhysicalFaceMoment.lean` 已补齐
+`physicalFaceMomentRT1/RT2_eq_actual` 与单胞、有限 patch 上物理散度积分到
+`physicalFaceMoment` 边界的等式；因此“物理边界法向通量积分”的局部逐边桥
+已证。仍缺真实共享面 incidence 的几何实现、边界条件装配与全局网格序列。
