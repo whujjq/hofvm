@@ -2400,6 +2400,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 确认双胞 P1 压力全局 L2 界不是空证明；
 - 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
 
+### 0.9b221 Goal Round 224 进展：P2/RT2 全局界变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceSquareP2Error.lean
+  --find "≤ Mup ^ 2 / 72 + Mdown ^ 2 / 72" --replace "≤ 0"`：
+  **MUTATION KILLED**；
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceSquareRT2Error.lean
+  --find "≤ (Muu0 ^ 2 + Muu1 ^ 2) / 36 + (Mud0 ^ 2 + Mud1 ^ 2) / 36" --replace "≤ 0"`：
+  **MUTATION KILLED**；
+- 四个双胞全局 L2 界（RT1/RT2/P1/P2）均已有变异测试记录；
+- 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
