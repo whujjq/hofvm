@@ -98,7 +98,7 @@
 | `HOFVM/PFRTTri/ReferencePhysicalConservation.lean` | **P5/P1b 物理局部守恒（2026-12-17）**：单胞、有限 patch 与双胞共享面物理散度积分到参考面矩的守恒链接；标准三公理 | RT1/RT2 单胞/双胞/有限 patch 物理散度积分到参考面矩的链接已证；真实物理边界法向积分、共享面几何组装与 P5 全局桥仍待完成 |
 | `HOFVM/PFRTTri/ReferencePiolaAlgebra.lean` | **P5 Piola 代数（2026-12-17）**：仿射拉回与 Piola 压力/通量的加法与数乘、压力常量作用、零通量及 `divVec` 线性；标准三公理 | Piola 压力/通量及散度代数性质已证；P5 连续/全局弱形式仍待完成 |
 | `HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean` | **P5/P1b 物理面矩（2026-12-17）**：逐边 Piola 物理面矩等于 `actualFaceMoment`，零场面矩为零，单胞/双胞/有限 patch 与闭合 patch 的物理通量守恒；标准三公理 | 单胞/双胞/有限 patch/闭合 patch 物理边界通量桥已证；真实全局共享面 incidence、边界条件装配与 P5 全局桥仍待完成 |
-| `HOFVM/PFRTTri/ReferenceLineMeasure.lean` | **P4 几何测度预备（2026-12-17）**：仿射直线、参考边集及其仿射像零测度，且参考三角形去边后实际面积为 `1/2`；标准三公理 | 零测度工具与参考三角形内部面积已证；真实三角网格覆盖与内部零测度交叠、全局 P4 仍待完成 |
+| `HOFVM/PFRTTri/ReferenceLineMeasure.lean` | **P4 几何测度预备（2026-12-17）**：仿射直线、参考边集及其仿射像零测度，参考/仿射三角形去边后实际面积为 `1/2`/`|det J|/2`；标准三公理 | 零测度工具与三角形内部面积已证；真实三角网格覆盖与内部零测度交叠、全局 P4 仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |

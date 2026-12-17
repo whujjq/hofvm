@@ -200,6 +200,38 @@ lemma volume_referenceTriangleSetFin_sdiff_edges :
   rw [Measure.real, h]
   exact volume_referenceTriangleSetFin_real
 
+lemma volume_affineImage_sdiff_edges_real
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0) :
+    Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ))
+      (affineMapFin J v '' referenceTriangleSetFin \
+        affineMapFin J v ''
+          {x : Fin 2 → ℝ |
+            x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)})
+      = |J.det| * (1 / 2) := by
+  have hsubset : affineMapFin J v ''
+      {x : Fin 2 → ℝ |
+        x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)} ⊆
+      affineMapFin J v '' referenceTriangleSetFin := by
+    intro y hy
+    rcases hy with ⟨x, hx, rfl⟩
+    exact ⟨x, hx.1, rfl⟩
+  have hinter : (affineMapFin J v '' referenceTriangleSetFin) ∩
+      (affineMapFin J v ''
+        {x : Fin 2 → ℝ |
+          x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)}) =
+      affineMapFin J v ''
+        {x : Fin 2 → ℝ |
+          x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)} :=
+    Set.inter_eq_right.mpr hsubset
+  have h := measure_sdiff_null' (μ := volume)
+    (s₁ := affineMapFin J v '' referenceTriangleSetFin)
+    (s₂ := affineMapFin J v ''
+      {x : Fin 2 → ℝ |
+        x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)})
+    (by rw [hinter]; exact volume_affine_image_referenceTriangle_edges_eq_zero J v hdet)
+  rw [Measure.real, h]
+  exact volume_affineImage_referenceTriangleSetFin_real J v hdet
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -209,3 +241,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.volume_affine_image_line_eq_zero
 #print axioms HOFVM.PFRTTri.volume_affine_image_referenceTriangle_edges_eq_zero
 #print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_sdiff_edges
+#print axioms HOFVM.PFRTTri.volume_affineImage_sdiff_edges_real

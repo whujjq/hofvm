@@ -2085,6 +2085,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `volume_referenceTriangleSetFin_sdiff_edges`：参考三角形去除三边后的实际二维
     面积为 `1/2`；
   - 使用 `measure_sdiff_null'` 与现有的三角形边零测度；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实三角网格覆盖与内部零测度交叠、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b190 Goal Round 193 进展：仿射三角形内部面积（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceLineMeasure.lean`：
+  - `volume_affineImage_sdiff_edges_real`：仿射像三角形去除仿射像边后的实际
+    二维面积为 `|det J|/2`；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实三角网格覆盖与内部零测度交叠、共享面/边界装配、变系数与全局 P4/P5。
 
