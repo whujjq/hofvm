@@ -106,6 +106,9 @@
   到实际参考面矩的守恒链接；内部面配对消去后得到边界参考面矩之和。
 - `ReferencePiolaAlgebra.lean`：Piola 压力/通量的加法与数乘齐性、压力常量作用
   与零通量。
+- `ReferenceTranslatedScaling.lean` / `ReferenceTranslatedPressureScaling.lean`：
+  固定有限胞集绕平移中心均匀缩小时，RT1/RT2 flux 与 P1/P2 pressure 的局部
+  物理 L2 平方误差 `O(h^6)`/`O(h^8)` 及总误差趋于零。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。
