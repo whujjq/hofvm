@@ -2000,8 +2000,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 更新 `HOFVM/README.md` 的 Build status：
   - 9142 jobs；
   - 递归 gate 94 files / 560 theorems / 0 failures；
-  - 明确真实网格生成/incidence、完整边界/gauge、变系数 `Λ(x)` 与全局
+- 明确真实网格生成/incidence、完整边界/gauge、变系数 `Λ(x)` 与全局
     P3/P4/P5 根定理仍未完成，不宣称完成；
+- 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
+
+### 0.9b181 Goal Round 184 进展：状态报告写入最新递归 gate 计数（2026-12-17）
+
+- 在 `research/lean/pf-rt-tri-lean-status-2026-12-16.md` 写入：
+  - 递归 gate：94 files，560 theorems，0 failures，placeholders/axioms 0；
+  - 仅标准三公理；
+- 最新 `lake build HOFVM` 为 9142 jobs 成功；
 - 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
