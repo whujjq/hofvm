@@ -79,7 +79,33 @@ lemma volume_line_eq_zero (a b c : ℝ) (hab : a ≠ 0 ∨ b ≠ 0) :
   rw [hpre]
   exact hzero
 
+lemma volume_three_reference_lines_eq_zero :
+    volume {x : Fin 2 → ℝ | x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1} = 0 := by
+  have h0 : volume {x : Fin 2 → ℝ | x 0 = 0} = 0 := by
+    simpa using volume_line_eq_zero 1 0 0 (by norm_num)
+  have h1 : volume {x : Fin 2 → ℝ | x 1 = 0} = 0 := by
+    simpa using volume_line_eq_zero 0 1 0 (by norm_num)
+  have h2 : volume {x : Fin 2 → ℝ | x 0 + x 1 = 1} = 0 := by
+    simpa using volume_line_eq_zero 1 1 1 (by norm_num)
+  have hsubset :
+      {x : Fin 2 → ℝ | x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1} ⊆
+        {x : Fin 2 → ℝ | x 0 = 0} ∪ {x : Fin 2 → ℝ | x 1 = 0} ∪
+          {x : Fin 2 → ℝ | x 0 + x 1 = 1} := by
+    intro x hx
+    simp only [Set.mem_union, Set.mem_setOf_eq] at hx ⊢
+    tauto
+  exact measure_mono_null hsubset (measure_union_null (measure_union_null h0 h1) h2)
+
+lemma volume_referenceTriangle_edges_eq_zero :
+    volume {x : Fin 2 → ℝ |
+      x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)} = 0 := by
+  apply measure_mono_null _ volume_three_reference_lines_eq_zero
+  intro x hx
+  exact hx.2
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.volume_line_eq_zero
+#print axioms HOFVM.PFRTTri.volume_three_reference_lines_eq_zero
+#print axioms HOFVM.PFRTTri.volume_referenceTriangle_edges_eq_zero

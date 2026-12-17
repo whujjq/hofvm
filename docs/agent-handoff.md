@@ -2049,6 +2049,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：由该工具推进真实三角网格覆盖/零测度交叠与全局 P4 收敛。
 
+### 0.9b186 Goal Round 189 进展：参考三角形边集零测度（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceLineMeasure.lean`：
+  - `volume_three_reference_lines_eq_zero`；
+  - `volume_referenceTriangle_edges_eq_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：仿射像边界的零测度、真实三角网格覆盖与内部零测度交叠、全局 P4 收敛。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
