@@ -3109,7 +3109,8 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 扩展 `ReferencePointwiseCoercivity.lean`：
   - `rt2VarMassMatrix_quadPosDef_of_pointwise`：点态 SPD + 对称性直接推出
     RT2 变系数矩阵 W SPD；
-- 假设 F10 现对 r=1/r=2 参考胞矩阵 W SPD 完全 discharge；仍待真实插值/
+- 假设 F10 现对 r=1/r=2 参考胞矩阵 W SPD（连续性 + 点态 SPD + 对称性）
+  discharge；仍待真实插值/
   离散解、共享面 incidence、完整边界、变系数全局装配、P5 全局桥与最终收口。
 
 ### 0.9b282 Goal Round 271 补充：变系数 RT2 W SPD 变异测试与 789 定理 gate（2026-12-18）

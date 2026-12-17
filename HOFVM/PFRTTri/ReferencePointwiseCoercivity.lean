@@ -166,6 +166,20 @@ theorem rt2VarMassMatrix_quadPosDef_of_pointwise
     referenceTriangleSetFin_nonempty_variable a00 a01 a10 a11 h00 h01 h10 h11 hpos
   exact rt2VarMassMatrix_quadPosDef a00 a01 a10 a11 h00 h01 h10 h11 hsym hα hcoer
 
+theorem rt1VarEnergy_pos_of_pointwise
+    (a00 a01 a10 a11 : ℝ × ℝ → ℝ)
+    (h00 : Continuous a00) (h01 : Continuous a01)
+    (h10 : Continuous a10) (h11 : Continuous a11)
+    (hpos : ∀ z ∈ referenceTriangleSet, ∀ w : Fin 2 → ℝ, w ≠ 0 →
+      0 < a00 z * w 0 ^ 2 + a01 z * w 0 * w 1
+        + a10 z * w 1 * w 0 + a11 z * w 1 ^ 2)
+    {v : Fin 8 → ℝ} (hv : v ≠ 0) :
+    0 < rt1VarEnergy a00 a01 a10 a11 v := by
+  obtain ⟨α, hα, hcoer⟩ := exists_uniform_coercivity_of_pointwise_pos_on
+    referenceTriangleSet referenceTriangleSet_isCompact
+    referenceTriangleSet_nonempty_variable a00 a01 a10 a11 h00 h01 h10 h11 hpos
+  exact rt1VarEnergy_pos a00 a01 a10 a11 h00 h01 h10 h11 hα hcoer hv
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
