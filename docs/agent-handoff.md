@@ -3183,6 +3183,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 该层是块对角/未耦合装配；共享面连续性（incidence）、约束耦合、边界与
   P5 仍需后续完成。
 
+### 0.9b287 Goal Round 274 补充：块对角装配变异测试与 800 定理 gate（2026-12-18）
+
+- 对 `ReferenceGlobalBlockAssembly.lean` 的 `blockDiagMatrix_quadratic_pos`
+  做 `v ≠ 0 → v = 0` 变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 117；
+  - Placeholders/axioms 0；
+  - 800 theorems checked，0 failures；
+  - 769 unconditional、31 conditional；
+  - theorem-tree sync files=117，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：共享面 incidence、耦合全局装配、完整边界、真实插值/离散解、P5
+  全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
