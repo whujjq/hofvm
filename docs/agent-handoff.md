@@ -2599,7 +2599,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 
 - 扩展 `HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean`：
   - `referenceTriangle_cover_four`：四个二进子三角形像的并等于参考三角形；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：四子零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
+
+### 0.9b241 Goal Round 243 进展：递归 gate 通过 659 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 104；
+  - Placeholders/axioms 0；
+  - 659 theorems checked，0 failures；
+  - 632 unconditional、27 conditional；
+  - theorem-tree sync files=104，missing_files=[]；
+- 状态报告 gate 计数更新为 659；
 - 仍待：四子零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
