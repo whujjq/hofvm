@@ -1866,6 +1866,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9140 jobs 成功；
 - 仍待：真实几何覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
 
+### 0.9b167 Goal Round 169 进展：增殖 patch 六项误差联合收敛（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceGrowingPatchTotalConvergence.lean` 并接入
+  `HOFVM.lean`：
+  - `growing_patch_translatedUniformScaling_total_error_tendsto_zero`；
+  - 在 `N_n h_n² ≤ C` 下，RT1/RT2 flux 与 P1/P2 pressure 双分量误差和同时趋于 0；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实几何覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

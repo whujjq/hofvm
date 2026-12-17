@@ -90,3 +90,4 @@ import HOFVM.PFRTTri.ReferenceTranslatedScaling
 import HOFVM.PFRTTri.ReferenceTranslatedPressureScaling
 import HOFVM.PFRTTri.ReferenceFinitePatchConvergence
 import HOFVM.PFRTTri.ReferenceGrowingPatchConvergence
+import HOFVM.PFRTTri.ReferenceGrowingPatchTotalConvergence
