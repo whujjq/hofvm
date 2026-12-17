@@ -1,6 +1,6 @@
 # `pf-rt-tri` Lean verification status (2026-12-18 update)
 
-递归 gate（2026-12-18 最新）：110 files，729 theorems，0 failures，placeholders/axioms 0；仅标准三公理。
+递归 gate（2026-12-18 最新）：112 files，750 theorems，0 failures，placeholders/axioms 0；仅标准三公理。
 本报告记录当前 Lean 形式化进展；结论只覆盖列出的定理本身。证据分级：
 
 - **E1**：Lean 编译、`#print axioms` 通过，但仍为符号/参考/局部层；
@@ -249,3 +249,24 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
   3. Dirichlet/Neumann/mixed/pure-Neumann 完整边界装配与 gauge；
   4. 一般变系数 `Λ(x)`、SPD/稳定性以及真实 RT 插值与离散解链接；
   5. P5 全网格物理桥、完整 P3/P4 根定理、最终独立审查与 mutation 记录。
+
+## 10. 2026-12-18 检查点（二进 RT1/RT2 全局收敛与 750 定理 gate）
+
+- 递归 gate（最新）：112 files，750 theorems，0 failures，placeholders/axioms 0；
+  全部仅标准三公理；`lake build HOFVM` 成功（9160 jobs）；
+  theorem-tree sync files=112，missing_files=[]。
+- `ReferenceDyadicRT1.lean`：
+  - 标量仿射逆映射、标量 Piola 平滑通量连续性与参考场一般缩放导数界；
+  - 全局 RT1 分段误差积分等于逐胞积分之和；
+  - 闭式上界 `(M0²+M1²)/4·((1/2)^d)^4`，随深度 `d→∞` 趋于 0。
+- `ReferenceDyadicRT2.lean`：
+  - 全局 RT2 分段误差积分等于逐胞积分之和；
+  - 闭式上界 `(M0²+M1²)/36·((1/2)^d)^6`，随深度 `d→∞` 趋于 0。
+- 变异测试：
+  - P1/P2/RT1/RT2 四条二进全局 `tendsto_zero` 定理均通过
+    `nhds 0 → nhds 1` 变异测试（MUTATION KILLED）。
+- 仍未完成（不得宣称完成）：
+  1. 共享面 incidence、方向符号、局部/全局 DOF 装配；
+  2. Dirichlet/Neumann/mixed/pure-Neumann 完整边界装配与 gauge；
+  3. 一般变系数 `Λ(x)`、SPD/稳定性以及真实 RT 插值与离散解链接；
+  4. P5 全网格物理桥、完整 P3/P4 根定理、最终独立审查与收口。

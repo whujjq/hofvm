@@ -2903,6 +2903,24 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：共享面 incidence、完整边界、变系数、P5 全局桥、mutation/gate
   更新与最终独立收口。
 
+### 0.9b268 Goal Round 265 补充：RT1/RT2 收敛变异测试与 750 定理 gate（2026-12-18）
+
+- 对 `ReferenceDyadicRT1.lean` / `ReferenceDyadicRT2.lean` 的
+  `dyadicRT1GlobalError_integral_tendsto_zero` /
+  `dyadicRT2GlobalError_integral_tendsto_zero` 做 `nhds 0 → nhds 1` 变异：
+  均 **MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 112；
+  - Placeholders/axioms 0；
+  - 750 theorems checked，0 failures；
+  - 723 unconditional、27 conditional；
+  - theorem-tree sync files=112，missing_files=[]；
+- 更新 `HOFVM/README.md` 与状态报告 §10：
+  - `lake build HOFVM` 9160 jobs；
+  - 四类场（RT1/RT2/P1/P2）在递归二进网格上的全局 P4 收敛；
+- 仍待：共享面 incidence、完整边界、变系数、P5 全局桥与最终独立收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

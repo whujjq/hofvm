@@ -113,7 +113,7 @@ stability/approximation/consistency/convergence result without assuming LP.
 | F4 | `ReferenceGrowingPatch*` 的 `hcount : N_n h_n² ≤ C` | 胞数增长与网格尺度关系 | **显式网格计数假设**；未从真实几何网格生成定理 discharge |
 | F5 | `ReferencePhysicalConservation` 的 `hpos`、`hanti`、`mate` | 正 determinant、内部面反对称配对 | 代数/组合守恒假设；物理边界法向积分与真实 incidence 未证 |
 | F6 | `ReferencePiolaAlgebra` | 无额外假设；仅 `J.det≠0` | 代数恒等式，已验证只依赖标准三公理 |
-| F7 | `ReferenceSquareRTPhysicalError` / `ReferenceSquarePPhysicalError` 与 `ReferenceDyadicGlobalP1/P2` 的 `M0/M1/M` | 物理场在整个 `Fin 2 → ℝ` 上的 `D²`/`D³` 导数范数界；二进压力全局 P4 收敛仍使用同一全局导数界 | 固定单位正方形耦合界与二进压力收敛的显式正则性假设；尚未给出局部化版本 |
+| F7 | `ReferenceSquareRTPhysicalError` / `ReferenceSquarePPhysicalError` 与 `ReferenceDyadicGlobalP1/P2`、`ReferenceDyadicRT1/RT2` 的 `M0/M1/M` | 物理场在整个 `Fin 2 → ℝ` 上的 `D²`/`D³` 导数范数界；二进压力/通量全局 P4 收敛仍使用同一全局导数界 | 固定单位正方形耦合界与二进收敛的显式正则性假设；尚未给出局部化版本 |
 | F8 | `ReferenceSquareConservation` 的 `hshare` | 双胞共享对角线的零阶 `actualFaceMoment` 消去条件 | 零阶面矩守恒的显式假设；已给出非零异号面矩 `+1/2`/`-1/2` 实例，但尚未一般地从几何 DOF 识别推出 |
 | F9 | `ReferenceTriangleSubdivision` / `ReferenceDyadicMesh` | 无额外假设；四个二进子映射、递归胞映射、递归覆盖与任意不同胞两两零测度交叠 | 递归 a.e. 分区已证；共享面 incidence、方向符号与全局装配未完成 |
 
