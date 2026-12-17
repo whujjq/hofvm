@@ -2176,6 +2176,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 584；
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
+### 0.9b199 Goal Round 202 进展：参考三角形包含与上三角单元恒等（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
+  - `referenceTriangleSetFin_subset_unitSquare`；
+  - `upImage_eq_referenceTriangleSetFin`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

@@ -45,6 +45,22 @@ lemma upImage_subset_square : upImage ⊆ unitSquare := by
   simp only [unitSquare, Set.mem_setOf_eq]
   exact ⟨hx.1, hx.2.1, hx.2.2.1, by linarith [hx.2.2.2, hx.1]⟩
 
+lemma referenceTriangleSetFin_subset_unitSquare :
+    referenceTriangleSetFin ⊆ unitSquare := by
+  intro y hy
+  simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hy
+  simp only [unitSquare, Set.mem_setOf_eq]
+  exact ⟨hy.1, hy.2.1, hy.2.2.1, by linarith [hy.2.2.2, hy.1]⟩
+
+lemma upImage_eq_referenceTriangleSetFin :
+    upImage = referenceTriangleSetFin := by
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    simpa [affineMapFin_one_zero] using hx
+  · intro hy
+    exact ⟨y, hy, affineMapFin_one_zero y⟩
+
 lemma downImage_subset_square : downImage ⊆ unitSquare := by
   rintro y ⟨x, hx, rfl⟩
   rw [affineMapFin_down_apply]
