@@ -2541,6 +2541,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 649；
 - 仍待：一般网格 incidence、边界条件、变系数与全局 P4/P5。
 
+### 0.9b234 Goal Round 236 进展：物理场耦合 RT1 界变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceSquareRTPhysicalError.lean
+  --find "≤ (M0 ^ 2 + M1 ^ 2) / 2" --replace "≤ 0"`：
+  **MUTATION KILLED**；
+- 确认物理场耦合 RT1 全局界不是空证明；
+- 仍待：一般网格 incidence、边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
