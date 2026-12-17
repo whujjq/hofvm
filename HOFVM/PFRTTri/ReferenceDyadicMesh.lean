@@ -113,9 +113,69 @@ lemma dyadicChildSet_pairwise_null {i j : Fin 4} (hij : i ≠ j) :
     | simpa [Set.inter_comm] using volume_triB_inter_triM_eq_zero
     | simpa [Set.inter_comm] using volume_triC_inter_triM_eq_zero
 
+lemma dyadicChildSet_subset (i : Fin 4) : dyadicChildSet i ⊆ referenceTriangleSetFin := by
+  intro y hy
+  have hU : y ∈ ⋃ j : Fin 4, dyadicChildSet j := Set.mem_iUnion.mpr ⟨i, hy⟩
+  simpa [dyadicChildSet_union] using hU
+
+lemma dyadicMap_zero_apply (c : Fin 0 → Fin 4) (x : Fin 2 → ℝ) :
+    dyadicMap 0 c x = x := by
+  unfold dyadicMap
+  simp [dyadicJ, dyadicV, affineMapFin]
+
+lemma dyadicCellSet_subset : ∀ (n : ℕ) (c : Fin n → Fin 4),
+    dyadicMap n c '' referenceTriangleSetFin ⊆ referenceTriangleSetFin
+  | 0, c => by
+      intro y hy
+      rcases hy with ⟨x, hx, rfl⟩
+      simpa [dyadicMap_zero_apply c x] using hx
+  | n + 1, c => by
+      intro y hy
+      rcases hy with ⟨x, hx, rfl⟩
+      rw [dyadicMap_succ]
+      have hchild : dyadicChildMap (c 0) x ∈ referenceTriangleSetFin :=
+        dyadicChildSet_subset (c 0) ⟨x, hx, rfl⟩
+      exact dyadicCellSet_subset n (Fin.tail c) ⟨_, hchild, rfl⟩
+
+lemma dyadicCellSet_cover : ∀ (n : ℕ),
+    (⋃ c : Fin n → Fin 4, dyadicMap n c '' referenceTriangleSetFin)
+      = referenceTriangleSetFin
+  | 0 => by
+      ext y
+      constructor
+      · intro hy
+        rcases Set.mem_iUnion.mp hy with ⟨c, hc⟩
+        exact dyadicCellSet_subset 0 c hc
+      · intro hy
+        refine Set.mem_iUnion.mpr ⟨fun i : Fin 0 => i.elim0, ?_⟩
+        exact ⟨y, hy, dyadicMap_zero_apply (fun i : Fin 0 => i.elim0) y⟩
+  | n + 1 => by
+      ext y
+      constructor
+      · intro hy
+        rcases Set.mem_iUnion.mp hy with ⟨c, hc⟩
+        exact dyadicCellSet_subset (n + 1) c hc
+      · intro hy
+        have hyU : y ∈ ⋃ t : Fin n → Fin 4,
+            dyadicMap n t '' referenceTriangleSetFin := by
+          rw [dyadicCellSet_cover n]
+          exact hy
+        rcases Set.mem_iUnion.mp hyU with ⟨t, ht⟩
+        rcases ht with ⟨z, hz, hzmap⟩
+        have hzU : z ∈ ⋃ a : Fin 4, dyadicChildSet a := by
+          rw [dyadicChildSet_union]
+          exact hz
+        rcases Set.mem_iUnion.mp hzU with ⟨a, ha⟩
+        rcases ha with ⟨x, hx, hxmap⟩
+        refine Set.mem_iUnion.mpr ⟨Fin.cons a t, ?_⟩
+        refine ⟨x, hx, ?_⟩
+        rw [dyadicMap_succ]
+        simp [hxmap, hzmap]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.dyadicCellSet_cover
 #print axioms HOFVM.PFRTTri.dyadicChildSet_union
 #print axioms HOFVM.PFRTTri.dyadicChildSet_pairwise_null
 #print axioms HOFVM.PFRTTri.dyadicMap_succ
