@@ -1670,6 +1670,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 更新状态报告登记均匀缩放局部收敛结果；
 - 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
 
+### 0.9b148 Goal Round 150 进展：均匀缩放压力界变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceUniformScaling.lean
+  --find "≤ (h ^ 6 / (8 : ℝ)) * M ^ 2" --replace "≤ 0"`：
+  **MUTATION KILLED**（预期失败），确认 P1 均匀缩放压力误差界定理不是空证明；
+- 最新 `lake build HOFVM` 为 9134 jobs 成功；
+- 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
