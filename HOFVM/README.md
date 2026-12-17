@@ -138,5 +138,11 @@ For the chosen parameter-free scheme:
 
 Use `lake build HOFVM` and `lake env lean HOFVM/<File>.lean` for checks.
 
-Build status (2026-12-16): `lake build HOFVM` succeeded (19 modules); the reported
-theorems depend only on `[propext, Classical.choice, Quot.sound]`.
+Build status (2026-12-17): `lake build HOFVM` succeeds with 9142 jobs; the
+recursive gate audits 94 files and 560 theorems with 0 failures, and every
+reported theorem depends only on `[propext, Classical.choice, Quot.sound]`.
+The PFRTTri work now includes local reference/affine Taylor estimates,
+finite-patch and growing-count convergence, physical face moments and
+finite-patch physical conservation.  Real mesh generation/incidence, full
+boundary/gauge assembly, variable coefficient `Λ(x)`, and a global P3/P4/P5
+root theorem remain open and are not claimed complete.

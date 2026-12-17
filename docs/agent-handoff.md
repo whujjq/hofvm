@@ -1995,6 +1995,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9142 jobs 成功；
 - 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
 
+### 0.9b180 Goal Round 183 进展：README 当前构建/边界声明同步（2026-12-17）
+
+- 更新 `HOFVM/README.md` 的 Build status：
+  - 9142 jobs；
+  - 递归 gate 94 files / 560 theorems / 0 failures；
+  - 明确真实网格生成/incidence、完整边界/gauge、变系数 `Λ(x)` 与全局
+    P3/P4/P5 根定理仍未完成，不宣称完成；
+- 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
