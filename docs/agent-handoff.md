@@ -1775,6 +1775,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：物理边界法向积分、真实网格共享面几何组装、变系数、P4 全局收敛与
   P5 完整桥。
 
+### 0.9b158 Goal Round 160 进展：平移缩放有限 patch 收敛（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` 并接入 `HOFVM.lean`：
+  - `translatedReferenceField` 与平移缩放导数引理；
+  - `translatedUniformScaling_RT1_taylor_L2_le`；
+  - `finite_patch_translatedUniformScaling_RT1_error_tendsto_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：胞数随 h 增长的网格序列、覆盖固定区域的全局 P4 收敛、共享面几何、
+  变系数与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
