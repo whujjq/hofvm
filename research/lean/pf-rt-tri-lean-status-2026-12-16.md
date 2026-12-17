@@ -203,3 +203,22 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
   - 一般变系数 `Λ(x)`、SPD 与稳定性；
   - 真实网格上的全局 P3/收敛 P4 与 P5 物理桥；
   - 最终独立审查与目标完成证据。
+
+## 8. 最终检查点（2026-12-17，Round 254）
+
+- 当前验证状态：`lake build HOFVM` 成功（9152 jobs）；递归 gate 104 files、
+  674 theorems、0 failures、0 placeholders/axioms；全部仅标准三公理；
+  theorem-tree sync files=104，missing_files=[]。
+- 已完成的局部/双胞桥：
+  - 参考与仿射 Piola 代数、RT1/RT2/P1/P2 Taylor 局部 L2 界；
+  - 单位正方形双三角网格的覆盖、a.e. 零测度交叠、面积、积分分解；
+  - 双胞 RT1/RT2/P1/P2 全局平方 L2 界，以及同一物理场/压力导数界下的
+    耦合版本；
+  - 实际双胞网格 RT1/RT2 物理守恒，含非零异号共享面矩 `+1/2`/`-1/2` 实例；
+  - 参考三角形第一层二进细分：四个子映射、覆盖、面积 `1/8` 及六对零测度交叠。
+- 仍未完成（不得宣称完成）：
+  1. 递归多胞网格、真实网格覆盖/共享面 incidence 与方向符号的 Lean 形式化；
+  2. Dirichlet/Neumann/mixed/pure-Neumann 完整边界装配与 gauge；
+  3. 一般变系数 `Λ(x)`、SPD/稳定性与真实 RT 插值/离散解算子链接；
+  4. 真实网格序列上的全局 P3 误差阶与 P4 零调优收敛定理；
+  5. P5 全网格物理桥与最终独立收口。
