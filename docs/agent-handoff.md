@@ -1845,6 +1845,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实几何覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
 
+### 0.9b165 Goal Round 167 进展：递归 gate 通过 539 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 92；
+  - Placeholders/axioms 0；
+  - 539 theorems checked，0 failures；
+  - 516 unconditional、23 conditional；
+  - theorem-tree sync files=92，missing_files=[]；
+- 更新状态报告登记增殖 patch 收敛；
+- 仍待：真实几何覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

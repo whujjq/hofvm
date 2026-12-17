@@ -109,6 +109,8 @@
 - `ReferenceTranslatedScaling.lean` / `ReferenceTranslatedPressureScaling.lean`：
   固定有限胞集绕平移中心均匀缩小时，RT1/RT2 flux 与 P1/P2 pressure 的局部
   物理 L2 平方误差 `O(h^6)`/`O(h^8)` 及总误差趋于零。
+- `ReferenceGrowingPatchConvergence.lean`：在显式计数条件 `N_n h_n² ≤ C`
+  下，RT1 增殖 patch 的总误差趋于零。
 - `TwoCellRT2.lean`：r=2 双胞乘积能量正定。
 - `ReferenceRT2Conservation.lean`：r=2 参考局部守恒与双胞共享面对角守恒。
 - `ReferenceRT2PolynomialMoments.lean`：r=2 整体 face/interior 多项式矩解析链接。
