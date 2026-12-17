@@ -22,6 +22,11 @@ lemma affinePullback_add
       affinePullback J v p + affinePullback J v q := by
   simp [affinePullback, map_add]
 
+lemma affinePullback_smul
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (a : ℝ) (p : R2PolyR) :
+    affinePullback J v (a • p) = a • affinePullback J v p := by
+  simp [affinePullback, map_smul]
+
 lemma piolaPressure_add
     (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
     (p q : R2PolyR) :
@@ -29,6 +34,13 @@ lemma piolaPressure_add
       piolaPressure J v hdet p + piolaPressure J v hdet q := by
   apply affinePullback_injective J v hdet
   simp [affinePullback_piolaPressure, affinePullback_add]
+
+lemma piolaPressure_smul
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (a : ℝ) (p : R2PolyR) :
+    piolaPressure J v hdet (a • p) = a • piolaPressure J v hdet p := by
+  apply affinePullback_injective J v hdet
+  rw [affinePullback_piolaPressure, affinePullback_smul, affinePullback_piolaPressure]
 
 lemma piolaFlux_add
     (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
@@ -60,7 +72,9 @@ end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.affinePullback_add
+#print axioms HOFVM.PFRTTri.affinePullback_smul
 #print axioms HOFVM.PFRTTri.piolaPressure_add
+#print axioms HOFVM.PFRTTri.piolaPressure_smul
 #print axioms HOFVM.PFRTTri.piolaFlux_add
 #print axioms HOFVM.PFRTTri.piolaPressure_const
 #print axioms HOFVM.PFRTTri.piolaFlux_zero

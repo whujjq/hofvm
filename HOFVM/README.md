@@ -80,7 +80,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceFinitePatchTaylor` | **finite-patch Taylor error sums (2026-12-17):** local affine RT1/RT2 flux and P1/P2 pressure Taylor L2 bounds sum over any finite cell collection. |
 | `PFRTTri/ReferenceUniformScaling` | **uniform-scaling local convergence rate (2026-12-17):** for Jacobian `hI`, RT1/P1 errors are `O(h^6)`, RT2/P2 errors are `O(h^8)`, and all tend to zero as `h→0`. |
 | `PFRTTri/ReferencePhysicalConservation` | **physical local conservation (2026-12-17):** local physical Piola divergence equals reference face moments, and finite-patch internal-face cancellation yields the boundary-face sum. |
-| `PFRTTri/ReferencePiolaAlgebra` | **Piola algebra (2026-12-17):** additivity of the affine pullback, Piola pressure, and Piola flux, plus the constant-pressure and zero-flux rules. |
+| `PFRTTri/ReferencePiolaAlgebra` | **Piola algebra (2026-12-17):** affine-pullback and Piola-pressure additivity/homogeneity, Piola-flux additivity, plus constant-pressure and zero-flux rules. |
 | `PFRTTri/AffinePiolaMeasure` / `AffinePiolaRT2Measure` | **Piola energy densities (2026-12-17):** pointwise formulas at affine images are exported alongside the integral and mass-matrix identities. |
 | `PFRTTri/ReferenceTriangleVolume` | **reference triangle volume (2026-12-17):** the reference triangle is compact with measure `1/2` and finite measure, and its affine image has measure `|det J|/2`. |
 | `PFRTTri/ReferenceTaylorTriangle` | **reference triangle Taylor remainder (2026-12-17):** pointwise, scalar-L2 and vector-L2 `C^{k+1}` Taylor remainder bounds, plus the first-order linearization `taylorPolyAt_one_eq_linear`. RT interpolation and global estimates remain open. |
