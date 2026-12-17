@@ -2251,6 +2251,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `integrableOn_up_rt1TaylorErrorFunction`、`integrableOn_down_rt1TaylorErrorFunction`；
   - `two_cell_unitSquare_RT1_taylor_L2_le` 现在不再需要
     `hintUp`/`hintDown` 技术假设，局部误差在紧单元上可积由连续性推出；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b207 Goal Round 210 进展：双胞 P1 压力全局 L2 界（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceSquareP1Error.lean` 并接入 `HOFVM.lean`：
+  - `p1TaylorErrorFunction`；
+  - `continuous_p1TaylorErrorFunction`；
+  - `integrableOn_up_p1TaylorErrorFunction`、
+    `integrableOn_down_p1TaylorErrorFunction`；
+  - `two_cell_unitSquare_P1_taylor_L2_le`：两个仿射 P1 压力 Taylor 局部界
+    合并为 `Mup²/8 + Mdown²/8`，不含额外可积性假设；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
