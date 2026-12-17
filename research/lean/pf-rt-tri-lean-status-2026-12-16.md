@@ -164,9 +164,9 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
 
 ## 7. 2026-12-17 新增进展（Round 188–213）
 
-- 递归 gate（2026-12-17 最新）：103 files，649 theorems，0 failures，
+- 递归 gate（2026-12-17 最新）：104 files，659 theorems，0 failures，
   placeholders/axioms 0；全部仅标准三公理 `[propext, Classical.choice,
-  Quot.sound]`；theorem-tree sync files=103，missing_files=[]。
+  Quot.sound]`；theorem-tree sync files=104，missing_files=[]。
 - 几何测度/真实网格预备：
   - `ReferenceLineMeasure.lean`：平面仿射直线及其仿射像零测度、参考三角形
     及其仿射像边集零测度、参考/仿射三角形内部面积、仿射像与边集可测；

@@ -2630,6 +2630,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 确认四子覆盖定理依赖角子三角形非空贡献，并非空证明；
 - 仍待：四子零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
 
+### 0.9b244 Goal Round 246 进展：报告 gate 计数同步（2026-12-17）
+
+- 修正状态报告 §7 中滞后的 gate 计数：
+  - 104 files；
+  - 659 theorems；
+  - theorem-tree sync files=104；
+  - 仍保留二进四子覆盖与零测度交叠未完成声明。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
