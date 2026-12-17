@@ -1836,6 +1836,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：胞数随 h 增长的网格序列、全局 P4 收敛、共享面几何、变系数与
   P5 完整桥。
 
+### 0.9b164 Goal Round 166 进展：网格计数条件下的增殖 patch 收敛（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceGrowingPatchConvergence.lean` 并接入
+  `HOFVM.lean`：
+  - `growing_patch_translatedUniformScaling_RT1_error_tendsto_zero`；
+  - 在显式网格计数条件 `N_n h_n² ≤ C` 下，RT1 误差和由 `O(h⁴)` 上界控制并趋于 0；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实几何覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
