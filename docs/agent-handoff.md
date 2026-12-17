@@ -1713,6 +1713,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实物理边界法向积分、真实共享面组装、变系数、P4 全局收敛与
   P5 完整桥。
 
+### 0.9b152 Goal Round 154 进展：禁用项扫描扩展与物理守恒变异测试（2026-12-17）
+
+- 扩展 `scripts/lean_verify.py` 的占位/禁用项扫描，纳入 `native_decide`；
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferencePhysicalConservation.lean
+  --find "∑ x ∈ boundary, actualFaceMoment x.2 0 (basisLin (coeff x.1)) := by"
+  --replace "0 := by"`：
+  **MUTATION KILLED**（预期失败），确认有限 patch 物理守恒定理非空证明；
+- 最新 `lake build HOFVM` 为 9135 jobs 成功；
+- 仍待：真实物理边界法向积分、真实共享面组装、变系数、P4 全局收敛与
+  P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

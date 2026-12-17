@@ -117,7 +117,7 @@ def strip_lean_comments(text: str) -> str:
 def scan_placeholders(files: List[Path]) -> List[Dict[str, object]]:
     """Scan comment-stripped Lean files for sorry, admit, or custom axioms."""
     hits: List[Dict[str, object]] = []
-    pat = re.compile(r"\b(sorry|admit)\b|^\s*(?:axiom|opaque)\s+", re.MULTILINE)
+    pat = re.compile(r"\b(sorry|admit|native_decide)\b|^\s*(?:axiom|opaque)\s+", re.MULTILINE)
     for path in files:
         cleaned = strip_lean_comments(path.read_text(encoding="utf-8"))
         for idx, line in enumerate(cleaned.splitlines(), start=1):
