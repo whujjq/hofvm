@@ -114,3 +114,4 @@ import HOFVM.PFRTTri.ReferenceVariableEnergyRT1
 import HOFVM.PFRTTri.ReferenceVariableEnergyRT2
 import HOFVM.PFRTTri.ReferencePointwiseCoercivity
 import HOFVM.PFRTTri.ReferenceVariableFinitePatch
+import HOFVM.PFRTTri.ReferenceGlobalBlockAssembly

@@ -3172,6 +3172,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实 RT/P 插值与离散解、共享面 incidence、完整边界、物理几何/
   全局约束装配、P5 全局桥与最终收口。
 
+### 0.9b286 Goal Round 274 进展：块对角全局装配（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceGlobalBlockAssembly.lean` 并接入 `HOFVM.lean`：
+  - `blockDiagMatrix`、`blockDiagMatrix_dotProduct`；
+  - `blockDiagMatrix_symm`、`blockDiagMatrix_quadratic_pos`；
+  - `blockDiagRect`、`blockDiagRect_mulVec_injective`；
+  - 变系数 RT1/RT2 块对角质量矩阵的具体对称与二次型正性推论；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 该层是块对角/未耦合装配；共享面连续性（incidence）、约束耦合、边界与
+  P5 仍需后续完成。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
