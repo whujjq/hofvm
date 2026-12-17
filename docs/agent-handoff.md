@@ -2379,7 +2379,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `two_cell_unitSquare_physical_flux_balanceRT1_sharedCancel`；
   - `two_cell_unitSquare_physical_flux_balanceRT2_sharedCancel`；
   - 将非零共享面对消系数直接代入双胞物理守恒定理；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
+
+### 0.9b219 Goal Round 222 进展：双胞 RT1 全局界变异测试（2026-12-17）
+
+- 运行
+  `python3 scripts/lean_verify.py mutate --file HOFVM/PFRTTri/ReferenceSquareRT1Error.lean
+  --find "≤ (Muu0 ^ 2 + Muu1 ^ 2) / 4 + (Mud0 ^ 2 + Mud1 ^ 2) / 4" --replace "≤ 0"`：
+  **MUTATION KILLED**（预期失败）；
+- 确认双胞 RT1 全局 L2 界不是空证明；
 - 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
