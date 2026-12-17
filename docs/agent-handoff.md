@@ -2517,8 +2517,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
     `translatedReferenceField (1,1) (-1) u`，即 `u ↦ -u(1-x)`；
     同一全局导数界控制两胞，RT1/RT2 全局平方 L2 Taylor 界分别为
     `(M0²+M1²)/2` 与 `(M0²+M1²)/18`；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实 RT 插值/离散解算子链接、网格细化、边界条件与 P4/P5。
+
+### 0.9b232 Goal Round 234 进展：双胞物理场耦合压力界（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceSquarePPhysicalError.lean` 并接入 `HOFVM.lean`：
+  - `norm_iteratedFDeriv_down_pullback_le`；
+  - `two_cell_unitSquare_P1_physical_taylor_L2_le`：`M²/4`；
+  - `two_cell_unitSquare_P2_physical_taylor_L2_le`：`M²/36`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实插值/离散解算子、网格细化、边界条件与 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
