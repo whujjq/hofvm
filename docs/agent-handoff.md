@@ -2037,8 +2037,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `closed_patch_physical_measure_balance_physicalFaceRT1`；
   - `closed_patch_physical_measure_balance_physicalFaceRT2`；
   - 无边界闭合 patch 上内部物理面矩反对称消去，物理散度积分总和为 0；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
+
+### 0.9b185 Goal Round 188 进展：平面仿射直线零测度工具（2026-12-17）
+
+- 新增 `HOFVM/PFRTTri/ReferenceLineMeasure.lean` 并接入 `HOFVM.lean`：
+  - `volume_line_eq_zero`：非退化仿射直线 `{x | a x₀ + b x₁ = c}` 在
+    `Fin 2 → ℝ` 上具有二维 Lebesgue 零测度；
+  - 证明用 `LinearMap.ker`、`Measure.addHaar_submodule` 与平移不变性；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：由该工具推进真实三角网格覆盖/零测度交叠与全局 P4 收敛。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
