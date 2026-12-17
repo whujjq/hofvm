@@ -2212,6 +2212,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 587；
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
+### 0.9b203 Goal Round 206 进展：分段函数的正方形积分分解（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
+  - `upDownPiecewise`；
+  - `setIntegral_unitSquare_piecewise_eq_sum`：可积的上下单元分段函数在单位
+    正方形上的积分等于两个单元积分之和；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

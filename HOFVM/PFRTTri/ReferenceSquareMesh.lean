@@ -188,6 +188,60 @@ lemma setIntegral_unitSquare_eq_sum
   rw [setIntegral_union₀ hae hmeas hf_up hf_down]
 
 
+noncomputable def upDownPiecewise
+    (fup fdown : (Fin 2 → ℝ) → ℝ) (y : Fin 2 → ℝ) : ℝ := by
+  classical
+  exact if y ∈ upImage then fup y else fdown y
+
+lemma setIntegral_unitSquare_piecewise_eq_sum
+    (fup fdown : (Fin 2 → ℝ) → ℝ)
+    (hup : IntegrableOn fup upImage volume)
+    (hdown : IntegrableOn fdown downImage volume) :
+    (∫ y in unitSquare, upDownPiecewise fup fdown y ∂volume)
+      = (∫ y in upImage, fup y ∂volume)
+        + (∫ y in downImage, fdown y ∂volume) := by
+  classical
+  let g : (Fin 2 → ℝ) → ℝ := upDownPiecewise fup fdown
+  have hmeas_up : MeasurableSet upImage :=
+    measurableSet_affineImage_referenceTriangleSetFin
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) 0
+  have hmeas_down : MeasurableSet downImage :=
+    measurableSet_affineImage_referenceTriangleSetFin Jdown
+      (fun _ : Fin 2 => (1 : ℝ))
+  have hg_up : IntegrableOn g upImage volume := by
+    refine hup.congr ?_
+    refine ae_restrict_of_forall_mem hmeas_up ?_
+    intro y hy
+    simp [g, upDownPiecewise, hy]
+  have hnot : ∀ᵐ y ∂(volume.restrict downImage), y ∉ upImage := by
+    rw [ae_iff]
+    have hset : {y : Fin 2 → ℝ | ¬ y ∉ upImage} = upImage := by
+      ext y
+      simp
+    rw [hset, Measure.restrict_apply hmeas_up]
+    simpa [Set.inter_comm] using volume_upImage_inter_downImage_eq_zero
+  have hg_down : IntegrableOn g downImage volume := by
+    refine hdown.congr ?_
+    filter_upwards [hnot] with y hy
+    simp [g, upDownPiecewise, hy]
+  have hInt_up : (∫ y in upImage, g y ∂volume)
+      = ∫ y in upImage, fup y ∂volume := by
+    apply setIntegral_congr_fun hmeas_up
+    intro y hy
+    simp [g, upDownPiecewise, hy]
+  have hInt_down : (∫ y in downImage, g y ∂volume)
+      = ∫ y in downImage, fdown y ∂volume := by
+    apply integral_congr_ae
+    filter_upwards [hnot] with y hy
+    simp [g, upDownPiecewise, hy]
+  calc
+    (∫ y in unitSquare, upDownPiecewise fup fdown y ∂volume)
+        = ∫ y in unitSquare, g y ∂volume := rfl
+    _ = (∫ y in upImage, g y ∂volume) + (∫ y in downImage, g y ∂volume) :=
+          setIntegral_unitSquare_eq_sum g hg_up hg_down
+    _ = (∫ y in upImage, fup y ∂volume)
+        + (∫ y in downImage, fdown y ∂volume) := by rw [hInt_up, hInt_down]
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -198,3 +252,4 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.volume_upImage_real
 #print axioms HOFVM.PFRTTri.volume_downImage_real
 #print axioms HOFVM.PFRTTri.setIntegral_unitSquare_eq_sum
+#print axioms HOFVM.PFRTTri.setIntegral_unitSquare_piecewise_eq_sum
