@@ -2559,6 +2559,14 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 确认物理场耦合 P1 全局界不是空证明；
 - 仍待：一般网格 incidence、边界条件、变系数与全局 P4/P5。
 
+### 0.9b236 Goal Round 238 进展：报告同步耦合界与独立审查（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md` §7：
+  - gate 更新为 103 files / 649 theorems；
+  - 记录物理场耦合 RT1/RT2/P1/P2 全局界、显式异号面矩守恒定理；
+  - 记录独立审查结论、已修正的文档/实例问题及变异测试结果；
+  - 保留多胞细化、边界条件、变系数与全局 P4/P5 未完成清单。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

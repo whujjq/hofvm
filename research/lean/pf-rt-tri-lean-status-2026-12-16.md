@@ -164,9 +164,9 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
 
 ## 7. 2026-12-17 新增进展（Round 188–213）
 
-- 递归 gate（2026-12-17 最新）：100 files，610 theorems，0 failures，
+- 递归 gate（2026-12-17 最新）：103 files，649 theorems，0 failures，
   placeholders/axioms 0；全部仅标准三公理 `[propext, Classical.choice,
-  Quot.sound]`；theorem-tree sync files=100，missing_files=[]。
+  Quot.sound]`；theorem-tree sync files=103，missing_files=[]。
 - 几何测度/真实网格预备：
   - `ReferenceLineMeasure.lean`：平面仿射直线及其仿射像零测度、参考三角形
     及其仿射像边集零测度、参考/仿射三角形内部面积、仿射像与边集可测；
@@ -181,6 +181,17 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
     `Mup²/8+Mdown²/8`；
   - `ReferenceSquareP2Error.lean`：P2 pressure 全局 L2 Taylor 界
     `Mup²/72+Mdown²/72`；
+- 物理场耦合全局界与守恒：
+  - `ReferenceSquareRTPhysicalError.lean`：同一物理场的全局导数界控制两胞，
+    RT1/RT2 分别得到 `(M0²+M1²)/2`、`(M0²+M1²)/18`；
+  - `ReferenceSquarePPhysicalError.lean`：同一压力场全局导数界控制两胞，
+    P1/P2 分别得到 `M²/4`、`M²/36`；
+  - `ReferenceSquareConservation.lean`：实际双胞正方形 RT1/RT2 物理守恒，
+    共享面对矩分别为 `+1/2` 与 `-1/2` 的非零系数对显式满足消去条件；
+- 独立审查与测试记录：
+  - `pfrttri-reviewer` 确认几何零测度、积分分解、四个全局界常数与 `hshare`
+    符号条件一致；指出文档过时与弱共享面对消实例，已修正；
+  - RT1/RT2/P1/P2 双胞全局界及其物理场耦合界均已通过变异测试。
 - 仍待完成：
   - 多胞/任意真实网格细化、覆盖与共享面 incidence 的 Lean 形式化；
   - Dirichlet/Neumann/mixed/pure-Neumann 全局边界装配与 gauge；
