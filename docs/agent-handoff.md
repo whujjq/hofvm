@@ -2310,6 +2310,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   未完成清单；
 - 提交记录。
 
+### 0.9b212 Goal Round 215 进展：单位正方形紧性与可测性（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareMesh.lean`：
+  - `unitSquare_eq_Icc`；
+  - `isCompact_unitSquare`；
+  - `measurableSet_unitSquare`；
+  - 原有单位正方形体积证明复用 `unitSquare_eq_Icc`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

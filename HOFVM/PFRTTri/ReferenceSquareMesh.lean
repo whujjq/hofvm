@@ -135,22 +135,31 @@ lemma upImage_inter_downImage_subset_diagonal :
   rw [affineMapFin_one_zero]
   exact le_antisymm hsum_le hsum_ge
 
+
+lemma unitSquare_eq_Icc :
+    unitSquare = Set.Icc (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) := by
+  ext x
+  simp only [unitSquare, Set.mem_setOf_eq, Set.mem_Icc, Pi.le_def]
+  constructor
+  · intro h
+    constructor
+    · intro i
+      fin_cases i <;> simp [h]
+    · intro i
+      fin_cases i <;> simp [h]
+  · intro h
+    exact ⟨h.1 0, h.2 0, h.1 1, h.2 1⟩
+
+lemma isCompact_unitSquare : IsCompact unitSquare := by
+  rw [unitSquare_eq_Icc]
+  exact isCompact_Icc
+
+lemma measurableSet_unitSquare : MeasurableSet unitSquare :=
+  isCompact_unitSquare.measurableSet
+
 lemma volume_unitSquare_real :
     Measure.real (MeasureTheory.volume : Measure (Fin 2 → ℝ)) unitSquare = 1 := by
-  have hsq : unitSquare =
-      Set.Icc (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ)) := by
-    ext x
-    simp only [unitSquare, Set.mem_setOf_eq, Set.mem_Icc, Pi.le_def]
-    constructor
-    · intro h
-      constructor
-      · intro i
-        fin_cases i <;> simp [h]
-      · intro i
-        fin_cases i <;> simp [h]
-    · intro h
-      exact ⟨h.1 0, h.2 0, h.1 1, h.2 1⟩
-  rw [Measure.real, hsq, Real.volume_Icc_pi]
+  rw [Measure.real, unitSquare_eq_Icc, Real.volume_Icc_pi]
   simp
 
 lemma volume_upImage_inter_downImage_eq_zero :
