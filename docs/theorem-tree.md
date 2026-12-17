@@ -111,6 +111,7 @@
 | `HOFVM/PFRTTri/ReferenceDyadicMesh.lean` | **P4 递归二进胞映射（2026-12-18）**：深度 `n` 胞为字 `Fin n → Fin 4`，递归组合四个同伦子映射；所有深度 `n` 胞图像覆盖参考三角形、两两零测度交叠；`dyadicJ_eq` 证明所有胞 Jacobian 为 `sign · (1/2)^n · I`；标准三公理 | 递归映射、a.e. 分区与标量 Jacobian 已证；共享面 incidence、边界条件与全局 P4/P5 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceFinitePartition.lean` | **P4 有限 a.e. 分区积分分解（2026-12-18）**：可测有限集族若两两交叠零测度、函数在每个集合上可积，则并集积分等于逐块积分之和；标准三公理 | 通用有限 a.e. 分区积分引理已证；递归网格全局误差求和仍待完成 |
 | `HOFVM/PFRTTri/ReferenceDyadicScaling.lean` | **P4 二进缩放导数界（2026-12-18）**：标量仿射拉回的高阶导数公式与范数估计；递归胞拉回导数界为 `((1/2)^d)^n M`；标准三公理 | 递归胞缩放导数界已证；全局局部误差求和与 P4 收敛仍待完成 |
+| `HOFVM/PFRTTri/ReferenceDyadicTaylor.lean` | **P4 二进 P1 压力局部和界（2026-12-18）**：深度 `d` 的全部胞 P1 压力泰勒平方误差之和由 `|det J| * ((((1/2)^d)^2 M)/2)^2 * (1/2)` 逐胞求和控制；标准三公理 | 二进 P1 压力局部和界已证；全局误差函数装配与 P4 收敛仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |

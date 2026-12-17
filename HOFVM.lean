@@ -105,3 +105,4 @@ import HOFVM.PFRTTri.ReferenceTriangleSubdivision
 import HOFVM.PFRTTri.ReferenceDyadicMesh
 import HOFVM.PFRTTri.ReferenceFinitePartition
 import HOFVM.PFRTTri.ReferenceDyadicScaling
+import HOFVM.PFRTTri.ReferenceDyadicTaylor

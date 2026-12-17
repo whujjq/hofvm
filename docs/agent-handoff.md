@@ -2797,8 +2797,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `dyadicMap_eq_scalar`；
   - `norm_iteratedFDeriv_dyadicMap_pullback_le`：递归深度 `d` 胞的拉回导数界为
     `((1/2)^d)^n M`；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
 - 仍待：全局局部误差求和、共享面 incidence、边界条件与全局 P4/P5。
+
+### 0.9b260 Goal Round 266 进展：二进 P1 压力局部和界（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicTaylor.lean` 并接入 `HOFVM.lean`：
+  - `contDiff_affineMapFin`、`contDiff_dyadicMap`；
+  - `dyadic_P1_pressure_sum_le`：用有限 patch P1 Taylor 定理与二进缩放
+    导数界，给出深度 `d` 全部胞的 P1 压力平方误差之和界；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：全局误差函数装配、其他阶/向量局部和界、共享面 incidence、边界
+  条件与全局 P4/P5。
 
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 

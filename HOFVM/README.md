@@ -95,6 +95,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceDyadicMesh` | **recursive dyadic cell maps (2026-12-18):** depth-`n` cells form an a.e. partition, and every cell Jacobian is `sign · (1/2)^n · I`. |
 | `PFRTTri/ReferenceFinitePartition` | **finite a.e. partition integral decomposition (2026-12-18):** integrals over a finite union of measurable sets with null pairwise intersections split as a sum of piece integrals. |
 | `PFRTTri/ReferenceDyadicScaling` | **dyadic scaling estimates (2026-12-18):** scalar affine pullback derivative formulas and the dyadic pullback derivative bound `((1/2)^d)^n M`. |
+| `PFRTTri/ReferenceDyadicTaylor` | **dyadic P1 pressure sum bound (2026-12-18):** sums cell-wise P1 pressure squared Taylor errors over all depth-`d` dyadic cells with explicit scaling. |
 | `PFRTTri/ReferenceTranslatedScaling` | **translated scaling finite-patch convergence (2026-12-17):** shrinking a fixed finite family of cells around arbitrary centers makes the RT1 and RT2 physical squared L2 errors tend to zero. |
 | `PFRTTri/ReferenceTranslatedPressureScaling` | **translated-scaling pressure convergence (2026-12-17):** P1 `O(h^6)` and P2 `O(h^8)` bounds and finite-patch convergence around arbitrary translation centers. |
 | `PFRTTri/ReferenceFinitePatchConvergence` | **combined finite-patch convergence (2026-12-17):** RT1/RT2 flux and P1/P2 pressure errors tend to zero simultaneously on a fixed finite family of shrinking translated cells. |

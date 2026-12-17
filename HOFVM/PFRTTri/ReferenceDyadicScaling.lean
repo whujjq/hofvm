@@ -92,6 +92,19 @@ lemma norm_iteratedFDeriv_dyadicMap_pullback_le
   rw [habs] at h
   simpa [inv_pow, pow_mul, div_eq_mul_inv] using h
 
+lemma contDiff_affineMapFin (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ)
+    {n : ℕ} : ContDiff ℝ n (affineMapFin J v) := by
+  unfold affineMapFin
+  exact contDiff_const.add
+    ((Matrix.toLin' J).toContinuousLinearMap.contDiff)
+
+lemma contDiff_dyadicMap (n : ℕ) (c : Fin n → Fin 4) :
+    ContDiff ℝ 2 (dyadicMap n c) := by
+  have h : dyadicMap n c =
+      affineMapFin (dyadicJ n c) (dyadicV n c) := rfl
+  rw [h]
+  exact contDiff_affineMapFin _ _
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
