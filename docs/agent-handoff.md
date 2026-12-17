@@ -2108,6 +2108,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 570；
 - 仍待：真实三角网格覆盖、内部零测度交叠、共享面/边界装配、变系数与 P4/P5 全局桥。
 
+### 0.9b192 Goal Round 195 进展：README 构建状态与几何工具同步（2026-12-17）
+
+- 更新 `HOFVM/README.md` Build status：
+  - 9143 jobs；
+  - 递归 gate 95 files / 570 theorems / 0 failures；
+  - 补充记录闭合 patch 物理守恒与平面直线/三角形零测度几何工具；
+  - 保留真实网格、完整边界/gauge、变系数与全局 P3/P4/P5 未完成声明；
+- 仍待：真实三角网格覆盖、内部零测度交叠、共享面/边界装配、变系数与全局桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
