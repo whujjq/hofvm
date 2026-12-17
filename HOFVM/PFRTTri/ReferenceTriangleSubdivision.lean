@@ -354,6 +354,28 @@ lemma volume_triC_inter_triM_eq_zero :
   apply measure_mono_null hsub
   simpa using volume_line_eq_zero 0 1 (1 / 2) (by norm_num)
 
+noncomputable def triQMap :=
+  affineMapFin ((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+    (fun j : Fin 2 => if j = 0 then (1 / 2 : ℝ) else 0)
+
+lemma triQMap_apply (x : Fin 2 → ℝ) :
+    triQMap x = fun j => if j = 0 then (1 + x 0) / 2 else x 1 / 2 := by
+  unfold triQMap
+  funext j
+  fin_cases j <;>
+    simp [affineMapFin, Matrix.toLin'_apply, Matrix.mulVec] <;> ring
+
+noncomputable def triRMap :=
+  affineMapFin ((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+    (fun j : Fin 2 => if j = 0 then (0 : ℝ) else 1 / 2)
+
+lemma triRMap_apply (x : Fin 2 → ℝ) :
+    triRMap x = fun j => if j = 0 then x 0 / 2 else (1 + x 1) / 2 := by
+  unfold triRMap
+  funext j
+  fin_cases j <;>
+    simp [affineMapFin, Matrix.toLin'_apply, Matrix.mulVec] <;> ring
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
