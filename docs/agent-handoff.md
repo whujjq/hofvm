@@ -2134,7 +2134,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `upImage_inter_downImage_subset_diagonal` 与
     `volume_upImage_inter_downImage_eq_zero`：交集包含于对角线 `x₀+x₁=1`，
     测度为零；
-  - 标准三公理，`lake build HOFVM` 成功。
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
+
+### 0.9b195 Goal Round 198 进展：递归 gate 通过 580 定理（2026-12-17）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 96；
+  - Placeholders/axioms 0；
+  - 580 theorems checked，0 failures；
+  - 553 unconditional、27 conditional；
+  - theorem-tree sync files=96，missing_files=[]；
+- 状态报告 gate 计数更新为 580；
 - 仍待：多胞细化网格、共享面/边界装配、变系数与全局 P4/P5。
 
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
