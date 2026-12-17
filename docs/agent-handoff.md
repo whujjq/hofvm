@@ -2862,6 +2862,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 明确 RT1/RT2 全局收敛、incidence、边界、变系数、P5 与最终 mutation
     记录仍未完成。
 
+### 0.9b265 Goal Round 264 补充：二进 P1/P2 收敛变异测试（2026-12-18）
+
+- 对 `ReferenceDyadicGlobalP1.lean` 的
+  `dyadicP1GlobalError_integral_tendsto_zero` 做 `nhds 0 → nhds 1` 变异：
+  **MUTATION KILLED**；
+- 对 `ReferenceDyadicGlobalP2.lean` 的
+  `dyadicP2GlobalError_integral_tendsto_zero` 做同类变异：
+  **MUTATION KILLED**；
+- 确认两条二进压力全局 P4 收敛定理不是空/弱证明；
+- 仍待：RT1/RT2 二进全局收敛、共享面 incidence、完整边界、变系数、P5 与
+  最终独立收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

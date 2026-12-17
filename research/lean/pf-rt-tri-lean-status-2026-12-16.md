@@ -241,6 +241,8 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
     之和，闭式上界 `M²/8·((1/2)^d)^4`，并在 `d→∞` 时趋于 0；
   - `ReferenceDyadicGlobalP2.lean`：分段 P2 压力误差全局积分上界
     `M²/72·((1/2)^d)^6`，并在 `d→∞` 时趋于 0；
+  - 两条 `tendsto_zero` 定理均通过 `nhds 0 → nhds 1` 变异测试
+    （MUTATION KILLED）；
 - 仍未完成（不得宣称完成）：
   1. RT1/RT2 二进全局收敛；
   2. 共享面 incidence、方向符号、局部/全局 DOF 装配；
