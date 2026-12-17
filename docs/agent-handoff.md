@@ -2069,6 +2069,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 566；
 - 仍待：真实三角网格覆盖、仿射边界零测度、变系数与 P4/P5 全局桥。
 
+### 0.9b188 Goal Round 191 进展：仿射像边界零测度（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceLineMeasure.lean`：
+  - `volume_affine_image_line_eq_zero`：仿射直线像零测度；
+  - `volume_affine_image_referenceTriangle_edges_eq_zero`：参考三角形边集的
+    仿射像零测度；
+  - 证明用线性子空间零测度、平移不变性和显式仿射线方程；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实三角网格覆盖与内部零测度交叠、共享面/边界装配、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

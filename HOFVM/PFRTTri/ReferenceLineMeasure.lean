@@ -3,6 +3,7 @@ Copyright (c) 2026 Jage. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferenceAffineChange
+import HOFVM.PFRTTri.ReferenceAffinePullback
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
@@ -103,9 +104,89 @@ lemma volume_referenceTriangle_edges_eq_zero :
   intro x hx
   exact hx.2
 
+lemma volume_affine_image_line_eq_zero
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (a b c : ℝ) (hab : a ≠ 0 ∨ b ≠ 0) :
+    volume (affineMapFin J v '' {x : Fin 2 → ℝ | a * x 0 + b * x 1 = c}) = 0 := by
+  let A : ℝ := a * J 1 1 - b * J 1 0
+  let B : ℝ := -a * J 0 1 + b * J 0 0
+  let Δ : ℝ := J 0 0 * J 1 1 - J 0 1 * J 1 0
+  let C : ℝ := c * Δ + A * v 0 + B * v 1
+  have hΔ : Δ ≠ 0 := by simpa [Δ, Matrix.det_fin_two] using hdet
+  have hAB : A ≠ 0 ∨ B ≠ 0 := by
+    by_contra h
+    push_neg at h
+    rcases h with ⟨hA, hB⟩
+    have h1 : a * Δ = 0 := by
+      calc
+        a * Δ = A * J 0 0 + B * J 1 0 := by dsimp [A, B, Δ]; ring
+        _ = 0 := by rw [hA, hB]; ring
+    have h2 : b * Δ = 0 := by
+      calc
+        b * Δ = A * J 0 1 + B * J 1 1 := by dsimp [A, B, Δ]; ring
+        _ = 0 := by rw [hA, hB]; ring
+    rcases hab with ha | hb
+    · exact ha ((mul_eq_zero.mp h1).resolve_right hΔ)
+    · exact hb ((mul_eq_zero.mp h2).resolve_right hΔ)
+  have hcoef : ∀ x : Fin 2 → ℝ,
+      A * (affineMapFin J v x 0) + B * (affineMapFin J v x 1)
+        = (A * v 0 + B * v 1) + Δ * (a * x 0 + b * x 1) := by
+    intro x
+    simp only [affineMapFin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, Pi.add_apply, A, B, Δ]
+    ring
+  have himage : affineMapFin J v '' {x : Fin 2 → ℝ | a * x 0 + b * x 1 = c}
+      = {y : Fin 2 → ℝ | A * y 0 + B * y 1 = C} := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      simp only [Set.mem_setOf_eq] at hx ⊢
+      rw [hcoef x, hx]
+      dsimp [C]
+      ring
+    · intro hy
+      simp only [Set.mem_setOf_eq] at hy
+      obtain ⟨x, rfl⟩ := affineMapFin_surjective J v hdet y
+      refine ⟨x, ?_, rfl⟩
+      have hxy : A * (affineMapFin J v x 0) + B * (affineMapFin J v x 1) = C := hy
+      have h := hcoef x
+      have h' : Δ * (a * x 0 + b * x 1) = c * Δ := by
+        dsimp [C] at hxy
+        nlinarith [h, hxy]
+      exact (mul_right_cancel₀ hΔ (by simpa [mul_comm] using h'))
+  rw [himage]
+  exact volume_line_eq_zero A B C hAB
+
+lemma volume_affine_image_referenceTriangle_edges_eq_zero
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0) :
+    volume (affineMapFin J v ''
+      {x : Fin 2 → ℝ |
+        x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)}) = 0 := by
+  have h0 : volume (affineMapFin J v '' {x : Fin 2 → ℝ | x 0 = 0}) = 0 := by
+    simpa using volume_affine_image_line_eq_zero J v hdet 1 0 0 (by norm_num)
+  have h1 : volume (affineMapFin J v '' {x : Fin 2 → ℝ | x 1 = 0}) = 0 := by
+    simpa using volume_affine_image_line_eq_zero J v hdet 0 1 0 (by norm_num)
+  have h2 : volume (affineMapFin J v '' {x : Fin 2 → ℝ | x 0 + x 1 = 1}) = 0 := by
+    simpa using volume_affine_image_line_eq_zero J v hdet 1 1 1 (by norm_num)
+  have hsubset :
+      affineMapFin J v ''
+        {x : Fin 2 → ℝ |
+          x ∈ referenceTriangleSetFin ∧ (x 0 = 0 ∨ x 1 = 0 ∨ x 0 + x 1 = 1)} ⊆
+        (affineMapFin J v '' {x : Fin 2 → ℝ | x 0 = 0}) ∪
+          (affineMapFin J v '' {x : Fin 2 → ℝ | x 1 = 0}) ∪
+          (affineMapFin J v '' {x : Fin 2 → ℝ | x 0 + x 1 = 1}) := by
+    rintro y ⟨x, hx, rfl⟩
+    rcases hx.2 with hx0 | hx1 | hxsum
+    · exact Or.inl (Or.inl ⟨x, hx0, rfl⟩)
+    · exact Or.inl (Or.inr ⟨x, hx1, rfl⟩)
+    · exact Or.inr ⟨x, hxsum, rfl⟩
+  exact measure_mono_null hsubset (measure_union_null (measure_union_null h0 h1) h2)
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.volume_line_eq_zero
 #print axioms HOFVM.PFRTTri.volume_three_reference_lines_eq_zero
 #print axioms HOFVM.PFRTTri.volume_referenceTriangle_edges_eq_zero
+#print axioms HOFVM.PFRTTri.volume_affine_image_line_eq_zero
+#print axioms HOFVM.PFRTTri.volume_affine_image_referenceTriangle_edges_eq_zero
