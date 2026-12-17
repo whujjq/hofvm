@@ -52,6 +52,16 @@ lemma piolaFlux_add
     affinePullback_piolaFlux, affinePullback_piolaFlux]
   simp [piolaReferenceFluxComponent, Finset.sum_add_distrib, mul_add]
 
+lemma piolaFlux_smul
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (a : ℝ) (q : Fin 2 → R2PolyR) (j : Fin 2) :
+    piolaFlux J v hdet (fun l => a • q l) j =
+      a • piolaFlux J v hdet q j := by
+  apply affinePullback_injective J v hdet
+  rw [affinePullback_piolaFlux, affinePullback_smul, affinePullback_piolaFlux]
+  simp [piolaReferenceFluxComponent, smul_eq_C_mul, mul_add,
+    mul_assoc, mul_comm, mul_left_comm]
+
 lemma piolaPressure_const
     (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
     (c : ℝ) :
@@ -76,5 +86,6 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.piolaPressure_add
 #print axioms HOFVM.PFRTTri.piolaPressure_smul
 #print axioms HOFVM.PFRTTri.piolaFlux_add
+#print axioms HOFVM.PFRTTri.piolaFlux_smul
 #print axioms HOFVM.PFRTTri.piolaPressure_const
 #print axioms HOFVM.PFRTTri.piolaFlux_zero
