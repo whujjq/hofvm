@@ -2614,6 +2614,13 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 659；
 - 仍待：四子零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
 
+### 0.9b242 Goal Round 244 进展：报告同步二进细分覆盖（2026-12-17）
+
+- 更新 `research/lean/pf-rt-tri-lean-status-2026-12-16.md` §7：
+  - 记录二进四个子三角形映射、包含关系与覆盖定理；
+  - 记录角子三角形面积 `1/8`；
+  - 保留四子零测度交叠、递归网格与全局 P4 未完成声明。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

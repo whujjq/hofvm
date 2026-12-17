@@ -192,6 +192,10 @@ python3 scripts/lean_verify.py check HOFVM/PFRTTri/ReferenceRT1PolynomialAnalyti
   - `pfrttri-reviewer` 确认几何零测度、积分分解、四个全局界常数与 `hshare`
     符号条件一致；指出文档过时与弱共享面对消实例，已修正；
   - RT1/RT2/P1/P2 双胞全局界及其物理场耦合界均已通过变异测试。
+- 二进细分预备：
+  - `ReferenceTriangleSubdivision.lean`：四个二进仿射子三角形映射、
+    坐标公式、像包含于参考三角形、四子覆盖参考三角形，角子三角形面积 `1/8`；
+  - 仍缺四子零测度交叠、递归网格与全局收敛定理。
 - 仍待完成：
   - 多胞/任意真实网格细化、覆盖与共享面 incidence 的 Lean 形式化；
   - Dirichlet/Neumann/mixed/pure-Neumann 全局边界装配与 gauge；
