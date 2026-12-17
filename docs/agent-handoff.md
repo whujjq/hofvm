@@ -2012,6 +2012,13 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9142 jobs 成功；
 - 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
 
+### 0.9b182 Goal Round 185 进展：物理面矩零场规则（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean`：
+  - `physicalFaceMoment_zero`：零参考向量场的物理面矩为零；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实共享面几何 incidence、边界条件装配、变系数与 P5 全局桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

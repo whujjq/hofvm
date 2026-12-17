@@ -3,6 +3,7 @@ Copyright (c) 2026 Jage. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import HOFVM.PFRTTri.ReferencePhysicalConservation
+import HOFVM.PFRTTri.ReferencePiolaAlgebra
 
 /-!
 # Piola transformation of physical face moments
@@ -152,6 +153,17 @@ theorem physicalFaceMomentRT2_eq_actual
   · simpa [actualFaceMomentRT2, edgeParam] using
       physicalFaceMoment_edge2 J v hpos q (legendre2 i)
 
+lemma physicalFaceMoment_zero
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (edge : Fin 3) (w : ℝ → ℝ) :
+    physicalFaceMoment J v hdet (0 : VecPoly) edge w = 0 := by
+  unfold physicalFaceMoment
+  have hzero : realVec (0 : VecPoly) = fun _ : Fin 2 => (0 : R2PolyR) := by
+    funext l
+    simp [realVec]
+  rw [hzero]
+  simp [piolaFlux_zero]
+
 theorem physical_local_flux_balance_physicalFaceRT1
     (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hpos : 0 < J.det)
     (c : Fin 8 → ℚ) :
@@ -281,6 +293,7 @@ end HOFVM.PFRTTri
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.physicalFaceMomentRT1_eq_actual
 #print axioms HOFVM.PFRTTri.physicalFaceMomentRT2_eq_actual
+#print axioms HOFVM.PFRTTri.physicalFaceMoment_zero
 #print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT1
 #print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT2
 #print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT1
