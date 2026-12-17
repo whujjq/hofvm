@@ -2682,6 +2682,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 状态报告 gate 计数更新为 662；
 - 仍待：四子零测度交叠、递归网格、边界条件、变系数与全局 P4/P5。
 
+### 0.9b249 Goal Round 250 进展：二进四子两两零测度交叠（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceTriangleSubdivision.lean`：
+  - 四条顶点/边约束引理；
+  - 六对两两交集零测度定理：
+    `volume_triHalf_inter_triB_eq_zero`、
+    `volume_triHalf_inter_triC_eq_zero`、
+    `volume_triHalf_inter_triM_eq_zero`、
+    `volume_triB_inter_triC_eq_zero`、
+    `volume_triB_inter_triM_eq_zero`、
+    `volume_triC_inter_triM_eq_zero`；
+  - 第一层四子三角形形成 a.e. 分区；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归网格、共享面 incidence、边界条件、变系数与全局 P4/P5。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

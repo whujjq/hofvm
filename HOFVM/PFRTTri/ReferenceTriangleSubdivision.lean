@@ -230,9 +230,139 @@ lemma volume_triMMap_image_real :
   have hEq : (4 : ℝ)⁻¹ * 2⁻¹ = (8 : ℝ)⁻¹ := by norm_num
   simpa [hEq] using h
 
+lemma sum_le_half_of_mem_triHalfMap_image
+    {y : Fin 2 → ℝ} (hy : y ∈ triHalfMap '' referenceTriangleSetFin) :
+    y 0 + y 1 ≤ 1 / 2 := by
+  rcases hy with ⟨x, hx, rfl⟩
+  rw [triHalfMap_apply]
+  simp only
+  linarith [hx.2.2.2]
+
+lemma half_le_zero_of_mem_triBMap_image
+    {y : Fin 2 → ℝ} (hy : y ∈ triBMap '' referenceTriangleSetFin) :
+    (1 / 2 : ℝ) ≤ y 0 := by
+  rcases hy with ⟨x, hx, rfl⟩
+  simp [triBMap_apply]
+  linarith [hx.2.2.2]
+
+lemma half_le_one_of_mem_triCMap_image
+    {y : Fin 2 → ℝ} (hy : y ∈ triCMap '' referenceTriangleSetFin) :
+    (1 / 2 : ℝ) ≤ y 1 := by
+  rcases hy with ⟨x, hx, rfl⟩
+  simp [triCMap_apply]
+  linarith [hx.2.2.2]
+
+lemma half_le_sum_of_mem_triMMap_image
+    {y : Fin 2 → ℝ} (hy : y ∈ triMMap '' referenceTriangleSetFin) :
+    (1 / 2 : ℝ) ≤ y 0 + y 1 := by
+  rcases hy with ⟨x, hx, rfl⟩
+  rw [triMMap_apply]
+  simp only
+  linarith [hx.2.2.2]
+
+lemma zero_le_half_of_mem_triMMap_image
+    {y : Fin 2 → ℝ} (hy : y ∈ triMMap '' referenceTriangleSetFin) :
+    y 0 ≤ 1 / 2 := by
+  rcases hy with ⟨x, hx, rfl⟩
+  rw [triMMap_apply]
+  simp only
+  linarith [hx.1]
+
+lemma one_le_half_of_mem_triMMap_image
+    {y : Fin 2 → ℝ} (hy : y ∈ triMMap '' referenceTriangleSetFin) :
+    y 1 ≤ 1 / 2 := by
+  rcases hy with ⟨x, hx, rfl⟩
+  rw [triMMap_apply]
+  simp only
+  linarith [hx.2.2.1]
+
+lemma volume_triHalf_inter_triB_eq_zero :
+    volume (triHalfMap '' referenceTriangleSetFin ∩ triBMap '' referenceTriangleSetFin) = 0 := by
+  have hsub : triHalfMap '' referenceTriangleSetFin ∩ triBMap '' referenceTriangleSetFin
+      ⊆ {y : Fin 2 → ℝ | y 1 = 0} := by
+    rintro y ⟨hA, hB⟩
+    have hsum := sum_le_half_of_mem_triHalfMap_image hA
+    have hy0 := half_le_zero_of_mem_triBMap_image hB
+    have hyT := triHalfMap_image_subset hA
+    simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hyT
+    simp only [Set.mem_setOf_eq]
+    linarith [hyT.2.2.1]
+  apply measure_mono_null hsub
+  simpa using volume_line_eq_zero 0 1 0 (by norm_num)
+
+lemma volume_triHalf_inter_triC_eq_zero :
+    volume (triHalfMap '' referenceTriangleSetFin ∩ triCMap '' referenceTriangleSetFin) = 0 := by
+  have hsub : triHalfMap '' referenceTriangleSetFin ∩ triCMap '' referenceTriangleSetFin
+      ⊆ {y : Fin 2 → ℝ | y 0 = 0} := by
+    rintro y ⟨hA, hC⟩
+    have hsum := sum_le_half_of_mem_triHalfMap_image hA
+    have hy1 := half_le_one_of_mem_triCMap_image hC
+    have hyT := triHalfMap_image_subset hA
+    simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hyT
+    simp only [Set.mem_setOf_eq]
+    linarith [hyT.2.2.1]
+  apply measure_mono_null hsub
+  simpa using volume_line_eq_zero 1 0 0 (by norm_num)
+
+lemma volume_triHalf_inter_triM_eq_zero :
+    volume (triHalfMap '' referenceTriangleSetFin ∩ triMMap '' referenceTriangleSetFin) = 0 := by
+  have hsub : triHalfMap '' referenceTriangleSetFin ∩ triMMap '' referenceTriangleSetFin
+      ⊆ {y : Fin 2 → ℝ | y 0 + y 1 = 1 / 2} := by
+    rintro y ⟨hA, hM⟩
+    have hle := sum_le_half_of_mem_triHalfMap_image hA
+    have hge := half_le_sum_of_mem_triMMap_image hM
+    simp only [Set.mem_setOf_eq]
+    linarith
+  apply measure_mono_null hsub
+  simpa using volume_line_eq_zero 1 1 (1 / 2) (by norm_num)
+
+lemma volume_triB_inter_triC_eq_zero :
+    volume (triBMap '' referenceTriangleSetFin ∩ triCMap '' referenceTriangleSetFin) = 0 := by
+  have hsub : triBMap '' referenceTriangleSetFin ∩ triCMap '' referenceTriangleSetFin
+      ⊆ {y : Fin 2 → ℝ | y 0 = 1 / 2} := by
+    rintro y ⟨hB, hC⟩
+    have hy0 := half_le_zero_of_mem_triBMap_image hB
+    have hy1 := half_le_one_of_mem_triCMap_image hC
+    have hyT := triBMap_image_subset hB
+    simp only [referenceTriangleSetFin, Set.mem_setOf_eq] at hyT
+    simp only [Set.mem_setOf_eq]
+    linarith [hyT.2.2.2]
+  apply measure_mono_null hsub
+  simpa using volume_line_eq_zero 1 0 (1 / 2) (by norm_num)
+
+lemma volume_triB_inter_triM_eq_zero :
+    volume (triBMap '' referenceTriangleSetFin ∩ triMMap '' referenceTriangleSetFin) = 0 := by
+  have hsub : triBMap '' referenceTriangleSetFin ∩ triMMap '' referenceTriangleSetFin
+      ⊆ {y : Fin 2 → ℝ | y 0 = 1 / 2} := by
+    rintro y ⟨hB, hM⟩
+    have hge := half_le_zero_of_mem_triBMap_image hB
+    have hle := zero_le_half_of_mem_triMMap_image hM
+    simp only [Set.mem_setOf_eq]
+    linarith
+  apply measure_mono_null hsub
+  simpa using volume_line_eq_zero 1 0 (1 / 2) (by norm_num)
+
+lemma volume_triC_inter_triM_eq_zero :
+    volume (triCMap '' referenceTriangleSetFin ∩ triMMap '' referenceTriangleSetFin) = 0 := by
+  have hsub : triCMap '' referenceTriangleSetFin ∩ triMMap '' referenceTriangleSetFin
+      ⊆ {y : Fin 2 → ℝ | y 1 = 1 / 2} := by
+    rintro y ⟨hC, hM⟩
+    have hge := half_le_one_of_mem_triCMap_image hC
+    have hle := one_le_half_of_mem_triMMap_image hM
+    simp only [Set.mem_setOf_eq]
+    linarith
+  apply measure_mono_null hsub
+  simpa using volume_line_eq_zero 0 1 (1 / 2) (by norm_num)
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.volume_triHalf_inter_triB_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triHalf_inter_triC_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triHalf_inter_triM_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triB_inter_triC_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triB_inter_triM_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triC_inter_triM_eq_zero
 #print axioms HOFVM.PFRTTri.referenceTriangle_cover_four
 #print axioms HOFVM.PFRTTri.volume_triBMap_image_real
 #print axioms HOFVM.PFRTTri.volume_triCMap_image_real
