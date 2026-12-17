@@ -2370,6 +2370,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `actualFaceMomentRT2_squareSharedCancelCoeff`；
   - `squareSharedCancelCoeffRT2_one` 与
     `squareSharedCancelCoeffRT2_hshare`；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
+
+### 0.9b218 Goal Round 221 进展：非零 RT1/RT2 显式守恒推论（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceSquareConservation.lean`：
+  - `two_cell_unitSquare_physical_flux_balanceRT1_sharedCancel`；
+  - `two_cell_unitSquare_physical_flux_balanceRT2_sharedCancel`；
+  - 将非零共享面对消系数直接代入双胞物理守恒定理；
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：一般网格 incidence、完整边界条件、变系数与全局 P4。
 

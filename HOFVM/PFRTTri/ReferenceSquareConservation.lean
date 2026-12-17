@@ -115,8 +115,46 @@ theorem two_cell_unitSquare_physical_flux_balanceRT2
     two_cell_physical_flux_balance_physicalFaceRT2
       squareJ squareV squareJ_det_pos c0 c1 hshare
 
+theorem two_cell_unitSquare_physical_flux_balanceRT1_sharedCancel :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (squareJ c) (squareV c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (squareJ c) (squareV c)
+            (ne_of_gt (squareJ_det_pos c))
+            (realVec (basisLin (if c = 0 then squareSharedCancelCoeff
+              else squareSharedCancelCoeff)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        physicalFaceMoment (squareJ x.1) (squareV x.1)
+          (ne_of_gt (squareJ_det_pos x.1))
+          (basisLin (if x.1 = 0 then squareSharedCancelCoeff
+            else squareSharedCancelCoeff)) x.2
+          (legendre2 (fin2ToFin3 0)) := by
+  simpa using two_cell_unitSquare_physical_flux_balanceRT1
+    squareSharedCancelCoeff squareSharedCancelCoeff
+    squareSharedCancelCoeff_hshare
+
+theorem two_cell_unitSquare_physical_flux_balanceRT2_sharedCancel :
+    (∑ c : Fin 2,
+      ∫ y in affineMapFin (squareJ c) (squareV c) '' referenceTriangleSetFin,
+        MvPolynomial.eval (fun j : Fin 2 => y j)
+          (divVec (piolaFlux (squareJ c) (squareV c)
+            (ne_of_gt (squareJ_det_pos c))
+            (realVec (basisLinRT2 (if c = 0 then squareSharedCancelCoeffRT2
+              else squareSharedCancelCoeffRT2)))))) =
+      ∑ x ∈ (Finset.univ : Finset (Fin 2 × Fin 3)).filter (fun x => x.2 ≠ 1),
+        physicalFaceMoment (squareJ x.1) (squareV x.1)
+          (ne_of_gt (squareJ_det_pos x.1))
+          (basisLinRT2 (if x.1 = 0 then squareSharedCancelCoeffRT2
+            else squareSharedCancelCoeffRT2)) x.2
+          (legendre2 0) := by
+  simpa using two_cell_unitSquare_physical_flux_balanceRT2
+    squareSharedCancelCoeffRT2 squareSharedCancelCoeffRT2
+    squareSharedCancelCoeffRT2_hshare
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
 #print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT1
 #print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT1_sharedCancel
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2_sharedCancel

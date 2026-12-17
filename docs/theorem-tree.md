@@ -104,7 +104,7 @@
 | `HOFVM/PFRTTri/ReferenceSquareP1Error.lean` | **P3 双胞 P1 压力全局 L2 误差界（2026-12-17）**：两个仿射 P1 压力 Taylor 局部界合并为 `Mup²/8+Mdown²/8`，误差函数连续、紧单元可积；标准三公理 | 双胞压力全局 L2 合并已证；多胞细化网格与全局 P4 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceSquareP2Error.lean` | **P3 双胞 P2 压力全局 L2 误差界（2026-12-17）**：两个仿射 P2 压力 Taylor 局部界合并为 `Mup²/72+Mdown²/72`，误差函数连续、紧单元可积；标准三公理 | 双胞高阶压力全局 L2 合并已证；多胞细化网格与全局 P4 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceSquareRT2Error.lean` | **P3 双胞 RT2 全局 L2 误差界（2026-12-17）**：两个仿射 RT2 Taylor 局部界合并为 `(M0²+M1²)/36` 之和，误差函数连续、紧单元可积；标准三公理 | 双胞高阶向量全局 L2 合并已证；多胞细化网格与全局 P4 仍待完成 |
-| `HOFVM/PFRTTri/ReferenceSquareConservation.lean` | **P5/P1b 单位正方形双胞物理守恒（2026-12-17）**：RT1/RT2 物理散度积分等于外边界物理面矩之和，共享对角线在 `hshare` 下消去，并给出非零 RT1/RT2 系数满足 `hshare` 的实例；标准三公理 | 实际双胞网格物理守恒与非零共享面消去实例已证；一般网格 incidence 与完整边界条件仍待完成 |
+| `HOFVM/PFRTTri/ReferenceSquareConservation.lean` | **P5/P1b 单位正方形双胞物理守恒（2026-12-17）**：RT1/RT2 物理散度积分等于外边界物理面矩之和，并给出非零 RT1/RT2 系数的显式共享面消去守恒定理；标准三公理 | 实际双胞网格物理守恒与非零共享面消去实例已证；一般网格 incidence 与完整边界条件仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |
