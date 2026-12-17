@@ -1897,6 +1897,15 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 最新 `lake build HOFVM` 为 9141 jobs 成功；
 - 仍待：真实几何覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
 
+### 0.9b170 Goal Round 172 进展：假设账本补记 PFRTTri 分析层（2026-12-17）
+
+- 在 `docs/assumption-ledger.md` 新增 §F：
+  - 登记 Taylor 导数界、均匀缩放、平移中心、网格计数 `N_n h_n² ≤ C`、
+    面配对反对称等显式 binder；
+  - 明确 F4 计数假设和 F3 有限 patch 不能宣称为全局 P4；
+- 最新 `lake build HOFVM` 为 9141 jobs 成功；
+- 仍待：真实网格覆盖/不交、完整网格生成、共享面几何、变系数与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

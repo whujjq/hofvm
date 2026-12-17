@@ -100,3 +100,21 @@ stability/approximation/consistency/convergence result without assuming LP.
 
 本层**不含**：网格/积分/RT 基/Piola/边界/逼近/离散 inf–sup/误差方程/收敛阶。
 下一层目标是参考三角形 RT_1 局部代数与实际几何/装配，逐条 discharge P0-W/P0-B。
+
+## F. PFRTTri 分析层显式假设（2026-12-17）
+
+以下均为定理参数中的显式 binder，不是已对真实网格/边界/变系数 discharge 的事实：
+
+| 编号 | Lean 名称/位置 | 精确含义 | 状态 |
+|---|---|---|---|
+| F1 | `ReferenceAffineTaylorApprox`、`ReferenceAffineRT1Taylor`、`ReferenceAffineRT2Taylor` 的 `M0/M1` | 光滑参考/物理场在参考三角形上的 `D²`/`D³` 范数上界 | 局部 Taylor 界的显式正则性假设；不是几何假设 |
+| F2 | `ReferenceUniformScaling` 的 `hh : 0 < h`、`hs→0` | 均匀缩放参数与极限 | 显式缩放假设；无调优参数 |
+| F3 | `ReferenceTranslatedScaling` 的 `v : Cell→Fin2→ℝ` | 各胞平移中心 | 固定有限 patch 的几何参数；真实网格覆盖/不交未证 |
+| F4 | `ReferenceGrowingPatch*` 的 `hcount : N_n h_n² ≤ C` | 胞数增长与网格尺度关系 | **显式网格计数假设**；未从真实几何网格生成定理 discharge |
+| F5 | `ReferencePhysicalConservation` 的 `hpos`、`hanti`、`mate` | 正 determinant、内部面反对称配对 | 代数/组合守恒假设；物理边界法向积分与真实 incidence 未证 |
+| F6 | `ReferencePiolaAlgebra` | 无额外假设；仅 `J.det≠0` | 代数恒等式，已验证只依赖标准三公理 |
+
+**仍未 discharge 的核心假设/缺口**：真实二维网格生成（覆盖固定区域、互不相交/零测度交叠）、
+真实共享面 incidence 与装配、Dirichlet/Neumann/mixed 全部边界及 gauge、一般
+变系数 `Λ(x)`、物理边界法向通量积分、真实网格序列的全局 P3/P4 收敛。
+不得把 F4 的计数假设或 F3 的有限 patch 结果宣称为全局 P4 完成。
