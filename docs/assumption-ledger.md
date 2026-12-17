@@ -116,7 +116,7 @@ stability/approximation/consistency/convergence result without assuming LP.
 | F7 | `ReferenceSquareRTPhysicalError` / `ReferenceSquarePPhysicalError` 的 `M0/M1/M` | 物理场在整个 `Fin 2 → ℝ` 上的 `D²`/`D³` 导数范数界；上下单元共用 | 固定单位正方形 `h=1` 的耦合界显式正则性假设；二进 P1/P2/RT1/RT2 全局收敛已有仅用参考三角形上导数界的版本，并用紧性从 `ContDiff` 自动取得界（`_of_contDiff`），不再需要全局界 |
 | F8 | `ReferenceSquareConservation` 的 `hshare` | 双胞共享对角线的零阶 `actualFaceMoment` 消去条件 | 零阶面矩守恒的显式假设；已给出非零异号面矩 `+1/2`/`-1/2` 实例，但尚未一般地从几何 DOF 识别推出 |
 | F9 | `ReferenceTriangleSubdivision` / `ReferenceDyadicMesh` | 无额外假设；四个二进子映射、递归胞映射、递归覆盖与**同一深度**任意不同胞两两零测度交叠 | 同深度递归 a.e. 分区已证（不同深度胞嵌套、可正测度重叠）；共享面 incidence、方向符号与全局装配未完成 |
-| F10 | `ReferenceVariableEnergyRT1` 的 `α` 强制性 | 参考三角形上连续的四分量变系数存在统一下界 `α>0` 控制其二次型 | 参考胞变系数能量正性的显式强制性假设；尚未由点态 SPD + 紧性推出，尚未构造/证明矩阵 `W` 或全局装配 |
+| F10 | `ReferenceVariableEnergyRT1/RT2` 的 `α` 强制性 | 参考三角形上连续的四分量变系数存在统一下界 `α>0` 控制其二次型 | r=1/r=2 参考胞变系数能量正性的显式强制性假设；尚未由点态 SPD + 紧性推出，尚未构造/证明矩阵 `W` 或全局装配 |
 
 **仍未 discharge 的核心假设/缺口**：真实二维网格生成（覆盖固定区域、互不相交/零测度交叠）、
 真实共享面 incidence 与装配、Dirichlet/Neumann/mixed 全部边界及 gauge、一般

@@ -111,3 +111,4 @@ import HOFVM.PFRTTri.ReferenceDyadicGlobalP2
 import HOFVM.PFRTTri.ReferenceDyadicRT1
 import HOFVM.PFRTTri.ReferenceDyadicRT2
 import HOFVM.PFRTTri.ReferenceVariableEnergyRT1
+import HOFVM.PFRTTri.ReferenceVariableEnergyRT2

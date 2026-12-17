@@ -3011,6 +3011,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：真实插值/离散解、共享面 incidence、完整边界、变系数矩阵 W/全局
   装配、P5 全局桥与最终收口。
 
+### 0.9b275 Goal Round 268 进展：变系数 RT2 参考能量正性（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceVariableEnergyRT2.lean` 并接入 `HOFVM.lean`：
+  - `rt2EvalX/rt2EvalY` 及连续性；
+  - `rt2VarIntegrand`、`rt2VarEnergy`；
+  - `rt2VarEnergy_pos`：连续四分量变系数若存在统一强制性 `α>0`，则任意
+    非零 RT2 系数向量的参考二次能量严格为正；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 假设 F10 已扩展覆盖 r=1/r=2；仍待真实插值/离散解、共享面 incidence、
+  完整边界、变系数矩阵 W/全局装配、P5 全局桥与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
