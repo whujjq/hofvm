@@ -1646,6 +1646,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 标准三公理，`lake build HOFVM` 成功。
 - 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
 
+### 0.9b146 Goal Round 148 进展：均匀缩放压力 Taylor 收敛（2026-12-17）
+
+- 扩展 `HOFVM/PFRTTri/ReferenceUniformScaling.lean`：
+  - `scaledPressureField` 及导数缩放/范数引理；
+  - `uniformScaling_P1_pressure_taylor_L2_le`（`O(h^6)`）与
+    `uniformScaling_P2_pressure_taylor_L2_le`（`O(h^8)`）；
+  - `uniformScaling_P1_pressure_error_tendsto_zero` 与
+    `uniformScaling_P2_pressure_error_tendsto_zero`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实网格序列、共享面/边界/gauge、变系数、P4 全局收敛与 P5 完整桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：

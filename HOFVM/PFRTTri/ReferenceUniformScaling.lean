@@ -282,6 +282,209 @@ theorem uniformScaling_RT2_error_tendsto_zero
     simpa using uniformScaling_RT2_taylor_L2_le u0 u1 hu0 hu1 (hh n) hM0 hM1
   · exact hbound_tendsto
 
+noncomputable def scaledPressureField (h : ℝ) (u : (Fin 2 → ℝ) → ℝ) :
+    (Fin 2 → ℝ) → ℝ :=
+  fun x => u (h • x)
+
+lemma contDiff_scaledPressureField {n : ℕ} {u : (Fin 2 → ℝ) → ℝ}
+    (hu : ContDiff ℝ n u) (h : ℝ) :
+    ContDiff ℝ n (scaledPressureField h u) := by
+  unfold scaledPressureField
+  exact hu.comp (by fun_prop : ContDiff ℝ n (fun z : Fin 2 → ℝ => h • z))
+
+lemma iteratedFDeriv_scaledPressureField
+    (u : (Fin 2 → ℝ) → ℝ) (n : ℕ) (hu : ContDiff ℝ n u)
+    (h : ℝ) (x : Fin 2 → ℝ) :
+    iteratedFDeriv ℝ n (scaledPressureField h u) x =
+      h ^ n • iteratedFDeriv ℝ n u (h • x) := by
+  unfold scaledPressureField
+  have hcomp := iteratedFDeriv_comp_const_smul (𝕜 := ℝ) (f := u) (a := h) (i := n) hu
+  simpa using congrFun hcomp x
+
+lemma norm_iteratedFDeriv_scaledPressureField_le
+    (u : (Fin 2 → ℝ) → ℝ) (n : ℕ) (hu : ContDiff ℝ n u)
+    {M h : ℝ} (hM : ∀ y, ‖iteratedFDeriv ℝ n u y‖ ≤ M)
+    (hh : 0 ≤ h) (x : Fin 2 → ℝ) :
+    ‖iteratedFDeriv ℝ n (scaledPressureField h u) x‖
+      ≤ h ^ n * M := by
+  rw [iteratedFDeriv_scaledPressureField u n hu h x]
+  rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hh n)]
+  exact mul_le_mul_of_nonneg_left (hM (h • x)) (pow_nonneg hh n)
+
+theorem uniformScaling_P1_pressure_taylor_L2_le
+    (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 2 u)
+    {M h : ℝ} (hh : 0 < h)
+    (hM : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u x‖ ≤ M) :
+    (∫ y in affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 ''
+        referenceTriangleSetFin,
+      (u y - MvPolynomial.eval (fun i : Fin 2 => y i)
+        (piolaPressure (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+          (by
+            have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+              simp
+            rw [hdet]
+            exact pow_ne_zero 2 (ne_of_gt hh))
+          (referenceP1ScalarPoly (scaledPressureField h u)))) ^ 2 ∂volume)
+      ≤ (h ^ 6 / (8 : ℝ)) * M ^ 2 := by
+  have hdet_eq : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by simp
+  have h2pos : 0 < h ^ 2 := sq_pos_of_ne_zero (ne_of_gt hh)
+  have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det ≠ 0 := by
+    rw [hdet_eq]
+    exact h2pos.ne'
+  have hmap : (fun x : Fin 2 → ℝ =>
+      u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 x)) =
+      scaledPressureField h u := by
+    funext x
+    congr 1
+    simp [affineMapFin, Matrix.toLin'_apply, Matrix.smul_mulVec]
+  have hU : ContDiff ℝ 2 (fun x : Fin 2 → ℝ =>
+      u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 x)) := by
+    rw [hmap]
+    exact contDiff_scaledPressureField hu h
+  have hM' : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ 2 (fun z : Fin 2 → ℝ =>
+        u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 z)) x‖
+        ≤ h ^ 2 * M := by
+    intro x hx
+    rw [hmap]
+    exact norm_iteratedFDeriv_scaledPressureField_le u 2 hu hM (le_of_lt hh) x
+  have hmain := affineImage_P1_taylor_L2_le u
+    (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 hdet hU
+    (by norm_num : (0 : ℝ) ≤ 1) hM' referenceTriangleSetFin_norm_le_one
+  rw [hmap] at hmain
+  refine le_trans hmain ?_
+  have habs : |(h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det| = h ^ 2 := by
+    rw [hdet_eq, abs_of_pos h2pos]
+  rw [habs]
+  apply le_of_eq
+  ring
+
+theorem uniformScaling_P2_pressure_taylor_L2_le
+    (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 3 u)
+    {M h : ℝ} (hh : 0 < h)
+    (hM : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u x‖ ≤ M) :
+    (∫ y in affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 ''
+        referenceTriangleSetFin,
+      (u y - MvPolynomial.eval (fun i : Fin 2 => y i)
+        (piolaPressure (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+          (by
+            have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+              simp
+            rw [hdet]
+            exact pow_ne_zero 2 (ne_of_gt hh))
+          (referenceP2ScalarPoly (scaledPressureField h u)))) ^ 2 ∂volume)
+      ≤ (h ^ 8 / (72 : ℝ)) * M ^ 2 := by
+  have hdet_eq : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by simp
+  have h2pos : 0 < h ^ 2 := sq_pos_of_ne_zero (ne_of_gt hh)
+  have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det ≠ 0 := by
+    rw [hdet_eq]
+    exact h2pos.ne'
+  have hmap : (fun x : Fin 2 → ℝ =>
+      u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 x)) =
+      scaledPressureField h u := by
+    funext x
+    congr 1
+    simp [affineMapFin, Matrix.toLin'_apply, Matrix.smul_mulVec]
+  have hU : ContDiff ℝ 3 (fun x : Fin 2 → ℝ =>
+      u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 x)) := by
+    rw [hmap]
+    exact contDiff_scaledPressureField hu h
+  have hM' : ∀ x ∈ referenceTriangleSetFin,
+      ‖iteratedFDeriv ℝ 3 (fun z : Fin 2 → ℝ =>
+        u (affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 z)) x‖
+        ≤ h ^ 3 * M := by
+    intro x hx
+    rw [hmap]
+    exact norm_iteratedFDeriv_scaledPressureField_le u 3 hu hM (le_of_lt hh) x
+  have hmain := affineImage_P2_taylor_L2_le u
+    (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 hdet hU
+    (by norm_num : (0 : ℝ) ≤ 1) hM' referenceTriangleSetFin_norm_le_one
+  rw [hmap] at hmain
+  refine le_trans hmain ?_
+  have habs : |(h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det| = h ^ 2 := by
+    rw [hdet_eq, abs_of_pos h2pos]
+  rw [habs]
+  apply le_of_eq
+  ring
+
+noncomputable def uniformScalingP1PressureError
+    (u : (Fin 2 → ℝ) → ℝ) (h : ℝ) (hh : 0 < h) : ℝ :=
+  ∫ y in affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 ''
+      referenceTriangleSetFin,
+    (u y - MvPolynomial.eval (fun i : Fin 2 => y i)
+      (piolaPressure (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+        (by
+          have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+            simp
+          rw [hdet]
+          exact pow_ne_zero 2 (ne_of_gt hh))
+        (referenceP1ScalarPoly (scaledPressureField h u)))) ^ 2 ∂volume
+
+theorem uniformScaling_P1_pressure_error_tendsto_zero
+    (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 2 u)
+    {M : ℝ} (hM : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 2 u x‖ ≤ M)
+    (hs : ℕ → ℝ) (hh : ∀ n, 0 < hs n)
+    (hlim : Filter.Tendsto hs Filter.atTop (nhds 0)) :
+    Filter.Tendsto
+      (fun n : ℕ => uniformScalingP1PressureError u (hs n) (hh n))
+      Filter.atTop (nhds 0) := by
+  have hbound_tendsto : Filter.Tendsto
+      (fun n : ℕ => (hs n ^ 6 / (8 : ℝ)) * M ^ 2)
+      Filter.atTop (nhds 0) := by
+    have hpow : Filter.Tendsto (fun n : ℕ => (hs n) ^ 6) Filter.atTop (nhds (0 : ℝ)) := by
+      simpa using hlim.pow 6
+    have hconst := hpow.mul_const (M ^ 2 / 8)
+    simpa [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using hconst
+  apply squeeze_zero
+  · intro n
+    dsimp [uniformScalingP1PressureError]
+    apply setIntegral_nonneg_of_ae
+    filter_upwards with y
+    positivity
+  · intro n
+    dsimp [uniformScalingP1PressureError]
+    simpa using uniformScaling_P1_pressure_taylor_L2_le u hu (hh n) hM
+  · exact hbound_tendsto
+
+noncomputable def uniformScalingP2PressureError
+    (u : (Fin 2 → ℝ) → ℝ) (h : ℝ) (hh : 0 < h) : ℝ :=
+  ∫ y in affineMapFin (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0 ''
+      referenceTriangleSetFin,
+    (u y - MvPolynomial.eval (fun i : Fin 2 => y i)
+      (piolaPressure (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)) 0
+        (by
+          have hdet : (h • (1 : Matrix (Fin 2) (Fin 2) ℝ)).det = h ^ 2 := by
+            simp
+          rw [hdet]
+          exact pow_ne_zero 2 (ne_of_gt hh))
+        (referenceP2ScalarPoly (scaledPressureField h u)))) ^ 2 ∂volume
+
+theorem uniformScaling_P2_pressure_error_tendsto_zero
+    (u : (Fin 2 → ℝ) → ℝ) (hu : ContDiff ℝ 3 u)
+    {M : ℝ} (hM : ∀ x : Fin 2 → ℝ, ‖iteratedFDeriv ℝ 3 u x‖ ≤ M)
+    (hs : ℕ → ℝ) (hh : ∀ n, 0 < hs n)
+    (hlim : Filter.Tendsto hs Filter.atTop (nhds 0)) :
+    Filter.Tendsto
+      (fun n : ℕ => uniformScalingP2PressureError u (hs n) (hh n))
+      Filter.atTop (nhds 0) := by
+  have hbound_tendsto : Filter.Tendsto
+      (fun n : ℕ => (hs n ^ 8 / (72 : ℝ)) * M ^ 2)
+      Filter.atTop (nhds 0) := by
+    have hpow : Filter.Tendsto (fun n : ℕ => (hs n) ^ 8) Filter.atTop (nhds (0 : ℝ)) := by
+      simpa using hlim.pow 8
+    have hconst := hpow.mul_const (M ^ 2 / 72)
+    simpa [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using hconst
+  apply squeeze_zero
+  · intro n
+    dsimp [uniformScalingP2PressureError]
+    apply setIntegral_nonneg_of_ae
+    filter_upwards with y
+    positivity
+  · intro n
+    dsimp [uniformScalingP2PressureError]
+    simpa using uniformScaling_P2_pressure_taylor_L2_le u hu (hh n) hM
+  · exact hbound_tendsto
+
 end HOFVM.PFRTTri
 
 -- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
@@ -289,3 +492,7 @@ end HOFVM.PFRTTri
 #print axioms HOFVM.PFRTTri.uniformScaling_RT1_error_tendsto_zero
 #print axioms HOFVM.PFRTTri.uniformScaling_RT2_taylor_L2_le
 #print axioms HOFVM.PFRTTri.uniformScaling_RT2_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.uniformScaling_P1_pressure_taylor_L2_le
+#print axioms HOFVM.PFRTTri.uniformScaling_P2_pressure_taylor_L2_le
+#print axioms HOFVM.PFRTTri.uniformScaling_P1_pressure_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.uniformScaling_P2_pressure_error_tendsto_zero
