@@ -1,0 +1,159 @@
+/-
+Copyright (c) 2026 Jage. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import HOFVM.PFRTTri.ReferencePhysicalConservation
+
+/-!
+# Piola transformation of physical face moments
+
+The physical normal flux on each reference edge, measured with the Piola
+cofactor, equals the corresponding reference face moment.  The three edge
+cases are proved first as separate interval-integral identities.
+-/
+
+namespace HOFVM.PFRTTri
+
+open MvPolynomial
+open MeasureTheory
+open Matrix
+open scoped BigOperators
+
+noncomputable def cofactor2 (J : Matrix (Fin 2) (Fin 2) ℝ) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
+  (Matrix.adjugate J).transpose
+
+noncomputable def edgeParam (e : Fin 3) (t : ℝ) : Fin 2 → ℝ :=
+  if e = 0 then fun j => if j = 0 then t else 0
+  else if e = 1 then fun j => if j = 0 then 1 - t else t
+  else fun j => if j = 0 then 0 else 1 - t
+
+noncomputable def edgeMeasure (e : Fin 3) : Fin 2 → ℝ :=
+  if e = 0 then fun j => if j = 0 then 0 else -1
+  else if e = 1 then fun _ => 1
+  else fun j => if j = 0 then -1 else 0
+
+lemma piola_dot_cofactor
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (hdet : J.det ≠ 0) (z m : Fin 2 → ℝ) :
+    dotProduct (fun j : Fin 2 => (J.det)⁻¹ * (J.mulVec z) j)
+      ((cofactor2 J).mulVec m) = dotProduct z m := by
+  have hdet' : J 0 0 * J 1 1 - J 0 1 * J 1 0 ≠ 0 := by
+    simpa [Matrix.det_fin_two] using hdet
+  simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, cofactor2,
+    Matrix.adjugate_fin_two, Matrix.det_fin_two]
+  field_simp [hdet']
+  ring
+
+lemma eval_piolaFlux_dot_cofactor
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v x : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (qref : Fin 2 → R2PolyR) (m : Fin 2 → ℝ) :
+    (∑ j : Fin 2,
+      MvPolynomial.eval (affineMapFin J v x)
+          (piolaFlux J v hdet qref j) * ((cofactor2 J).mulVec m) j)
+      = ∑ l : Fin 2,
+          MvPolynomial.eval (fun i : Fin 2 => x i) (qref l) * m l := by
+  let z : Fin 2 → ℝ := fun l => MvPolynomial.eval (fun i : Fin 2 => x i) (qref l)
+  have hterm : ∀ j : Fin 2,
+      MvPolynomial.eval (affineMapFin J v x) (piolaFlux J v hdet qref j)
+        = (J.det)⁻¹ * (J.mulVec z) j := by
+    intro j
+    simpa [z, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using
+      eval_piolaFlux J v x hdet qref j
+  calc
+    (∑ j : Fin 2,
+      MvPolynomial.eval (affineMapFin J v x)
+          (piolaFlux J v hdet qref j) * ((cofactor2 J).mulVec m) j)
+        = ∑ j : Fin 2,
+            ((J.det)⁻¹ * (J.mulVec z) j) * ((cofactor2 J).mulVec m) j := by
+          apply Finset.sum_congr rfl
+          intro j hj
+          rw [hterm j]
+    _ = dotProduct (fun j : Fin 2 => (J.det)⁻¹ * (J.mulVec z) j)
+          ((cofactor2 J).mulVec m) := by
+          simp [dotProduct]
+    _ = dotProduct z m := piola_dot_cofactor J hdet z m
+    _ = ∑ l : Fin 2,
+          MvPolynomial.eval (fun i : Fin 2 => x i) (qref l) * m l := by
+          simp [dotProduct, z]
+
+noncomputable def physicalFaceMoment
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hdet : J.det ≠ 0)
+    (q : VecPoly) (edge : Fin 3) (w : ℝ → ℝ) : ℝ :=
+  ∫ t in (0 : ℝ)..1,
+    (∑ j : Fin 2,
+      MvPolynomial.eval (affineMapFin J v (edgeParam edge t))
+          (piolaFlux J v hdet (realVec q) j) *
+        ((cofactor2 J).mulVec (edgeMeasure edge)) j) * w t
+
+theorem physicalFaceMoment_edge0
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hpos : 0 < J.det)
+    (q : VecPoly) (w : ℝ → ℝ) :
+    physicalFaceMoment J v (ne_of_gt hpos) q 0 w
+      = -(∫ t in (0 : ℝ)..1,
+          MvPolynomial.eval (edgeParam 0 t) (mapRatToReal q.2) * w t) := by
+  rw [← intervalIntegral.integral_neg]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  dsimp only
+  rw [eval_piolaFlux_dot_cofactor J v (edgeParam 0 t) (ne_of_gt hpos)
+    (realVec q) (edgeMeasure 0)]
+  simp [edgeParam, edgeMeasure, realVec]
+
+theorem physicalFaceMoment_edge1
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hpos : 0 < J.det)
+    (q : VecPoly) (w : ℝ → ℝ) :
+    physicalFaceMoment J v (ne_of_gt hpos) q 1 w
+      = ∫ t in (0 : ℝ)..1,
+          MvPolynomial.eval (edgeParam 1 t) (mapRatToReal (q.1 + q.2)) * w t := by
+  apply intervalIntegral.integral_congr
+  intro t ht
+  dsimp only
+  rw [eval_piolaFlux_dot_cofactor J v (edgeParam 1 t) (ne_of_gt hpos)
+    (realVec q) (edgeMeasure 1)]
+  simp [edgeParam, edgeMeasure, realVec, map_add]
+
+theorem physicalFaceMoment_edge2
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hpos : 0 < J.det)
+    (q : VecPoly) (w : ℝ → ℝ) :
+    physicalFaceMoment J v (ne_of_gt hpos) q 2 w
+      = -(∫ t in (0 : ℝ)..1,
+          MvPolynomial.eval (edgeParam 2 t) (mapRatToReal q.1) * w t) := by
+  rw [← intervalIntegral.integral_neg]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  dsimp only
+  rw [eval_piolaFlux_dot_cofactor J v (edgeParam 2 t) (ne_of_gt hpos)
+    (realVec q) (edgeMeasure 2)]
+  simp [edgeParam, edgeMeasure, realVec]
+
+theorem physicalFaceMomentRT1_eq_actual
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hpos : 0 < J.det)
+    (q : VecPoly) (edge : Fin 3) (i : Fin 2) :
+    physicalFaceMoment J v (ne_of_gt hpos) q edge (legendre2 (fin2ToFin3 i))
+      = actualFaceMoment edge i q := by
+  fin_cases edge
+  · simpa [actualFaceMoment, edgeParam] using
+      physicalFaceMoment_edge0 J v hpos q (legendre2 (fin2ToFin3 i))
+  · simpa [actualFaceMoment, edgeParam] using
+      physicalFaceMoment_edge1 J v hpos q (legendre2 (fin2ToFin3 i))
+  · simpa [actualFaceMoment, edgeParam] using
+      physicalFaceMoment_edge2 J v hpos q (legendre2 (fin2ToFin3 i))
+
+theorem physicalFaceMomentRT2_eq_actual
+    (J : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) (hpos : 0 < J.det)
+    (q : VecPoly) (edge : Fin 3) (i : Fin 3) :
+    physicalFaceMoment J v (ne_of_gt hpos) q edge (legendre2 i)
+      = actualFaceMomentRT2 edge i q := by
+  fin_cases edge
+  · simpa [actualFaceMomentRT2, edgeParam] using
+      physicalFaceMoment_edge0 J v hpos q (legendre2 i)
+  · simpa [actualFaceMomentRT2, edgeParam] using
+      physicalFaceMoment_edge1 J v hpos q (legendre2 i)
+  · simpa [actualFaceMomentRT2, edgeParam] using
+      physicalFaceMoment_edge2 J v hpos q (legendre2 i)
+
+end HOFVM.PFRTTri
+
+-- 红灯断言：应仅标准三公理（propext, Classical.choice, Quot.sound），无 sorryAx
+#print axioms HOFVM.PFRTTri.physicalFaceMomentRT1_eq_actual
+#print axioms HOFVM.PFRTTri.physicalFaceMomentRT2_eq_actual

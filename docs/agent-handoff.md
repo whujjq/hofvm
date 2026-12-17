@@ -1923,6 +1923,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   `research/lean/proof_attempts.jsonl`，删除未提交草稿，工作区恢复 clean；
 - 下一步：拆成三条边独立引理，先显式 `change` 被积函数再走 `piola_dot_cofactor`。
 
+### 0.9b173 Goal Round 176 进展：P5 物理面矩逐边等式完成（2026-12-17）
+
+- 按失败记录的下一步重构并新增 `HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean`：
+  - `cofactor2`、`edgeParam`、`edgeMeasure`；
+  - `piola_dot_cofactor` 与 `eval_piolaFlux_dot_cofactor`；
+  - 三条边独立引理 `physicalFaceMoment_edge0/1/2`；
+  - `physicalFaceMomentRT1_eq_actual`、`physicalFaceMomentRT2_eq_actual`；
+  - 关键修正：物理通量在 `affineMapFin J v (edgeParam edge t)`（不是参考边点）
+    处取值，并逐边而非一次 `fin_cases` 展开；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：真实共享面几何与完整边界装配、变系数与 P5 全局桥。
+
 ### 0.9b90 Goal Round 92 进展：压力实际 L2 复现误差为零（2026-12-17）
 
 - 扩展 `HOFVM/PFRTTri/ReferenceReproductionNorms.lean`：
