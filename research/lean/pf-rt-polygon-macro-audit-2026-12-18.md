@@ -770,3 +770,31 @@ and `probe.log`, so their hashes in §1 are superseded by the post-rerun files:
 - `probe.log`: `3c988336c6b7aee71905ea35681d3a1744f2f4e174d0681d78ee1207bcccbbea`
 - `verdict-num.json`, spec, adapter, meshes, tests, Lean module and Lean evidence
   hashes in §1 are unchanged.
+
+## 10. Post-audit user-requested H1 report update (2026-12-19)
+
+The user requested that the numerical report be organized directly by mesh family
+with columns `h — L2 error — H1 error — convergence order`. The Lead added
+`pressure_h1_errors` (broken H1 norm of the macro pressure, `sqrt(||p_h-p||_L2^2 +
+||grad(p_h-p)||_L2^2)`) to the adapter, recorded it in the probe/results, rewrote
+report §7 by mesh family, and added a non-vacuous H1 regression test. This is a
+reporting/diagnostic addition only: no scheme definition, parameter registry,
+pre-registered target, or conservation/SPD result changed. The new pressure H1
+fitted orders are r=1 ≈1.00 and r=2 ≈2.00 (non-graded hanging/voronoi), i.e. order
+r, while pressure L2 remains r+1. The full probe rerun finished with
+`partial=False`, `errors=0` in 100.6 s; tests are now 16 (`expected failures=1`).
+
+Hashes after this post-audit change (superseding the corresponding §1 rows):
+
+- adapter `py/fvm_research/adapters/pf_rt_polygon_macro.py`:
+  `004b69a32da4d2c1505999ea62120400a7fb06a0ef33c6b35f338f1a55cf9b62`
+- tests `py/tests/test_pf_rt_polygon_macro.py`:
+  `f3bd02b1bc725907d050ee5c821cd3be0130a59a540a80e1afdb5c37ba2c6f4c`
+- probe `probe/energy/pf-rt-polygon-macro/probe.py`:
+  `d6cad0559c7a9f30957eb39caf7e8c55635bf5c1a6ab40b876554c01a75fc207`
+- results: `25f456eea98d201dd12cc6871f10803465e80037896cb6cb65c2118bc0be6778`
+- report: `6c491c086df3f36cce93802f101b882cbb4f3cb9eca9d47e5f4abaec35b1e6a0`
+- verdict-num: `a2d4f908d5d790acddac35aa718615fa6c34f3dbaf945627fd0d8a675778e2e7`
+
+The independent audit itself was not rerun on the H1 addition; the Lead reran the
+16 tests and the full probe. The original B1/B2 verdict is unchanged.

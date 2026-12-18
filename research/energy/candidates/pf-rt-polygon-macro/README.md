@@ -34,7 +34,7 @@ Cell-centered macro RT/FVE on **general straight-sided simple polygon meshes**:
 ## 2. Numerical evidence (E0+E1, finite families)
 
 Artifacts: `probe/energy/pf-rt-polygon-macro/{spec.md,probe.py,results.json,report.md,verdict-num.json,probe.log}`.
-Run: `python3 probe/energy/pf-rt-polygon-macro/probe.py` (≈92 s). Final run:
+Run: `python3 probe/energy/pf-rt-polygon-macro/probe.py` (≈101 s). Final run:
 `partial=false`, `errors=0`, 12/12 sections.
 
 **Passed (finite scope):**
@@ -48,6 +48,7 @@ Run: `python3 probe/energy/pf-rt-polygon-macro/probe.py` (≈92 s). Final run:
 | SPD/kernel (small patches) | `W_ff` positive; Dirichlet/mixed Schur positive; pure Neumann exactly one numerical zero mode with constant null vector and gauge `≤1.9e-16`; pressure Gram blocks SPD; `T` full rank |
 | Internal activity | Highest-mode r=2 pressure perturbation changes flux `1.09e-12 → 1.15e-2` and destroys exactness |
 | Pressure order (`hanging`, `voronoi_mixed`, non-graded) | Fits r=1: `1.984`/`1.958`; r=2: `3.013`/`3.024` (target `r+1` passes) |
+| Pressure **H1** error (`hanging`, `voronoi_mixed`, non-graded) | Broken H1 norm `sqrt(‖p_h−p‖² + ‖∇(p_h−p)‖²)`; fits r=1: `1.006`/`0.995`; r=2: `2.001`/`1.990` (order `r`, new diagnostic; see report §7) |
 | Old-adapter controls | `PFRTTriAdapter`, `PFRTQuadAdapter`, `centroid_dual_quad_mesh` reject nonconforming polygon input with explicit `ValueError` |
 
 **Pre-registered RED rows (not retuned):**
@@ -65,6 +66,11 @@ Run: `python3 probe/energy/pf-rt-polygon-macro/probe.py` (≈92 s). Final run:
    diagnostic on the same auxiliary mesh gives `r+1` for both pressure and flux, supporting
    the attribution to the macro `P_r(K)` pressure restriction. This is recorded as a
    red target miss, not as an E1 pass.
+
+The numerical report is now organized **by mesh family** (`hanging`, `voronoi_mixed`,
+`graded_hanging`, `nonconvex_l_hanging`) with tables of `h — L2 error — H1 error — rate`;
+see `probe/energy/pf-rt-polygon-macro/report.md` §7. New pressure H1 diagnostics give order
+`r` (r=1 ≈1.00, r=2 ≈2.00), while pressure L2 is `r+1`; H1 is not a pre-registered E1 target.
 
 Other honest observations: `graded_hanging` (stress family) is kept with lost/degraded rates;
 the Voronoi level-3 identity canonicalization (fixed 12-decimal key) merges `1156→1154`
@@ -110,15 +116,15 @@ pressure Schur complement is addressed); novelty.
 | `research/energy/candidates/pf-rt-polygon-macro/spec.md` | locked candidate spec (mirror identical to probe spec) |
 | `py/fvm_research/adapters/pf_rt_polygon_macro.py` | parameter-free macro adapter + diagnostics |
 | `py/fvm_research/polygon_meshes.py` | hanging/graded/voronoi/nonconvex polygon mesh generators |
-| `py/tests/test_pf_rt_polygon_macro.py` | 15 tests (`expected failures=1` for the locked r=1 red assertion) |
+| `py/tests/test_pf_rt_polygon_macro.py` | 16 tests (`expected failures=1` for the locked r=1 red assertion) |
 | `probe/energy/pf-rt-polygon-macro/` | probe, results, report, verdict, log |
 | `HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean` | Lean algebraic bridge |
 | `research/lean/pf-rt-polygon-macro-lean-2026-12-18.md` | Lean build/axiom/mutation evidence and gaps |
 | `research/lean/pf-rt-polygon-macro-audit-2026-12-18.md` | independent read-only audit (B1/B2, pass/refute list) |
 
 ```sh
-PYTHONPATH=py python3 -m unittest py.tests.test_pf_rt_polygon_macro -v   # 15 tests, OK (expected failures=1)
-python3 probe/energy/pf-rt-polygon-macro/probe.py                        # ≈92 s, partial=false, errors=0
+PYTHONPATH=py python3 -m unittest py.tests.test_pf_rt_polygon_macro -v   # 16 tests, OK (expected failures=1)
+python3 probe/energy/pf-rt-polygon-macro/probe.py                        # ≈101 s, partial=false, errors=0
 lake build HOFVM.PFRTPolygonMacro.MacroPressureSchur
 python3 scripts/lean_verify.py check HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean
 ```

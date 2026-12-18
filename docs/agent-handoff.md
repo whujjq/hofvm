@@ -4347,14 +4347,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 候选 `pf-rt-polygon-macro-v1`（spec sha256 `0c150109…ae12c`；合同 v2）：
   原始直边简单多边形保留 `P_r(K)` 压力块为守恒中心；固定 ear-clipping 辅助三角化承载 RT_r/Piola；
   `B_macro=B_fine T`、`f_macro=T^T f_fine`；`quadrature_extra` 已移出方案构造器，+4 仅诊断 helper；
-  参数表为空。数值产物 `probe/energy/pf-rt-polygon-macro/`（12/12 sections，partial=false，errors=0，92s）；
-  `15` unittest OK（1 expected failure，r=1 预注册红断言）。
+  参数表为空。数值产物 `probe/energy/pf-rt-polygon-macro/`（12/12 sections，partial=false，errors=0，100.6s）；
+  `16` unittest OK（1 expected failure，r=1 预注册红断言）；新增 `pressure_h1_errors` 回归测试。
 - **两条预注册红行（必须保留）**：
   1. §7.3：r=2 二次压力/通量 24/24 通过；r=1 二次压力通量精确不可达（24/24 红，0.284–1.518），
      因精确压力不在 `P_1(K)`；`poly1` 诊断（u∈P1）48/48 通过。
   2. §7.6：压力 r+1 目标 9/9 通过（r=1 ~1.98，r=2 ~3.01）；通量 r+1 目标 9/9 红，观测阶 r
      （r=1 ~0.99，r=2 ~2.00）；共形细 RT 对照给 r+1/r+1。结论：`usable-in-scope / target limited`，
      **不能写成 E1 通过**；需先决策修订 spec 的 flux 目标或重设计空间。
+- 数值报告已按用户要求改为**按网格分类**（`hanging` / `voronoi_mixed` / `graded_hanging` /
+  `nonconvex_l_hanging`），主表列为 `网格尺度 h — L2 误差 — H1 误差 — 收敛阶`（每层相邻阶与末三点拟合）；
+  误差定义：L2=压力 L2，H1=压力破片 H1 范数 `sqrt(‖p_h−p‖²+‖∇(p_h−p)‖²)`。新增 H1 诊断拟合：
+  hanging r=1/2 `1.006/2.001`，voronoi `0.995/1.990`（即 H1 阶 r，非 r+1）；graded `1.092/2.203`。
+  通量 L2 与预注册 E1 判定保留在报告 §7.4，避免与主表混淆。报告：`probe/energy/pf-rt-polygon-macro/report.md` §7。
 - 其他通过：r=2 exactness/守恒（16/16，变异 0.955 红）/有限 patch SPD与 Neumann 常数核/gauge；
   独立审计 `research/lean/pf-rt-polygon-macro-audit-2026-12-18.md` 复核 `T/B/f/Gram/constant-row`
   到 1e-14–1e-16，并记录 Voronoi L3 条件数 ~1.6e8（未作 uniform 界）。

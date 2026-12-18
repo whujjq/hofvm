@@ -716,6 +716,64 @@ class PFRTPolygonMacroAdapter(SchemeAdapter):
             total += float(np.sum(weights * (uh - exact) ** 2))
         return float(np.sqrt(total))
 
+    def _macro_chi_grad(self, ctx, macro_cid, points):
+        """Macro pressure basis and its physical gradient on original-cell coordinates."""
+        center, scale = ctx["aux"]["pressure_geometry"][macro_cid]
+        z = (np.asarray(points, dtype=float) - center) / scale
+        ref = self.fine._reference()
+        chi = np.empty((len(z), len(ref["Qmons"])))
+        gx = np.zeros_like(chi)
+        gy = np.zeros_like(chi)
+        for j, (a, b) in enumerate(ref["Qmons"]):
+            zx_pow = z[:, 0] ** a
+            zy_pow = z[:, 1] ** b
+            chi[:, j] = zx_pow * zy_pow
+            if a >= 1:
+                gx[:, j] = (a / scale) * (z[:, 0] ** (a - 1)) * zy_pow
+            if b >= 1:
+                gy[:, j] = (b / scale) * zx_pow * (z[:, 1] ** (b - 1))
+        return chi, gx, gy
+
+    def pressure_h1_errors(self, mesh, dofs, problem, boundary, min_degree=None):
+        """Broken H1 norm and H1 seminorm of the pressure error.
+
+        The macro pressure is discontinuous across original polygons, so the
+        norm is the sum over original polygons of the L2 and gradient errors:
+
+        ``sqrt(||p_h - p||_L2^2 + ||grad(p_h - p)||_L2^2)`` and
+        ``||grad(p_h - p)||_L2``.
+
+        For pure Neumann, the exact pressure is compared with its zero-mean shift;
+        the gradient is unchanged by that constant shift.
+        """
+        ctx = self._ctx_for(mesh, problem, boundary)
+        u = np.asarray(dofs, dtype=float)
+        if min_degree is None:
+            min_degree = 2 * self.r + 8
+        pure_neumann = all(boundary.kind(side) == "N" for side in boundary.tags)
+        exact_mean = 0.0
+        if pure_neumann:
+            area = 0.0
+            for _, _, _, points, weights in self._fine_quadrature(ctx, min_degree):
+                area += float(np.sum(weights))
+                exact_mean += float(np.sum(weights * np.array([problem.u(p) for p in points])))
+            exact_mean /= area
+        l2_sq = 0.0
+        grad_sq = 0.0
+        for fine_cid, _, _, points, weights in self._fine_quadrature(ctx, min_degree):
+            macro_cid = int(ctx["aux"]["fine_to_macro"][fine_cid])
+            chi, gx, gy = self._macro_chi_grad(ctx, macro_cid, points)
+            sl = slice(macro_cid * ctx["nq"], (macro_cid + 1) * ctx["nq"])
+            uh = chi @ u[sl]
+            grad_h = np.column_stack([gx @ u[sl], gy @ u[sl]])
+            exact = np.array([problem.u(p) for p in points])
+            if pure_neumann:
+                exact -= exact_mean
+            grad_exact = np.array([problem.grad_u(p) for p in points])
+            l2_sq += float(np.sum(weights * (uh - exact) ** 2))
+            grad_sq += float(np.sum(weights * np.sum((grad_h - grad_exact) ** 2, axis=1)))
+        return float(np.sqrt(l2_sq + grad_sq)), float(np.sqrt(grad_sq))
+
     def _fine_flux_values(self, ctx, fine_cid, cell, ref_points, c):
         fctx = ctx["fine_ctx"]
         ref = fctx["ref"]

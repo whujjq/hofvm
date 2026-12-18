@@ -255,6 +255,33 @@ class TestPFRTPolygonMacro(unittest.TestCase):
                     )
             del adapter
 
+    def test_pressure_h1_error_definition_and_r2_exactness(self):
+        mesh = nonconvex_l_hanging_mesh()
+        problem = make_problem("poly2_iso", "dirichlet")
+        adapter = PFRTPolygonMacroAdapter(degree=2)
+        system = adapter.assemble(mesh, problem, problem.boundary)
+        u = adapter.solve(system)
+        l2 = adapter.pressure_l2_error(mesh, u, problem, problem.boundary)
+        h1, h1_semi = adapter.pressure_h1_errors(mesh, u, problem, problem.boundary)
+        self.assertLess(l2, 2e-8)
+        self.assertLess(h1, 2e-8)
+        self.assertGreaterEqual(h1 + 1e-15, l2)
+        self.assertGreaterEqual(h1 + 1e-15, h1_semi)
+        self.assertAlmostEqual(h1 * h1, l2 * l2 + h1_semi * h1_semi, places=28)
+
+        # r=1 with quadratic pressure is not exact; the H1 error must be
+        # nonzero and dominate the L2 projection error, so the check is not vacuous.
+        adapter_r1 = PFRTPolygonMacroAdapter(degree=1)
+        system_r1 = adapter_r1.assemble(mesh, problem, problem.boundary)
+        u_r1 = adapter_r1.solve(system_r1)
+        l2_r1 = adapter_r1.pressure_l2_error(mesh, u_r1, problem, problem.boundary)
+        h1_r1, h1_semi_r1 = adapter_r1.pressure_h1_errors(
+            mesh, u_r1, problem, problem.boundary
+        )
+        self.assertGreater(l2_r1, 1e-2)
+        self.assertGreater(h1_r1, l2_r1)
+        self.assertGreater(h1_semi_r1, 1e-2)
+
     @unittest.expectedFailure
     def test_pre_registered_r1_quadratic_flux_exactness_red(self):
         """Spec section 7.3 requires r=1 poly2 flux exactness; macro P1 cannot deliver it.

@@ -52,23 +52,28 @@
     "observed_hanging_trig_dirichlet_fits": {
       "r1": {
         "pressure_fitted_last3": 1.9842507542212393,
+        "pressure_h1_fitted_last3": 1.0061400079599703,
         "flux_fitted_last3": 0.9901560830494467
       },
       "r2": {
         "pressure_fitted_last3": 3.012672609173762,
+        "pressure_h1_fitted_last3": 2.0013962847830893,
         "flux_fitted_last3": 2.003735332494709
       }
     },
     "observed_voronoi_trig_dirichlet_fits": {
       "r1": {
         "pressure_fitted_last3": 1.9582617002372937,
+        "pressure_h1_fitted_last3": 0.9945949906917896,
         "flux_fitted_last3": 0.9830077603607144
       },
       "r2": {
         "pressure_fitted_last3": 3.023994053921752,
+        "pressure_h1_fitted_last3": 1.9899490206437922,
         "flux_fitted_last3": 1.991217081375088
       }
     },
+    "pressure_error_norm_definition": "L2 = pressure L2 error; H1 = broken H1 norm sqrt(||p_h-p||_L2^2 + ||grad(p_h-p)||_L2^2) with macro pressure discontinuous across original cells",
     "max_kkt_relative_residual": 1.3014542707215819e-12,
     "max_macro_balance_residual_assembled_load": 4.8677506470085063e-11,
     "sensitivity": {
@@ -94,6 +99,7 @@
   "diagnostics": {
     "poly1_linear_exactness": "diagnostic only (not a replacement target); r=1,2 exact pressure/flux on nonconvex L, hanging and voronoi patches under all four boundary partitions",
     "conforming_fine_rt": "diagnostic only; same auxiliary mesh, fine RT_r/P_r pressure gives r+1 for pressure and flux, attributing the macro flux order loss to the macro pressure space",
+    "pressure_h1_error": "broken H1 norm sqrt(||p_h-p||_L2^2 + ||grad(p_h-p)||_L2^2) of the macro pressure; non-graded fitted orders are r=1 ~1.0, r=2 ~2.0 (hanging/voronoi), i.e. order r, not r+1; reported as a new diagnostic by user request, not a pre-registered target",
     "source_quadrature_convention": "cell balance uses the assembled macro load (constant row of f_macro=T^T f_fine); testkit cell_balance_from_flux uses polygon quadrature min_degree=8 and agrees exactly on polynomial sources; nonpolynomial gaps are recorded in conservation_quadrature_convention",
     "voronoi_canonicalization": "fixed 12-decimal vertex-identity key for Voronoi clip intersections; levels 0-2 bit-identical, level 3 unique vertices 1156->1154 (merged pairs at ~1e-16), level 3 now builds; not a scheme parameter or geometric repair tolerance",
     "residual_context": "solve(system) uses a per-system token; cell_residuals/conservation_residual use the matching assembly context; context-free oriented_face_fluxes/reconstruct match solved dofs to cached cases and reject ambiguous or same-u multi-boundary caches instead of guessing. Harness identities in the probe are evaluated with the matching flux context; tests cover the direct testkit helper on single-context adapters and its rejection on same-u ambiguous caches."

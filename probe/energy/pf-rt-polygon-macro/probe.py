@@ -240,6 +240,9 @@ def _measure_case(adapter, mesh, problem, family, level):
         / max(1.0, float(np.linalg.norm(system.rhs, ord=np.inf)))
     )
     pressure_l2 = adapter.pressure_l2_error(mesh, u, problem, problem.boundary)
+    pressure_h1, pressure_h1_seminorm = adapter.pressure_h1_errors(
+        mesh, u, problem, problem.boundary
+    )
     flux_l2 = adapter.flux_l2_error(mesh, u, problem, problem.boundary)
     cell_res, global_bal = adapter.conservation_residual(mesh, u, problem, problem.boundary)
     symmetry = _symmetry_measure(system.matrix)
@@ -284,6 +287,8 @@ def _measure_case(adapter, mesh, problem, family, level):
         "constraint": system.constraint,
         "kkt_residual": kkt,
         "pressure_l2": float(pressure_l2),
+        "pressure_h1": float(pressure_h1),
+        "pressure_h1_seminorm": float(pressure_h1_seminorm),
         "flux_l2": float(flux_l2),
         "cell_balance_max": float(cell_res),
         "global_balance": float(global_bal),
@@ -1182,17 +1187,22 @@ SERIES_SPECS = [
 def _summarize_series(series, out):
     hs = series["hs"]
     ps = series["pressure_l2_errors"]
+    h1s = series["pressure_h1_errors"]
     qs = series["flux_l2_errors"]
     series["complete"] = bool(len(series["rows"]) == len(series["levels"]))
     if len(hs) >= 2:
         series["pressure_pairwise_rates"] = _rate_list(hs, ps)
+        series["pressure_h1_pairwise_rates"] = _rate_list(hs, h1s)
         series["flux_pairwise_rates"] = _rate_list(hs, qs)
         series["pressure_fitted_last3"] = _fitted_last3(hs, ps)
+        series["pressure_h1_fitted_last3"] = _fitted_last3(hs, h1s)
         series["flux_fitted_last3"] = _fitted_last3(hs, qs)
     else:
         series["pressure_pairwise_rates"] = []
+        series["pressure_h1_pairwise_rates"] = []
         series["flux_pairwise_rates"] = []
         series["pressure_fitted_last3"] = None
+        series["pressure_h1_fitted_last3"] = None
         series["flux_fitted_last3"] = None
     series["max_kkt_residual"] = float(max((row["kkt_residual"] for row in series["rows"]), default=float("nan")))
     series["max_cell_balance"] = float(
@@ -1252,6 +1262,7 @@ def section_convergence(out):
             "rows": [],
             "hs": [],
             "pressure_l2_errors": [],
+            "pressure_h1_errors": [],
             "flux_l2_errors": [],
             "complete": False,
             "e1_target": {},
@@ -1269,11 +1280,13 @@ def section_convergence(out):
                 series["rows"].append(rec)
                 series["hs"].append(rec["h"])
                 series["pressure_l2_errors"].append(rec["pressure_l2"])
+                series["pressure_h1_errors"].append(rec["pressure_h1"])
                 series["flux_l2_errors"].append(rec["flux_l2"])
                 _summarize_series(series, out)
                 log(
                     f"conv {label} r={r} lv={level} h={rec['h']:.4f} "
-                    f"P={rec['pressure_l2']:.3e} Q={rec['flux_l2']:.3e} "
+                    f"L2={rec['pressure_l2']:.3e} H1={rec['pressure_h1']:.3e} "
+                    f"Q={rec['flux_l2']:.3e} "
                     f"kkt={rec['kkt_residual']:.2e} cellbal={rec['cell_balance_max']:.2e} "
                     f"harness={rec['harness_balance_identity']:.2e} t={rec['solve_time_s']:.2f}s"
                 )
@@ -1296,8 +1309,11 @@ def section_convergence(out):
         if series["complete"] and series["pressure_pairwise_rates"]:
             log(
                 f"conv {label} r={r}: P_rates={series['pressure_pairwise_rates']} "
+                f"H1_rates={series['pressure_h1_pairwise_rates']} "
                 f"Q_rates={series['flux_pairwise_rates']} "
-                f"fits={series['pressure_fitted_last3']:.3f}/{series['flux_fitted_last3']:.3f} "
+                f"fits={series['pressure_fitted_last3']:.3f}/"
+                f"{series['pressure_h1_fitted_last3']:.3f}/"
+                f"{series['flux_fitted_last3']:.3f} "
                 f"e1={series['e1_target'].get('all_pass')}"
             )
         del adapter
@@ -1313,8 +1329,10 @@ def section_convergence(out):
             "levels": series["levels"],
             "complete": series["complete"],
             "pressure_pairwise_rates": series["pressure_pairwise_rates"],
+            "pressure_h1_pairwise_rates": series["pressure_h1_pairwise_rates"],
             "flux_pairwise_rates": series["flux_pairwise_rates"],
             "pressure_fitted_last3": series["pressure_fitted_last3"],
+            "pressure_h1_fitted_last3": series["pressure_h1_fitted_last3"],
             "flux_fitted_last3": series["flux_fitted_last3"],
             "max_kkt_residual": series["max_kkt_residual"],
             "max_cell_balance": series["max_cell_balance"],
@@ -1623,6 +1641,7 @@ def build_verdict(out):
             if row["r"] == r:
                 return {
                     "pressure_fitted_last3": row.get("pressure_fitted_last3"),
+                    "pressure_h1_fitted_last3": row.get("pressure_h1_fitted_last3"),
                     "flux_fitted_last3": row.get("flux_fitted_last3"),
                 }
         return None
@@ -1691,6 +1710,10 @@ def build_verdict(out):
                 "r1": fitted(vor_rows, 1),
                 "r2": fitted(vor_rows, 2),
             },
+            "pressure_error_norm_definition": (
+                "L2 = pressure L2 error; H1 = broken H1 norm sqrt(||p_h-p||_L2^2 + "
+                "||grad(p_h-p)||_L2^2) with macro pressure discontinuous across original cells"
+            ),
             "max_kkt_relative_residual": float(max_kkt),
             "max_macro_balance_residual_assembled_load": float(max_balance),
             "sensitivity": {
@@ -1744,6 +1767,11 @@ def build_verdict(out):
                 "diagnostic only; same auxiliary mesh, fine RT_r/P_r pressure gives r+1 for "
                 "pressure and flux, attributing the macro flux order loss to the macro pressure space"
             ),
+            "pressure_h1_error": (
+                "broken H1 norm sqrt(||p_h-p||_L2^2 + ||grad(p_h-p)||_L2^2) of the macro pressure; "
+                "non-graded fitted orders are r=1 ~1.0, r=2 ~2.0 (hanging/voronoi), i.e. order r, "
+                "not r+1; reported as a new diagnostic by user request, not a pre-registered target"
+            ),
             "source_quadrature_convention": (
                 "cell balance uses the assembled macro load (constant row of f_macro=T^T f_fine); "
                 "testkit cell_balance_from_flux uses polygon quadrature min_degree=8 and agrees "
@@ -1794,6 +1822,12 @@ def _fmt_sci(value):
     return f"{value:.3e}"
 
 
+def _fmt_order(value):
+    if value is None:
+        return "-"
+    return f"{value:.3f}"
+
+
 def _fmt_rate_list(values):
     if not values:
         return "-"
@@ -1811,7 +1845,7 @@ def write_report(out, verdict, spec_hash, runtime_s):
 
     lines.append("## 结论摘要（先看红行）\n")
     lines.append("1. **预注册 §7.3 精确性：r=2 通过，r=1 通量红线。** 在 `nonconvex_l_hanging`、`hanging`、`voronoi_mixed` 三个网格族、`poly2_iso/poly2_aniso`、四种边界划分上，r=2 的通量与压力均达到 ~1e-12–1e-14；r=1 的 24 行通量均未达到 2e-8，压力为预期的 P1 投影误差（~1e-2），宏观平衡/KKT 残差仍为 ~1e-13。")
-    lines.append("2. **预注册 §7.6 E1 目标：压力 r+1 通过，通量 r+1 红线。** 非分级 `hanging`/`voronoi_mixed` 上压力拟合阶为 r+1（~2 / ~3），通量拟合阶为 r（~1 / ~2），与 `u_h∈P_r(K)` 时的误差恒等式 `(Λ^{-1}(q_h-q*),v)=(u_h-u*,div v)` 一致（`div v` 的 `h^{-1}` 因子使通量损失一阶）。**未做结果依赖调参**，目标保持锁定并如实记录红行。")
+    lines.append("2. **按网格分类的 `h — L2 — H1 — 收敛阶` 主表见 §7。** 压力 **L2** 拟合阶为 r+1（hanging ~1.98/~3.01，voronoi ~1.96/~3.02）；压力破片 **H1** 范数拟合阶为 r（~1.01/~2.00 与 ~0.99/~1.99）；**通量 L2** 拟合阶为 r（~0.99/~2.00），故预注册 E1 仅压力 L2 目标通过、通量 r+1 目标为红行。H1 是本次新增诊断量，不替代预注册目标；未做结果依赖调参。")
     lines.append("3. **分离实现正确性与预注册目标：** 诊断性 `poly1`（线性精确解，u∈P1(K)）在 r=1/2 下通量与压力均 ~1e-14；诊断性共形细网格 RT（同一辅助三角网格、细网格 P_r 压力）压力/通量均为 r+1。两者仅作诊断归因，不替代预注册目标。")
     lines.append("4. **守恒/SPD/核：** poly2 的宏观平衡、任意状态 harness 恒等式、辅助内面抵消、P0 关联审计均通过；小网格片上 `W_ff` 正定、Dirichlet/mixed 广义 Schur 正定、纯 Neumann 恰有一个数值零模且对应常压力核，gauge 积分 ~1e-16，压力 Gram 块 SPD，最高压力模态扰动改变通量并破坏 r=2 精确性。")
     lines.append("5. **旧适配器范围拒绝 vs 新宏观行为：** 三个旧工具对非协调多边形网格均抛出明确 `ValueError`（范围拒绝）；新宏观适配器在这些网格上均可装配/求解，记录于 §2。")
@@ -2030,14 +2064,81 @@ def write_report(out, verdict, spec_hash, runtime_s):
         "r=1 基准本身不精确，最高模态扰动仍显著改变通量（并用于确认压力内部自由度非静默）。\n"
     )
 
-    lines.append("## 7. 收敛（E1；预注册目标锁定）\n")
+    lines.append("## 7. 收敛报告（按网格分类：网格尺度 h — L2 误差 — H1 误差 — 收敛阶）\n")
+    lines.append(
+        "- 误差定义：**L2** = 压力 L2 误差 `||p_h-p||_L2`；**H1** = 压力破片 H1 范数 "
+        "`sqrt(||p_h-p||_L2^2 + ||grad(p_h-p)||_L2^2)`（原始多边形间压力允许间断；"
+        "纯 Neumann 对精确压力作零均值平移，梯度不受常数平移影响）。"
+    )
+    lines.append("- 网格尺度 `h` = 原多边形最大直径 `h_max`（与 `results.json` 同字段）。")
+    lines.append(
+        "- **收敛阶**：每层为相对上一层的相邻阶 `log(e_{l-1}/e_l)/log(h_{l-1}/h_l)`；"
+        "每组末三点拟合阶列在该网格表末尾。预注册 E1（压力/通量 `r+1`）与通量 L2 诊断单列于 §7.4。"
+    )
+    lines.append(
+        "- 失败/异常/分级层全部保留；不删层、不调参。所有数值见 `results.json` 的 `convergence[*].rows`。\n"
+    )
+
+    family_specs = [
+        ("hanging", "7.1 `hanging`（粗/细网格悬挂节点；预注册 E1 族）", True),
+        ("voronoi_mixed", "7.2 `voronoi_mixed`（混合边数非结构多边形；预注册 E1 族）", True),
+        (
+            "graded_hanging",
+            "7.3 `graded_hanging`（强分级差质量压力测试族；无阶数通过保证）",
+            False,
+        ),
+    ]
+    for family, heading, _non_graded in family_specs:
+        lines.append(f"### {heading}\n")
+        series_list = [s for s in out.get("convergence", []) if s.get("family") == family]
+        lines.append("| r | problem | boundary | lv | h | L2 error | L2 order | H1 error | H1 order |")
+        lines.append("|---:|---|---|---:|---:|---:|---:|---:|---:|")
+        for series in series_list:
+            l2_rates = series.get("pressure_pairwise_rates", [])
+            h1_rates = series.get("pressure_h1_pairwise_rates", [])
+            for idx, row in enumerate(series.get("rows", [])):
+                if "error" in row:
+                    lines.append(
+                        f"| {series['r']} | {series['problem']} | {series['boundary']} | "
+                        f"{row.get('level', '-')} | - | ERROR | - | ERROR | - |"
+                    )
+                    continue
+                l2_order = l2_rates[idx - 1] if idx > 0 and idx - 1 < len(l2_rates) else None
+                h1_order = h1_rates[idx - 1] if idx > 0 and idx - 1 < len(h1_rates) else None
+                lines.append(
+                    f"| {series['r']} | {series['problem']} | {series['boundary']} | "
+                    f"{row['level']} | {row['h']:.4f} | "
+                    f"{_fmt_sci(row.get('pressure_l2'))} | {_fmt_order(l2_order)} | "
+                    f"{_fmt_sci(row.get('pressure_h1'))} | {_fmt_order(h1_order)} |"
+                )
+        lines.append("")
+        lines.append("| r | problem | boundary | levels | L2 last3 fit | H1 last3 fit |")
+        lines.append("|---:|---|---|---:|---:|---:|")
+        for series in series_list:
+            lines.append(
+                f"| {series['r']} | {series['problem']} | {series['boundary']} | "
+                f"{len(series.get('levels', []))} | "
+                f"{_fmt_order(series.get('pressure_fitted_last3'))} | "
+                f"{_fmt_order(series.get('pressure_h1_fitted_last3'))} |"
+            )
+        lines.append("")
+        if family == "graded_hanging":
+            lines.append(
+                "强分级下 `d²/A` 与边长比逐层增大，观测阶不保证；丢失/异常速率均如实报告，"
+                "未修复网格或加稳定化。质量指标见 §3.1/§3.2 与 §8。\n"
+            )
+
+    lines.append("### 7.4 通量 L2 诊断与预注册 E1 对照（保留原预注册目标）\n")
     e1 = out.get("e1_summary", {})
     lines.append(
-        f"- 预注册 E1 目标：{e1.get('target')}；压力全过={e1.get('pressure_all_pass')}，通量全过={e1.get('flux_all_pass')}。\n"
+        f"- 预注册 E1 目标：{e1.get('target')}；压力全过={e1.get('pressure_all_pass')}，"
+        f"通量全过={e1.get('flux_all_pass')}。"
+    )
+    lines.append(
         f"- 通量红行 series：`{e1.get('flux_red_series')}`；压力红行 series：`{e1.get('pressure_red_series')}`。\n"
     )
-    lines.append("| series | family | r | levels | P adjacent rates | Q adjacent rates | P last3 fit | Q last3 fit | E1 pressure | E1 flux | max KKT | max cell balance |")
-    lines.append("|---|---|---:|---|---|---|---:|---:|---|---|---:|---:|")
+    lines.append("| family | r | problem | boundary | P L2 last3 fit | P H1 last3 fit | Q L2 last3 fit | E1 pressure | E1 flux | max KKT |")
+    lines.append("|---|---:|---|---|---:|---:|---:|---|---|---:|")
     for row in out.get("convergence_summary", []):
         target = row.get("e1_target", {})
         if target.get("applicable") and "pressure" in target:
@@ -2047,43 +2148,67 @@ def write_report(out, verdict, spec_hash, runtime_s):
             pstat = qstat = target.get("status", "-")
         else:
             pstat = qstat = "not-guaranteed"
-        pfit = "-" if row["pressure_fitted_last3"] is None else f"{row['pressure_fitted_last3']:.3f}"
-        qfit = "-" if row["flux_fitted_last3"] is None else f"{row['flux_fitted_last3']:.3f}"
         lines.append(
-            f"| {row['label']} | {row['family']} | {row['r']} | {len(row['levels'])} | "
-            f"{_fmt_rate_list(row['pressure_pairwise_rates'])} | "
-            f"{_fmt_rate_list(row['flux_pairwise_rates'])} | "
-            f"{pfit} | {qfit} | "
-            f"{pstat} | {qstat} | {row['max_kkt_residual']:.2e} | {row['max_cell_balance']:.2e} |"
+            f"| {row['family']} | {row['r']} | {row['problem']} | {row['boundary']} | "
+            f"{_fmt_order(row.get('pressure_fitted_last3'))} | "
+            f"{_fmt_order(row.get('pressure_h1_fitted_last3'))} | "
+            f"{_fmt_order(row.get('flux_fitted_last3'))} | "
+            f"{pstat} | {qstat} | {row['max_kkt_residual']:.2e} |"
         )
-    lines.append("\n每层误差、h、自由度、KKT/宏观平衡残差与 harness 值见 `results.json` 的 `convergence[*].rows`。所有相邻速率均已在上表列出；E1 判定用末三点拟合（容差 0.25），保持预注册设置。\n")
-    lines.append("**红行说明（结果而非调参理由）：** r=1 通量阶 ~1、r=2 通量阶 ~2，均比预注册 r+1 少一阶；压力阶仍为 r+1。未改网格、未加稳定化、未删除失败层、未做结果依赖调参。§4.3 的共形细网格 RT 诊断给出 r+1/r+1，支持“宏观 P_r(K) 压力限制导致通量降阶”的归因；这只是数值证据/解释，不是证明。\n")
-    lines.append("## 8. 差质量 `graded_hanging` 压测（无阶数通过保证）\n")
-    graded = out.get("poor_quality", {}).get("graded_series", [])
-    lines.append("| r | lv | h | P L2 | Q L2 | max d²/A | max edge ratio | min area | KKT | cell balance | harness |")
-    lines.append("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
-    for series in graded:
-        for row in series.get("rows", []):
-            if "error" in row:
-                continue
-            lines.append(
-                f"| {series['r']} | {row['level']} | {row['h']:.4f} | {row['pressure_l2']:.3e} | "
-                f"{row['flux_l2']:.3e} | {row['mesh_max_diameter2_over_area']:.1f} | "
-                f"{row['mesh_max_edge_length_ratio']:.1f} | {row['mesh_min_area']:.2e} | "
-                f"{row['kkt_residual']:.2e} | {row['cell_balance_max']:.2e} | {row['harness_balance_identity']:.2e} |"
-            )
-    lines.append("")
-    for series in graded:
+    lines.append(
+        "\n**红行说明（结果而非调参理由）：** 通量 L2 观测阶为 r（r=1 ~1、r=2 ~2），比预注册 r+1 少一阶；"
+        "压力 L2 为 r+1；压力破片 H1 观测阶亦为 r（新增诊断量，非预注册 E1 目标）。"
+        "未改网格、未加稳定化、未删除失败层、未做结果依赖调参。"
+        "§4.3 共形细网格 RT 诊断给出 r+1/r+1，支持“宏观 P_r(K) 压力限制导致通量降阶”的归因；"
+        "这只是数值证据/解释，不是证明。\n"
+    )
+
+    lines.append("### 7.5 `nonconvex_l_hanging` 精确补丁（单层；非收敛序列）\n")
+    nonconvex_rows = [
+        row for row in out.get("exact_tests", []) if row.get("family") == "nonconvex_l_hanging"
+    ]
+    lines.append(
+        "非凸 L 形宏胞 + 两个矩形胞、带共线 T-junction 顶点；单层 `h` 固定，故无收敛阶。"
+        "下表给出每种 r/problem 在四种边界划分上的最大 L2 与 H1 误差（原始误差细分见 §4 与 `results.json`）。\n"
+    )
+    lines.append("| r | problem | h | max L2 error | max H1 error | 收敛阶 |")
+    lines.append("|---:|---|---:|---:|---:|---|")
+    seen_keys = []
+    for row in nonconvex_rows:
+        key = (row.get("r"), row.get("problem"))
+        if key in seen_keys:
+            continue
+        seen_keys.append(key)
+        subset = [
+            item
+            for item in nonconvex_rows
+            if item.get("r") == key[0] and item.get("problem") == key[1]
+        ]
+        max_l2 = max(item.get("pressure_l2", float("nan")) for item in subset)
+        max_h1 = max(item.get("pressure_h1", float("nan")) for item in subset)
         lines.append(
-            f"- r={series['r']} `graded_hanging`：P rates={_fmt_rate_list(series['pressure_pairwise_rates'])} "
-            f"fit={series['pressure_fitted_last3']}; Q rates={_fmt_rate_list(series['flux_pairwise_rates'])} "
-            f"fit={series['flux_fitted_last3']}; max KKT={series['max_kkt_residual']:.2e}。"
+            f"| {key[0]} | {key[1]} | {subset[0].get('h', float('nan')):.4f} | "
+            f"{_fmt_sci(max_l2)} | {_fmt_sci(max_h1)} | - |"
+        )
+    lines.append("")
+
+    lines.append("## 8. `graded_hanging` 质量指标与压力测试补充\n")
+    graded_quality = [
+        row for row in out.get("mesh_quality", []) if row.get("family") == "graded_hanging"
+    ]
+    lines.append("| lv | cells | max d²/A | max edge ratio | min area | max edge |")
+    lines.append("|---:|---:|---:|---:|---:|---:|")
+    for row in graded_quality:
+        q = row["quality"]
+        lines.append(
+            f"| {row['level']} | {q['n_cells']} | {q['max_diameter2_over_area']:.2f} | "
+            f"{q['max_edge_length_ratio']:.2f} | {q['min_area']:.2e} | {q['max_edge_length']:.3f} |"
         )
     patch = out.get("poor_quality", {}).get("nonconvex_hanging_exact_patch", {})
     lines.append(
         f"\n`nonconvex_l_hanging`/`hanging` 精确补丁：r=2 全部通过={patch.get('r2_all_pass')}；"
         f"r=1 通量红行={patch.get('r1_flux_red_rows')}（保留预注册红行）。"
-        "分级网格的 h 为最大直径；强分级下 d²/A 与边长比逐层增大，观测阶不保证，丢失/异常速率均如实报告，未修复网格或加稳定化。\n"
+        "分级网格的 h 为最大直径；误差/阶数见 §7.3，质量指标见上表。\n"
     )
 
     lines.append("## 9. 灵敏度：锁定规则 vs +4 辅助规则（仅诊断）\n")

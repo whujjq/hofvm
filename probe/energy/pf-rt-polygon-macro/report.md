@@ -5,12 +5,12 @@
 - 规格哈希（本次）：`0c150109f5f6e422a30d8f37ce76cce202c64cbd4e4cc04d8805c340a66ae12c`；上一版哈希：`84b2cbda74aa31dc29a3caf82cbe4b67b977547b3c342573ac5d10a23d253b2b`。
 - 合同：`hofvm-problem-contract-v2`；通道：NUM；证据等级：E0+E1；无 Lean 收敛证明。
 - 参数清单：空（无 penalty/stabilization/weights/thresholds；`quadrature_extra` 已移出方案构造器）。
-- 运行完整性：`partial=False`；错误数=0；总运行 92.9s。
+- 运行完整性：`partial=False`；错误数=0；总运行 100.6s。
 
 ## 结论摘要（先看红行）
 
 1. **预注册 §7.3 精确性：r=2 通过，r=1 通量红线。** 在 `nonconvex_l_hanging`、`hanging`、`voronoi_mixed` 三个网格族、`poly2_iso/poly2_aniso`、四种边界划分上，r=2 的通量与压力均达到 ~1e-12–1e-14；r=1 的 24 行通量均未达到 2e-8，压力为预期的 P1 投影误差（~1e-2），宏观平衡/KKT 残差仍为 ~1e-13。
-2. **预注册 §7.6 E1 目标：压力 r+1 通过，通量 r+1 红线。** 非分级 `hanging`/`voronoi_mixed` 上压力拟合阶为 r+1（~2 / ~3），通量拟合阶为 r（~1 / ~2），与 `u_h∈P_r(K)` 时的误差恒等式 `(Λ^{-1}(q_h-q*),v)=(u_h-u*,div v)` 一致（`div v` 的 `h^{-1}` 因子使通量损失一阶）。**未做结果依赖调参**，目标保持锁定并如实记录红行。
+2. **按网格分类的 `h — L2 — H1 — 收敛阶` 主表见 §7。** 压力 **L2** 拟合阶为 r+1（hanging ~1.98/~3.01，voronoi ~1.96/~3.02）；压力破片 **H1** 范数拟合阶为 r（~1.01/~2.00 与 ~0.99/~1.99）；**通量 L2** 拟合阶为 r（~0.99/~2.00），故预注册 E1 仅压力 L2 目标通过、通量 r+1 目标为红行。H1 是本次新增诊断量，不替代预注册目标；未做结果依赖调参。
 3. **分离实现正确性与预注册目标：** 诊断性 `poly1`（线性精确解，u∈P1(K)）在 r=1/2 下通量与压力均 ~1e-14；诊断性共形细网格 RT（同一辅助三角网格、细网格 P_r 压力）压力/通量均为 r+1。两者仅作诊断归因，不替代预注册目标。
 4. **守恒/SPD/核：** poly2 的宏观平衡、任意状态 harness 恒等式、辅助内面抵消、P0 关联审计均通过；小网格片上 `W_ff` 正定、Dirichlet/mixed 广义 Schur 正定、纯 Neumann 恰有一个数值零模且对应常压力核，gauge 积分 ~1e-16，压力 Gram 块 SPD，最高压力模态扰动改变通量并破坏 r=2 精确性。
 5. **旧适配器范围拒绝 vs 新宏观行为：** 三个旧工具对非协调多边形网格均抛出明确 `ValueError`（范围拒绝）；新宏观适配器在这些网格上均可装配/求解，记录于 §2。
@@ -272,46 +272,143 @@ SPD 汇总：`W_ff` 全正=True；压力质量全正=True；压力 Gram 块全 S
 
 内部活性汇总：通量改变全过=True；r=2 精确性被破坏=True。r=1 基准本身不精确，最高模态扰动仍显著改变通量（并用于确认压力内部自由度非静默）。
 
-## 7. 收敛（E1；预注册目标锁定）
+## 7. 收敛报告（按网格分类：网格尺度 h — L2 误差 — H1 误差 — 收敛阶）
+
+- 误差定义：**L2** = 压力 L2 误差 `||p_h-p||_L2`；**H1** = 压力破片 H1 范数 `sqrt(||p_h-p||_L2^2 + ||grad(p_h-p)||_L2^2)`（原始多边形间压力允许间断；纯 Neumann 对精确压力作零均值平移，梯度不受常数平移影响）。
+- 网格尺度 `h` = 原多边形最大直径 `h_max`（与 `results.json` 同字段）。
+- **收敛阶**：每层为相对上一层的相邻阶 `log(e_{l-1}/e_l)/log(h_{l-1}/h_l)`；每组末三点拟合阶列在该网格表末尾。预注册 E1（压力/通量 `r+1`）与通量 L2 诊断单列于 §7.4。
+- 失败/异常/分级层全部保留；不删层、不调参。所有数值见 `results.json` 的 `convergence[*].rows`。
+
+### 7.1 `hanging`（粗/细网格悬挂节点；预注册 E1 族）
+
+| r | problem | boundary | lv | h | L2 error | L2 order | H1 error | H1 order |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | trig_aniso | dirichlet | 0 | 0.7071 | 1.358e-01 | - | 1.456e+00 | - |
+| 1 | trig_aniso | dirichlet | 1 | 0.3536 | 3.988e-02 | 1.768 | 7.546e-01 | 0.948 |
+| 1 | trig_aniso | dirichlet | 2 | 0.1768 | 1.060e-02 | 1.911 | 3.752e-01 | 1.008 |
+| 1 | trig_aniso | dirichlet | 3 | 0.0884 | 2.699e-03 | 1.974 | 1.864e-01 | 1.009 |
+| 1 | trig_aniso | dirichlet | 4 | 0.0442 | 6.774e-04 | 1.995 | 9.300e-02 | 1.003 |
+| 2 | trig_aniso | dirichlet | 0 | 0.7071 | 3.282e-02 | - | 5.116e-01 | - |
+| 2 | trig_aniso | dirichlet | 1 | 0.3536 | 3.940e-03 | 3.058 | 1.339e-01 | 1.934 |
+| 2 | trig_aniso | dirichlet | 2 | 0.1768 | 4.781e-04 | 3.043 | 3.371e-02 | 1.990 |
+| 2 | trig_aniso | dirichlet | 3 | 0.0884 | 5.900e-05 | 3.018 | 8.419e-03 | 2.001 |
+| 2 | trig_aniso | dirichlet | 4 | 0.0442 | 7.339e-06 | 3.007 | 2.103e-03 | 2.001 |
+| 1 | smooth_var | dirichlet | 0 | 0.7071 | 8.388e-02 | - | 1.023e+00 | - |
+| 1 | smooth_var | dirichlet | 1 | 0.3536 | 2.558e-02 | 1.713 | 5.430e-01 | 0.914 |
+| 1 | smooth_var | dirichlet | 2 | 0.1768 | 7.105e-03 | 1.848 | 2.735e-01 | 0.989 |
+| 1 | smooth_var | dirichlet | 3 | 0.0884 | 1.846e-03 | 1.944 | 1.364e-01 | 1.004 |
+| 1 | smooth_var | dirichlet | 4 | 0.0442 | 4.662e-04 | 1.986 | 6.810e-02 | 1.002 |
+| 2 | smooth_var | dirichlet | 0 | 0.7071 | 2.744e-02 | - | 3.867e-01 | - |
+| 2 | smooth_var | dirichlet | 1 | 0.3536 | 3.127e-03 | 3.133 | 1.004e-01 | 1.945 |
+| 2 | smooth_var | dirichlet | 2 | 0.1768 | 3.718e-04 | 3.072 | 2.522e-02 | 1.993 |
+| 2 | smooth_var | dirichlet | 3 | 0.0884 | 4.537e-05 | 3.034 | 6.296e-03 | 2.002 |
+| 2 | smooth_var | dirichlet | 4 | 0.0442 | 5.623e-06 | 3.012 | 1.573e-03 | 2.001 |
+| 2 | trig_aniso | neumann | 0 | 0.7071 | 2.851e-02 | - | 4.959e-01 | - |
+| 2 | trig_aniso | neumann | 1 | 0.3536 | 3.892e-03 | 2.873 | 1.341e-01 | 1.887 |
+| 2 | trig_aniso | neumann | 2 | 0.1768 | 4.828e-04 | 3.011 | 3.404e-02 | 1.978 |
+| 2 | trig_aniso | neumann | 3 | 0.0884 | 5.946e-05 | 3.021 | 8.482e-03 | 2.005 |
+| 2 | trig_aniso | neumann | 4 | 0.0442 | 7.370e-06 | 3.012 | 2.112e-03 | 2.006 |
+| 2 | trig_aniso | mixed_lr | 0 | 0.7071 | 3.064e-02 | - | 5.041e-01 | - |
+| 2 | trig_aniso | mixed_lr | 1 | 0.3536 | 3.955e-03 | 2.954 | 1.342e-01 | 1.910 |
+| 2 | trig_aniso | mixed_lr | 2 | 0.1768 | 4.816e-04 | 3.038 | 3.381e-02 | 1.989 |
+| 2 | trig_aniso | mixed_lr | 3 | 0.0884 | 5.921e-05 | 3.024 | 8.436e-03 | 2.003 |
+| 2 | trig_aniso | mixed_lr | 4 | 0.0442 | 7.351e-06 | 3.010 | 2.105e-03 | 2.003 |
+| 2 | trig_aniso | mixed_bl | 0 | 0.7071 | 3.238e-02 | - | 5.053e-01 | - |
+| 2 | trig_aniso | mixed_bl | 1 | 0.3536 | 3.971e-03 | 3.027 | 1.337e-01 | 1.918 |
+| 2 | trig_aniso | mixed_bl | 2 | 0.1768 | 4.803e-04 | 3.047 | 3.373e-02 | 1.987 |
+| 2 | trig_aniso | mixed_bl | 3 | 0.0884 | 5.912e-05 | 3.022 | 8.426e-03 | 2.001 |
+| 2 | trig_aniso | mixed_bl | 4 | 0.0442 | 7.346e-06 | 3.009 | 2.104e-03 | 2.002 |
+
+| r | problem | boundary | levels | L2 last3 fit | H1 last3 fit |
+|---:|---|---|---:|---:|---:|
+| 1 | trig_aniso | dirichlet | 5 | 1.984 | 1.006 |
+| 2 | trig_aniso | dirichlet | 5 | 3.013 | 2.001 |
+| 1 | smooth_var | dirichlet | 5 | 1.965 | 1.003 |
+| 2 | smooth_var | dirichlet | 5 | 3.023 | 2.002 |
+| 2 | trig_aniso | neumann | 5 | 3.017 | 2.005 |
+| 2 | trig_aniso | mixed_lr | 5 | 3.017 | 2.003 |
+| 2 | trig_aniso | mixed_bl | 5 | 3.016 | 2.001 |
+
+### 7.2 `voronoi_mixed`（混合边数非结构多边形；预注册 E1 族）
+
+| r | problem | boundary | lv | h | L2 error | L2 order | H1 error | H1 order |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | trig_aniso | dirichlet | 0 | 0.5090 | 1.090e-01 | - | 1.274e+00 | - |
+| 1 | trig_aniso | dirichlet | 1 | 0.2648 | 3.500e-02 | 1.739 | 6.417e-01 | 1.050 |
+| 1 | trig_aniso | dirichlet | 2 | 0.1321 | 8.721e-03 | 1.998 | 3.206e-01 | 0.998 |
+| 1 | trig_aniso | dirichlet | 3 | 0.0658 | 2.289e-03 | 1.919 | 1.606e-01 | 0.991 |
+| 2 | trig_aniso | dirichlet | 0 | 0.5090 | 1.405e-02 | - | 3.224e-01 | - |
+| 2 | trig_aniso | dirichlet | 1 | 0.2648 | 1.786e-03 | 3.157 | 8.309e-02 | 2.075 |
+| 2 | trig_aniso | dirichlet | 2 | 0.1321 | 2.156e-04 | 3.040 | 2.083e-02 | 1.989 |
+| 2 | trig_aniso | dirichlet | 3 | 0.0658 | 2.649e-05 | 3.008 | 5.200e-03 | 1.991 |
+
+| r | problem | boundary | levels | L2 last3 fit | H1 last3 fit |
+|---:|---|---|---:|---:|---:|
+| 1 | trig_aniso | dirichlet | 4 | 1.958 | 0.995 |
+| 2 | trig_aniso | dirichlet | 4 | 3.024 | 1.990 |
+
+### 7.3 `graded_hanging`（强分级差质量压力测试族；无阶数通过保证）
+
+| r | problem | boundary | lv | h | L2 error | L2 order | H1 error | H1 order |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | trig_aniso | dirichlet | 0 | 0.7906 | 1.097e-01 | - | 1.383e+00 | - |
+| 1 | trig_aniso | dirichlet | 1 | 0.4760 | 3.972e-02 | 2.003 | 7.992e-01 | 1.081 |
+| 1 | trig_aniso | dirichlet | 2 | 0.2586 | 1.077e-02 | 2.140 | 4.044e-01 | 1.117 |
+| 1 | trig_aniso | dirichlet | 3 | 0.1345 | 2.701e-03 | 2.115 | 2.010e-01 | 1.069 |
+| 2 | trig_aniso | dirichlet | 0 | 0.7906 | 3.849e-02 | - | 5.525e-01 | - |
+| 2 | trig_aniso | dirichlet | 1 | 0.4760 | 5.260e-03 | 3.923 | 1.521e-01 | 2.543 |
+| 2 | trig_aniso | dirichlet | 2 | 0.2586 | 6.101e-04 | 3.532 | 3.794e-02 | 2.276 |
+| 2 | trig_aniso | dirichlet | 3 | 0.1345 | 7.287e-05 | 3.251 | 9.392e-03 | 2.136 |
+
+| r | problem | boundary | levels | L2 last3 fit | H1 last3 fit |
+|---:|---|---|---:|---:|---:|
+| 1 | trig_aniso | dirichlet | 4 | 2.127 | 1.092 |
+| 2 | trig_aniso | dirichlet | 4 | 3.385 | 2.203 |
+
+强分级下 `d²/A` 与边长比逐层增大，观测阶不保证；丢失/异常速率均如实报告，未修复网格或加稳定化。质量指标见 §3.1/§3.2 与 §8。
+
+### 7.4 通量 L2 诊断与预注册 E1 对照（保留原预注册目标）
 
 - 预注册 E1 目标：pressure/flux order r+1 within 0.25 on non-graded hanging/voronoi_mixed；压力全过=True，通量全过=False。
 - 通量红行 series：`['hanging-trig_aniso-dirichlet-r1', 'hanging-trig_aniso-dirichlet-r2', 'hanging-smooth_var-dirichlet-r1', 'hanging-smooth_var-dirichlet-r2', 'hanging-trig_aniso-neumann-r2', 'hanging-trig_aniso-mixed_lr-r2', 'hanging-trig_aniso-mixed_bl-r2', 'voronoi_mixed-trig_aniso-dirichlet-r1', 'voronoi_mixed-trig_aniso-dirichlet-r2']`；压力红行 series：`[]`。
 
-| series | family | r | levels | P adjacent rates | Q adjacent rates | P last3 fit | Q last3 fit | E1 pressure | E1 flux | max KKT | max cell balance |
-|---|---|---:|---|---|---|---:|---:|---|---|---:|---:|
-| hanging-trig_aniso-dirichlet | hanging | 1 | 5 | [1.768, 1.911, 1.974, 1.995] | [0.894, 0.950, 0.984, 0.997] | 1.984 | 0.990 | pass | fail | 1.45e-14 | 1.01e-13 |
-| hanging-trig_aniso-dirichlet | hanging | 2 | 5 | [3.058, 3.043, 3.018, 3.007] | [1.896, 1.981, 2.002, 2.005] | 3.013 | 2.004 | pass | fail | 2.93e-14 | 3.65e-13 |
-| hanging-smooth_var-dirichlet | hanging | 1 | 5 | [1.713, 1.848, 1.944, 1.986] | [0.880, 0.932, 0.976, 0.994] | 1.965 | 0.985 | pass | fail | 1.63e-14 | 1.29e-13 |
-| hanging-smooth_var-dirichlet | hanging | 2 | 5 | [3.133, 3.072, 3.034, 3.012] | [2.062, 2.027, 2.019, 2.013] | 3.023 | 2.016 | pass | fail | 4.42e-14 | 6.31e-13 |
-| hanging-trig_aniso-neumann | hanging | 2 | 5 | [2.873, 3.011, 3.021, 3.012] | [1.792, 1.882, 1.939, 1.972] | 3.017 | 1.955 | pass | fail | 2.32e-14 | 4.87e-11 |
-| hanging-trig_aniso-mixed_lr | hanging | 2 | 5 | [2.954, 3.038, 3.024, 3.010] | [1.813, 1.910, 1.964, 1.986] | 3.017 | 1.975 | pass | fail | 2.72e-14 | 3.80e-13 |
-| hanging-trig_aniso-mixed_bl | hanging | 2 | 5 | [3.027, 3.047, 3.022, 3.009] | [1.861, 1.956, 1.986, 1.996] | 3.016 | 1.991 | pass | fail | 3.47e-14 | 2.73e-13 |
-| voronoi_mixed-trig_aniso-dirichlet | voronoi_mixed | 1 | 4 | [1.739, 1.998, 1.919] | [0.808, 1.017, 0.949] | 1.958 | 0.983 | pass | fail | 5.39e-14 | 3.47e-13 |
-| voronoi_mixed-trig_aniso-dirichlet | voronoi_mixed | 2 | 4 | [3.157, 3.040, 3.008] | [1.984, 2.003, 1.979] | 3.024 | 1.991 | pass | fail | 1.30e-12 | 4.49e-11 |
-| graded_hanging-trig_aniso-dirichlet | graded_hanging | 1 | 4 | [2.003, 2.140, 2.115] | [1.046, 1.131, 1.089] | 2.127 | 1.109 | not-guaranteed | not-guaranteed | 1.09e-14 | 5.00e-13 |
-| graded_hanging-trig_aniso-dirichlet | graded_hanging | 2 | 4 | [3.923, 3.532, 3.251] | [2.783, 2.227, 2.083] | 3.385 | 2.152 | not-guaranteed | not-guaranteed | 2.59e-13 | 3.32e-11 |
+| family | r | problem | boundary | P L2 last3 fit | P H1 last3 fit | Q L2 last3 fit | E1 pressure | E1 flux | max KKT |
+|---|---:|---|---|---:|---:|---:|---|---|---:|
+| hanging | 1 | trig_aniso | dirichlet | 1.984 | 1.006 | 0.990 | pass | fail | 1.45e-14 |
+| hanging | 2 | trig_aniso | dirichlet | 3.013 | 2.001 | 2.004 | pass | fail | 2.93e-14 |
+| hanging | 1 | smooth_var | dirichlet | 1.965 | 1.003 | 0.985 | pass | fail | 1.63e-14 |
+| hanging | 2 | smooth_var | dirichlet | 3.023 | 2.002 | 2.016 | pass | fail | 4.42e-14 |
+| hanging | 2 | trig_aniso | neumann | 3.017 | 2.005 | 1.955 | pass | fail | 2.32e-14 |
+| hanging | 2 | trig_aniso | mixed_lr | 3.017 | 2.003 | 1.975 | pass | fail | 2.72e-14 |
+| hanging | 2 | trig_aniso | mixed_bl | 3.016 | 2.001 | 1.991 | pass | fail | 3.47e-14 |
+| voronoi_mixed | 1 | trig_aniso | dirichlet | 1.958 | 0.995 | 0.983 | pass | fail | 5.39e-14 |
+| voronoi_mixed | 2 | trig_aniso | dirichlet | 3.024 | 1.990 | 1.991 | pass | fail | 1.30e-12 |
+| graded_hanging | 1 | trig_aniso | dirichlet | 2.127 | 1.092 | 1.109 | not-guaranteed | not-guaranteed | 1.09e-14 |
+| graded_hanging | 2 | trig_aniso | dirichlet | 3.385 | 2.203 | 2.152 | not-guaranteed | not-guaranteed | 2.59e-13 |
 
-每层误差、h、自由度、KKT/宏观平衡残差与 harness 值见 `results.json` 的 `convergence[*].rows`。所有相邻速率均已在上表列出；E1 判定用末三点拟合（容差 0.25），保持预注册设置。
+**红行说明（结果而非调参理由）：** 通量 L2 观测阶为 r（r=1 ~1、r=2 ~2），比预注册 r+1 少一阶；压力 L2 为 r+1；压力破片 H1 观测阶亦为 r（新增诊断量，非预注册 E1 目标）。未改网格、未加稳定化、未删除失败层、未做结果依赖调参。§4.3 共形细网格 RT 诊断给出 r+1/r+1，支持“宏观 P_r(K) 压力限制导致通量降阶”的归因；这只是数值证据/解释，不是证明。
 
-**红行说明（结果而非调参理由）：** r=1 通量阶 ~1、r=2 通量阶 ~2，均比预注册 r+1 少一阶；压力阶仍为 r+1。未改网格、未加稳定化、未删除失败层、未做结果依赖调参。§4.3 的共形细网格 RT 诊断给出 r+1/r+1，支持“宏观 P_r(K) 压力限制导致通量降阶”的归因；这只是数值证据/解释，不是证明。
+### 7.5 `nonconvex_l_hanging` 精确补丁（单层；非收敛序列）
 
-## 8. 差质量 `graded_hanging` 压测（无阶数通过保证）
+非凸 L 形宏胞 + 两个矩形胞、带共线 T-junction 顶点；单层 `h` 固定，故无收敛阶。下表给出每种 r/problem 在四种边界划分上的最大 L2 与 H1 误差（原始误差细分见 §4 与 `results.json`）。
 
-| r | lv | h | P L2 | Q L2 | max d²/A | max edge ratio | min area | KKT | cell balance | harness |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 0 | 0.7906 | 1.097e-01 | 1.647e+00 | 7.1 | 7.0 | 1.95e-02 | 1.63e-15 | 1.74e-13 | 3.47e-13 |
-| 1 | 1 | 0.4760 | 3.972e-02 | 9.690e-01 | 15.1 | 15.0 | 2.20e-03 | 1.09e-14 | 2.69e-13 | 2.96e-13 |
-| 1 | 2 | 0.2586 | 1.077e-02 | 4.860e-01 | 31.0 | 31.0 | 2.44e-04 | 8.08e-15 | 4.89e-13 | 6.73e-13 |
-| 1 | 3 | 0.1345 | 2.701e-03 | 2.385e-01 | 63.0 | 63.0 | 1.53e-05 | 1.00e-14 | 5.00e-13 | 1.00e-12 |
-| 2 | 0 | 0.7906 | 3.849e-02 | 8.380e-01 | 7.1 | 7.0 | 1.95e-02 | 3.43e-14 | 1.67e-12 | 1.78e-12 |
-| 2 | 1 | 0.4760 | 5.260e-03 | 2.041e-01 | 15.1 | 15.0 | 2.20e-03 | 1.03e-13 | 3.14e-12 | 6.27e-12 |
-| 2 | 2 | 0.2586 | 6.101e-04 | 5.249e-02 | 31.0 | 31.0 | 2.44e-04 | 1.33e-13 | 5.12e-12 | 1.02e-11 |
-| 2 | 3 | 0.1345 | 7.287e-05 | 1.345e-02 | 63.0 | 63.0 | 1.53e-05 | 2.59e-13 | 3.32e-11 | 4.94e-11 |
+| r | problem | h | max L2 error | max H1 error | 收敛阶 |
+|---:|---|---:|---:|---:|---|
+| 1 | poly2_iso | 1.4142 | 7.357e-02 | 5.788e-01 | - |
+| 1 | poly2_aniso | 1.4142 | 1.339e-01 | 8.635e-01 | - |
+| 2 | poly2_iso | 1.4142 | 3.463e-14 | 3.288e-13 | - |
+| 2 | poly2_aniso | 1.4142 | 8.826e-14 | 1.419e-12 | - |
 
-- r=1 `graded_hanging`：P rates=[2.003, 2.140, 2.115] fit=2.1271301680872705; Q rates=[1.046, 1.131, 1.089] fit=1.109260896485816; max KKT=1.09e-14。
-- r=2 `graded_hanging`：P rates=[3.923, 3.532, 3.251] fit=3.3848246449689134; Q rates=[2.783, 2.227, 2.083] fit=2.151546311536444; max KKT=2.59e-13。
+## 8. `graded_hanging` 质量指标与压力测试补充
 
-`nonconvex_l_hanging`/`hanging` 精确补丁：r=2 全部通过=True；r=1 通量红行=16（保留预注册红行）。分级网格的 h 为最大直径；强分级下 d²/A 与边长比逐层增大，观测阶不保证，丢失/异常速率均如实报告，未修复网格或加稳定化。
+| lv | cells | max d²/A | max edge ratio | min area | max edge |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 10 | 7.14 | 7.00 | 1.95e-02 | 0.750 |
+| 1 | 40 | 15.07 | 15.00 | 2.20e-03 | 0.438 |
+| 2 | 160 | 31.03 | 31.00 | 2.44e-04 | 0.234 |
+| 3 | 640 | 63.02 | 63.00 | 1.53e-05 | 0.121 |
+
+`nonconvex_l_hanging`/`hanging` 精确补丁：r=2 全部通过=True；r=1 通量红行=16（保留预注册红行）。分级网格的 h 为最大直径；误差/阶数见 §7.3，质量指标见上表。
 
 ## 9. 灵敏度：锁定规则 vs +4 辅助规则（仅诊断）
 
@@ -330,8 +427,8 @@ SPD 汇总：`W_ff` 全正=True；压力质量全正=True；压力 Gram 块全 S
 ## 10. 增量证据与可复现性
 
 - 每次完成用例/层/系列均写回 `results.json` 并带 `partial=True`；全部完成后 `partial=False`。
-- 完成 section：`[{'name': 'parameters', 'status': 'ok', 'seconds': 0.22273015975952148}, {'name': 'scope_controls', 'status': 'ok', 'seconds': 0.6365621089935303}, {'name': 'mesh_topology', 'status': 'ok', 'seconds': 7.6972973346710205}, {'name': 'voronoi_identity', 'status': 'ok', 'seconds': 3.5435049533843994}, {'name': 'exactness', 'status': 'ok', 'seconds': 1.5972027778625488}, {'name': 'conservation', 'status': 'ok', 'seconds': 3.674670696258545}, {'name': 'spd_kernel', 'status': 'ok', 'seconds': 1.51133394241333}, {'name': 'internal_activity', 'status': 'ok', 'seconds': 0.04060006141662598}, {'name': 'convergence', 'status': 'ok', 'seconds': 68.73911595344543}, {'name': 'conforming_fine_diagnostic', 'status': 'ok', 'seconds': 3.3656692504882812}, {'name': 'poor_quality', 'status': 'ok', 'seconds': 0.0002617835998535156}, {'name': 'sensitivity', 'status': 'ok', 'seconds': 1.7508158683776855}]`；错误：`[]`。
-- 命令：`~/miniconda3/envs/py312/bin/python probe/energy/pf-rt-polygon-macro/probe.py`；总运行 92.9s。
+- 完成 section：`[{'name': 'parameters', 'status': 'ok', 'seconds': 0.23510503768920898}, {'name': 'scope_controls', 'status': 'ok', 'seconds': 0.6921751499176025}, {'name': 'mesh_topology', 'status': 'ok', 'seconds': 7.246335983276367}, {'name': 'voronoi_identity', 'status': 'ok', 'seconds': 3.3674490451812744}, {'name': 'exactness', 'status': 'ok', 'seconds': 1.5814590454101562}, {'name': 'conservation', 'status': 'ok', 'seconds': 3.3574910163879395}, {'name': 'spd_kernel', 'status': 'ok', 'seconds': 1.4162499904632568}, {'name': 'internal_activity', 'status': 'ok', 'seconds': 0.03976583480834961}, {'name': 'convergence', 'status': 'ok', 'seconds': 77.7135238647461}, {'name': 'conforming_fine_diagnostic', 'status': 'ok', 'seconds': 3.2114369869232178}, {'name': 'poor_quality', 'status': 'ok', 'seconds': 0.00030112266540527344}, {'name': 'sensitivity', 'status': 'ok', 'seconds': 1.6641740798950195}]`；错误：`[]`。
+- 命令：`~/miniconda3/envs/py312/bin/python probe/energy/pf-rt-polygon-macro/probe.py`；总运行 100.6s。
 - 产物：`results.json`（机器可读）、`report.md`、`verdict-num.json`、`probe.log`。
 - 上下文安全：`solve(system)` 按 system token 恢复对应装配上下文（不在组装多个算例后误用最后一个 context）；残差/守恒辅助函数使用匹配 context；无 context 的 flux/reconstruct 对已解自由度按存解匹配，对同解多边界缓存或任意自由度明确拒绝。
 - 未删除任何失败网格/层/红行；未做结果依赖重调；`quadrature_extra` 已从公开方案构造器移除，仅诊断 helper 保留 `+4`。
@@ -395,23 +492,28 @@ SPD 汇总：`W_ff` 全正=True；压力质量全正=True；压力 Gram 块全 S
     "observed_hanging_trig_dirichlet_fits": {
       "r1": {
         "pressure_fitted_last3": 1.9842507542212393,
+        "pressure_h1_fitted_last3": 1.0061400079599703,
         "flux_fitted_last3": 0.9901560830494467
       },
       "r2": {
         "pressure_fitted_last3": 3.012672609173762,
+        "pressure_h1_fitted_last3": 2.0013962847830893,
         "flux_fitted_last3": 2.003735332494709
       }
     },
     "observed_voronoi_trig_dirichlet_fits": {
       "r1": {
         "pressure_fitted_last3": 1.9582617002372937,
+        "pressure_h1_fitted_last3": 0.9945949906917896,
         "flux_fitted_last3": 0.9830077603607144
       },
       "r2": {
         "pressure_fitted_last3": 3.023994053921752,
+        "pressure_h1_fitted_last3": 1.9899490206437922,
         "flux_fitted_last3": 1.991217081375088
       }
     },
+    "pressure_error_norm_definition": "L2 = pressure L2 error; H1 = broken H1 norm sqrt(||p_h-p||_L2^2 + ||grad(p_h-p)||_L2^2) with macro pressure discontinuous across original cells",
     "max_kkt_relative_residual": 1.3014542707215819e-12,
     "max_macro_balance_residual_assembled_load": 4.8677506470085063e-11,
     "sensitivity": {
