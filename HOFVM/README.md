@@ -124,6 +124,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceDyadicIncidenceDepth2` | **depth-2 dyadic face incidence (2026-12-18):** 16 cells / 48 faces, `faceMate2` involution, boundary characterization, and full shared-face image equalities. |
 | `PFRTTri/ReferenceMixedEdge2RT1` | **RT1 weak-Dirichlet edge2 / essential-Neumann edges0,1 (2026-12-18):** concrete reduced KKT and boundary data interface. |
 | `PFRTTri/ReferenceMixedEdge2RT2` | **RT2 weak-Dirichlet edge2 / essential-Neumann edges0,1 (2026-12-18):** concrete reduced KKT and boundary data interface. |
+| `PFRTTri/ReferenceDyadicDepth2PhysicalConservation` | **depth-2 dyadic physical conservation (2026-12-18):** depth-2 affine data, 16-cell conservation under zeroth-moment hanti, and explicit nonzero RT1/RT2 witnesses with boundary value 1. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2` | **explicit nonzero RT2 first-level dyadic physical balance (2026-12-18):** RT2 face-moment matrix bridge, concrete rational coefficients, and boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessNonzeroGluing` | **nonzero shared-face gluing witness (2026-12-18):** RT1 A/M diagonal shared-face moments `+1/-1` with physical balance boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing` | **nonzero shared-face gluing witness (RT2, 2026-12-18):** RT2 A/M shared-face moments `+1/-1` with boundary value `1`. |

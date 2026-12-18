@@ -3802,6 +3802,30 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：一般深度 n 的递归 incidence、其他边组合、全局边界兼容/装配、
   真实插值/离散解、P5 与最终收口。
 
+### 0.9b330 Goal 收口审计与深度 2 P5（2026-12-18）
+
+- New reset goal is in effect: stop local-interface proliferation and move toward
+  closure.
+- Added `research/lean/pf-rt-tri-closure-gap-audit-2026-12-18.md`:
+  - current assets are local/reference-cell/local-diagnostic;
+  - scheme-level gaps remain: global coupled assembly, global boundary semantics,
+    true RT/P interpolation, discrete error equation, P3/P4 root theorem, P5
+    global bridge;
+  - frozen local-variant families: more local mixed-boundary/spec partitions,
+    depth-3+/depth-2 witness or conservation variants, local Taylor/SPD/Gram/
+    gauge variants, local boundary data interfaces and local conservation
+    witnesses;
+  - recommended next closure path: global coupled assembly over a generic
+    finite mesh/incidence interface with a non-vacuous depth-1/2 instance.
+- Added `HOFVM/PFRTTri/ReferenceDyadicDepth2PhysicalConservation.lean` and
+  imported it:
+  - depth-2 `depth2J/depth2V` matches `dyadicMap 2`;
+  - 16-cell det positivity and depth-2 RT1/RT2 physical conservation under
+    zeroth-moment hanti;
+  - explicit single-cell boundary witnesses with divergence sum `1`;
+  - this is a direct instance of the existing incidence, not a new global P5
+    root theorem; do not extend to depth≥3 variants under the new goal.
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
