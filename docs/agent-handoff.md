@@ -3372,6 +3372,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：完整局部 Dirichlet/mixed KKT、RT2 面矩参数化、边界 RHS 兼容、
   全局装配与 P5。
 
+### 0.9b300 Goal Round 282 进展：RT2 面矩边界数据参数化（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDirichletRT2.lean` 并接入 `HOFVM.lean`：
+  - `dofMatrixRT2R_mul_freeFluxNRT2`；
+  - `faceDataEmbeddingRT2`、`rt2FaceLift`、`rt2PrescribedFlux`；
+  - `rt2PrescribedFlux_faceMoment`：任意九个面矩数据 `g` 与自由内部通量
+    `x` 构造的 RT2 系数向量其九个面矩恰为 `g`；
+  - `rt2_flux_decomposition`：任意 RT2 系数向量唯一分解为面矩提升 +
+    `freeFluxNRT2` 自由内部通量；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：完整局部 Dirichlet/mixed KKT、边界 RHS 兼容、全局装配与 P5。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

@@ -120,3 +120,4 @@ import HOFVM.PFRTTri.ReferenceDyadicFirstPatchConservation
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitness
 import HOFVM.PFRTTri.ReferenceRTDofReal
 import HOFVM.PFRTTri.ReferenceDirichletRT1
+import HOFVM.PFRTTri.ReferenceDirichletRT2
