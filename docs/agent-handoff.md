@@ -3329,6 +3329,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：把实矩双射与具体边界条件/边界 DOF 限制、物理面矩、全局装配与
   P5 根定理连接。
 
+### 0.9b297 Goal Round 280 补充：实矩双射变异测试与 835 定理 gate（2026-12-18）
+
+- 对 `dofMatrixRT1R_exists_unique` 的结论 `mulVec c = m` 做 `= 0` 变异：
+  **MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 121；
+  - Placeholders/axioms 0；
+  - 835 theorems checked，0 failures；
+  - 802 unconditional、33 conditional；
+  - theorem-tree sync files=121，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：把实矩双射与具体边界条件/边界 DOF 限制、物理面矩、全局装配与
+  P5 根定理连接。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
