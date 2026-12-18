@@ -1,15 +1,5 @@
 [
   {
-    "id": "E_Rmodel_error",
-    "status": "open",
-    "priority": 2,
-    "from": "R_model",
-    "to": "I_error",
-    "obligation": "从方程/数据定义实际离散解、load moments 与离散误差方程",
-    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rmodel_error.md",
-    "next": "定义 physical load functional、global solution operator、error equation"
-  },
-  {
     "id": "E_error_P3",
     "status": "open",
     "priority": 2,
@@ -47,6 +37,16 @@
     "to": "I_global",
     "obligation": "从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rspec_global.md",
-    "next": "两胞 RT1 全矩实例已证；继续 RT2/多胞/全局物理 C rank"
+    "next": "两胞 RT1/RT2 全矩实例已证；继续一般多胞/全局物理 C rank"
+  },
+  {
+    "id": "E_global_P2",
+    "status": "partial",
+    "priority": 1,
+    "from": "I_global",
+    "to": "L_P2",
+    "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P2.md",
+    "next": "两胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞共享面 C 的 rank 与全局 Bstack 单射"
   }
 ]

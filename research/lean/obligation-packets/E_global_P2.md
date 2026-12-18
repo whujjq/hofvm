@@ -2,12 +2,12 @@
 
 Project: pf-rt-tri
 Link: `I_global` -> `L_P2`
-Status: **open**  Priority: 1
+Status: **partial**  Priority: 1
 
 ## Root / source context
 
 - `I_global` [partial]: 全局耦合装配接口
-  - 通用 finite-index KKT、block W、stacked constraint B,C、两胞 RT1 continuity 实例；完整物理 C rank 未证。
+  - 通用 finite-index KKT、block W、stacked B,C；两胞 RT1/RT2 全矩连续性实例已证；一般多胞物理 C rank 未证。
 
 ## Target / leaf context
 
@@ -21,16 +21,18 @@ Status: **open**  Priority: 1
 
 ## Required next step
 
-完整物理全矩共享面 C 的 rank；减少 global theorem 的 Bstack 单射为已证几何/代数结论
+两胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞共享面 C 的 rank 与全局 Bstack 单射
 
 ## Acceptance criteria
 
-- [ ] full-moment physical C rank proof
+- [ ] RT2 and general multi-cell shared-face all-moment C rank proof
 - [ ] (leaf) 由真实全局 B/C/边界行证明 stacked constraint 单射
 - [ ] (leaf) 全局 Schur 正定或等价 mixed inf-sup
 
 ## Suggested Lean files
 
+- `HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean`
 
 ## Guardrails

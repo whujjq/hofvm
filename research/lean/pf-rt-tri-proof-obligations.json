@@ -107,9 +107,10 @@
       "kind": "intermediate",
       "title": "全局耦合装配接口",
       "status": "partial",
-      "description": "通用 finite-index KKT、block W、stacked constraint B,C；两胞 RT1 单 DOF 及 edge1 两阶全矩连续性实例已证；RT2/一般多胞物理 C rank 未证。",
+      "description": "通用 finite-index KKT、block W、stacked B,C；两胞 RT1/RT2 全矩连续性实例已证；一般多胞物理 C rank 未证。",
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean",
         "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean"
       ]
     },
@@ -142,10 +143,11 @@
       "kind": "intermediate",
       "title": "真实 RT/P 插值与压力投影",
       "status": "partial",
-      "description": "实系数 RT1/RT2 解析矩泛函已闭合；canonical H(div) RT/P interpolation、Piola pullback、pressure L2 projection 仍未定义。",
+      "description": "实系数 RT1/RT2 解析矩泛函已闭合；参考胞 RT1 实矩插值与局部 divergence bridge 已证；完整 P1 commuting diagram、pressure L2 projection、global piecewise interpolation、RT2 插值未完成。",
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean",
         "HOFVM/PFRTTri/ReferenceDyadicRT1.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
         "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
       ]
     },
@@ -153,9 +155,11 @@
       "id": "I_error",
       "kind": "intermediate",
       "title": "离散解、误差方程与残差",
-      "status": "open",
-      "description": "离散格式解、physical load moments、离散误差方程与 consistency residual 未定义。",
-      "lean_files": []
+      "status": "partial",
+      "description": "参考胞 P1/P2 load moments/functional/reference load KKT 已定义；global source/load lifting、global solution operator 与 discrete error equation 未定义。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
+      ]
     },
     {
       "id": "I_P5",
@@ -327,7 +331,7 @@
       "status": "partial",
       "priority": 1,
       "obligation": "从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT",
-      "next": "两胞 RT1 全矩实例已证；继续 RT2/多胞/全局物理 C rank",
+      "next": "两胞 RT1/RT2 全矩实例已证；继续一般多胞/全局物理 C rank",
       "acceptance": [
         "Bstack injective on a non-vacuous full-moment instance"
       ]
@@ -351,24 +355,27 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-      "next": "已证实系数多项式矩泛函；下一步定义 canonical RT interpolant、物理 Piola pullback 和 pressure L2 projection",
+      "next": "参考胞 RT1 插值已证；下一步完整 P1 commuting diagram、pressure L2 projection、RT2 插值与 global piecewise interpolation",
       "acceptance": [
         "canonical RT/P interpolation/projection definition + real moment bridge"
       ],
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
+        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean"
       ]
     },
     {
       "id": "E_Rmodel_error",
       "from": "R_model",
       "to": "I_error",
-      "status": "open",
+      "status": "partial",
       "priority": 2,
       "obligation": "从方程/数据定义实际离散解、load moments 与离散误差方程",
-      "next": "定义 physical load functional、global solution operator、error equation",
+      "next": "参考胞 load 泛函已定义；下一步 global source/load lifting、global solution operator 与 discrete error equation",
       "acceptance": [
-        "actual discrete error equation"
+        "global physical load/solution and actual discrete error equation"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
       ]
     },
     {
@@ -414,12 +421,13 @@
       "status": "partial",
       "priority": 1,
       "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
-      "next": "两胞 RT1 edge1 两阶全矩 C/Bstack 已证；下一步 RT2 全矩 C、一般多胞共享面 C 的 rank 与 Bstack 单射",
+      "next": "两胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞共享面 C 的 rank 与全局 Bstack 单射",
       "acceptance": [
         "RT2 and general multi-cell shared-face all-moment C rank proof"
       ],
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean"
       ]
     },
     {

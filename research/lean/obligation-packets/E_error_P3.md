@@ -6,8 +6,8 @@ Status: **open**  Priority: 2
 
 ## Root / source context
 
-- `I_error` [open]: 离散解、误差方程与残差
-  - 离散格式解、physical load moments、离散误差方程与 consistency residual 未定义。
+- `I_error` [partial]: 离散解、误差方程与残差
+  - 参考胞 P1/P2 load moments/functional/reference load KKT 已定义；global source/load lifting、global solution operator 与 discrete error equation 未定义。
 
 ## Target / leaf context
 
@@ -33,6 +33,7 @@ P3/P4 root theorem without LP assumption
 
 ## Suggested Lean files
 
+- `HOFVM/PFRTTri/ReferencePhysicalLoad.lean`
 
 ## Guardrails
 

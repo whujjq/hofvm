@@ -41,9 +41,6 @@
 
 ## Links (highest priority first)
 
-- E_Rmodel_error [open, p2] R_model -> I_error: 从方程/数据定义实际离散解、load moments 与离散误差方程
-  - next: 定义 physical load functional、global solution operator、error equation
-  - acceptance: actual discrete error equation
 - E_error_P3 [open, p2] I_error -> L_P3: 从误差方程、稳定性和插值逼近推出 P3/P4 根收敛
   - next: P3/P4 root theorem without LP assumption
   - acceptance: declared order convergence root
@@ -54,22 +51,26 @@
   - next: discrete error equation
   - acceptance: error equation
 - E_Rspec_global [partial, p1] R_spec -> I_global: 从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT
-  - next: 两胞 RT1 全矩实例已证；继续 RT2/多胞/全局物理 C rank
+  - next: 两胞 RT1/RT2 全矩实例已证；继续一般多胞/全局物理 C rank
   - acceptance: Bstack injective on a non-vacuous full-moment instance
 - E_global_P2 [partial, p1] I_global -> L_P2: 全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性
-  - next: 两胞 RT1 edge1 两阶全矩 C/Bstack 已证；下一步 RT2 全矩 C、一般多胞共享面 C 的 rank 与 Bstack 单射
+  - next: 两胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞共享面 C 的 rank 与全局 Bstack 单射
   - acceptance: RT2 and general multi-cell shared-face all-moment C rank proof
-  - files: HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean
+  - files: HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean, HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean
 - E_global_P5 [partial, p1] I_global -> I_P5: 由全局耦合 flux/pressure 与共享面粘合连接 P5 全矩物理守恒
   - next: 从完整 C/Bstack 和 physical face moment 定义全局 P5 balance
   - acceptance: global all-moment physical bridge
 - E_P5_leaf [partial, p2] I_P5 -> L_P5: P5 全局物理桥闭合
   - next: all-moment global physical bridge
   - acceptance: global P5 root bridge
+- E_Rmodel_error [partial, p2] R_model -> I_error: 从方程/数据定义实际离散解、load moments 与离散误差方程
+  - next: 参考胞 load 泛函已定义；下一步 global source/load lifting、global solution operator 与 discrete error equation
+  - acceptance: global physical load/solution and actual discrete error equation
+  - files: HOFVM/PFRTTri/ReferencePhysicalLoad.lean
 - E_Rmodel_interp [partial, p2] R_model -> I_interp: 从精确解假设构造真实 RT/P 插值与压力投影
-  - next: 已证实系数多项式矩泛函；下一步定义 canonical RT interpolant、物理 Piola pullback 和 pressure L2 projection
+  - next: 参考胞 RT1 插值已证；下一步完整 P1 commuting diagram、pressure L2 projection、RT2 插值与 global piecewise interpolation
   - acceptance: canonical RT/P interpolation/projection definition + real moment bridge
-  - files: HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean
 - E_Rspec_boundary [partial, p2] R_spec -> I_boundary: 从 spec 边界规则构造全局边界行/数据提升/兼容
   - next: 全局 Dirichlet/Neumann/mixed partition、纯 Neumann 均零 gauge、constraint RHS shift
   - acceptance: all boundary cases global existence/compatibility

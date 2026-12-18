@@ -1,0 +1,1306 @@
+import HOFVM.BoundaryFace
+import HOFVM.BrambleHilbert
+import HOFVM.CoerciveInfSup
+import HOFVM.EnergyGram
+import HOFVM.EnergyInfSup
+import HOFVM.GaussQuadrature
+import HOFVM.GlobalConsistency
+import HOFVM.Lagrange1D
+import HOFVM.LineRestriction
+import HOFVM.MomentCancellation
+import HOFVM.P2Energy
+import HOFVM.PFRTTri.AffinePiolaEnergy
+import HOFVM.PFRTTri.AffinePiolaKKT
+import HOFVM.PFRTTri.AffinePiolaMeasure
+import HOFVM.PFRTTri.AffinePiolaRT2
+import HOFVM.PFRTTri.AffinePiolaRT2Measure
+import HOFVM.PFRTTri.FinitePatchConservation
+import HOFVM.PFRTTri.FinitePatchEnergy
+import HOFVM.PFRTTri.GaugeAlgebra
+import HOFVM.PFRTTri.GaugeBijective
+import HOFVM.PFRTTri.KktAlgebra
+import HOFVM.PFRTTri.KktBijective
+import HOFVM.PFRTTri.LocalConstraintRT1
+import HOFVM.PFRTTri.ReferenceActualNorms
+import HOFVM.PFRTTri.ReferenceAffineChange
+import HOFVM.PFRTTri.ReferenceAffineDerivative
+import HOFVM.PFRTTri.ReferenceAffinePullback
+import HOFVM.PFRTTri.ReferenceAffineRT1Taylor
+import HOFVM.PFRTTri.ReferenceAffineRT2Taylor
+import HOFVM.PFRTTri.ReferenceAffineTaylorApprox
+import HOFVM.PFRTTri.ReferenceBetaIntegral
+import HOFVM.PFRTTri.ReferenceConservation
+import HOFVM.PFRTTri.ReferenceDirichletKKT
+import HOFVM.PFRTTri.ReferenceDirichletRT1
+import HOFVM.PFRTTri.ReferenceDirichletRT2
+import HOFVM.PFRTTri.ReferenceDivergenceCompatibility
+import HOFVM.PFRTTri.ReferenceDyadicDepth2PhysicalConservation
+import HOFVM.PFRTTri.ReferenceDyadicFirstPatchConservation
+import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitness
+import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessNonzeroGluing
+import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessRT2
+import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing
+import HOFVM.PFRTTri.ReferenceDyadicGlobalP1
+import HOFVM.PFRTTri.ReferenceDyadicGlobalP2
+import HOFVM.PFRTTri.ReferenceDyadicIncidence
+import HOFVM.PFRTTri.ReferenceDyadicIncidenceDepth2
+import HOFVM.PFRTTri.ReferenceDyadicMesh
+import HOFVM.PFRTTri.ReferenceDyadicRT1
+import HOFVM.PFRTTri.ReferenceDyadicRT2
+import HOFVM.PFRTTri.ReferenceDyadicScaling
+import HOFVM.PFRTTri.ReferenceDyadicTaylor
+import HOFVM.PFRTTri.ReferenceEdgeIntegral
+import HOFVM.PFRTTri.ReferenceEnergyMeasure
+import HOFVM.PFRTTri.ReferenceEvalIntegral
+import HOFVM.PFRTTri.ReferenceFinitePartition
+import HOFVM.PFRTTri.ReferenceFinitePatchConvergence
+import HOFVM.PFRTTri.ReferenceFinitePatchTaylor
+import HOFVM.PFRTTri.ReferenceGlobalBlockAssembly
+import HOFVM.PFRTTri.ReferenceGlobalContinuityRT1
+import HOFVM.PFRTTri.ReferenceGlobalContinuityRT2
+import HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly
+import HOFVM.PFRTTri.ReferenceGrowingPatchConvergence
+import HOFVM.PFRTTri.ReferenceGrowingPatchTotalConvergence
+import HOFVM.PFRTTri.ReferenceIntegralCast
+import HOFVM.PFRTTri.ReferenceInterpolationRT1
+import HOFVM.PFRTTri.ReferenceLebesgueTriangle
+import HOFVM.PFRTTri.ReferenceLineMeasure
+import HOFVM.PFRTTri.ReferenceMatrixNorm
+import HOFVM.PFRTTri.ReferenceMeasureConservation
+import HOFVM.PFRTTri.ReferenceMeasureMoments
+import HOFVM.PFRTTri.ReferenceMixedBoundaryData
+import HOFVM.PFRTTri.ReferenceMixedEdge2RT1
+import HOFVM.PFRTTri.ReferenceMixedEdge2RT2
+import HOFVM.PFRTTri.ReferenceMixedRT1
+import HOFVM.PFRTTri.ReferenceMixedRT2
+import HOFVM.PFRTTri.ReferenceMixedSpecData
+import HOFVM.PFRTTri.ReferenceMixedSpecWeakDirichlet
+import HOFVM.PFRTTri.ReferenceMonomialMass
+import HOFVM.PFRTTri.ReferenceMonomialMass3
+import HOFVM.PFRTTri.ReferenceMonomialMass3Bridge
+import HOFVM.PFRTTri.ReferencePhysicalConservation
+import HOFVM.PFRTTri.ReferencePhysicalFaceMoment
+import HOFVM.PFRTTri.ReferencePhysicalLoad
+import HOFVM.PFRTTri.ReferencePiolaAlgebra
+import HOFVM.PFRTTri.ReferencePiolaDivergence
+import HOFVM.PFRTTri.ReferencePiolaWeakDivergence
+import HOFVM.PFRTTri.ReferencePointwiseCoercivity
+import HOFVM.PFRTTri.ReferencePureNeumannCompatibility
+import HOFVM.PFRTTri.ReferencePureNeumannGauge
+import HOFVM.PFRTTri.ReferenceRT1
+import HOFVM.PFRTTri.ReferenceRT1DOF
+import HOFVM.PFRTTri.ReferenceRT1Integrals
+import HOFVM.PFRTTri.ReferenceRT1Mass
+import HOFVM.PFRTTri.ReferenceRT1PolynomialAnalytic
+import HOFVM.PFRTTri.ReferenceRT1Taylor
+import HOFVM.PFRTTri.ReferenceRT2
+import HOFVM.PFRTTri.ReferenceRT2AnalyticMoments
+import HOFVM.PFRTTri.ReferenceRT2Conservation
+import HOFVM.PFRTTri.ReferenceRT2Constraint
+import HOFVM.PFRTTri.ReferenceRT2DOF
+import HOFVM.PFRTTri.ReferenceRT2Energy
+import HOFVM.PFRTTri.ReferenceRT2EnergyMeasure
+import HOFVM.PFRTTri.ReferenceRT2KKT
+import HOFVM.PFRTTri.ReferenceRT2Moments
+import HOFVM.PFRTTri.ReferenceRT2PolynomialEdge
+import HOFVM.PFRTTri.ReferenceRT2PolynomialInterior
+import HOFVM.PFRTTri.ReferenceRT2PolynomialMoments
+import HOFVM.PFRTTri.ReferenceRT2Reproduction
+import HOFVM.PFRTTri.ReferenceRT2Taylor
+import HOFVM.PFRTTri.ReferenceRTDofReal
+import HOFVM.PFRTTri.ReferenceRealMomentFunctional
+import HOFVM.PFRTTri.ReferenceReducedKKT
+import HOFVM.PFRTTri.ReferenceReproduction
+import HOFVM.PFRTTri.ReferenceReproductionNorms
+import HOFVM.PFRTTri.ReferenceSquareConservation
+import HOFVM.PFRTTri.ReferenceSquareMesh
+import HOFVM.PFRTTri.ReferenceSquareP1Error
+import HOFVM.PFRTTri.ReferenceSquareP2Error
+import HOFVM.PFRTTri.ReferenceSquarePPhysicalError
+import HOFVM.PFRTTri.ReferenceSquareRT1Error
+import HOFVM.PFRTTri.ReferenceSquareRT2Error
+import HOFVM.PFRTTri.ReferenceSquareRTPhysicalError
+import HOFVM.PFRTTri.ReferenceTaylorTriangle
+import HOFVM.PFRTTri.ReferenceTensorEnergy
+import HOFVM.PFRTTri.ReferenceTranslatedPressureScaling
+import HOFVM.PFRTTri.ReferenceTranslatedScaling
+import HOFVM.PFRTTri.ReferenceTriangleIntegral
+import HOFVM.PFRTTri.ReferenceTriangleSubdivision
+import HOFVM.PFRTTri.ReferenceTriangleVolume
+import HOFVM.PFRTTri.ReferenceUniformScaling
+import HOFVM.PFRTTri.ReferenceVariableEnergyRT1
+import HOFVM.PFRTTri.ReferenceVariableEnergyRT2
+import HOFVM.PFRTTri.ReferenceVariableFinitePatch
+import HOFVM.PFRTTri.ReferenceWeakConstraintBridge
+import HOFVM.PFRTTri.ReferenceWeakDirichletLoad
+import HOFVM.PFRTTri.ReferenceWeakNeumannKernel
+import HOFVM.PFRTTri.ReferenceWeakNeumannKernelRT2
+import HOFVM.PFRTTri.ScalarMonomialEnergy
+import HOFVM.PFRTTri.TwoCellKKT
+import HOFVM.PFRTTri.TwoCellRT2
+import HOFVM.PFRTTri.TwoCellRT2KKT
+import HOFVM.PkReconstruction
+import HOFVM.Recovery
+import HOFVM.RecoverySpectral
+import HOFVM.Taylor
+import HOFVM.TaylorGeneric
+#print axioms HOFVM.BoundaryFace.sum_flux_eq_boundaryFlux
+#print axioms HOFVM.BoundaryFace.conservation_telescoping
+#print axioms HOFVM.bh_taylor_remainder_le
+#print axioms HOFVM.bh_taylor_remainder_on_le
+#print axioms HOFVM.abs_average_le_of_abs_le
+#print axioms HOFVM.cellAverage_remainder_le
+#print axioms HOFVM.moment_remainder_bh_le
+#print axioms HOFVM.infSup_of_coercive
+#print axioms HOFVM.energy_error_of_coercive
+#print axioms HOFVM.gradBilin_symm
+#print axioms HOFVM.gradBilin_nonneg
+#print axioms HOFVM.energyBilin_symm
+#print axioms HOFVM.gramMatrix_symm
+#print axioms HOFVM.energy_posDef
+#print axioms HOFVM.discrete_error_of_infsup
+#print axioms HOFVM.energy_error_of_infsup
+#print axioms HOFVM.GaussQuadrature.gaussNode_sq
+#print axioms HOFVM.GaussQuadrature.gaussNode_pow_four
+#print axioms HOFVM.GaussQuadrature.gauss3_monomial
+#print axioms HOFVM.GaussQuadrature.gauss3_exact
+#print axioms HOFVM.GaussQuadrature.segMid_add_segHalf_mul_neg_one
+#print axioms HOFVM.GaussQuadrature.segMid_add_segHalf_mul_one
+#print axioms HOFVM.GaussQuadrature.integral_affine_segment
+#print axioms HOFVM.GaussQuadrature.gauss3_affine_monomial_cleared
+#print axioms HOFVM.GaussQuadrature.gauss3_affine_monomial
+#print axioms HOFVM.GaussQuadrature.gauss3_affine_exact
+#print axioms HOFVM.GaussQuadrature.gauss3_segment_exact
+#print axioms HOFVM.GlobalConsistency.faceDefectContrib_antisym
+#print axioms HOFVM.GlobalConsistency.faceDefectContrib_support
+#print axioms HOFVM.GlobalConsistency.residual_eq_cellBalance
+#print axioms HOFVM.GlobalConsistency.sum_faceDefectContrib_mul
+#print axioms HOFVM.GlobalConsistency.residual_pairing_identity
+#print axioms HOFVM.GlobalConsistency.cell_average_difference_decomp
+#print axioms HOFVM.GlobalConsistency.cell_average_decomp
+#print axioms HOFVM.GlobalConsistency.cell_average_difference_le
+#print axioms HOFVM.GlobalConsistency.cell_average_le_boundary
+#print axioms HOFVM.nodes1d_ne
+#print axioms HOFVM.lagrange1d_dual
+#print axioms HOFVM.lagrange1d_dualBasis
+#print axioms HOFVM.reproduction1d
+#print axioms HOFVM.differentiable_dirDeriv
+#print axioms HOFVM.differentiable_dirDeriv2
+#print axioms HOFVM.contDiff_line
+#print axioms HOFVM.hasDerivAt_line
+#print axioms HOFVM.hasDerivAt_line_dirDeriv
+#print axioms HOFVM.hasDerivAt_line_dirDeriv2
+#print axioms HOFVM.deriv_line
+#print axioms HOFVM.deriv2_line
+#print axioms HOFVM.deriv3_line
+#print axioms HOFVM.iteratedDeriv3_line
+#print axioms HOFVM.segment_value_remainder_le
+#print axioms HOFVM.segment_grad_remainder_le
+#print axioms HOFVM.segment_hess_remainder_le
+#print axioms HOFVM.binomial_shift
+#print axioms HOFVM.shiftedMoment_monomial
+#print axioms HOFVM.shiftedMoment_no_first_order
+#print axioms HOFVM.p2_energy_error_of_infsup
+#print axioms HOFVM.p2_energy_error_of_coercive
+#print axioms HOFVM.PFRTTri.posDef_fin2_entries
+#print axioms HOFVM.PFRTTri.affinePiolaM_pos
+#print axioms HOFVM.PFRTTri.affinePiolaM_symm
+#print axioms HOFVM.PFRTTri.quadPosDef_smul
+#print axioms HOFVM.PFRTTri.affinePiolaEnergy_pos
+#print axioms HOFVM.PFRTTri.affinePiolaMassMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.affinePiolaKKT_bijective
+#print axioms HOFVM.PFRTTri.affineMapFin_injective
+#print axioms HOFVM.PFRTTri.rt1Energy_eq_fin_integral
+#print axioms HOFVM.PFRTTri.affinePiolaEnergy_eq_physical_integral
+#print axioms HOFVM.PFRTTri.piolaEnergyDensity_affineMap
+#print axioms HOFVM.PFRTTri.affinePiolaEnergy_eq_mass_quadratic
+#print axioms HOFVM.PFRTTri.affinePiolaRT2MassMatrix_eq_smul
+#print axioms HOFVM.PFRTTri.affinePiolaRT2MassMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.affinePiolaRT2KKT_bijective
+#print axioms HOFVM.PFRTTri.affinePiolaRT2Energy_eq_physical_integral
+#print axioms HOFVM.PFRTTri.affinePiolaRT2Energy_eq_mass_quadratic
+#print axioms HOFVM.PFRTTri.piolaEnergyDensityRT2_affineMap
+#print axioms HOFVM.PFRTTri.affinePiolaRT2Energy_pos
+#print axioms HOFVM.PFRTTri.finite_patch_flux_balance
+#print axioms HOFVM.PFRTTri.finite_patch_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.finite_patch_flux_balance_real
+#print axioms HOFVM.PFRTTri.finite_patch_measure_balanceRT2
+#print axioms HOFVM.PFRTTri.finite_patch_measure_balanceRT1
+#print axioms HOFVM.PFRTTri.finite_patch_energy_posRT1
+#print axioms HOFVM.PFRTTri.finite_patch_energy_posRT2
+#print axioms HOFVM.PFRTTri.finite_patch_physical_energy_posRT1
+#print axioms HOFVM.PFRTTri.finite_patch_physical_energy_posRT2
+#print axioms HOFVM.PFRTTri.gaugeAugmentedKKT_eq_zero
+#print axioms HOFVM.PFRTTri.gaugeSquareKKT_eq_zero
+#print axioms HOFVM.PFRTTri.gaugeSquareKKT_bijective
+#print axioms HOFVM.PFRTTri.QuadPosDef.mulVec_eq_zero
+#print axioms HOFVM.PFRTTri.QuadPosDef.isUnit
+#print axioms HOFVM.PFRTTri.schur_mulVec
+#print axioms HOFVM.PFRTTri.schur_symm
+#print axioms HOFVM.PFRTTri.schur_quadPosDef
+#print axioms HOFVM.PFRTTri.schur_dotProduct_pos
+#print axioms HOFVM.PFRTTri.kktMap_eq_zero_iff
+#print axioms HOFVM.PFRTTri.kktMap_injective
+#print axioms HOFVM.PFRTTri.kktMap_bijective
+#print axioms HOFVM.PFRTTri.constraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.constraintMatrixRT1_schur_quadPosDef
+#print axioms HOFVM.PFRTTri.constraintMatrixRT1_kktMap_injective
+#print axioms HOFVM.PFRTTri.referenceRT1_schur_quadPosDef
+#print axioms HOFVM.PFRTTri.referenceRT1_kktMap_injective
+#print axioms HOFVM.PFRTTri.referenceRT1_kktMap_bijective
+#print axioms HOFVM.PFRTTri.referenceRT1_kktMap_exists_unique
+#print axioms HOFVM.PFRTTri.referenceScalarL2Sq_eq_triIntegralR
+#print axioms HOFVM.PFRTTri.referenceScalarL2Sq_scalarPoly_eq
+#print axioms HOFVM.PFRTTri.referenceScalarL2Sq_scalarPoly3_eq
+#print axioms HOFVM.PFRTTri.referenceScalarL2Sq_scalarPoly_pos
+#print axioms HOFVM.PFRTTri.referenceScalarL2Sq_scalarPoly3_pos
+#print axioms HOFVM.PFRTTri.rt1Field_l2Sq_eq_energy
+#print axioms HOFVM.PFRTTri.rt2Field_l2Sq_eq_energy
+#print axioms HOFVM.PFRTTri.rt1Field_l2Sq_pos
+#print axioms HOFVM.PFRTTri.rt2Field_l2Sq_pos
+#print axioms HOFVM.PFRTTri.referenceTriangleSetFin_measurable
+#print axioms HOFVM.PFRTTri.finTwoArrow_preimage_referenceTriangleSet
+#print axioms HOFVM.PFRTTri.eval_integral_referenceTriangleSetFin
+#print axioms HOFVM.PFRTTri.affineMapFin_continuous
+#print axioms HOFVM.PFRTTri.affine_change_of_variables
+#print axioms HOFVM.PFRTTri.pderiv_affinePullback
+#print axioms HOFVM.PFRTTri.eval_affinePullback
+#print axioms HOFVM.PFRTTri.affineMapFin_surjective
+#print axioms HOFVM.PFRTTri.affinePullback_injective
+#print axioms HOFVM.PFRTTri.affinePullback_comp
+#print axioms HOFVM.PFRTTri.affinePullback_id
+#print axioms HOFVM.PFRTTri.affinePullback_surjective
+#print axioms HOFVM.PFRTTri.affinePullback_bijective
+#print axioms HOFVM.PFRTTri.affineImage_RT1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.affineImage_RT1_taylor_L2_le_simplified
+#print axioms HOFVM.PFRTTri.affineImage_RT2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.affineImage_RT2_taylor_L2_le_simplified
+#print axioms HOFVM.PFRTTri.eval_referenceP1ScalarPoly
+#print axioms HOFVM.PFRTTri.affineImage_P1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.eval_referenceP2ScalarPoly
+#print axioms HOFVM.PFRTTri.affineImage_P2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.beta_succ
+#print axioms HOFVM.PFRTTri.betaInt_formula
+#print axioms HOFVM.PFRTTri.diagonal_edge_L0_integral
+#print axioms HOFVM.PFRTTri.diagonal_edge_L1_integral
+#print axioms HOFVM.PFRTTri.diagonal_edge_L2_integral
+#print axioms HOFVM.PFRTTri.bottom_edge_L2_integral
+#print axioms HOFVM.PFRTTri.diagonal_left_L2_integral
+#print axioms HOFVM.PFRTTri.faceMoment_add
+#print axioms HOFVM.PFRTTri.faceMoment_smul
+#print axioms HOFVM.PFRTTri.totalFaceFlux_add
+#print axioms HOFVM.PFRTTri.totalFaceFlux_smul
+#print axioms HOFVM.PFRTTri.divergenceIntegral_add
+#print axioms HOFVM.PFRTTri.divergenceIntegral_smul
+#print axioms HOFVM.PFRTTri.basis_local_flux_balance
+#print axioms HOFVM.PFRTTri.local_flux_balance
+#print axioms HOFVM.PFRTTri.two_cell_global_flux_balance
+#print axioms HOFVM.PFRTTri.rt1_dirichlet_local_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.rt2_dirichlet_local_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_freeFluxN
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_faceDataEmbedding
+#print axioms HOFVM.PFRTTri.rt1_flux_decomposition
+#print axioms HOFVM.PFRTTri.rt1PrescribedFlux_faceMoment
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_freeFluxNRT2
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_faceDataEmbedding
+#print axioms HOFVM.PFRTTri.rt2PrescribedFlux_faceMoment
+#print axioms HOFVM.PFRTTri.rt2_flux_decomposition
+#print axioms HOFVM.PFRTTri.divergenceMatrixRT1_apply
+#print axioms HOFVM.PFRTTri.depth2CellMap_eq_affineMap
+#print axioms HOFVM.PFRTTri.depth2J_eq_dyadicJ
+#print axioms HOFVM.PFRTTri.depth2V_eq_dyadicV
+#print axioms HOFVM.PFRTTri.depth2J_det_pos
+#print axioms HOFVM.PFRTTri.depth2_dyadic_physical_balanceRT1
+#print axioms HOFVM.PFRTTri.depth2_dyadic_physical_balanceRT2
+#print axioms HOFVM.PFRTTri.actualFaceMoment_depth2WitnessCoeff
+#print axioms HOFVM.PFRTTri.faceRow_zero_eq
+#print axioms HOFVM.PFRTTri.actualFaceMoment_depth2WitnessCoeff_zero
+#print axioms HOFVM.PFRTTri.depth2WitnessCell_mem_boundary
+#print axioms HOFVM.PFRTTri.depth2WitnessCoeff_hanti
+#print axioms HOFVM.PFRTTri.depth2_dyadic_physical_balanceRT1_witness
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_depth2WitnessCoeff
+#print axioms HOFVM.PFRTTri.faceRowRT2_zero_eq
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_depth2WitnessCoeff_zero
+#print axioms HOFVM.PFRTTri.depth2WitnessCoeffRT2_hanti
+#print axioms HOFVM.PFRTTri.depth2_dyadic_physical_balanceRT2_witness
+#print axioms HOFVM.PFRTTri.dyadicChildJ_det_pos
+#print axioms HOFVM.PFRTTri.first_level_dyadic_physical_balanceRT1
+#print axioms HOFVM.PFRTTri.first_level_dyadic_physical_balanceRT2
+#print axioms HOFVM.PFRTTri.dofMatrix_mul_left_inverse
+#print axioms HOFVM.PFRTTri.actualFaceMoment_basisLin_eq
+#print axioms HOFVM.PFRTTri.dofMatrix_mulVec_firstPatchCoeffA
+#print axioms HOFVM.PFRTTri.dofMatrix_mulVec_firstPatchCoeffM
+#print axioms HOFVM.PFRTTri.actualFaceMoment_firstPatchCoeffA
+#print axioms HOFVM.PFRTTri.actualFaceMoment_firstPatchCoeffM
+#print axioms HOFVM.PFRTTri.actualFaceMoment_zero
+#print axioms HOFVM.PFRTTri.firstPatchCoeff_hanti
+#print axioms HOFVM.PFRTTri.first_level_dyadic_physical_balanceRT1_witness
+#print axioms HOFVM.PFRTTri.dofMatrix_mulVec_firstPatchCoeffA2
+#print axioms HOFVM.PFRTTri.dofMatrix_mulVec_firstPatchCoeffM2
+#print axioms HOFVM.PFRTTri.actualFaceMoment_firstPatchCoeffA2
+#print axioms HOFVM.PFRTTri.actualFaceMoment_firstPatchCoeffM2
+#print axioms HOFVM.PFRTTri.firstPatchCoeff2_hanti
+#print axioms HOFVM.PFRTTri.actualFaceMoment_firstPatchCoeffA2_edge1
+#print axioms HOFVM.PFRTTri.actualFaceMoment_firstPatchCoeffM2_edge1
+#print axioms HOFVM.PFRTTri.first_level_dyadic_physical_balanceRT1_nonzero_internal_gluing
+#print axioms HOFVM.PFRTTri.dofMatrixRT2_mul_right_inverse
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_basisLin_eq
+#print axioms HOFVM.PFRTTri.dofMatrixRT2_mulVec_firstPatchCoeffART2
+#print axioms HOFVM.PFRTTri.dofMatrixRT2_mulVec_firstPatchCoeffMRT2
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_firstPatchCoeffART2
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_firstPatchCoeffMRT2
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_zero
+#print axioms HOFVM.PFRTTri.firstPatchCoeffRT2_hanti
+#print axioms HOFVM.PFRTTri.first_level_dyadic_physical_balanceRT2_witness
+#print axioms HOFVM.PFRTTri.dofMatrixRT2_mulVec_firstPatchCoeffA2RT2
+#print axioms HOFVM.PFRTTri.dofMatrixRT2_mulVec_firstPatchCoeffM2RT2
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_firstPatchCoeffA2RT2
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_firstPatchCoeffM2RT2
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_firstPatchCoeffA2RT2_edge0
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_firstPatchCoeffA2RT2_edge1
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_firstPatchCoeffM2RT2_edge1
+#print axioms HOFVM.PFRTTri.firstPatchCoeff2RT2_hanti
+#print axioms HOFVM.PFRTTri.first_level_dyadic_physical_balanceRT2_nonzero_internal_gluing
+#print axioms HOFVM.PFRTTri.dyadicCellSet_measurable
+#print axioms HOFVM.PFRTTri.dyadicCellSet_compact
+#print axioms HOFVM.PFRTTri.integrableOn_indicator_dyadicCellSet
+#print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_eq_sum
+#print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_le
+#print axioms HOFVM.PFRTTri.abs_det_dyadicJ
+#print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_le_closed
+#print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_tendsto_zero
+#print axioms HOFVM.PFRTTri.dyadicP1GlobalError_integral_tendsto_zero_of_contDiff
+#print axioms HOFVM.PFRTTri.dyadicP2GlobalError_integral_eq_sum
+#print axioms HOFVM.PFRTTri.dyadicP2GlobalError_integral_le
+#print axioms HOFVM.PFRTTri.dyadicP2GlobalError_integral_le_closed
+#print axioms HOFVM.PFRTTri.dyadicP2GlobalError_integral_tendsto_zero
+#print axioms HOFVM.PFRTTri.dyadicP2GlobalError_integral_tendsto_zero_of_contDiff
+#print axioms HOFVM.PFRTTri.mem_referenceEdge_zero
+#print axioms HOFVM.PFRTTri.mem_referenceEdge_one
+#print axioms HOFVM.PFRTTri.mem_referenceEdge_two
+#print axioms HOFVM.PFRTTri.faceMate_mate
+#print axioms HOFVM.PFRTTri.mem_dyadicBoundary_iff
+#print axioms HOFVM.PFRTTri.dyadicBoundary_eq
+#print axioms HOFVM.PFRTTri.dyadicChildFace_0_1_eq_3_1
+#print axioms HOFVM.PFRTTri.dyadicChildFace_1_2_eq_3_2
+#print axioms HOFVM.PFRTTri.dyadicChildFace_2_0_eq_3_0
+#print axioms HOFVM.PFRTTri.dyadicChildFace_subset_referenceBoundary
+#print axioms HOFVM.PFRTTri.dyadicChildFace_subset_referenceBoundary_of_mem
+#print axioms HOFVM.PFRTTri.depth2Cell_eta
+#print axioms HOFVM.PFRTTri.depth2CellMap_apply
+#print axioms HOFVM.PFRTTri.depth2CellMap_eq_dyadicMap
+#print axioms HOFVM.PFRTTri.depth2CellMap_injective
+#print axioms HOFVM.PFRTTri.depth2Face_eq_parent_image
+#print axioms HOFVM.PFRTTri.faceMate_snd
+#print axioms HOFVM.PFRTTri.faceMate_eq_iff_fst
+#print axioms HOFVM.PFRTTri.faceMate_eq_self_iff_fst
+#print axioms HOFVM.PFRTTri.dyadicChildFace_eq_faceMate_fst
+#print axioms HOFVM.PFRTTri.depth2EdgeFirstBoundary_ne_second
+#print axioms HOFVM.PFRTTri.faceMate_fst_eq_self_iff
+#print axioms HOFVM.PFRTTri.faceMate2_snd
+#print axioms HOFVM.PFRTTri.depth2Cell_injective_pair
+#print axioms HOFVM.PFRTTri.faceMate2_mate_cell
+#print axioms HOFVM.PFRTTri.faceMate2_mate
+#print axioms HOFVM.PFRTTri.mem_depth2Boundary_iff
+#print axioms HOFVM.PFRTTri.faceMate2_eq_self_iff_cell
+#print axioms HOFVM.PFRTTri.faceMate2_eq_self_iff
+#print axioms HOFVM.PFRTTri.mem_depth2Boundary_iff_components
+#print axioms HOFVM.PFRTTri.mem_depth2Boundary_iff_boundaryChildren
+#print axioms HOFVM.PFRTTri.referenceEdgePoint_mem_referenceEdge
+#print axioms HOFVM.PFRTTri.mem_referenceEdge_exists_point
+#print axioms HOFVM.PFRTTri.dyadicChildMap_firstBoundary_edge
+#print axioms HOFVM.PFRTTri.dyadicChildMap_secondBoundary_edge
+#print axioms HOFVM.PFRTTri.dyadicChildMap_corner_edge
+#print axioms HOFVM.PFRTTri.dyadicChildMap_three_edge
+#print axioms HOFVM.PFRTTri.faceMate_boundarySibling_fixed
+#print axioms HOFVM.PFRTTri.edgeBoundaryParam_sibling_rev
+#print axioms HOFVM.PFRTTri.dyadicChildMap_boundary_edge
+#print axioms HOFVM.PFRTTri.dyadicChildMap_parent_edge_rev
+#print axioms HOFVM.PFRTTri.depth2Face_cross_parent_point
+#print axioms HOFVM.PFRTTri.depth2Face_cross_parent
+#print axioms HOFVM.PFRTTri.depth2Face_eq_parent_of_faceMate
+#print axioms HOFVM.PFRTTri.faceMate2_of_interior
+#print axioms HOFVM.PFRTTri.depth2Face_shared_of_interior
+#print axioms HOFVM.PFRTTri.depth2Face_faceMate2_cell
+#print axioms HOFVM.PFRTTri.depth2Face_faceMate2
+#print axioms HOFVM.PFRTTri.dyadicChildMap_zero
+#print axioms HOFVM.PFRTTri.dyadicChildMap_one
+#print axioms HOFVM.PFRTTri.dyadicChildMap_two
+#print axioms HOFVM.PFRTTri.dyadicChildMap_three
+#print axioms HOFVM.PFRTTri.affineMapFin_comp
+#print axioms HOFVM.PFRTTri.dyadicMap_succ
+#print axioms HOFVM.PFRTTri.dyadicChildSet_union
+#print axioms HOFVM.PFRTTri.dyadicChildSet_pairwise_null
+#print axioms HOFVM.PFRTTri.dyadicChildSet_subset
+#print axioms HOFVM.PFRTTri.dyadicMap_zero_apply
+#print axioms HOFVM.PFRTTri.dyadicCellSet_subset
+#print axioms HOFVM.PFRTTri.dyadicCellSet_cover
+#print axioms HOFVM.PFRTTri.dyadicChildJ_det_ne_zero
+#print axioms HOFVM.PFRTTri.dyadicJ_det_ne_zero
+#print axioms HOFVM.PFRTTri.dyadicMap_injective
+#print axioms HOFVM.PFRTTri.dyadicCellSet_succ
+#print axioms HOFVM.PFRTTri.dyadicCellSet_pairwise_null
+#print axioms HOFVM.PFRTTri.triMMatrix_scalar
+#print axioms HOFVM.PFRTTri.dyadicChildJ_eq
+#print axioms HOFVM.PFRTTri.dyadicJ_eq
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_translatedReferenceField_abs_le
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_translatedReferenceField_abs_le_on
+#print axioms HOFVM.PFRTTri.scalarMatrix_det_ne_zero
+#print axioms HOFVM.PFRTTri.piolaSmoothFlux_scalar_translatedReferenceField
+#print axioms HOFVM.PFRTTri.affineMapFin_scalar_invFun
+#print axioms HOFVM.PFRTTri.continuous_piolaSmoothFlux_scalar
+#print axioms HOFVM.PFRTTri.continuous_rt1TaylorErrorFunction_scalar
+#print axioms HOFVM.PFRTTri.dyadicSign_ne_zero
+#print axioms HOFVM.PFRTTri.dyadicCellScale_ne_zero
+#print axioms HOFVM.PFRTTri.abs_dyadicCellScale
+#print axioms HOFVM.PFRTTri.dyadic_RT1_flux_sum_le
+#print axioms HOFVM.PFRTTri.continuous_rt1TaylorErrorFunction_dyadic
+#print axioms HOFVM.PFRTTri.dyadicRT1GlobalError_integral_eq_sum
+#print axioms HOFVM.PFRTTri.dyadicRT1GlobalError_integral_le
+#print axioms HOFVM.PFRTTri.matrixNormSq2_dyadicJ_div_abs_det
+#print axioms HOFVM.PFRTTri.dyadicRT1GlobalError_integral_le_closed
+#print axioms HOFVM.PFRTTri.dyadicRT1GlobalError_integral_tendsto_zero
+#print axioms HOFVM.PFRTTri.dyadicRT1GlobalError_integral_tendsto_zero_of_contDiff
+#print axioms HOFVM.PFRTTri.continuous_rt2TaylorErrorFunction_dyadic
+#print axioms HOFVM.PFRTTri.dyadic_RT2_flux_sum_le
+#print axioms HOFVM.PFRTTri.dyadicRT2GlobalError_integral_eq_sum
+#print axioms HOFVM.PFRTTri.dyadicRT2GlobalError_integral_le
+#print axioms HOFVM.PFRTTri.dyadicRT2GlobalError_integral_le_closed
+#print axioms HOFVM.PFRTTri.dyadicRT2GlobalError_integral_tendsto_zero
+#print axioms HOFVM.PFRTTri.dyadicRT2GlobalError_integral_tendsto_zero_of_contDiff
+#print axioms HOFVM.PFRTTri.affineMapFin_scalar_apply
+#print axioms HOFVM.PFRTTri.iteratedFDeriv_affineMapFin_scalar
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_affineMapFin_scalar_le
+#print axioms HOFVM.PFRTTri.abs_dyadicSign
+#print axioms HOFVM.PFRTTri.dyadicMap_eq_scalar
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_dyadicMap_pullback_le
+#print axioms HOFVM.PFRTTri.contDiff_affineMapFin
+#print axioms HOFVM.PFRTTri.contDiff_dyadicMap
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_affineMapFin_scalar_le_on
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_dyadicMap_pullback_le_on
+#print axioms HOFVM.PFRTTri.exists_norm_iteratedFDeriv_bound_on_referenceTriangle
+#print axioms HOFVM.PFRTTri.dyadic_P1_pressure_sum_le
+#print axioms HOFVM.PFRTTri.dyadic_P2_pressure_sum_le
+#print axioms HOFVM.PFRTTri.integral_t_pow
+#print axioms HOFVM.PFRTTri.integral_t_pow_legendre1
+#print axioms HOFVM.PFRTTri.integral_t_pow_one_sub_two
+#print axioms HOFVM.PFRTTri.scalarBilin_eq_volume_integral
+#print axioms HOFVM.PFRTTri.rt1Energy_eq_volume_integral
+#print axioms HOFVM.PFRTTri.eval_eq_sum_coeff
+#print axioms HOFVM.PFRTTri.actualMonomialIntegralR_eq_outer
+#print axioms HOFVM.PFRTTri.iteratedEvalIntegral_eq
+#print axioms HOFVM.PFRTTri.integrableOn_iUnion_finset
+#print axioms HOFVM.PFRTTri.setIntegral_iUnion_eq_sum_of_pairwise_null
+#print axioms HOFVM.PFRTTri.integrable_finset_sum
+#print axioms HOFVM.PFRTTri.setIntegral_piecewise_sum_eq_sum
+#print axioms HOFVM.PFRTTri.finite_patch_translatedUniformScaling_total_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.finite_patch_RT1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.finite_patch_RT2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.finite_patch_P1_pressure_taylor_L2_le
+#print axioms HOFVM.PFRTTri.finite_patch_P2_pressure_taylor_L2_le
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_dotProduct
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_symm
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_quadratic_pos
+#print axioms HOFVM.PFRTTri.blockDiagRect_mulVec_injective
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_rt1VarMass_symm
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_rt1VarMass_quadratic_pos
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_rt2VarMass_symm
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_rt2VarMass_quadratic_pos
+#print axioms HOFVM.PFRTTri.finite_patch_product_kkt_bijective
+#print axioms HOFVM.PFRTTri.finite_patch_product_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.finite_patch_rt1Var_product_kkt_bijective
+#print axioms HOFVM.PFRTTri.finite_patch_rt2Var_product_kkt_bijective
+#print axioms HOFVM.PFRTTri.constraintMatrixRT1_apply_shared
+#print axioms HOFVM.PFRTTri.sharedFaceMomentC_mulVec_cell0_row2
+#print axioms HOFVM.PFRTTri.sharedFaceMomentC_mulVec_cell0_row3
+#print axioms HOFVM.PFRTTri.blockDiagRect_constraintMatrixRT1_mulVec_apply_cell0
+#print axioms HOFVM.PFRTTri.sharedFaceMomentC_separation
+#print axioms HOFVM.PFRTTri.sharedFaceMomentC_mulVec_injective
+#print axioms HOFVM.PFRTTri.sharedFaceMomentBstack_mulVec_injective
+#print axioms HOFVM.PFRTTri.sharedFaceMoment_kkt_bijective
+#print axioms HOFVM.PFRTTri.sharedFaceMoment_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.constraintMatrixRT2R_apply_shared
+#print axioms HOFVM.PFRTTri.sharedFaceMomentRT2C_mulVec_cell0_row0
+#print axioms HOFVM.PFRTTri.sharedFaceMomentRT2C_mulVec_cell0_row2
+#print axioms HOFVM.PFRTTri.sharedFaceMomentRT2C_mulVec_cell0_row5
+#print axioms HOFVM.PFRTTri.blockDiagRect_constraintMatrixRT2_mulVec_apply_cell0
+#print axioms HOFVM.PFRTTri.sharedFaceMomentRT2C_separation
+#print axioms HOFVM.PFRTTri.sharedFaceMomentRT2C_mulVec_injective
+#print axioms HOFVM.PFRTTri.sharedFaceMomentRT2Bstack_mulVec_injective
+#print axioms HOFVM.PFRTTri.sharedFaceMomentRT2_kkt_bijective
+#print axioms HOFVM.PFRTTri.sharedFaceMomentRT2_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.QuadPosDefGen.mulVec_eq_zero
+#print axioms HOFVM.PFRTTri.dotProduct_mulVec_transpose_apply
+#print axioms HOFVM.PFRTTri.kktMapGen_eq_zero_iff
+#print axioms HOFVM.PFRTTri.kktMapGen_injective
+#print axioms HOFVM.PFRTTri.kktMapGen_bijective
+#print axioms HOFVM.PFRTTri.QuadPosDefGen.of_fin
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen_symm
+#print axioms HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen_pos
+#print axioms HOFVM.PFRTTri.stackedConstraint_mulVec
+#print axioms HOFVM.PFRTTri.stackedConstraint_mulVec_injective_of_separation
+#print axioms HOFVM.PFRTTri.global_coupled_kkt_bijective
+#print axioms HOFVM.PFRTTri.global_coupled_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.constraintMatrixRT1_apply_zero
+#print axioms HOFVM.PFRTTri.continuityExampleBstack_mulVec_row_zero
+#print axioms HOFVM.PFRTTri.continuityExampleBstack_mulVec_injective
+#print axioms HOFVM.PFRTTri.continuityExample_kkt_bijective
+#print axioms HOFVM.PFRTTri.continuityExample_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.growing_patch_translatedUniformScaling_RT1_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.translatedUniformScalingRT1Error_nonneg
+#print axioms HOFVM.PFRTTri.translatedUniformScalingRT2Error_nonneg
+#print axioms HOFVM.PFRTTri.translatedUniformScalingP1PressureError_nonneg
+#print axioms HOFVM.PFRTTri.translatedUniformScalingP2PressureError_nonneg
+#print axioms HOFVM.PFRTTri.growing_patch_translatedUniformScaling_total_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.monomialIntegralR_eq_cast
+#print axioms HOFVM.PFRTTri.triIntegralR_mapRatToReal
+#print axioms HOFVM.PFRTTri.referenceInterpolationCoeffsRT1R_spec
+#print axioms HOFVM.PFRTTri.referenceInterpolationCoeffsRT1R_unique
+#print axioms HOFVM.PFRTTri.referenceInterpolantRT1R_moment
+#print axioms HOFVM.PFRTTri.referenceInterpolantRT1R_face
+#print axioms HOFVM.PFRTTri.referenceInterpolantRT1R_interior
+#print axioms HOFVM.PFRTTri.referenceInterpolantRT1R_unique
+#print axioms HOFVM.PFRTTri.referenceInterpolantRT1R_reproduce
+#print axioms HOFVM.PFRTTri.referenceRT1InterpolantR_moment
+#print axioms HOFVM.PFRTTri.referenceRT1InterpolantR_face
+#print axioms HOFVM.PFRTTri.referenceRT1InterpolantR_interior
+#print axioms HOFVM.PFRTTri.referenceRT1InterpolantR_reproduce
+#print axioms HOFVM.PFRTTri.referenceTotalFaceFluxRT1R_add
+#print axioms HOFVM.PFRTTri.referenceTotalFaceFluxRT1R_smul
+#print axioms HOFVM.PFRTTri.divVecR_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.referenceDivergenceIntegralRT1R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.referenceTotalFaceFluxRT1R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.referenceDivergenceRT1R_add
+#print axioms HOFVM.PFRTTri.referenceDivergenceRT1R_smul
+#print axioms HOFVM.PFRTTri.referenceDivergenceIntegralRT1R_add
+#print axioms HOFVM.PFRTTri.referenceDivergenceIntegralRT1R_smul
+#print axioms HOFVM.PFRTTri.basisRT1R_localFluxBalance
+#print axioms HOFVM.PFRTTri.reference_localFluxBalanceRT1R
+#print axioms HOFVM.PFRTTri.referenceInterpolantRT1R_divergenceIntegral
+#print axioms HOFVM.PFRTTri.referenceInterpolantRT1R_divergenceIntegral_volume
+#print axioms HOFVM.PFRTTri.referenceRT1InterpolantR_reproduce_divergence
+#print axioms HOFVM.PFRTTri.referenceTriangleSet_subset_rectangle
+#print axioms HOFVM.PFRTTri.referenceTriangleSet_isClosed
+#print axioms HOFVM.PFRTTri.referenceTriangleSet_isCompact
+#print axioms HOFVM.PFRTTri.eval_continuous_in_pair
+#print axioms HOFVM.PFRTTri.eval_integral_referenceTriangleSet
+#print axioms HOFVM.PFRTTri.eval_integral_referenceTriangleSet_triIntegralR
+#print axioms HOFVM.PFRTTri.eval_integral_referenceTriangleSet_volume
+#print axioms HOFVM.PFRTTri.vec_sq_eval_integral_referenceTriangleSet_volume
+#print axioms HOFVM.PFRTTri.volume_line_eq_zero
+#print axioms HOFVM.PFRTTri.volume_three_reference_lines_eq_zero
+#print axioms HOFVM.PFRTTri.volume_referenceTriangle_edges_eq_zero
+#print axioms HOFVM.PFRTTri.volume_affine_image_line_eq_zero
+#print axioms HOFVM.PFRTTri.volume_affine_image_referenceTriangle_edges_eq_zero
+#print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_sdiff_edges
+#print axioms HOFVM.PFRTTri.volume_affineImage_sdiff_edges_real
+#print axioms HOFVM.PFRTTri.measurableSet_affineImage_referenceTriangleSetFin
+#print axioms HOFVM.PFRTTri.measurableSet_affineImage_referenceTriangle_edges
+#print axioms HOFVM.PFRTTri.volume_affine_image_null
+#print axioms HOFVM.PFRTTri.cauchy_row_two_sq
+#print axioms HOFVM.PFRTTri.matrixNormSq2_mulVec_sq_le
+#print axioms HOFVM.PFRTTri.abs_mul_one_div_sq_eq_one_div_abs
+#print axioms HOFVM.PFRTTri.actual_local_flux_balanceRT2_volume
+#print axioms HOFVM.PFRTTri.actual_local_flux_balanceRT1_volume
+#print axioms HOFVM.PFRTTri.interiorMoment_volume_eval
+#print axioms HOFVM.PFRTTri.actualInteriorMomentRT2_volume_eq_cast
+#print axioms HOFVM.PFRTTri.actualInteriorMoment_volume_eq_cast
+#print axioms HOFVM.PFRTTri.mixedRT1FluxWithData_faceMoment
+#print axioms HOFVM.PFRTTri.mixed_rt1_kkt_with_edge0_data_exists_unique
+#print axioms HOFVM.PFRTTri.mixedRT2FluxWithData_faceMoment
+#print axioms HOFVM.PFRTTri.mixed_rt2_kkt_with_edge0_data_exists_unique
+#print axioms HOFVM.PFRTTri.freeRowEdge2RT1_injective
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_F2_apply
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_F2_mulVec_apply
+#print axioms HOFVM.PFRTTri.F2_mulVec_injective
+#print axioms HOFVM.PFRTTri.F2_transpose_mul_constraintMatrixRT1
+#print axioms HOFVM.PFRTTri.F2_transpose_constraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.F2_transpose_weakConstraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.mixed_edge2_rt1_kkt_bijective
+#print axioms HOFVM.PFRTTri.mixed_edge2_rt1_kkt_weak_bijective
+#print axioms HOFVM.PFRTTri.mixed_edge2_rt1_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.mixed_edge2_rt1_kkt_weak_exists_unique
+#print axioms HOFVM.PFRTTri.neumannEmbeddingEdge2RT1_apply_fixed
+#print axioms HOFVM.PFRTTri.neumannEmbeddingEdge2RT1_apply_of_not_fixed
+#print axioms HOFVM.PFRTTri.fixedRowEdge2RT1_mul_F2_mulVec_apply
+#print axioms HOFVM.PFRTTri.edge2RT1FluxWithData_fixed_faceMoment
+#print axioms HOFVM.PFRTTri.mixed_rt1_edge2_weak_dirichlet_neumann_exists_unique
+#print axioms HOFVM.PFRTTri.freeRowEdge2RT2_injective
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_F2RT2_apply
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_F2RT2_mulVec_apply
+#print axioms HOFVM.PFRTTri.F2RT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.F2RT2_transpose_mul_constraintMatrixRT2R
+#print axioms HOFVM.PFRTTri.F2RT2_transpose_constraintMatrixRT2R_mulVec_injective
+#print axioms HOFVM.PFRTTri.F2RT2_transpose_weakConstraintMatrixRT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.mixed_edge2_rt2_kkt_bijective
+#print axioms HOFVM.PFRTTri.mixed_edge2_rt2_kkt_weak_bijective
+#print axioms HOFVM.PFRTTri.mixed_edge2_rt2_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.mixed_edge2_rt2_kkt_weak_exists_unique
+#print axioms HOFVM.PFRTTri.neumannEmbeddingEdge2RT2_apply_fixed
+#print axioms HOFVM.PFRTTri.neumannEmbeddingEdge2RT2_apply_of_not_fixed
+#print axioms HOFVM.PFRTTri.weakDirichletLoadEdge2RT2_apply
+#print axioms HOFVM.PFRTTri.fixedRowEdge2RT2_mul_F2RT2_mulVec_apply
+#print axioms HOFVM.PFRTTri.edge2RT2FluxWithData_fixed_faceMoment
+#print axioms HOFVM.PFRTTri.mixed_rt2_edge2_weak_dirichlet_neumann_exists_unique
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_F_apply
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_F
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_F_mulVec_apply
+#print axioms HOFVM.PFRTTri.F_mulVec_injective
+#print axioms HOFVM.PFRTTri.F_transpose_mul_constraintMatrixRT1
+#print axioms HOFVM.PFRTTri.F_transpose_constraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.mixed_rt1_kkt_bijective
+#print axioms HOFVM.PFRTTri.mixed_rt1_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_F_apply
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_F
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_F_mulVec_apply
+#print axioms HOFVM.PFRTTri.FRT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.F_transpose_mul_constraintMatrixRT2R
+#print axioms HOFVM.PFRTTri.F_transpose_constraintMatrixRT2R_mulVec_injective
+#print axioms HOFVM.PFRTTri.mixed_rt2_kkt_bijective
+#print axioms HOFVM.PFRTTri.mixed_rt2_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.neumannEmbeddingSpecRT1_apply_fixed
+#print axioms HOFVM.PFRTTri.neumannEmbeddingSpecRT1_apply_of_not_fixed
+#print axioms HOFVM.PFRTTri.fixedRowSpecRT1_mul_Fspec_mulVec_apply
+#print axioms HOFVM.PFRTTri.specRT1FluxWithData_fixed_faceMoment
+#print axioms HOFVM.PFRTTri.mixed_spec_rt1_weak_dirichlet_neumann_exists_unique
+#print axioms HOFVM.PFRTTri.neumannEmbeddingSpecRT2_apply_fixed
+#print axioms HOFVM.PFRTTri.neumannEmbeddingSpecRT2_apply_of_not_fixed
+#print axioms HOFVM.PFRTTri.fixedRowSpecRT2_mul_FRspec2_mulVec_apply
+#print axioms HOFVM.PFRTTri.specRT2FluxWithData_fixed_faceMoment
+#print axioms HOFVM.PFRTTri.mixed_spec_rt2_weak_dirichlet_neumann_exists_unique
+#print axioms HOFVM.PFRTTri.freeRowSpecRT1_injective
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_Fspec_apply
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_Fspec_mulVec_apply
+#print axioms HOFVM.PFRTTri.Fspec_mulVec_injective
+#print axioms HOFVM.PFRTTri.Fspec_transpose_mul_constraintMatrixRT1
+#print axioms HOFVM.PFRTTri.Fspec_transpose_constraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.Fspec_transpose_weakConstraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.mixed_spec_rt1_kkt_bijective
+#print axioms HOFVM.PFRTTri.mixed_spec_rt1_kkt_weak_bijective
+#print axioms HOFVM.PFRTTri.mixed_spec_rt1_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.mixed_spec_rt1_kkt_weak_exists_unique
+#print axioms HOFVM.PFRTTri.freeRowSpecRT2_injective
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_FRspec2_apply
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_FRspec2_mulVec_apply
+#print axioms HOFVM.PFRTTri.FRspec2_mulVec_injective
+#print axioms HOFVM.PFRTTri.FRspec2_transpose_mul_constraintMatrixRT2R
+#print axioms HOFVM.PFRTTri.FRspec2_transpose_constraintMatrixRT2R_mulVec_injective
+#print axioms HOFVM.PFRTTri.FRspec2_transpose_weakConstraintMatrixRT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.mixed_spec_rt2_kkt_bijective
+#print axioms HOFVM.PFRTTri.mixed_spec_rt2_kkt_weak_bijective
+#print axioms HOFVM.PFRTTri.mixed_spec_rt2_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.mixed_spec_rt2_kkt_weak_exists_unique
+#print axioms HOFVM.PFRTTri.monoScalarL_mul_linv
+#print axioms HOFVM.PFRTTri.monoScalar_decomp
+#print axioms HOFVM.PFRTTri.monoScalar_symm
+#print axioms HOFVM.PFRTTri.monoScalarD_pos
+#print axioms HOFVM.PFRTTri.monoScalarL_transpose_mulVec_injective
+#print axioms HOFVM.PFRTTri.monomialMassMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.monoScalar3L_mul_linv
+#print axioms HOFVM.PFRTTri.monoScalar3_decomp
+#print axioms HOFVM.PFRTTri.monoScalar3_symm
+#print axioms HOFVM.PFRTTri.monoScalar3D_pos
+#print axioms HOFVM.PFRTTri.monomialMassMatrix3_quadPosDef
+#print axioms HOFVM.PFRTTri.triIntegralR_one
+#print axioms HOFVM.PFRTTri.scalarMomentMatrix3_eq_monomialMassMatrix3
+#print axioms HOFVM.PFRTTri.scalarPoly3_mul
+#print axioms HOFVM.PFRTTri.triIntegralR_scalarPoly3_mul
+#print axioms HOFVM.PFRTTri.triIntegralR_scalarPoly3_sq
+#print axioms HOFVM.PFRTTri.triIntegralR_scalarPoly3_sq_pos
+#print axioms HOFVM.PFRTTri.mapRatToReal_pderiv
+#print axioms HOFVM.PFRTTri.divVec_realVec
+#print axioms HOFVM.PFRTTri.divVec_realVecRT2
+#print axioms HOFVM.PFRTTri.piolaPressure_one
+#print axioms HOFVM.PFRTTri.physical_local_flux_balanceRT1
+#print axioms HOFVM.PFRTTri.physical_local_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balanceRT1
+#print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balanceRT2
+#print axioms HOFVM.PFRTTri.two_cell_physical_flux_balanceRT1
+#print axioms HOFVM.PFRTTri.two_cell_physical_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.piola_dot_cofactor
+#print axioms HOFVM.PFRTTri.eval_piolaFlux_dot_cofactor
+#print axioms HOFVM.PFRTTri.physicalFaceMoment_edge0
+#print axioms HOFVM.PFRTTri.physicalFaceMoment_edge1
+#print axioms HOFVM.PFRTTri.physicalFaceMoment_edge2
+#print axioms HOFVM.PFRTTri.physicalFaceMomentRT1_eq_actual
+#print axioms HOFVM.PFRTTri.physicalFaceMomentRT2_eq_actual
+#print axioms HOFVM.PFRTTri.physicalFaceMoment_zero
+#print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT1
+#print axioms HOFVM.PFRTTri.physical_local_flux_balance_physicalFaceRT2
+#print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT1
+#print axioms HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT2
+#print axioms HOFVM.PFRTTri.two_cell_physical_flux_balance_physicalFaceRT1
+#print axioms HOFVM.PFRTTri.two_cell_physical_flux_balance_physicalFaceRT2
+#print axioms HOFVM.PFRTTri.closed_patch_physical_measure_balance_physicalFaceRT1
+#print axioms HOFVM.PFRTTri.closed_patch_physical_measure_balance_physicalFaceRT2
+#print axioms HOFVM.PFRTTri.pressureBasisP2_eq_scalarMonomials
+#print axioms HOFVM.PFRTTri.pressureBasisP1_mapRatToReal
+#print axioms HOFVM.PFRTTri.pressureBasisP2_mapRatToReal
+#print axioms HOFVM.PFRTTri.loadMomentP1_add
+#print axioms HOFVM.PFRTTri.loadMomentP1_smul
+#print axioms HOFVM.PFRTTri.loadMomentP2_add
+#print axioms HOFVM.PFRTTri.loadMomentP2_smul
+#print axioms HOFVM.PFRTTri.loadVectorP1_add
+#print axioms HOFVM.PFRTTri.loadVectorP1_smul
+#print axioms HOFVM.PFRTTri.loadVectorP2_add
+#print axioms HOFVM.PFRTTri.loadVectorP2_smul
+#print axioms HOFVM.PFRTTri.loadVectorP1_dot_pressurePoly
+#print axioms HOFVM.PFRTTri.loadVectorP2_dot_pressurePoly
+#print axioms HOFVM.PFRTTri.loadMomentP1_mapRatToReal
+#print axioms HOFVM.PFRTTri.loadMomentP2_mapRatToReal
+#print axioms HOFVM.PFRTTri.loadVectorP1_mapRatToReal
+#print axioms HOFVM.PFRTTri.loadVectorP2_mapRatToReal
+#print axioms HOFVM.PFRTTri.loadMomentMatrixP1_eq_pressureMassMatrixP1
+#print axioms HOFVM.PFRTTri.loadMomentMatrixP2_eq_scalarMomentMatrix
+#print axioms HOFVM.PFRTTri.loadMomentMatrixP2_eq_pressureMassMatrixP2
+#print axioms HOFVM.PFRTTri.weakConstraintMatrixRT1_eq_constraintMatrixRT1_mul_loadMomentMatrix
+#print axioms HOFVM.PFRTTri.weakConstraintMatrixRT2_eq_constraintMatrixRT2R_mul_loadMomentMatrix
+#print axioms HOFVM.PFRTTri.referenceSourceRHSRT1_eq_add
+#print axioms HOFVM.PFRTTri.referenceSourceRHSRT2_eq_add
+#print axioms HOFVM.PFRTTri.weakConstraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.weakConstraintMatrixRT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.referenceRT1_load_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.referenceRT1_weak_load_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.referenceRT2_load_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.referenceRT2_weak_load_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.affinePullback_add
+#print axioms HOFVM.PFRTTri.affinePullback_smul
+#print axioms HOFVM.PFRTTri.piolaPressure_add
+#print axioms HOFVM.PFRTTri.piolaPressure_smul
+#print axioms HOFVM.PFRTTri.piolaFlux_add
+#print axioms HOFVM.PFRTTri.piolaFlux_smul
+#print axioms HOFVM.PFRTTri.piolaPressure_const
+#print axioms HOFVM.PFRTTri.piolaFlux_zero
+#print axioms HOFVM.PFRTTri.divVec_add
+#print axioms HOFVM.PFRTTri.divVec_smul
+#print axioms HOFVM.PFRTTri.divVec_zero
+#print axioms HOFVM.PFRTTri.affinePullback_divVec
+#print axioms HOFVM.PFRTTri.eval_affineMapFin_eq_eval_affinePullback
+#print axioms HOFVM.PFRTTri.piola_weak_divergence_eq
+#print axioms HOFVM.PFRTTri.affinePullback_piolaFlux
+#print axioms HOFVM.PFRTTri.affinePullback_piolaPressure
+#print axioms HOFVM.PFRTTri.eval_piolaFlux
+#print axioms HOFVM.PFRTTri.eval_piolaPressure
+#print axioms HOFVM.PFRTTri.piola_weak_divergence_transport_eq
+#print axioms HOFVM.PFRTTri.finite_patch_piola_weak_divergence_eq
+#print axioms HOFVM.PFRTTri.exists_uniform_coercivity_of_pointwise_pos_on
+#print axioms HOFVM.PFRTTri.referenceTriangleSet_nonempty_variable
+#print axioms HOFVM.PFRTTri.referenceTriangleSetFin_nonempty_variable
+#print axioms HOFVM.PFRTTri.rt1VarMassMatrix_quadPosDef_of_pointwise
+#print axioms HOFVM.PFRTTri.rt2VarEnergy_pos_of_pointwise
+#print axioms HOFVM.PFRTTri.rt2VarMassMatrix_quadPosDef_of_pointwise
+#print axioms HOFVM.PFRTTri.rt1VarEnergy_pos_of_pointwise
+#print axioms HOFVM.PFRTTri.gaugeSquareKKT_multiplier_zero_of_compatible
+#print axioms HOFVM.PFRTTri.freeWeakConstraintMatrixRT1_mulVec_constantPressureVec3
+#print axioms HOFVM.PFRTTri.freeWeakConstraintMatrixRT2_mulVec_constantPressureVec6
+#print axioms HOFVM.PFRTTri.dot_constantPressureVec3_self
+#print axioms HOFVM.PFRTTri.dot_constantPressureVec6_self
+#print axioms HOFVM.PFRTTri.referenceRT1_pureNeumann_compatible_exists_unique
+#print axioms HOFVM.PFRTTri.referenceRT2_pureNeumann_compatible_exists_unique
+#print axioms HOFVM.PFRTTri.gaugeSquareKKT_eq_zero_of_kernel_vec
+#print axioms HOFVM.PFRTTri.gaugeSquareKKT_bijective_of_kernel_vec
+#print axioms HOFVM.PFRTTri.referenceRT1_pureNeumann_gauge_bijective
+#print axioms HOFVM.PFRTTri.referenceRT1_pureNeumann_gauge_exists_unique
+#print axioms HOFVM.PFRTTri.referenceRT2_pureNeumann_gauge_bijective
+#print axioms HOFVM.PFRTTri.referenceRT2_pureNeumann_gauge_exists_unique
+#print axioms HOFVM.PFRTTri.C_third_mul
+#print axioms HOFVM.PFRTTri.C_third_mul_sum
+#print axioms HOFVM.PFRTTri.C_third_mul_sum'
+#print axioms HOFVM.PFRTTri.div_basisRT1
+#print axioms HOFVM.PFRTTri.div_surjective_on_P1
+#print axioms HOFVM.PFRTTri.dofLeftInverse_mul
+#print axioms HOFVM.PFRTTri.dofMatrix_mulVec_injective
+#print axioms HOFVM.PFRTTri.dofMatrix_isUnit
+#print axioms HOFVM.PFRTTri.polyMoment_monomial
+#print axioms HOFVM.PFRTTri.polyMoment_one
+#print axioms HOFVM.PFRTTri.polyMoment_zero
+#print axioms HOFVM.PFRTTri.triIntegral_monomial
+#print axioms HOFVM.PFRTTri.triIntegral_one
+#print axioms HOFVM.PFRTTri.triIntegral_X
+#print axioms HOFVM.PFRTTri.polyMoment_add
+#print axioms HOFVM.PFRTTri.polyMoment_smul
+#print axioms HOFVM.PFRTTri.triIntegral_add
+#print axioms HOFVM.PFRTTri.triIntegral_smul
+#print axioms HOFVM.PFRTTri.triIntegral_zero
+#print axioms HOFVM.PFRTTri.referenceMomentRow_add
+#print axioms HOFVM.PFRTTri.referenceMomentRow_smul
+#print axioms HOFVM.PFRTTri.referenceMomentRow_basisLin_sum
+#print axioms HOFVM.PFRTTri.referenceMomentRow_basisLin
+#print axioms HOFVM.PFRTTri.basisRT1_fst_0
+#print axioms HOFVM.PFRTTri.basisRT1_snd_0
+#print axioms HOFVM.PFRTTri.basisRT1_fst_1
+#print axioms HOFVM.PFRTTri.basisRT1_snd_1
+#print axioms HOFVM.PFRTTri.basisRT1_fst_2
+#print axioms HOFVM.PFRTTri.basisRT1_snd_2
+#print axioms HOFVM.PFRTTri.basisRT1_fst_3
+#print axioms HOFVM.PFRTTri.basisRT1_snd_3
+#print axioms HOFVM.PFRTTri.basisRT1_fst_4
+#print axioms HOFVM.PFRTTri.basisRT1_snd_4
+#print axioms HOFVM.PFRTTri.basisRT1_fst_5
+#print axioms HOFVM.PFRTTri.basisRT1_snd_5
+#print axioms HOFVM.PFRTTri.basisRT1_fst_6
+#print axioms HOFVM.PFRTTri.basisRT1_snd_6
+#print axioms HOFVM.PFRTTri.basisRT1_fst_7
+#print axioms HOFVM.PFRTTri.basisRT1_snd_7
+#print axioms HOFVM.PFRTTri.dofMatrixMoments_eq_dofMatrix
+#print axioms HOFVM.PFRTTri.massMatrixMoments_eq_massMatrixRT1
+#print axioms HOFVM.PFRTTri.referenceMomentFun_injective
+#print axioms HOFVM.PFRTTri.basisLin_injective
+#print axioms HOFVM.PFRTTri.massL_mul_linv
+#print axioms HOFVM.PFRTTri.mass_decomp
+#print axioms HOFVM.PFRTTri.mass_symm
+#print axioms HOFVM.PFRTTri.massD_pos
+#print axioms HOFVM.PFRTTri.massL_transpose_mulVec_injective
+#print axioms HOFVM.PFRTTri.massMatrixRT1_quadPosDef
+#print axioms HOFVM.PFRTTri.edgeBottomWeight_eq_neg_RT2
+#print axioms HOFVM.PFRTTri.edgeDiagWeight_eq_RT2
+#print axioms HOFVM.PFRTTri.edgeLeftWeight_eq_neg_RT2
+#print axioms HOFVM.PFRTTri.polyMomentR_neg
+#print axioms HOFVM.PFRTTri.polyMoment_cast_map
+#print axioms HOFVM.PFRTTri.bottom_polyMoment_cast
+#print axioms HOFVM.PFRTTri.diagonal_polyMoment_cast
+#print axioms HOFVM.PFRTTri.left_polyMoment_cast
+#print axioms HOFVM.PFRTTri.interior_polyMoment_cast
+#print axioms HOFVM.PFRTTri.faceMoment_cast_eq_actual
+#print axioms HOFVM.PFRTTri.interiorMoment_cast_eq_actual
+#print axioms HOFVM.PFRTTri.basis_e0_add_e1
+#print axioms HOFVM.PFRTTri.fderiv_eq_basis_combination
+#print axioms HOFVM.PFRTTri.eval_rt1Field_referenceP1TaylorCoeffR
+#print axioms HOFVM.PFRTTri.eval_rt1Field_referenceP1TaylorCoeffR_snd
+#print axioms HOFVM.PFRTTri.referenceP1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.C_div_four_mul_four
+#print axioms HOFVM.PFRTTri.C_inv_four_mul_four
+#print axioms HOFVM.PFRTTri.C_inv_four_mul_right
+#print axioms HOFVM.PFRTTri.div_surjective_on_P2
+#print axioms HOFVM.PFRTTri.referenceP2Vector_reproduced
+#print axioms HOFVM.PFRTTri.referenceP2_mem_RT2
+#print axioms HOFVM.PFRTTri.referenceP2Vector_div
+#print axioms HOFVM.PFRTTri.monoExponent_0
+#print axioms HOFVM.PFRTTri.monoExponent_1
+#print axioms HOFVM.PFRTTri.diagonal_weightRT2_eq_integral
+#print axioms HOFVM.PFRTTri.bottom_weightRT2_eq_integral
+#print axioms HOFVM.PFRTTri.left_weightRT2_eq_integral
+#print axioms HOFVM.PFRTTri.interior_weightRT2_eq_integral
+#print axioms HOFVM.PFRTTri.basis_local_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.faceMomentRT2_add
+#print axioms HOFVM.PFRTTri.faceMomentRT2_smul
+#print axioms HOFVM.PFRTTri.totalFaceFluxRT2_add
+#print axioms HOFVM.PFRTTri.totalFaceFluxRT2_smul
+#print axioms HOFVM.PFRTTri.divergenceIntegralRT2_add
+#print axioms HOFVM.PFRTTri.divergenceIntegralRT2_smul
+#print axioms HOFVM.PFRTTri.local_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.two_cell_global_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.divergenceMatrixRT2_apply
+#print axioms HOFVM.PFRTTri.constraintMatrixRT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.dofLeftInverseRT2_mul
+#print axioms HOFVM.PFRTTri.dofMatrixRT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.dofMatrixRT2_isUnit
+#print axioms HOFVM.PFRTTri.quadForm3_cross
+#print axioms HOFVM.PFRTTri.rt2_component_zero
+#print axioms HOFVM.PFRTTri.rt2Energy_pos
+#print axioms HOFVM.PFRTTri.rt2XMap_mulVec
+#print axioms HOFVM.PFRTTri.rt2YMap_mulVec
+#print axioms HOFVM.PFRTTri.dotProduct_transpose_mulVec
+#print axioms HOFVM.PFRTTri.monomial_mass_dotProduct_mul
+#print axioms HOFVM.PFRTTri.rt2MassMatrix_dotProduct
+#print axioms HOFVM.PFRTTri.rt2MassMatrix_symm
+#print axioms HOFVM.PFRTTri.rt2MassMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.rt2MassMatrix_scale
+#print axioms HOFVM.PFRTTri.dot_monomialMassMatrix3_sq
+#print axioms HOFVM.PFRTTri.dot_monomialMassMatrix3_mul
+#print axioms HOFVM.PFRTTri.rt2Energy_eq_fin_integral
+#print axioms HOFVM.PFRTTri.constraintMatrixRT2R_mulVec_injective
+#print axioms HOFVM.PFRTTri.referenceRT2_kktMap_bijective
+#print axioms HOFVM.PFRTTri.referenceRT2_kktMap_exists_unique
+#print axioms HOFVM.PFRTTri.dofMatrixMomentsRT2_eq_dofMatrixRT2
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2_add
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2_smul
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2_basisLin
+#print axioms HOFVM.PFRTTri.referenceRT2_unisolvence
+#print axioms HOFVM.PFRTTri.basisLinRT2_injective
+#print axioms HOFVM.PFRTTri.continuous_legendre2
+#print axioms HOFVM.PFRTTri.monoExponent_finsupp
+#print axioms HOFVM.PFRTTri.diagonal_weightRT2_polyMoment_eq_eval
+#print axioms HOFVM.PFRTTri.bottom_weightRT2_polyMoment_eq_eval
+#print axioms HOFVM.PFRTTri.left_weightRT2_polyMoment_eq_eval
+#print axioms HOFVM.PFRTTri.eval_interiorTestPoly
+#print axioms HOFVM.PFRTTri.triIntegralR_mul_X0
+#print axioms HOFVM.PFRTTri.triIntegralR_mul_X1
+#print axioms HOFVM.PFRTTri.interior_weightRT2_polyMoment_eq_eval
+#print axioms HOFVM.PFRTTri.faceMomentRT2_cast_eq_actual
+#print axioms HOFVM.PFRTTri.interiorMomentRT2_cast_eq_actual
+#print axioms HOFVM.PFRTTri.referenceP2_flux_unique
+#print axioms HOFVM.PFRTTri.referenceP2Pressure_reproduced
+#print axioms HOFVM.PFRTTri.taylorPolyAt_two_eq_quadratic
+#print axioms HOFVM.PFRTTri.hessian_expand_basis
+#print axioms HOFVM.PFRTTri.eval_rt2Field_referenceP2TaylorCoeffR
+#print axioms HOFVM.PFRTTri.eval_rt2Field_referenceP2TaylorCoeffR_snd
+#print axioms HOFVM.PFRTTri.referenceP2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.dofLeftInverseRT1R_mul
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mul_left_inverse
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_mulVec_bijective
+#print axioms HOFVM.PFRTTri.dofLeftInverseRT2R_mul
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mul_left_inverse
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_mulVec_bijective
+#print axioms HOFVM.PFRTTri.dofMatrixRT1R_exists_unique
+#print axioms HOFVM.PFRTTri.dofMatrixRT2R_exists_unique
+#print axioms HOFVM.PFRTTri.faceMomentRT1R_add
+#print axioms HOFVM.PFRTTri.faceMomentRT1R_smul
+#print axioms HOFVM.PFRTTri.interiorMomentRT1R_add
+#print axioms HOFVM.PFRTTri.interiorMomentRT1R_smul
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT1R_add
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT1R_smul
+#print axioms HOFVM.PFRTTri.faceMomentRT1R_eq_actualFaceMomentRT1R
+#print axioms HOFVM.PFRTTri.interiorMomentRT1R_eq_actualInteriorMomentRT1R
+#print axioms HOFVM.PFRTTri.faceMomentRT1R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.interiorMomentRT1R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT1R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.actualInteriorMomentRT1R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT1R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT1R_basisRT1R
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT1R_basisLinRT1R
+#print axioms HOFVM.PFRTTri.referenceMomentVectorRT1R_basisLinRT1R
+#print axioms HOFVM.PFRTTri.realMomentMapRT1R_bijective
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT1R_basisLinRT1R_of_rat
+#print axioms HOFVM.PFRTTri.faceMomentRT2R_add
+#print axioms HOFVM.PFRTTri.faceMomentRT2R_smul
+#print axioms HOFVM.PFRTTri.interiorMomentRT2R_add
+#print axioms HOFVM.PFRTTri.interiorMomentRT2R_smul
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2R_add
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2R_smul
+#print axioms HOFVM.PFRTTri.faceMomentRT2R_eq_actualFaceMomentRT2R
+#print axioms HOFVM.PFRTTri.interiorMomentRT2R_eq_actualInteriorMomentRT2R
+#print axioms HOFVM.PFRTTri.faceMomentRT2R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.interiorMomentRT2R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.actualInteriorMomentRT2R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2R_mapRatToRealVec
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2R_basisRT2R
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2R_basisLinRT2R
+#print axioms HOFVM.PFRTTri.referenceMomentVectorRT2R_basisLinRT2R
+#print axioms HOFVM.PFRTTri.realMomentMapRT2R_bijective
+#print axioms HOFVM.PFRTTri.referenceMomentRowRT2R_basisLinRT2R_of_rat
+#print axioms HOFVM.PFRTTri.reduced_kkt_bijective
+#print axioms HOFVM.PFRTTri.reduced_kkt_exists_unique
+#print axioms HOFVM.PFRTTri.referenceP1Vector_reproduced
+#print axioms HOFVM.PFRTTri.referenceP1_mem_RT1
+#print axioms HOFVM.PFRTTri.referenceP1_flux_unique
+#print axioms HOFVM.PFRTTri.referenceP1Vector_div
+#print axioms HOFVM.PFRTTri.referenceP1Pressure_reproduced
+#print axioms HOFVM.PFRTTri.rt1Field_referenceP1VectorR
+#print axioms HOFVM.PFRTTri.referenceP1_l2_error_zero
+#print axioms HOFVM.PFRTTri.rt2Field_referenceP2VectorR
+#print axioms HOFVM.PFRTTri.referenceP2_l2_error_zero
+#print axioms HOFVM.PFRTTri.referenceP1Pressure_l2_error_zero
+#print axioms HOFVM.PFRTTri.referenceP2Pressure_l2_error_zero
+#print axioms HOFVM.PFRTTri.squareJ_det_pos
+#print axioms HOFVM.PFRTTri.basisLin_squareSharedCancelCoeff_sum_zero
+#print axioms HOFVM.PFRTTri.actualFaceMoment_squareSharedCancelCoeff
+#print axioms HOFVM.PFRTTri.squareSharedCancelCoeff_one
+#print axioms HOFVM.PFRTTri.squareSharedCancelCoeff_hshare
+#print axioms HOFVM.PFRTTri.basisLinRT2_squareSharedCancelCoeff_sum_zero
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_squareSharedCancelCoeff
+#print axioms HOFVM.PFRTTri.squareSharedCancelCoeffRT2_one
+#print axioms HOFVM.PFRTTri.squareSharedCancelCoeffRT2_hshare
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT1
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2
+#print axioms HOFVM.PFRTTri.actualFaceMoment_squareSharedPosCoeff
+#print axioms HOFVM.PFRTTri.actualFaceMoment_squareSharedNegCoeff
+#print axioms HOFVM.PFRTTri.squareSharedPosCoeff_hshare
+#print axioms HOFVM.PFRTTri.squareSharedPosCoeff_one
+#print axioms HOFVM.PFRTTri.squareSharedNegCoeff_four
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_squareSharedPosCoeff
+#print axioms HOFVM.PFRTTri.actualFaceMomentRT2_squareSharedNegCoeff
+#print axioms HOFVM.PFRTTri.squareSharedPosCoeffRT2_hshare
+#print axioms HOFVM.PFRTTri.squareSharedPosCoeffRT2_one
+#print axioms HOFVM.PFRTTri.squareSharedNegCoeffRT2_seven
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT1_sharedCancel
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2_sharedCancel
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT1_oppositeMoments
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_physical_flux_balanceRT2_oppositeMoments
+#print axioms HOFVM.PFRTTri.affineMapFin_one_zero
+#print axioms HOFVM.PFRTTri.affineMapFin_down_apply
+#print axioms HOFVM.PFRTTri.upImage_subset_square
+#print axioms HOFVM.PFRTTri.referenceTriangleSetFin_subset_unitSquare
+#print axioms HOFVM.PFRTTri.upImage_eq_referenceTriangleSetFin
+#print axioms HOFVM.PFRTTri.downImage_subset_square
+#print axioms HOFVM.PFRTTri.downImage_eq
+#print axioms HOFVM.PFRTTri.unitSquare_subset_union
+#print axioms HOFVM.PFRTTri.unitSquare_eq_union
+#print axioms HOFVM.PFRTTri.upImage_inter_downImage_subset_diagonal
+#print axioms HOFVM.PFRTTri.unitSquare_eq_Icc
+#print axioms HOFVM.PFRTTri.isCompact_unitSquare
+#print axioms HOFVM.PFRTTri.measurableSet_unitSquare
+#print axioms HOFVM.PFRTTri.volume_unitSquare_real
+#print axioms HOFVM.PFRTTri.upImage_inter_downImage_eq_diagonal
+#print axioms HOFVM.PFRTTri.volume_upImage_inter_downImage_eq_zero
+#print axioms HOFVM.PFRTTri.volume_upImage_real
+#print axioms HOFVM.PFRTTri.volume_downImage_real
+#print axioms HOFVM.PFRTTri.setIntegral_unitSquare_eq_sum
+#print axioms HOFVM.PFRTTri.setIntegral_unitSquare_piecewise_eq_sum
+#print axioms HOFVM.PFRTTri.volume_unitSquare_edges_eq_zero
+#print axioms HOFVM.PFRTTri.volume_unitSquare_diagonal_eq_zero
+#print axioms HOFVM.PFRTTri.volume_unitSquare_sdiff_diagonal_real
+#print axioms HOFVM.PFRTTri.volume_unitSquare_sdiff_edges_real
+#print axioms HOFVM.PFRTTri.continuous_p1TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.integrableOn_up_p1TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.integrableOn_down_p1TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_P1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.continuous_p2TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.integrableOn_up_p2TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.integrableOn_down_p2TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_P2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_down_pullback_le
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_P1_physical_taylor_L2_le
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_P2_physical_taylor_L2_le
+#print axioms HOFVM.PFRTTri.Jdown_det_ne_zero
+#print axioms HOFVM.PFRTTri.affineMapFin_down_invFun
+#print axioms HOFVM.PFRTTri.piolaSmoothFlux_one_zero_apply
+#print axioms HOFVM.PFRTTri.piolaSmoothFlux_down_apply
+#print axioms HOFVM.PFRTTri.continuous_piolaSmoothFlux_one_zero
+#print axioms HOFVM.PFRTTri.continuous_piolaSmoothFlux_down
+#print axioms HOFVM.PFRTTri.continuous_rt1TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.integrableOn_up_rt1TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.integrableOn_down_rt1TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_RT1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.continuous_rt2TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.integrableOn_up_rt2TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.integrableOn_down_rt2TaylorErrorFunction
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_RT2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_translatedReferenceField_neg_one
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_RT1_physical_taylor_L2_le
+#print axioms HOFVM.PFRTTri.two_cell_unitSquare_RT2_physical_taylor_L2_le
+#print axioms HOFVM.PFRTTri.referenceTriangleSetFin_starConvex
+#print axioms HOFVM.PFRTTri.referenceTriangleSetFin_norm_le_one
+#print axioms HOFVM.PFRTTri.referenceTriangle_taylor_remainder_le
+#print axioms HOFVM.PFRTTri.taylorPolyAt_one_eq_linear
+#print axioms HOFVM.PFRTTri.referenceTriangle_taylor_remainder_L2_le
+#print axioms HOFVM.PFRTTri.referenceTriangle_vecTaylor_remainder_L2_le
+#print axioms HOFVM.PFRTTri.rt1D0_add
+#print axioms HOFVM.PFRTTri.rt1D0_smul
+#print axioms HOFVM.PFRTTri.rt1D1_add
+#print axioms HOFVM.PFRTTri.rt1D1_smul
+#print axioms HOFVM.PFRTTri.rt1CoeffOfD_rt1D
+#print axioms HOFVM.PFRTTri.scalarBilin_comm
+#print axioms HOFVM.PFRTTri.scalarPoly_zero
+#print axioms HOFVM.PFRTTri.scalarBilin_zero_left
+#print axioms HOFVM.PFRTTri.scalarBilin_add_left
+#print axioms HOFVM.PFRTTri.scalarBilin_smul_left
+#print axioms HOFVM.PFRTTri.scalarBilin_add_right
+#print axioms HOFVM.PFRTTri.scalarBilin_smul_right
+#print axioms HOFVM.PFRTTri.scalarBilin_sum_left
+#print axioms HOFVM.PFRTTri.scalarBilin_sum_right
+#print axioms HOFVM.PFRTTri.scalarBilin_self_pos
+#print axioms HOFVM.PFRTTri.scalarBilin_self_nonneg
+#print axioms HOFVM.PFRTTri.rt1BasisVec_sum
+#print axioms HOFVM.PFRTTri.rt1D0_eq_sum_basis
+#print axioms HOFVM.PFRTTri.rt1D1_eq_sum_basis
+#print axioms HOFVM.PFRTTri.rt1MassMatrix_dotProduct
+#print axioms HOFVM.PFRTTri.rt1Energy_completeSquare
+#print axioms HOFVM.PFRTTri.rt1Energy_pos
+#print axioms HOFVM.PFRTTri.rt1MassMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.contDiff_translatedPressureField
+#print axioms HOFVM.PFRTTri.iteratedFDeriv_translatedPressureField
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_translatedPressureField_le
+#print axioms HOFVM.PFRTTri.translatedUniformScaling_P1_pressure_taylor_L2_le
+#print axioms HOFVM.PFRTTri.finite_patch_translatedUniformScaling_P1_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.translatedUniformScaling_P2_pressure_taylor_L2_le
+#print axioms HOFVM.PFRTTri.finite_patch_translatedUniformScaling_P2_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.contDiff_translatedReferenceField
+#print axioms HOFVM.PFRTTri.iteratedFDeriv_translatedReferenceField
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_translatedReferenceField_le
+#print axioms HOFVM.PFRTTri.translatedUniformScaling_RT1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.finite_patch_translatedUniformScaling_RT1_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.translatedUniformScaling_RT2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.finite_patch_translatedUniformScaling_RT2_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.iterated_inner_integral
+#print axioms HOFVM.PFRTTri.iterated_triangle_monomial
+#print axioms HOFVM.PFRTTri.actualMonomialIntegralR_eq
+#print axioms HOFVM.PFRTTri.triIntegralR_eq_actualMonomialPolyMoment
+#print axioms HOFVM.PFRTTri.triHalfMap_apply
+#print axioms HOFVM.PFRTTri.triHalfMap_image_subset
+#print axioms HOFVM.PFRTTri.volume_triHalfMap_image_real
+#print axioms HOFVM.PFRTTri.triBMap_apply
+#print axioms HOFVM.PFRTTri.triCMap_apply
+#print axioms HOFVM.PFRTTri.triMMap_apply
+#print axioms HOFVM.PFRTTri.triBMap_image_subset
+#print axioms HOFVM.PFRTTri.triCMap_image_subset
+#print axioms HOFVM.PFRTTri.triMMap_image_subset
+#print axioms HOFVM.PFRTTri.referenceTriangle_cover_four
+#print axioms HOFVM.PFRTTri.volume_triBMap_image_real
+#print axioms HOFVM.PFRTTri.volume_triCMap_image_real
+#print axioms HOFVM.PFRTTri.volume_triMMap_image_real
+#print axioms HOFVM.PFRTTri.sum_le_half_of_mem_triHalfMap_image
+#print axioms HOFVM.PFRTTri.half_le_zero_of_mem_triBMap_image
+#print axioms HOFVM.PFRTTri.half_le_one_of_mem_triCMap_image
+#print axioms HOFVM.PFRTTri.half_le_sum_of_mem_triMMap_image
+#print axioms HOFVM.PFRTTri.zero_le_half_of_mem_triMMap_image
+#print axioms HOFVM.PFRTTri.one_le_half_of_mem_triMMap_image
+#print axioms HOFVM.PFRTTri.volume_triHalf_inter_triB_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triHalf_inter_triC_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triHalf_inter_triM_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triB_inter_triC_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triB_inter_triM_eq_zero
+#print axioms HOFVM.PFRTTri.volume_triC_inter_triM_eq_zero
+#print axioms HOFVM.PFRTTri.triQMap_apply
+#print axioms HOFVM.PFRTTri.triRMap_apply
+#print axioms HOFVM.PFRTTri.mem_triBMap_image_of_half_le
+#print axioms HOFVM.PFRTTri.triQMap_image_subset_region
+#print axioms HOFVM.PFRTTri.triQMap_image_eq_triBMap_image
+#print axioms HOFVM.PFRTTri.mem_triCMap_image_of_half_le
+#print axioms HOFVM.PFRTTri.triRMap_image_subset_region
+#print axioms HOFVM.PFRTTri.triRMap_image_eq_triCMap_image
+#print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_real
+#print axioms HOFVM.PFRTTri.volume_referenceTriangleSetFin_lt_top
+#print axioms HOFVM.PFRTTri.volume_affineImage_referenceTriangleSetFin_real
+#print axioms HOFVM.PFRTTri.referenceTriangleSetFin_isCompact
+#print axioms HOFVM.PFRTTri.contDiff_scaledReferenceField
+#print axioms HOFVM.PFRTTri.iteratedFDeriv_scaledReferenceField
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_scaledReferenceField_le
+#print axioms HOFVM.PFRTTri.uniformScaling_RT1_taylor_L2_le
+#print axioms HOFVM.PFRTTri.uniformScaling_RT1_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.uniformScaling_RT2_taylor_L2_le
+#print axioms HOFVM.PFRTTri.uniformScaling_RT2_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.contDiff_scaledPressureField
+#print axioms HOFVM.PFRTTri.iteratedFDeriv_scaledPressureField
+#print axioms HOFVM.PFRTTri.norm_iteratedFDeriv_scaledPressureField_le
+#print axioms HOFVM.PFRTTri.uniformScaling_P1_pressure_taylor_L2_le
+#print axioms HOFVM.PFRTTri.uniformScaling_P2_pressure_taylor_L2_le
+#print axioms HOFVM.PFRTTri.uniformScaling_P1_pressure_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.uniformScaling_P2_pressure_error_tendsto_zero
+#print axioms HOFVM.PFRTTri.continuous_rt1Eval0
+#print axioms HOFVM.PFRTTri.continuous_rt1Eval1
+#print axioms HOFVM.PFRTTri.rt1VarEnergy_pos
+#print axioms HOFVM.PFRTTri.scalarPoly_zero_variable
+#print axioms HOFVM.PFRTTri.scalarPoly_sum_variable
+#print axioms HOFVM.PFRTTri.rt1Eval0_add
+#print axioms HOFVM.PFRTTri.rt1Eval0_smul
+#print axioms HOFVM.PFRTTri.rt1Eval1_add
+#print axioms HOFVM.PFRTTri.rt1Eval1_smul
+#print axioms HOFVM.PFRTTri.rt1Eval0_eq_sum
+#print axioms HOFVM.PFRTTri.rt1Eval1_eq_sum
+#print axioms HOFVM.PFRTTri.continuous_rt1VarCrossIntegrand
+#print axioms HOFVM.PFRTTri.rt1VarMassMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.continuous_rt2EvalX
+#print axioms HOFVM.PFRTTri.continuous_rt2EvalY
+#print axioms HOFVM.PFRTTri.rt2VarEnergy_pos
+#print axioms HOFVM.PFRTTri.rt2XVec_eq_sum_basis
+#print axioms HOFVM.PFRTTri.rt2YVec_eq_sum_basis
+#print axioms HOFVM.PFRTTri.scalarPoly3_add_variable
+#print axioms HOFVM.PFRTTri.scalarPoly3_sum_variable
+#print axioms HOFVM.PFRTTri.rt2EvalX_eq_sum
+#print axioms HOFVM.PFRTTri.rt2EvalY_eq_sum
+#print axioms HOFVM.PFRTTri.continuous_rt2VarCrossIntegrand
+#print axioms HOFVM.PFRTTri.rt2VarMassMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.finite_patch_rt1VarMass_energy_pos
+#print axioms HOFVM.PFRTTri.finite_patch_rt2VarMass_energy_pos
+#print axioms HOFVM.PFRTTri.mulVec_mul_injective
+#print axioms HOFVM.PFRTTri.pressureMassMatrixP1_mulVec_injective
+#print axioms HOFVM.PFRTTri.pressureMassMatrixP2LeftInverse_mul
+#print axioms HOFVM.PFRTTri.pressureMassMatrixP2_mulVec_injective
+#print axioms HOFVM.PFRTTri.constraintMatrixRT2Real_eq_constraintMatrixRT2R
+#print axioms HOFVM.PFRTTri.F_transpose_weakConstraintMatrixRT1_mulVec_injective
+#print axioms HOFVM.PFRTTri.F_transpose_weakConstraintMatrixRT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.mixed_rt1_kkt_weak_bijective
+#print axioms HOFVM.PFRTTri.mixed_rt1_kkt_weak_exists_unique
+#print axioms HOFVM.PFRTTri.mixed_rt2_kkt_weak_bijective
+#print axioms HOFVM.PFRTTri.mixed_rt2_kkt_weak_exists_unique
+#print axioms HOFVM.PFRTTri.mixed_rt1_weak_dirichlet_neumann_exists_unique
+#print axioms HOFVM.PFRTTri.mixed_rt2_weak_dirichlet_neumann_exists_unique
+#print axioms HOFVM.PFRTTri.freeWeakConstraintMatrixRT1_eq
+#print axioms HOFVM.PFRTTri.freeWeakConstraintMatrixRT1_kernel
+#print axioms HOFVM.PFRTTri.freeFluxN_mulVec_injective
+#print axioms HOFVM.PFRTTri.freeMassMatrixRT1_quadPosDef
+#print axioms HOFVM.PFRTTri.freeWeakConstraintMatrixRT2_eq
+#print axioms HOFVM.PFRTTri.freeWeakConstraintMatrixRT2_kernel
+#print axioms HOFVM.PFRTTri.freeFluxNRT2_mulVec_injective
+#print axioms HOFVM.PFRTTri.freeMassMatrixRT2_quadPosDef
+#print axioms HOFVM.PFRTTri.polyMomentR_monomial
+#print axioms HOFVM.PFRTTri.polyMomentR_one
+#print axioms HOFVM.PFRTTri.polyMomentR_zero
+#print axioms HOFVM.PFRTTri.triIntegralR_monomial
+#print axioms HOFVM.PFRTTri.polyMomentR_add
+#print axioms HOFVM.PFRTTri.polyMomentR_smul
+#print axioms HOFVM.PFRTTri.scalarPoly_mul
+#print axioms HOFVM.PFRTTri.scalarMomentMatrix_eq_monomialMassMatrix
+#print axioms HOFVM.PFRTTri.scalarMomentMatrix_quadPosDef
+#print axioms HOFVM.PFRTTri.triIntegralR_scalarPoly_mul
+#print axioms HOFVM.PFRTTri.triIntegralR_scalarPoly_sq
+#print axioms HOFVM.PFRTTri.triIntegralR_scalarPoly_sq_pos
+#print axioms HOFVM.PFRTTri.triIntegralR_add
+#print axioms HOFVM.PFRTTri.triIntegralR_smul
+#print axioms HOFVM.PFRTTri.triIntegralR_zero
+#print axioms HOFVM.PFRTTri.scalarPoly_add
+#print axioms HOFVM.PFRTTri.scalarPoly_smul
+#print axioms HOFVM.PFRTTri.triIntegralR_scalarPoly_sq_nonneg
+#print axioms HOFVM.PFRTTri.TwoCellState.ext
+#print axioms HOFVM.PFRTTri.twoCellKKT_eq_zero
+#print axioms HOFVM.PFRTTri.TwoCellStateFull.ext
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_eq_zero
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_add
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_smul
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_sub
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_injective
+#print axioms HOFVM.PFRTTri.twoCellStateFullToProd_injective
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_bijective
+#print axioms HOFVM.PFRTTri.twoCellKKTFull_exists_unique
+#print axioms HOFVM.PFRTTri.twoCellEnergy_pos
+#print axioms HOFVM.PFRTTri.twoCellRT2Energy_pos
+#print axioms HOFVM.PFRTTri.TwoCellRT2State.ext
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_eq_zero
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_add
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_smul
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_sub
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_injective
+#print axioms HOFVM.PFRTTri.twoCellRT2ToProd_injective
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_bijective
+#print axioms HOFVM.PFRTTri.twoCellRT2KKT_exists_unique
+#print axioms HOFVM.reconPk_eq_eval
+#print axioms HOFVM.reconPk_const
+#print axioms HOFVM.reconPk_linear
+#print axioms HOFVM.reproduction
+#print axioms HOFVM.nodal_eq_coeff
+#print axioms HOFVM.dotProduct_sq_le
+#print axioms HOFVM.sqNorm_nonneg
+#print axioms HOFVM.normalMatrix_posDef
+#print axioms HOFVM.normalMatrix_posDef_strict
+#print axioms HOFVM.normalMatrix_isUnit
+#print axioms HOFVM.recovery_stability_sq
+#print axioms HOFVM.normalMatrix_mul_lsRecoverW
+#print axioms HOFVM.lsLeftInverseW_mul
+#print axioms HOFVM.lsRecoverW_reproduces
+#print axioms HOFVM.lsRecoverW_stability
+#print axioms HOFVM.moment_remainder_sq_le
+#print axioms HOFVM.moment_remainder_le
+#print axioms HOFVM.sqNorm_coord_le
+#print axioms HOFVM.coeffMoment_sq_le
+#print axioms HOFVM.coeffMoment_remainder_le
+#print axioms HOFVM.taylorWithinEval_one
+#print axioms HOFVM.taylorWithinEval_two
+#print axioms HOFVM.abs_taylor_remainder_le
+#print axioms HOFVM.abs_taylor2_value_remainder_le
+#print axioms HOFVM.abs_deriv_remainder_le
+#print axioms HOFVM.abs_deriv2_remainder_le
+#print axioms HOFVM.iteratedDeriv_iteratedDeriv
+#print axioms HOFVM.contDiff_iteratedDeriv_of
+#print axioms HOFVM.abs_taylor_component_remainder_le
+#print axioms HOFVM.abs_taylor_component_remainder_le_nofact
+#print axioms HOFVM.iteratedDeriv_line_eq
+#print axioms HOFVM.taylorWithinEval_clm_apply
+#print axioms HOFVM.uIcc_zero_one
+#print axioms HOFVM.value_remainder_le
+#print axioms HOFVM.gradient_remainder_generic_le
+#print axioms HOFVM.hessian_remainder_generic_le
+#print axioms HOFVM.abs_component_k3_value
+#print axioms HOFVM.abs_component_k3_moment1
+#print axioms HOFVM.abs_component_k3_moment2
+#print axioms HOFVM.abs_component_k3_moment3
+#print axioms HOFVM.abs_component_k4_value
+#print axioms HOFVM.abs_component_k4_moment1
+#print axioms HOFVM.abs_component_k4_moment2
+#print axioms HOFVM.abs_component_k4_moment3
+#print axioms HOFVM.value_remainder_k3
+#print axioms HOFVM.gradient_remainder_k3
+#print axioms HOFVM.hessian_remainder_k3
+#print axioms HOFVM.value_remainder_k4

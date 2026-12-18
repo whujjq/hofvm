@@ -143,6 +143,9 @@ F10 的统一下界也不得在未证明点态 SPD+紧性推出前宣称为一�
 | G8 | `ReferenceMixedBoundaryData` | 非齐次 essential/Neumann 面矩提升与 reduced mass-RHS shift | 已证；仅局部 RT1/RT2 edge0 essential 数据实例；使用未加权 `Dᵀ`；weak Dirichlet `G_D` 在 `ReferenceWeakDirichletLoad` 中给出局部 edges1,2 版本；constraint 块 shift、跨胞兼容/全局装配未证 |
 | G9 | `ReferenceGlobalCoupledAssembly` 的 `hStack` | stacked constraint `Bstack = [blockDiagRect B, C]` 单射 | 通用耦合 KKT 定理以该单射为显式假设；两胞 RT1 + 单条 continuity constraint 的非平凡实例已 discharge；完整多胞共享面全矩 C 的 rank 未证 |
 | G10 | `ReferenceGlobalContinuityRT1` | RT1 两胞 edge1 两阶共享面矩 C、Bstack | 两胞 RT1 全两矩连续性实例已证；仅局部两胞、非 RT2/非一般多胞 |
+| G11 | `ReferenceGlobalContinuityRT2` | RT2 两胞 edge1 三阶共享面矩 C、Bstack | 两胞 RT2 全三矩连续性实例已证；一般多胞物理 C rank 未证 |
+| G12 | `ReferencePhysicalLoad` | 参考胞 P1/P2 load moment 泛函与 reference load KKT | 仅参考胞 symbolic moment/load 泛函；全局 load/边界/真实 analytic/measure 泛函未证 |
+| G13 | `ReferenceInterpolationRT1` | 参考胞 RT1 实矩插值/局部 divergence bridge | 仅参考胞 RT1；完整 P1 commuting diagram、pressure L2 projection、global piecewise interpolation 与 RT2 插值未证 |
 
 **G 层仍未 discharge 的义务**：递归多层共享面 incidence 与朝向；一般
 共享面面矩胶合（非显式系数）；完整压力 Dirichlet/Neumann/mixed 边界语义与

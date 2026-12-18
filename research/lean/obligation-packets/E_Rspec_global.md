@@ -12,7 +12,7 @@ Status: **partial**  Priority: 1
 ## Target / leaf context
 
 - `I_global` [partial]: 全局耦合装配接口
-  - 通用 finite-index KKT、block W、stacked constraint B,C；两胞 RT1 单 DOF 及 edge1 两阶全矩连续性实例已证；RT2/一般多胞物理 C rank 未证。
+  - 通用 finite-index KKT、block W、stacked B,C；两胞 RT1/RT2 全矩连续性实例已证；一般多胞物理 C rank 未证。
 
 ## Current link obligation
 
@@ -20,7 +20,7 @@ Status: **partial**  Priority: 1
 
 ## Required next step
 
-两胞 RT1 全矩实例已证；继续 RT2/多胞/全局物理 C rank
+两胞 RT1/RT2 全矩实例已证；继续一般多胞/全局物理 C rank
 
 ## Acceptance criteria
 
@@ -29,6 +29,7 @@ Status: **partial**  Priority: 1
 ## Suggested Lean files
 
 - `HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean`
 - `HOFVM/PFRTTri/ReferenceWeakConstraintBridge.lean`
 - `HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean`

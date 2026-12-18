@@ -7,12 +7,12 @@ Status: **open**  Priority: 2
 ## Root / source context
 
 - `I_global` [partial]: 全局耦合装配接口
-  - 通用 finite-index KKT、block W、stacked constraint B,C；两胞 RT1 单 DOF 及 edge1 两阶全矩连续性实例已证；RT2/一般多胞物理 C rank 未证。
+  - 通用 finite-index KKT、block W、stacked B,C；两胞 RT1/RT2 全矩连续性实例已证；一般多胞物理 C rank 未证。
 
 ## Target / leaf context
 
-- `I_error` [open]: 离散解、误差方程与残差
-  - 离散格式解、physical load moments、离散误差方程与 consistency residual 未定义。
+- `I_error` [partial]: 离散解、误差方程与残差
+  - 参考胞 P1/P2 load moments/functional/reference load KKT 已定义；global source/load lifting、global solution operator 与 discrete error equation 未定义。
 
 ## Current link obligation
 
@@ -29,7 +29,9 @@ global solution + load definition + consistency
 ## Suggested Lean files
 
 - `HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean`
+- `HOFVM/PFRTTri/ReferencePhysicalLoad.lean`
 
 ## Guardrails
 

@@ -3902,6 +3902,33 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - `E_global_P2` 改为 partial（两胞 RT1 edge1 全两矩 C/Bstack 已证，RT2/多胞仍未证）；
 - 剩余 open/partial 工作包继续由 `scripts/proof_obligation_tool.py next/queue` 管理。
 
+### 0.9b336 队列推进：RT2 全矩连续性、物理 load、RT1 插值（2026-12-18）
+
+- 三个子代理分别产出并接入：
+  - `ReferenceGlobalContinuityRT2.lean`：两胞 RT2 edge1 rows3,4,5 全三矩 C；
+    C 满列秩、Bstack 单射、global coupled KKT 双射/唯一解；
+  - `ReferencePhysicalLoad.lean`：P1/P2 reference pressure basis、实 load
+    moment/linear functional、pressure-mass/weak constraint factorization、
+    reference source RHS 与 RT1/RT2 reference load KKT 唯一解；
+  - `ReferenceInterpolationRT1.lean`：实矩插值 `referenceInterpolantRT1R`、
+    face/interior moment reproduction、RT1 reproduction、局部 flux/divergence
+    balance 与 divergence reproduction；
+- 标准三公理，`lake build HOFVM` 成功。
+- 注意：RT2 文件中的同名 `sharedFaceMoment*` 已统一加 `RT2` 后缀，避免与
+  RT1 文件在同一 namespace 冲突。
+
+### 0.9b337 队列推进验证：1160 定理 gate（2026-12-18）
+
+- `ReferenceInterpolationRT1.lean` 的
+  `referenceInterpolantRT1R_moment` 变异测试：**MUTATION KILLED**；
+- `lake build HOFVM` 成功（9194 jobs）；
+- 全量 gate PASS：146 files，1160 theorems checked，0 failures，
+  placeholders/axioms 0，1123 unconditional / 37 conditional；
+- 义务图状态更新：`I_error` 从 open 降为 partial（reference load 已定义），
+  `I_interp` 仍 partial（reference RT1 插值已证，global compression/RT2 未完成）；
+  当前节点状态 1 assumption / 1 open / 17 partial / 2 proved；
+  链接状态 3 open / 18 partial / 2 proved。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

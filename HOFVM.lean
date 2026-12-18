@@ -141,3 +141,6 @@ import HOFVM.PFRTTri.ReferenceRealMomentFunctional
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessRT2
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessNonzeroGluing
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing
+import HOFVM.PFRTTri.ReferenceGlobalContinuityRT2
+import HOFVM.PFRTTri.ReferencePhysicalLoad
+import HOFVM.PFRTTri.ReferenceInterpolationRT1
