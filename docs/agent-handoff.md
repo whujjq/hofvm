@@ -3604,6 +3604,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：递归多层 incidence/胶合、一般胶合/朝向、全局边界、真实插值/
   离散解、P5 根定理与最终收口。
 
+### 0.9b317 Goal Round 290 补充：非零胶合变异测试与 891 定理 gate（2026-12-18）
+
+- 对 `first_level_dyadic_physical_balanceRT1_nonzero_internal_gluing` 的
+  结论 `= 1` 做 `= 0` 变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 131；
+  - Placeholders/axioms 0；
+  - 891 theorems checked，0 failures；
+  - 856 unconditional、35 conditional；
+  - theorem-tree sync files=131，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：递归多层 incidence/胶合、一般胶合/朝向、全局边界、真实插值/
+  离散解、P5 根定理与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
