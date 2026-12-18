@@ -3436,6 +3436,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：全局纯 Neumann 兼容/边界数据、mixed 边界、跨胞兼容性、真实全局
   装配、P5 与最终收口。
 
+### 0.9b305 Goal Round 284 补充：pure-Neumann 兼容性 gate（2026-12-18）
+
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 125；
+  - Placeholders/axioms 0；
+  - 852 theorems checked，0 failures；
+  - 819 unconditional、33 conditional；
+  - theorem-tree sync files=125，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：全局纯 Neumann 兼容/边界数据、mixed 边界、跨胞兼容性、真实全局
+  装配、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
