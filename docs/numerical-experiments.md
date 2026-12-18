@@ -358,3 +358,25 @@ pure-Neumann gauge），`targetStatus=limited`。r=2 在真非仿射 kershaw/sin
 **结论**：`schemeStatus=usable-in-scope`、`targetStatus=limited`。顶点型 r=1/r=2 分别观测约二/三阶，
 零调参且四边界覆盖；但没有一般网格覆盖、网格一致稳定性、实际物理 RT/Piola 全桥或高阶误差根定理。
 本轮未重跑单元型完整五层探针，只复跑其回归测试；单元型五层数字引用仓库既有报告。
+
+### pf-rt-polygon-macro：一般直边简单多边形的 cell-centered 宏观 RT/FVE（2026-12-18）
+
+> 候选 `pf-rt-polygon-macro-v1`，spec SHA-256 `0c150109f5f6e422a30d8f37ce76cce202c64cbd4e4cc04d8805c340a66ae12c`；
+> 合同 `hofvm-problem-contract-v2`；实现 `py/fvm_research/adapters/pf_rt_polygon_macro.py`；
+> 产物 `probe/energy/pf-rt-polygon-macro/{spec.md,probe.py,report.md,results.json,verdict-num.json,verdict-lean.json,probe.log}`；
+> 候选摘要 `research/energy/candidates/pf-rt-polygon-macro/README.md`；独立审计
+> `research/lean/pf-rt-polygon-macro-audit-2026-12-18.md`。证据等级 E0+E1；Lean 仅代数桥。
+
+| 实验 | 配方 | 关键指标 | 与断言比较 | 红/绿 | 排除了什么 |
+|---|---|---|---|---|---|
+| 拓扑/耳切/辅助三角化 | hanging/graded_hanging/voronoi_mixed/nonconvex_l_hanging；r=1,2 | 28/28 辅助审计通过；面积和 1；原始面映射；Voronoi L3 576 cells（固定 12 位恒等键，1156→1154 顶点，0–2 逐位一致） | 允许混合边数、非凸、共线/悬挂；无固定胞形限制 | 绿（E0 几何） | 排除“仍暗中要求三角形/四边形”或顶点重复导致 L3 崩溃 |
+| 精确性（预注册 §7.3） | 3 族 × 4 边界 × r=1,2 × poly2_iso/aniso | r=2：24/24 通过（flux 4.2e-13–6.5e-12，pressure 2.2e-15–1.3e-13）；r=1：24/24 flux 红（0.284–1.518），pressure ~1e-2 为允许 P1 投影误差；poly1 诊断 48/48 通过（≤5.5e-14/2.7e-12） | r=1 二次压力通量精确目标在宏观 P1(K) 数学上不可达 | 绿（r=2）/红（r=1 目标） | 排除实现错误（poly1 精确）；保留预注册红行，不调参 |
+| 守恒与参数纯度 | 三族四边界 poly2；任意状态/辅助内面/翻符号变异 | 16/16 守恒行通过（cell ≤3.3e-12，aux cancellation ≤8.9e-16）；翻边界通量符号 3.3e-12→0.955 红；构造器仅 `(degree,spec_hash)`，`quadrature_extra` 被拒；+4 仅诊断 helper，默认路径 0.0 | 结构守恒与 P4 空参数表；`T/B/f/constant-row` 独立复核 ~1e-14–1e-16 | 绿+红（变异） | 排除参数伪装、解上守恒、辅助面漏项 |
+| SPD/核/内部活性 | nonconvex/hanging 小 patch；r=1,2；Dirichlet/mixed/Neumann | `W_ff` 正定；Dirichlet/mixed Schur 最小特征 >23；Neumann 恰一数值零模（≤3.4e-13），第二特征 ≥7.45，null cosine 1.0，gauge ≤1.9e-16；Gram SPD；r=2 最高模态扰动 1.09e-12→1.15e-2 破坏精确性 | 有限 patch SPD/核通过；Voronoi 高阶 `W_ff` cond ~1.6e8 由审计补充，未作 uniform 界 | 绿（有限诊断） | 排除把完整 KKT 当 SPD、把系数当矩值、内部模态空转 |
+| 收敛（预注册 §7.6） | hanging 5 层；voronoi 4 层；r=1,2；四边界/C3；graded stress | 压力拟合 r=1 1.984/1.958、r=2 3.013/3.024（9/9 通过）；通量 r=1 0.990/0.983、r=2 2.004/1.991（9/9 红，差约 1 阶）；共形细 RT 诊断 r+1/r+1；graded r=1 2.127/1.109、r=2 3.385/2.152（无保证） | 压力 r+1 通过；通量 r+1 目标 miss，观测阶 r | 绿（压力）/红（通量目标） | 排除只在单一网格/边界的高阶假象；归因于宏观 P_r(K) 压力限制 |
+| 灵敏度/表示 | +4 辅助求积；源项求积口径；Voronoi 条件数 | 最大 ΔP=2.74e-6、ΔQ=5.87e-5；poly2 ~1e-14–1e-13；装配载荷 vs testkit min_degree=8 非多项式差已记录（L trig 3.39e-5、L smooth 5.13e-4） | 固定公式，结果不依赖 +4 调参 | 绿+诊断 | 排除求积选择/残差口径造成的假红或假绿 |
+
+**结论**：`schemeStatus=usable-in-scope / target limited`；**按当前锁定 spec 的预注册目标不能给“通过”**。
+两条 hard blocker 为 B1（r=1 flux exactness 不可达）与 B2（flux order r+1 失败，观测 r）；均保留红行。
+缺 candidate 验收的 mesh-uniform 稳定性、收敛根定理与任意多边形普适证明；Lean 仅
+`MacroPressureSchur.lean` 的条件性代数桥（20 theorems，显式 hW/hB/hT 等假设，非收敛根）。

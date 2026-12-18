@@ -1,0 +1,52 @@
+== HOFVM Lean Verification Report (Gemini) ==
+  Overall status       : PASS (189.09s)
+  lake build           : PASS
+  Files audited        : 169
+  Placeholders/axioms  : 0
+  #print axioms sweep  : 1790 theorems checked, 0 failures
+  Theorems             : 1792 total (1752 unconditional, 40 conditional)
+  Cross-file orphans   : 1274 (theorems not referenced outside own file)
+
+[i] Conditional / interface theorems (explicit hypothesis binders):
+  - HOFVM.BoundaryFace.sum_flux_eq_boundaryFlux (HOFVM/BoundaryFace.lean:90) binders=['hanti']
+  - HOFVM.BoundaryFace.conservation_telescoping (HOFVM/BoundaryFace.lean:163) binders=['hanti']
+  - HOFVM.energy_error_of_coercive (HOFVM/CoerciveInfSup.lean:71) binders=['herr']
+  - HOFVM.discrete_error_of_infsup (HOFVM/EnergyInfSup.lean:56) binders=['herr']
+  - HOFVM.energy_error_of_infsup (HOFVM/EnergyInfSup.lean:93) binders=['herr']
+  - HOFVM.p2_energy_error_of_infsup (HOFVM/P2Energy.lean:50) binders=['herr']
+  - HOFVM.p2_energy_error_of_coercive (HOFVM/P2Energy.lean:73) binders=['herr']
+  - HOFVM.PFRTTri.finite_patch_flux_balance (HOFVM/PFRTTri/FinitePatchConservation.lean:23) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_flux_balanceRT2 (HOFVM/PFRTTri/FinitePatchConservation.lean:76) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_flux_balance_real (HOFVM/PFRTTri/FinitePatchConservation.lean:99) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_measure_balanceRT2 (HOFVM/PFRTTri/FinitePatchConservation.lean:152) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_measure_balanceRT1 (HOFVM/PFRTTri/FinitePatchConservation.lean:178) binders=['hanti']
+  - HOFVM.PFRTTri.affineImage_P1_taylor_L2_le (HOFVM/PFRTTri/ReferenceAffineTaylorApprox.lean:35) binders=['hU']
+  - HOFVM.PFRTTri.affineImage_P2_taylor_L2_le (HOFVM/PFRTTri/ReferenceAffineTaylorApprox.lean:118) binders=['hU']
+  - HOFVM.PFRTTri.depth2_dyadic_physical_balanceRT1 (HOFVM/PFRTTri/ReferenceDyadicDepth2PhysicalConservation.lean:71) binders=['hanti']
+  - HOFVM.PFRTTri.depth2_dyadic_physical_balanceRT2 (HOFVM/PFRTTri/ReferenceDyadicDepth2PhysicalConservation.lean:103) binders=['hanti']
+  - HOFVM.PFRTTri.first_level_dyadic_physical_balanceRT1 (HOFVM/PFRTTri/ReferenceDyadicFirstPatchConservation.lean:24) binders=['hanti']
+  - HOFVM.PFRTTri.first_level_dyadic_physical_balanceRT2 (HOFVM/PFRTTri/ReferenceDyadicFirstPatchConservation.lean:53) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_P1_pressure_taylor_L2_le (HOFVM/PFRTTri/ReferenceFinitePatchTaylor.lean:79) binders=['hU']
+  - HOFVM.PFRTTri.finite_patch_P2_pressure_taylor_L2_le (HOFVM/PFRTTri/ReferenceFinitePatchTaylor.lean:103) binders=['hU']
+  - HOFVM.PFRTTri.finite_patch_physicalRT1Interpolant_boundary_balance (HOFVM/PFRTTri/ReferenceGlobalInterpolation.lean:656) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_physicalRT2Interpolant_boundary_balance (HOFVM/PFRTTri/ReferenceGlobalInterpolation.lean:694) binders=['hanti']
+  - HOFVM.PFRTTri.global_reduced_block_diag_kkt_exists_unique (HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean:360) binders=['hF']
+  - HOFVM.PFRTTri.finite_patch_physical_measure_balanceRT1 (HOFVM/PFRTTri/ReferencePhysicalConservation.lean:122) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_physical_measure_balanceRT2 (HOFVM/PFRTTri/ReferencePhysicalConservation.lean:159) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT1 (HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean:197) binders=['hanti']
+  - HOFVM.PFRTTri.finite_patch_physical_measure_balance_physicalFaceRT2 (HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean:224) binders=['hanti']
+  - HOFVM.PFRTTri.closed_patch_physical_measure_balance_physicalFaceRT1 (HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean:291) binders=['hanti']
+  - HOFVM.PFRTTri.closed_patch_physical_measure_balance_physicalFaceRT2 (HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean:318) binders=['hanti']
+  - HOFVM.PFRTTri.reduced_kkt_bijective (HOFVM/PFRTTri/ReferenceReducedKKT.lean:20) binders=['hF']
+  - HOFVM.PFRTTri.reduced_kkt_exists_unique (HOFVM/PFRTTri/ReferenceReducedKKT.lean:45) binders=['hF']
+  - HOFVM.PFRTTri.rt1VarEnergy_pos (HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean:55) binders=['hcoer']
+  - HOFVM.PFRTTri.rt1VarMassMatrix_quadPosDef (HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean:186) binders=['hcoer']
+  - HOFVM.PFRTTri.rt2VarEnergy_pos (HOFVM/PFRTTri/ReferenceVariableEnergyRT2.lean:46) binders=['hcoer']
+  - HOFVM.PFRTTri.rt2VarMassMatrix_quadPosDef (HOFVM/PFRTTri/ReferenceVariableEnergyRT2.lean:174) binders=['hcoer']
+  - HOFVM.reproduction (HOFVM/Recovery.lean:76) binders=['hdual']
+  - HOFVM.nodal_eq_coeff (HOFVM/Recovery.lean:104) binders=['hdual']
+  - HOFVM.normalMatrix_mul_lsRecoverW (HOFVM/RecoverySpectral.lean:198) binders=['hU']
+  - HOFVM.lsLeftInverseW_mul (HOFVM/RecoverySpectral.lean:206) binders=['hU']
+  - HOFVM.lsRecoverW_reproduces (HOFVM/RecoverySpectral.lean:215) binders=['hU']
+
+[i] theorem-tree.md sync: files=168, missing_files=[], unmatched=['fvm_convergence_l2_of_mean', 'fvm_end_to_end_energy', 'fvm_end_to_end_energy_order2', 'hofvm_energy_convergence', 'integral_pow', 'tendsto_zero']

@@ -4335,3 +4335,42 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 本会话禁止 Agent，因此没有独立代理审查；主代理复核已明确记录，不冒充规则 9 的独立重建。
 - 唯一下一步：从该候选的实际畸变对偶网格和物理 RT/Piola 装配出发，先证明网格一致稳定性与核，
   再补逼近/一致性和高阶误差根定理；不得通过新增等价于结论的假设闭合。
+
+### 0.11 cell-centered 一般多边形宏观 RT/FVE 验证波（2026-12-18，多代理团队）
+
+- 用户要求：聚焦 cell-centered/单元型格式；不限制网格胞形状（不能要求三角形/四边形/固定边数），
+  允许一般直边简单多边形，至多限制 `h ≤ h0`；无 penalty/stabilization/weights/thresholds/调参参数；
+  重点为数值实验、Lean 高阶收敛/SPD/核；暂不使用 goal 工具；只聚焦本工作区。
+- 团队：Lead + `queue-planner`（manifest/report）、`polygon-auditor`（只读独立审计）、
+  `numeric-probe`（参数清理+完整数值 probe）、`lean-macro`（Lean 代数桥）；持久协作记录在
+  `.mimo-team/{roster.md,board.md,inbox/,outbox/}`（审计轨迹，未纳入提交）。
+- 候选 `pf-rt-polygon-macro-v1`（spec sha256 `0c150109…ae12c`；合同 v2）：
+  原始直边简单多边形保留 `P_r(K)` 压力块为守恒中心；固定 ear-clipping 辅助三角化承载 RT_r/Piola；
+  `B_macro=B_fine T`、`f_macro=T^T f_fine`；`quadrature_extra` 已移出方案构造器，+4 仅诊断 helper；
+  参数表为空。数值产物 `probe/energy/pf-rt-polygon-macro/`（12/12 sections，partial=false，errors=0，92s）；
+  `15` unittest OK（1 expected failure，r=1 预注册红断言）。
+- **两条预注册红行（必须保留）**：
+  1. §7.3：r=2 二次压力/通量 24/24 通过；r=1 二次压力通量精确不可达（24/24 红，0.284–1.518），
+     因精确压力不在 `P_1(K)`；`poly1` 诊断（u∈P1）48/48 通过。
+  2. §7.6：压力 r+1 目标 9/9 通过（r=1 ~1.98，r=2 ~3.01）；通量 r+1 目标 9/9 红，观测阶 r
+     （r=1 ~0.99，r=2 ~2.00）；共形细 RT 对照给 r+1/r+1。结论：`usable-in-scope / target limited`，
+     **不能写成 E1 通过**；需先决策修订 spec 的 flux 目标或重设计空间。
+- 其他通过：r=2 exactness/守恒（16/16，变异 0.955 红）/有限 patch SPD与 Neumann 常数核/gauge；
+  独立审计 `research/lean/pf-rt-polygon-macro-audit-2026-12-18.md` 复核 `T/B/f/Gram/constant-row`
+  到 1e-14–1e-16，并记录 Voronoi L3 条件数 ~1.6e8（未作 uniform 界）。
+- Lean：`HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean`（20 theorems/4 defs）证明 congruence SPD/核、
+  `B_macro=B_fine T` 下 Schur 合同、实际块转移单射、r=1,2 局部块几何单射；`lake build` 与
+  `lean_verify check` PASS（标准三公理），statement-falsifying 变异 KILLED；与 adapter `T` 误差 0.0。
+  全量 `python3 scripts/lean_verify.py gate` **PASS**（169 files / 1792 theorems / 1790 axiom checks /
+  0 failures / 0 placeholders，189s；需先显式 build 前序未跟踪 `ReferenceGlobalMeanZeroGauge.lean`，
+  该文件未纳入本轮提交；证据 `probe/energy/pf-rt-polygon-macro/lean-gate.txt`）。
+  **未证**：ear-clipping 几何、实际 `W_ff/B_f`、owner 满射/`detJ/h_K` 前提、边界/gauge 连接、
+  mesh-uniform 稳定性、逼近/一致性/误差、H1/L2 收敛根、完整 KKT SPD。T4 入 theorem-tree/
+  assumption-ledger/manifest（`Q_macro_schur`）；Lean 证据 `research/lean/pf-rt-polygon-macro-lean-2026-12-18.md`。
+- 集成文档：candidate `README.md`；`verdict-lean.json`；`research/lean/pf-rt-tri-proof-obligations.json`
+  已改 target 为 `pf-rt-polygon-macro`（节点/边/质量义务共 16/19/9，validate VALID），并更新
+  numerical/failure/registry/route/README campaign log。
+- 未纳入提交：`.mimo-team/`、`tmp6yywgiwz.lean`、`HOFVM/PFRTTri/ReferenceGlobalMeanZeroGauge.lean`
+  （后者为前序未跟踪文件；不得误带入本轮 commit）。
+- 唯一下一步：先决定是否修订 `pf-rt-polygon-macro` 的 flux 目标（保留红记录）或重设计压力/通量空间；
+  之后才能推进 actual `W_ff/B_f`/几何/gauge discharge 与稳定性+逼近+一致性+H1/L2 根定理。

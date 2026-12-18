@@ -207,3 +207,28 @@ UPDATED RANK AND WHY: adds the requested vertex-centered companion without chang
 NEXT SINGLE GATE: formalize the actual distorted centroid-dual physical RT/Piola assembly and prove mesh-uniform
   reduced stability/kernel, then approximation+consistency and the r=1/r=2 error root theorem without LP.
 ```
+
+```text
+DATE / REVIEWER: 2026-12-18 / multi-agent wave (Lead + queue-planner + polygon-auditor + numeric-probe + lean-macro)
+ROUTE + SPEC HASH: route-2 cell-centered polygon macro companion pf-rt-polygon-macro,
+  spec sha256 0c150109f5f6e422a30d8f37ce76cce202c64cbd4e4cc04d8805c340a66ae12c
+OLD SCORE -> NEW SCORE: candidate-level not re-ranked (route table unchanged); targetStatus=limited,
+  schemeStatus=usable-in-scope with two pre-registered target misses
+CHANGED DIMENSIONS: removes fixed triangle/quad/edge-count restriction on original mesh (general straight-sided
+  simple polygons; arbitrary finite edge count, nonconvex, collinear/hanging allowed); fixed ear-clipping auxiliary
+  triangulation with macro P_r(K) pressure; parameter-free implementation; polynomial/mesh diagnostics
+NEW EVIDENCE: probe/energy/pf-rt-polygon-macro/{probe.py,results.json,report.md,verdict-num.json,verdict-lean.json};
+  py/fvm_research/adapters/pf_rt_polygon_macro.py; py/fvm_research/polygon_meshes.py;
+  py/tests/test_pf_rt_polygon_macro.py (15 tests OK, expected failures=1);
+  HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean (20 theorems, standard axioms, build/check PASS, mutation KILLED);
+  independent audit research/lean/pf-rt-polygon-macro-audit-2026-12-18.md
+HARD GATES PASSED / FAILED: E0 topology/exactness(r=2)/conservation/SPD finite-patch/parameter purity pass;
+  B1 r=1 quadratic-pressure flux exactness target is mathematically unattainable with macro P_1(K) pressure (24 red rows);
+  B2 E1 flux order r+1 fails for r=1,2 (observed flux order r; pressure order r+1; fine RT control r+1/r+1);
+  P2 only finite-patch/conditional algebraic, no mesh-uniform stability; L only conditional Schur/transfer algebra
+UPDATED RANK AND WHY: route-2 remains the strongest parameter-free mixed baseline, but this candidate cannot be
+  claimed as high-order flux or acceptance-ready under its locked spec; do not promote until target/spec or space is revised
+NEXT SINGLE GATE: decide (i) re-specify flux exactness/order honestly (r=1 exact only for u in P_r(K); flux order r with
+  consistency explanation) or redesign pressure/flux space; then discharge actual W_ff/B_f/geometry/gauge and derive
+  a concrete stability+consistency+error root theorem (still without tuning parameters).
+```

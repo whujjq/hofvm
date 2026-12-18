@@ -187,3 +187,22 @@ P5 全网格物理桥与最终收口。G 层定理不得单独宣称为一般多
 RT/Piola 质量、约束和边界装配；`W_ff`/压力 Schur 的网格一致正定性；纯 Neumann 恰常数核；
 RT/压力插值逼近、一致性与误差方程；r=1 二阶、r=2 三阶且常数网格无关的根定理。
 数值广义特征值和观测斜率不得 discharge 这些义务。当前会话未使用独立代理审查。
+
+## I. PFRTPolygonMacro 宏观压力 Schur 代数桥的假设边界（2026-12-18）
+
+`HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean` 只证明 cell-centered 多边形宏观 RT/FVE
+（`pf-rt-polygon-macro-v1`）的**条件性代数传递**；以下 binder 不是已 discharge 的几何/格式事实：
+
+| 编号 | Lean 名称/位置 | 精确含义 | 状态 |
+|---|---|---|---|
+| I1 | `macro_schur_quadPosDef` 的 `hW` / `macro_blockTransfer_schur_quadPosDef` 的 `hW` | 辅助 RT 通量质量矩阵（`W` 或消除本质边界后的 `W_ff`）对称正定 | 假设；实际 ear-clipping 辅助三角化上的 `W_ff` SPD 未形式化（数值小 patch 正定仅是有限诊断） |
+| I2 | 同上的 `hB` | `B_fine`（或自由行限制后的 `B_f`）列满秩 / `mulVec` 单射 | 假设；实际辅助 RT 约束矩阵、边界行与纯 Neumann gauge 下的列秩未证 |
+| I3 | 同上的 `hT` / `macroPressureTransfer_mulVec_injective` | 宏观压力转移 `T` 单射（满列秩） | 由局部块单射 + owner 满射推出；`r=1,2` 由 `h_K≠0 ∧ detJ≠0` 推出；`r≥3` 仅抽象块假设 |
+| I4 | `transferBlockRT1/RT2_injective_of_triangle`、`macroPressureTransfer_RT{1,2}_injective` 的 `hh`、`hdet`、`hsurj` | 每个辅助三角形 `det J_τ ≠ 0`、宏压力尺度 `h_K ≠ 0`、每个原始多边形至少拥有一个辅助三角形 | 几何假设；由 ear-clipping 合法性、正面积与 `len(triangles)=len(v)-2` 在 Python 验证，但未在 Lean 从几何算法证明 |
+| I5 | `macroPressureTransfer` 的 `owner`/`localBlock` 块结构与 `transferBlockRT1/RT2` | adapter 的 `T` 行 `τ*np+i`、列 `K*np+j`；`r=1,2` 局部系数矩阵按 `Qmons` 顺序与 adapter 一致 | 数值/符号逐块核对 `T` 误差 0.0；Lean 中为定义，未从实际多项式/Piola 求值形式化 |
+| I6 | `schur W B_macro = Tᵀ * schur W B_fine * T`、`macro_reduced_equation` | 宏观约束/载荷装配 `B_macro=B_fine*T`、`f_macro=Tᵀ f_fine`；宏观 Schur 是细 Schur 的合同 | 已证代数恒等式；只在正常方程/载荷假设成立时给出 Galerkin 投影 |
+
+本模块没有 `sorry`/`admit`/自定义 axiom；标准三公理。它**不**证明：ear-clipping 几何、
+实际 `W_ff/B_f`、边界/纯 Neumann gauge 与宏观装配的连接、网格一致 SPD/Poincaré、inf-sup、
+逼近/一致性/误差方程、H¹/L² 收敛、任意多边形普适定理或完整 KKT 鞍点 SPD。数值 E0/E1
+（含 r=1 flux exactness 与 flux r+1 两条红目标）不是证明，也不得用来 discharge 上述 binder。

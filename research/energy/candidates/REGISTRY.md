@@ -96,3 +96,13 @@
 | id | 族 | 一句话定位 | 自报死穴（验证波靶点） | 状态 |
 |---|---|---|---|---|
 | pf-rt-vertex-dual | 原始顶点持有的质心对偶 RT/FVE（无参数） | 每原顶点一个对偶四边形；内部/边界/角分别由四中心、两中心+两边中点、角+两中点+中心构造；复用张量积 RT/Piola 与 Q_r 压力；共享面矩和真实内部矩；四边界+pure-Neumann gauge | 一般网格覆盖、网格一致 SPD/inf–sup/Poincaré、物理 RT/Piola Lean 全桥、收敛根定理、独立审查；不主张标准 RT 的新颖性 | **usable-in-scope / target limited**（spec sha256 `15873fa8728e556fe9d510f6aded379b9f8aa58bc461fb59197a93080a227a71`；r=1/r=2 观测约二/三阶；E0+E1；Lean 仅一原胞 E2 面积/反号/任意状态平衡；45 py tests 全绿；`probe/energy/pf-rt-vertex-dual/`） |
+
+### round-6（2026-12-18）：cell-centered 一般多边形宏观 RT/FVE
+
+| id | 族 | 一句话定位 | 自报死穴（验证波靶点） | 状态 |
+|---|---|---|---|---|
+| pf-rt-polygon-macro | cell-centered 宏观多边形 RT/FVE（无参数） | 原始直边简单多边形（混合边数、非凸、共线/悬挂显式保留）保留 P_r(K) 压力块为守恒中心；固定 ear-clipping 辅助三角化承载 RT_r/Piola 通量；`B_macro=B_fine T`、`f_macro=T^T f_fine`；无稳定化/罚/调参；四边界+pure-Neumann gauge | **两条预注册目标红**：r=1 二次压力通量 exactness 不可达（宏观 P1 空间不足）；通量观测阶为 r（压力 r+1），E1 flux r+1 对 r=1,2 均失败；无 mesh-uniform 稳定性/收敛根定理；Lean 仅条件性 Schur/transfer 代数桥；不主张新颖性 | **usable-in-scope / target limited**（spec sha256 `0c150109f5f6e422a30d8f37ce76cce202c64cbd4e4cc04d8805c340a66ae12c`；12/12 probe sections，partial=false；r=2 精确性/守恒/SPD 通过；15 unittest OK with 1 expected failure；Lean 20 theorems 标准三公理 + 变异 KILLED；`probe/energy/pf-rt-polygon-macro/`、`HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean`、独立审计 `research/lean/pf-rt-polygon-macro-audit-2026-12-18.md`） |
+
+**验证波结论：** 数值证据与 Lean 代数桥内部一致、可复跑；但按当前锁定 spec 的 §7.3/§7.6 验收目标
+**不能判通过**。若继续该方向，先决策：修订 flux exactness/order 目标（记录 consistency 降阶）或重设计
+宏观压力/通量空间；不得用调参、删失败网格或改阈值掩盖红行。

@@ -1,0 +1,130 @@
+{
+  "candidateId": "pf-rt-polygon-macro",
+  "spec_id": "pf-rt-polygon-macro-v1",
+  "spec_hash": "0c150109f5f6e422a30d8f37ce76cce202c64cbd4e4cc04d8805c340a66ae12c",
+  "spec_hash_previous": "84b2cbda74aa31dc29a3caf82cbe4b67b977547b3c342573ac5d10a23d253b2b",
+  "channel": "NUM",
+  "schemeStatus": "parameter-free implemented; RED on pre-registered flux exactness (r=1) and flux order r+1 targets; pressure order r+1 and r=2 exactness pass",
+  "scope": "cell-centered macro RT/FVE on straight-sided simple polygon meshes: hanging, graded_hanging, voronoi_mixed, nonconvex_l_hanging; r=1,2; four boundary partitions incl. nonhomogeneous data and pure-Neumann gauge",
+  "targetStatus": "limited",
+  "evidenceLevel": "E0+E1",
+  "parameterAudit": "empty; no penalty/stabilization/weights/thresholds; quadrature_extra removed from the public scheme constructor; +4 auxiliary rule reachable only through the explicitly labelled diagnostic helper",
+  "mainResults": {
+    "parameter_registry_empty": true,
+    "r2_poly2_flux_and_pressure_exact": true,
+    "r2_poly2_exact_rows": 24,
+    "r1_poly2_flux_exact": false,
+    "r1_poly2_flux_red_rows": 24,
+    "r1_poly1_diagnostic_exact": true,
+    "r1_poly1_diagnostic_max_pressure_l2": 5.53630517381875e-14,
+    "r1_poly1_diagnostic_max_flux_l2": 2.6469402158028362e-12,
+    "conservation_poly2_all_pass": true,
+    "conservation_mutation_red": true,
+    "topology_all_pass": true,
+    "voronoi_level3_fixed": true,
+    "spd_small_patch": {
+      "W_ff_positive_all": true,
+      "pressure_mass_positive_all": true,
+      "pressure_gram_blocks_spd_all": true,
+      "T_full_column_rank_all": true,
+      "dirichlet_mixed_positive_all": true,
+      "neumann_one_zero_second_positive_all": true,
+      "neumann_null_vector_constant_all": true,
+      "neumann_gauge_zero_all": true
+    },
+    "internal_activity": {
+      "flux_changed_all": true,
+      "r2_exactness_destroyed": true
+    },
+    "e1_pressure_order_target_pass": true,
+    "e1_flux_order_target_pass": false,
+    "e1_flux_red_series": [
+      "hanging-trig_aniso-dirichlet-r1",
+      "hanging-trig_aniso-dirichlet-r2",
+      "hanging-smooth_var-dirichlet-r1",
+      "hanging-smooth_var-dirichlet-r2",
+      "hanging-trig_aniso-neumann-r2",
+      "hanging-trig_aniso-mixed_lr-r2",
+      "hanging-trig_aniso-mixed_bl-r2",
+      "voronoi_mixed-trig_aniso-dirichlet-r1",
+      "voronoi_mixed-trig_aniso-dirichlet-r2"
+    ],
+    "observed_hanging_trig_dirichlet_fits": {
+      "r1": {
+        "pressure_fitted_last3": 1.9842507542212393,
+        "flux_fitted_last3": 0.9901560830494467
+      },
+      "r2": {
+        "pressure_fitted_last3": 3.012672609173762,
+        "flux_fitted_last3": 2.003735332494709
+      }
+    },
+    "observed_voronoi_trig_dirichlet_fits": {
+      "r1": {
+        "pressure_fitted_last3": 1.9582617002372937,
+        "flux_fitted_last3": 0.9830077603607144
+      },
+      "r2": {
+        "pressure_fitted_last3": 3.023994053921752,
+        "flux_fitted_last3": 1.991217081375088
+      }
+    },
+    "max_kkt_relative_residual": 1.3014542707215819e-12,
+    "max_macro_balance_residual_assembled_load": 4.8677506470085063e-11,
+    "sensitivity": {
+      "max_pressure_solution_difference_l2": 2.7430788491702094e-06,
+      "max_flux_solution_difference_l2": 5.8677382999691336e-05,
+      "default_path_unaffected_max_difference": 0.0
+    }
+  },
+  "preRegisteredDeviations": [
+    {
+      "spec_section": "7.3",
+      "target": "r=1 flux reproduced near solver precision (2e-8); r=2 pressure exact",
+      "observed": "r=2 flux/pressure pass near precision on all three families and four boundary partitions; r=1 quadratic-pressure flux is NOT exact (24 red rows)",
+      "reason": "With macro pressure P_r(K), q* is macro-feasible but not stationary unless u* lies in P_r(K).  For r=1 quadratic u* not in P1(K); the poly1 diagnostic (u in P1) is exact, so this is a pressure-space limitation, not an implementation failure."
+    },
+    {
+      "spec_section": "7.6",
+      "target": "pressure/flux order r+1 within 0.25 on non-graded hanging and voronoi_mixed",
+      "observed": "pressure r+1 target passes all non-graded series=True; flux r+1 target passes=False (RED: observed flux order r on all 9 non-graded series)",
+      "reason": "Offered explanation (numerical evidence, not a proof): the error identity (Lambda^{-1}(q_h-q*),v)=(u_h-u*,div v) with macro P_r(K) pressure yields O(h^{r+1})*h^{-1}.  Conforming fine RT_r on the same auxiliary triangulation gives r+1 for both pressure and flux (diagnostic only)."
+    }
+  ],
+  "diagnostics": {
+    "poly1_linear_exactness": "diagnostic only (not a replacement target); r=1,2 exact pressure/flux on nonconvex L, hanging and voronoi patches under all four boundary partitions",
+    "conforming_fine_rt": "diagnostic only; same auxiliary mesh, fine RT_r/P_r pressure gives r+1 for pressure and flux, attributing the macro flux order loss to the macro pressure space",
+    "source_quadrature_convention": "cell balance uses the assembled macro load (constant row of f_macro=T^T f_fine); testkit cell_balance_from_flux uses polygon quadrature min_degree=8 and agrees exactly on polynomial sources; nonpolynomial gaps are recorded in conservation_quadrature_convention",
+    "voronoi_canonicalization": "fixed 12-decimal vertex-identity key for Voronoi clip intersections; levels 0-2 bit-identical, level 3 unique vertices 1156->1154 (merged pairs at ~1e-16), level 3 now builds; not a scheme parameter or geometric repair tolerance",
+    "residual_context": "solve(system) uses a per-system token; cell_residuals/conservation_residual use the matching assembly context; context-free oriented_face_fluxes/reconstruct match solved dofs to cached cases and reject ambiguous or same-u multi-boundary caches instead of guessing. Harness identities in the probe are evaluated with the matching flux context; tests cover the direct testkit helper on single-context adapters and its rejection on same-u ambiguous caches."
+  },
+  "uncoveredObligations": [
+    "mesh-uniform SPD/coercivity and convergence proof (only finite E0/E1 evidence)",
+    "universal theorem for every admissible simple polygon mesh (finite families only)",
+    "r=1 flux exactness and flux order r+1 are not achieved by the locked macro P_r(K) pressure space",
+    "condition-number bound and explicit geometric constants",
+    "interface-discontinuous or high-contrast coefficients, C4-type problems",
+    "Lean formalization of the polygon-macro assembly/SPD/conservation chain (separate T4 bridge only)",
+    "novelty comparison beyond standard mixed RT/FVE and macro-cell pressure restrictions"
+  ],
+  "scopeNote": "(a) Old-format scope rejection is documented separately: PFRTTriAdapter/PFRTQuadAdapter/centroid_dual_quad_mesh reject nonconforming polygon meshes; the new macro adapter handles them. (b) Macro-cell numerical evidence: exactness, conservation, SPD, convergence and stress results on the declared finite families. (c) Auxiliary triangular implementation details: deterministic ear clipping, RT_r basis/Piola/mass from the repository reference, T transfer, B_macro=B_fine T and auxiliary internal-face cancellation. (d) Untested geometry: self-intersecting/curved/3D/nonmanifold/zero-area cases and arbitrary polygon families. Finite diagnostics are not mesh-uniform proofs. The single-valued face total flux is q_sigma^0; facet-flux = dE/dy is not claimed.",
+  "completeness": {
+    "partial": false,
+    "completed_sections": [
+      "parameters",
+      "scope_controls",
+      "mesh_topology",
+      "voronoi_identity",
+      "exactness",
+      "conservation",
+      "spd_kernel",
+      "internal_activity",
+      "convergence",
+      "conforming_fine_diagnostic",
+      "poor_quality",
+      "sensitivity"
+    ],
+    "failed_sections": [],
+    "errors": 0
+  }
+}

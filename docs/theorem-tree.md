@@ -200,6 +200,7 @@
 | `HOFVM/PFRTTri/AffinePiolaKKT.lean` | **P2 仿射物理局部 KKT（2026-12-16）**：`affinePiolaKKTLinear`；`affinePiolaKKT_bijective`：`detJ>0`、`LamInv` SPD 时，物理局部质量矩阵 + 参考约束矩阵的 KKT 映射双射（任意局部 RHS 唯一解）；标准三公理 | 物理质量矩阵的局部 KKT 可解性已证；约束仍为参考 `B`，测度换元/物理约束变换和全局装配仍待补 |
 
 | `HOFVM/PFRTVertexDual/CentroidDualPatch.lean` | **顶点对偶具体最小补丁（2026-12-18）**：单位正方形一原胞→四原始顶点持有的对偶四边形；显式九点/四胞/12 面；证明每胞面积 `1/4`、总面积 1、共享面 3/5/7/8 同面反号、任意面通量与荷载下全局边界平衡及局部平衡解的总守恒；标准三公理，面积变异 KILLED | 仅 Cartesian 一原胞 E2；与数值九点/四胞/12 面有专项对应测试。未证明一般畸变网格覆盖、实际 RT/Piola 装配、局部/约化 SPD、Neumann 常数核或 r=1/r=2 收敛根定理 |
+| `HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean` | **宏观多边形压力 Schur 代数桥（2026-12-18）**：20 theorems/lemmas + 4 defs；`congruence_quadPosDef`/`congruence_mulVec_eq_zero_iff`（`A` SPD + `T` 单射 ⇒ `TᵀAT` SPD/核零）；`schur_macro_eq_congruence`（`B_macro=B_fine*T` ⇒ Schur 合同）；`macro_schur_quadPosDef`/`macro_schur_kernel_trivial`；实际块转移 `macroPressureTransfer` 及其单射；`transferBlockRT1/RT2` 与 `macroPressureTransfer_RT1/RT2_injective`（`h_K≠0 ∧ detJ≠0`）；标准三公理；`lake build`/`lean_verify check` PASS，变异 KILLED；与 adapter `T` 逐块误差 0.0 | 仅压力 Schur 代数层；`hW`（实际辅助 RT 质量 SPD）、`hB`（`B_fine` 列满秩）、owner 满射、几何 `detJ/h_K`、边界/gauge 未 discharge；ear-clipping 几何未形式化；无 mesh-uniform 稳定性、逼近/一致性、H¹/L² 收敛根；完整 KKT 鞍点非 SPD；r≥3 仅抽象块假设 |
 
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。
@@ -231,6 +232,16 @@
 SPD/核或收敛根定理；因此上述“具体格式根节点尚不存在”的结论不变。候选摘要见
 `research/energy/candidates/pf-rt-vertex-dual/README.md`，裁决见
 `probe/energy/pf-rt-vertex-dual/verdict-lean.json`。
+
+**2026-12-18 cell-centered 多边形宏观更新：** `pf-rt-polygon-macro-v1` 是当前活动目标
+（一般直边简单多边形 + 固定 ear-clipping 辅助三角化；无固定胞形/边数限制；参数表为空）。
+数值 probe 完成 12/12 sections（E0+E1），但两条预注册目标红：r=1 二次压力通量精确不可达、
+通量观测阶为 r（压力 r+1）；详见 `probe/energy/pf-rt-polygon-macro/verdict-num.json` 与
+`research/lean/pf-rt-polygon-macro-audit-2026-12-18.md`。Lean 新增
+`HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean`，只闭合“条件性压力 Schur SPD/核 + 实际块转移
+单射 + r=1,2 局部块几何单射”这一代数节点，未证明收敛根；实际 `W_ff/B_f` 与几何前提尚未
+discharge。候选摘要见 `research/energy/candidates/pf-rt-polygon-macro/README.md`，Lean 证据见
+`research/lean/pf-rt-polygon-macro-lean-2026-12-18.md`。
 
 **2026-12-16 学习与 P0：** 已读当前 19 模块全部假设并落盘
 `research/lean/paramfree-tree-assumptions-study-2026-12-16.md`；首批 Lean 结果为

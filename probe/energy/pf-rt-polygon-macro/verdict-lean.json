@@ -1,0 +1,50 @@
+{
+  "candidateId": "pf-rt-polygon-macro",
+  "spec_id": "pf-rt-polygon-macro-v1",
+  "spec_hash": "0c150109f5f6e422a30d8f37ce76cce202c64cbd4e4cc04d8805c340a66ae12c",
+  "channel": "LEAN",
+  "scope": "bounded algebraic reduced-SPD bridge for the cell-centered polygon macro RT/FVE assembly",
+  "module": "HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean",
+  "module_sha256": "98534de419e0a6c341786854cc5e3f3ba7c6595a7a3ec126cc16818633e802ab",
+  "evidence": "research/lean/pf-rt-polygon-macro-lean-2026-12-18.md",
+  "status": "partial-algebraic-bridge",
+  "targetStatus": "limited",
+  "theoremCount": 20,
+  "axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "forbiddenConstructs": {"sorry": 0, "admit": 0, "customAxiom": 0, "nativeDecide": 0},
+  "checks": {
+    "lakeBuild": {"command": "lake build HOFVM.PFRTPolygonMacro.MacroPressureSchur", "result": "PASS"},
+    "leanVerifyCheck": {"command": "python3 scripts/lean_verify.py check HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean", "result": "PASS", "seconds": 66.89, "theoremsChecked": 20, "axiomFailures": 0, "placeholders": 0},
+    "mutation": {"command": "python3 scripts/lean_verify.py mutate --file HOFVM/PFRTPolygonMacro/MacroPressureSchur.lean --find \"p * s + q * r\" --replace \"p * s - q * r\"", "result": "KILLED", "note": "r=2 quadratic-row coefficient mutation; an earlier 2*a*q -> 2*a*s mutation survived because the determinant remains d^4 and the proof still closes; recorded in evidence §4.3"},
+    "fullGate": {"command": "python3 scripts/lean_verify.py gate", "result": "PASS", "seconds": 189.09, "filesAudited": 169, "theorems": 1792, "axiomSweepChecked": 1790, "axiomFailures": 0, "placeholders": 0, "note": "PASS after explicitly building the pre-existing untracked HOFVM/PFRTTri/ReferenceGlobalMeanZeroGauge.lean (not part of this commit); committed tree excludes it. Evidence: lean-gate.txt"}
+  },
+  "proved": [
+    "congruence_quadPosDef: QuadPosDef A + injective T => QuadPosDef (T^T * A * T)",
+    "congruence_mulVec_eq_zero_iff: trivial kernel of T^T * A * T",
+    "schur_macro_eq_congruence: B_macro = B_fine * T => schur W B_macro = T^T * schur W B_fine * T",
+    "macro_schur_quadPosDef / macro_schur_kernel_trivial: macro pressure Schur SPD and trivial kernel",
+    "macro_reduced_equation: Galerkin-projected normal equation with f_macro = T^T f_fine",
+    "blockTransfer / macroPressureTransfer: adapter-indexed block transfer and global injectivity",
+    "macro_blockTransfer_schur_quadPosDef / _kernel_trivial: SPD for the flattened actual transfer",
+    "transferBlockRT1 / transferBlockRT2 and injectivity from h_K != 0 and det J != 0",
+    "macroPressureTransfer_RT1_injective / macroPressureTransfer_RT2_injective"
+  ],
+  "hypothesesNotDischarged": [
+    "hW: W (or W_ff) symmetric positive definite from the actual auxiliary RT mass matrices",
+    "hB: B_fine injective after free-row restriction and boundary/gauge handling",
+    "hT: macro pressure transfer injective (proved for r=1,2 under geometric hypotheses; r>=3 only abstract)",
+    "owner surjectivity (every original polygon owns at least one auxiliary triangle)",
+    "det J_tau != 0 and h_K != 0 from the ear-clipping geometry",
+    "boundary conditions and pure-Neumann gauge algebra connected to the macro assembly"
+  ],
+  "notProved": [
+    "ear-clipping admissibility and geometric quality in Lean",
+    "mesh-uniform SPD/coercivity or inf-sup stability",
+    "approximation, consistency, error equation, H1/L2 convergence order",
+    "arbitrary-polygon universality",
+    "full KKT saddle SPD (only the pressure Schur complement is addressed)"
+  ],
+  "numericContext": "Numerical evidence is E0+E1 finite-family only; see verdict-num.json and report.md. The Lean module proves an algebraic reduced-SPD transfer under explicit hypotheses, not a convergence root theorem.",
+  "audit": "research/lean/pf-rt-polygon-macro-audit-2026-12-18.md",
+  "date": "2026-12-18"
+}
