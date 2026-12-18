@@ -4002,6 +4002,28 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 当前节点状态 2 proved / 17 partial / 1 assumption / 1 open；
     链接状态 2 proved / 19 partial / 2 open。
 
+### 0.9b344 队列推进：RT2 第一层连续性、边界分区、全局压力投影（2026-12-18）
+
+- 新增并接入：
+  - `ReferenceGlobalContinuityFirstLevelRT2.lean`：四胞 RT2 9 行 C、满列秩、
+    Bstack 单射、KKT 双射/唯一解；
+  - `ReferenceGlobalBoundary.lean`：BoundaryCondition/FaceCategory、first/depth2
+    边界分类、完备/不交分区、spec mixed partition、Neumann/weakDirichlet
+    selector；
+  - `ReferenceGlobalPressureProjection.lean`：全局 block pressure mass/equiv、
+    projection coefficients、normal/Galerkin、symbolic/L2 orthogonality、
+    linearity/idempotence；
+- 标准三公理，无 sorry/admit/native_decide；`lake build HOFVM` 成功。
+
+### 0.9b345 队列推进验证：1436 定理 gate（2026-12-18）
+
+- `firstLevelRT2_kkt_exists_unique` 变异测试：**MUTATION KILLED**；
+- `lake build HOFVM` 成功（9205 jobs）；
+- 全量 gate PASS：157 files，1436 theorems checked，0 failures，
+  placeholders/axioms 0，1398 unconditional / 38 conditional；
+- 义务图状态仍为 2 proved / 17 partial / 1 assumption / 1 open 节点，
+  2 proved / 19 partial / 2 open 链接；新增边界分区/全局压力投影已更新证据文件。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

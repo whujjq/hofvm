@@ -110,6 +110,7 @@
       "description": "通用 finite-index KKT、block W、stacked B,C；两胞 RT1/RT2 全矩连续性实例已证；一般多胞物理 C rank 未证。",
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT2.lean",
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean",
         "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean"
@@ -120,11 +121,12 @@
       "kind": "intermediate",
       "title": "边界数据与本地面矩接口",
       "status": "partial",
-      "description": "FaceLift、weakDirichletLoad、spec 对齐 mixed 划分、pure-Neumann local compatibility；全局边界行/兼容未证。",
+      "description": "FaceLift、weakDirichletLoad、spec mixed、pure-Neumann local compatibility、first/depth2 boundary partition 与 selector 已证；global 边界行/RHS/兼容/gauge 未完成。",
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean",
         "HOFVM/PFRTTri/ReferenceMixedSpecData.lean",
-        "HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean"
+        "HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean",
+        "HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean"
       ]
     },
     {
@@ -148,6 +150,7 @@
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean",
         "HOFVM/PFRTTri/ReferenceDyadicRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
         "HOFVM/PFRTTri/ReferencePressureProjection.lean",
@@ -344,7 +347,7 @@
       "status": "partial",
       "priority": 1,
       "obligation": "从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT",
-      "next": "两胞 RT1/RT2 全矩实例已证；继续一般多胞/全局物理 C rank",
+      "next": "第一层四胞 RT1/RT2 全矩实例已证；继续一般多胞/多深度/物理朝向全局 C rank",
       "acceptance": [
         "Bstack injective on a non-vacuous full-moment instance"
       ]
@@ -356,9 +359,12 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从 spec 边界规则构造全局边界行/数据提升/兼容",
-      "next": "全局 Dirichlet/Neumann/mixed partition、纯 Neumann 均零 gauge、constraint RHS shift",
+      "next": "first/depth2 边界分区与 selector 已定义；下一步 global boundary rows、Neumann/weakDirichlet RHS 汇总、pure-Neumann gauge/compatibility",
       "acceptance": [
         "all boundary cases global existence/compatibility"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean"
       ]
     },
     {
@@ -368,7 +374,7 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-      "next": "RT1/RT2 参考胞插值、P1/P2 projection 与多项式 Lebesgue bridge 已证；下一步 global piecewise interpolant、Piola pullback、完整 P1 commuting diagram",
+      "next": "RT1/RT2 参考胞插值、P1/P2 投影、Lebesgue bridge、global block pressure projection 已证；下一步 physical Jacobian/Piola pullback、global physical L2 与完整 commuting diagram",
       "acceptance": [
         "canonical RT/P interpolation/projection definition + real moment bridge"
       ],
@@ -376,7 +382,8 @@
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
         "HOFVM/PFRTTri/ReferencePressureProjection.lean",
-        "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean"
+        "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean"
       ]
     },
     {
@@ -438,14 +445,15 @@
       "status": "partial",
       "priority": 1,
       "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
-      "next": "两胞 RT1/RT2 与第一层四胞 RT1 全矩 C/Bstack 已证；下一步 RT2 第一层四胞、一般多胞和物理朝向",
+      "next": "第一层四胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞/多深度、物理朝向与全局 C rank",
       "acceptance": [
         "RT2 and general multi-cell shared-face all-moment C rank proof"
       ],
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean",
-        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT2.lean"
       ]
     },
     {
@@ -576,12 +584,13 @@
       "status": "partial",
       "priority": 2,
       "obligation": "把局部面矩/weak Dirichlet/pure-Neumann 接口提升为全部边界条件的全局行与数据",
-      "next": "定义 global boundary partition、Neumann lift、weak-Dirichlet load 汇总、pure-Neumann gauge/compatibility",
+      "next": "边界分区/selector 已定义；下一步全局边界行/RHS 与兼容性定理",
       "acceptance": [
         "global boundary rows and data for all boundary classes",
         "constraint RHS shift included"
       ],
       "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean",
         "HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean",
         "HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean"
       ]

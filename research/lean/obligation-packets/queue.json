@@ -27,7 +27,7 @@
     "to": "I_global",
     "obligation": "从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rspec_global.md",
-    "next": "两胞 RT1/RT2 全矩实例已证；继续一般多胞/全局物理 C rank"
+    "next": "第一层四胞 RT1/RT2 全矩实例已证；继续一般多胞/多深度/物理朝向全局 C rank"
   },
   {
     "id": "E_global_P2",
@@ -37,7 +37,7 @@
     "to": "L_P2",
     "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P2.md",
-    "next": "两胞 RT1/RT2 与第一层四胞 RT1 全矩 C/Bstack 已证；下一步 RT2 第一层四胞、一般多胞和物理朝向"
+    "next": "第一层四胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞/多深度、物理朝向与全局 C rank"
   },
   {
     "id": "E_global_P5",

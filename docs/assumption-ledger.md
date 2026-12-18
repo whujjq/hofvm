@@ -154,6 +154,9 @@ F10 的统一下界也不得在未证明点态 SPD+紧性推出前宣称为一�
 | G19 | `ReferenceGlobalContinuityFirstLevelRT1` | 第一层四胞 RT1 6 行 C/Bstack | 第一层四胞 RT1 全矩连续性实例已证；仅代数 difference-zero、非物理外法向、非 RT2/一般多胞 |
 | G20 | `ReferencePressureProjectionLebesgue` | 实多项式 L2 pairing = triIntegralR | 仅实多项式受限桥；任意 L2 数据与 global projection 未证 |
 | G21 | `ReferenceInterpolationResidual` | 参考胞 RT1/RT2 interpolation+projection 残差 | 仅参考胞代数误差方程；无 global consistency/stability/P3 |
+| G22 | `ReferenceGlobalContinuityFirstLevelRT2` | 第一层四胞 RT2 9 行 C/Bstack | 第一层四胞 RT2 全矩连续性已证；一般多胞/物理朝向未证 |
+| G23 | `ReferenceGlobalBoundary` | 全局边界分类/分区/selectors | 仅 patch-local reference-face 接口；global RHS/边界行/兼容/gauge 未证 |
+| G24 | `ReferenceGlobalPressureProjection` | 全局 block P1/P2 压力投影 | 仅 cellwise reference triangle 配对；physical Jacobian/L2 与 global KKT coupling 未证 |
 
 **G 层仍未 discharge 的义务**：递归多层共享面 incidence 与朝向；一般
 共享面面矩胶合（非显式系数）；完整压力 Dirichlet/Neumann/mixed 边界语义与

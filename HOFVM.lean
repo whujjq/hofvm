@@ -152,3 +152,6 @@ import HOFVM.PFRTTri.ReferenceMixedConvergenceInterface
 import HOFVM.PFRTTri.ReferenceGlobalContinuityFirstLevelRT1
 import HOFVM.PFRTTri.ReferencePressureProjectionLebesgue
 import HOFVM.PFRTTri.ReferenceInterpolationResidual
+import HOFVM.PFRTTri.ReferenceGlobalContinuityFirstLevelRT2
+import HOFVM.PFRTTri.ReferenceGlobalBoundary
+import HOFVM.PFRTTri.ReferenceGlobalPressureProjection

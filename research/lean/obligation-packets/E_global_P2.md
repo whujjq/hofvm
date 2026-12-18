@@ -21,7 +21,7 @@ Status: **partial**  Priority: 1
 
 ## Required next step
 
-两胞 RT1/RT2 与第一层四胞 RT1 全矩 C/Bstack 已证；下一步 RT2 第一层四胞、一般多胞和物理朝向
+第一层四胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞/多深度、物理朝向与全局 C rank
 
 ## Acceptance criteria
 
@@ -32,6 +32,7 @@ Status: **partial**  Priority: 1
 ## Suggested Lean files
 
 - `HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT2.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean`
