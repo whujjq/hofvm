@@ -3651,6 +3651,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：递归多层 incidence/胶合、一般胶合/朝向、全局边界、真实插值/
   离散解、P5 根定理与最终收口。
 
+### 0.9b320 Goal Round 293 进展：weak-constraint 约定桥（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceWeakConstraintBridge.lean` 并接入
+  `HOFVM.lean`：
+  - `mulVec_mul_injective`：矩形矩阵乘积的 injectivity bridge；
+  - `pressureMassMatrixP1/P2_mulVec_injective`；
+  - `F_transpose_weakConstraintMatrixRT1/RT2_mulVec_injective`；
+  - `mixed_rt1_kkt_weak_bijective` / `mixed_rt2_kkt_weak_bijective`；
+  - `mixed_rt1_kkt_weak_exists_unique` /
+    `mixed_rt2_kkt_weak_exists_unique`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 记录独立审查报告 `research/lean/pf-rt-tri-boundary-incidence-review-2026-12-18.md`：
+  - 无 Lean 定理错误/blocker；
+  - 已按审查修正 docs 中 “Dirichlet” 命名、constraint 约定、hanti 零阶面矩、
+    pure-Neumann 单向兼容与 gauge 差异等 scope 描述。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

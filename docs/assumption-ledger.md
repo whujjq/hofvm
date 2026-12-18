@@ -139,7 +139,7 @@ F10 的统一下界也不得在未证明点态 SPD+紧性推出前宣称为一�
 | G4 | `ReferenceRTDofReal` | 实系数 RT1/RT2 矩矩阵双射、任意实矩唯一提升 | 已证；局部参考胞矩代数 |
 | G5 | `ReferenceDirichletRT1/RT2`、`ReferenceDirichletKKT` | 面矩数据参数化、面矩提升、局部面矩边界 KKT | 已证；**局部 reference cell**；按锁定 spec 固定 flux 面矩是 **Neumann/essential** 规则（文件名为历史命名），不是 weak Dirichlet；weak Dirichlet 边界泛函 `G_D` 未定义/未形式化 |
 | G6 | `ReferencePureNeumannCompatibility` 的 `hcompat` | 压力 RHS 与常数压力核向量正交 | 局部兼容条件；已证此时 gauge 乘子为零并得唯一局部相容解；全局纯 Neumann 兼容/边界数据未证 |
-| G7 | `ReferenceReducedKKT` 的 `hF`、`hBF` | 通量子空间参数 `F` 单射、`FᵀB` 单射 | 通用假设；已在 `ReferenceMixedRT1/RT2` 对具体 edge0 essential/Neumann、edges1,2 自由（齐次 weak-Dirichlet）局部实例 discharge；使用未加权 `Dᵀ` 约束约定，未形式化与 weak `DᵀM_p` 的换元桥；其他边组合/一般网格未证 |
+| G7 | `ReferenceReducedKKT` 的 `hF`、`hBF` | 通量子空间参数 `F` 单射、`FᵀB` 单射 | 通用假设；已在 `ReferenceMixedRT1/RT2` 对具体 edge0 essential/Neumann、edges1,2 自由（齐次 weak-Dirichlet）局部实例 discharge；`ReferenceWeakConstraintBridge` 已形式化未加权 `Dᵀ` 到 weak `DᵀM_p` 的压力质量换元桥（局部具体实例）；其他边组合/一般网格未证 |
 | G8 | `ReferenceMixedBoundaryData` | 非齐次 essential/Neumann 面矩提升与 reduced mass-RHS shift | 已证；仅局部 RT1/RT2 edge0 essential 数据实例；使用未加权 `Dᵀ`；weak Dirichlet `G_D`、constraint 块 shift、跨胞兼容/全局装配未证 |
 
 **G 层仍未 discharge 的义务**：递归多层共享面 incidence 与朝向；一般
