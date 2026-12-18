@@ -3449,6 +3449,16 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：全局纯 Neumann 兼容/边界数据、mixed 边界、跨胞兼容性、真实全局
   装配、P5 与最终收口。
 
+### 0.9b306 Goal Round 285 进展：reduced KKT 代数层（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceReducedKKT.lean` 并接入 `HOFVM.lean`：
+  - `reduced_kkt_bijective`：通量限制子空间参数 `F` 单射、`FᵀB` 单射时，
+    `FᵀWF` SPD，reduced KKT 双射；
+  - `reduced_kkt_exists_unique`：任意 reduced RHS 唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：为具体 RT1/RT2 mixed 边界面子空间选择 `F` 并 discharge
+  `F` 单射与 `FᵀB` 单射，接入边界数据与全局装配。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
