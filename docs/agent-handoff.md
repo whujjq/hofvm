@@ -3889,6 +3889,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
     real moment map 双射与 rational compatibility。
 - 标准三公理；无 sorry/admit/native_decide；接入 `HOFVM.lean`。
 
+### 0.9b335 Proof-obligation 验证收口（2026-12-18）
+
+- `ReferenceRealMomentFunctional.lean` 的
+  `referenceMomentRowRT1R_basisLinRT1R` 变异测试：**MUTATION KILLED**；
+- `lake build HOFVM` 成功（9191 jobs）；
+- 全量 gate PASS：143 files，1095 theorems checked，0 failures，
+  placeholders/axioms 0，1058 unconditional / 37 conditional；
+- 义务图更新：
+  - `I_P1b` / `L_P1b` 标为 proved（参考胞实矩泛函链闭合）；
+  - `I_interp` 改为 partial（实矩泛函已闭，canonical RT/P 插值/投影仍缺）；
+  - `E_global_P2` 改为 partial（两胞 RT1 edge1 全两矩 C/Bstack 已证，RT2/多胞仍未证）；
+- 剩余 open/partial 工作包继续由 `scripts/proof_obligation_tool.py next/queue` 管理。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
