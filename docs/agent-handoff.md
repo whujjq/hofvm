@@ -3515,6 +3515,23 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：面矩 RHS shift、非齐次边界数据、跨胞兼容/全局装配、真实插值/
   离散解、P5 与最终收口。
 
+### 0.9b311 Goal Round 287 补充：mixed RT2 变异测试与 870 定理 gate（2026-12-18）
+
+- `ReferenceMixedRT2.lean` 的自由通量矩阵改名为 `FRT2`，避免与 RT1 的
+  `F` 在 `HOFVM.PFRTTri` 下重名；`lake build HOFVM` 恢复成功；
+- 对 `mixed_rt2_kkt_exists_unique` 的结论 `kktMap ... z = rhs` 做 `= 0`
+  变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 128；
+  - Placeholders/axioms 0；
+  - 870 theorems checked，0 failures；
+  - 835 unconditional、35 conditional；
+  - theorem-tree sync files=128，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：面矩 RHS shift、非齐次边界数据、跨胞兼容/全局装配、真实插值/
+  离散解、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
