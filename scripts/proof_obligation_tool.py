@@ -116,11 +116,16 @@ def validate(data: dict) -> int:
     for lid in data.get("leaves", []):
         if lid in adj and adj[lid]:
             warnings.append(f"leaf {lid} has outgoing edges: {adj[lid]}")
+    quality = data.get("quality_obligations", [])
+    for q in quality:
+        if not q.get("id") or not q.get("status"):
+            warnings.append(f"quality obligation missing id/status: {q}")
     status = Counter(n.get("status") for n in nodes.values())
     edge_status = Counter(e.get("status") for e in edges.values())
-    print(f"nodes={len(nodes)} edges={len(edges)}")
+    print(f"nodes={len(nodes)} edges={len(edges)} quality={len(quality)}")
     print("node status:", dict(sorted(status.items())))
     print("edge status:", dict(sorted(edge_status.items())))
+    print("quality status:", dict(Counter(q.get("status") for q in quality)))
     for w in warnings:
         print("WARN:", w)
     for e in errors:
@@ -143,7 +148,12 @@ def report(data: dict) -> str:
     def node_label(nid: str) -> str:
         return f"{nid} ({nodes[nid].get('title', '')})"
     lines = [f"# {data.get('title', data.get('project', 'proof obligations'))}", ""]
-    lines += ["## Roots", ""]
+    lines += ["## Quality obligations (not convergence prerequisites)", ""]
+    for q in data.get("quality_obligations", []):
+        lines.append(f"- `{q.get('id')}` [{q.get('status')}] {q.get('title')}")
+        if q.get("note"):
+            lines.append(f"  - {q['note']}")
+    lines += ["", "## Roots", ""]
     for rid in data.get("roots", []):
         n = nodes[rid]
         lines.append(f"- `{rid}` [{n.get('status')}] {n.get('title')}")

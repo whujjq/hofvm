@@ -1,121 +1,95 @@
-# pf-rt-tri proof obligation graph: root assumptions/format -> leaf quality obligations
+# pf-rt-tri convergence spine (SM-VFVM-style) + separate quality obligations
+
+## Quality obligations (not convergence prerequisites)
+
+- `Q_P1b` [proved] P1b 实矩泛函与 DOF 链接
+  - ReferenceRealMomentFunctional 等局部参考胞结果已证；仅局部层。
+- `Q_B` [partial] 完整边界条件语义与全局边界行
+  - boundary partition/RHS 局部资产已有；压力 trace/全局兼容/gauge 仍缺。
+- `Q_L` [partial] 物理 Piola / 物理守恒桥
+  - physical face moment/affine interpolation/L2 bridge 已有；全局物理桥未完成。
+- `Q_P5` [partial] P5 全局物理桥/全矩共享面
+  - depth1/2 local conservation/witness、first-level C 已有；全局物理收敛桥未完成。
+- `Q_P4` [open] P4 零调优参数审计
+  - spec 声明无调优参数；尚无专门 Lean no-tuning 全局审计。
+- `Q_frozen_local` [partial] 冻结的局部 mask/witness 变体
+  - 不再作为收敛 spine 前置；仅在需要时由质量义务单独引用。
 
 ## Roots
 
-- `R_format` [partial] 格式定义：RT1/RT2 reference/local 格式与全局 Piola/KKT 接口
-  - 参考胞 RT1/RT2、Piola、质量/约束、块装配、通用 global coupled interface；完整全局物理格式仍未闭合。
 - `R_model` [assumption] 方程、数据、系数与正则性假设
-  - Poisson/扩散方程的精确解正则性、统一椭圆系数、源项/边界数据与真解存在性；当前为显式定理参数而非全局形式化。
-- `R_mesh` [partial] 网格族与二进/仿射几何假设
-  - reference triangle、affine Piola、第一/二层 dyadic incidence 与局部覆盖；一般网格族 shape regularity 未完整定义。
-- `R_spec` [partial] 锁定 spec：边界/DOF/零调优/局部守恒口径
-  - 研究 spec 固定了 Dirichlet weak load、Neumann essential flux moments、pure-Neumann gauge、无调优参数；Lean 已局部对齐但全局边界行未装配。
+  - Poisson/扩散精确解、统一椭圆系数、源项/边界数据；作为显式参数，尚未全局形式化。
+- `R_mesh` [partial] 网格族与 shape regularity
+  - reference/affine cell、depth1/2 dyadic incidence 已证；一般 h_n→0 网格族与 shape regularity 未完整定义。
+- `R_format` [partial] 格式定义：局部能量/梯度/通量与装配
+  - 当前已有参考胞 RT/interpolation/energy/质量/约束定义与 generic assembly；SM-VFVM 式 energy-first 格式定义仍需整理为最小 spine。
 
 ## Leaves
 
-- `L_P1b` [proved] P1b：面/内部矩泛函链接
-  - acceptance: 实际 RT1/RT2 面矩与内部矩泛函链在真实系数域定义并连接 DOF 矩阵
-  - acceptance: real DOF matrix 双射与实解析矩泛函桥接
-- `L_SPD` [partial] P2：W SPD / 核/严格凸
-  - acceptance: 全局装配质量矩阵在真实自由通量空间上 SPD
-  - acceptance: 统一 coercivity 与真实物理几何/变系数一致
-- `L_P2` [partial] P2：全局 KKT 核/可解性
-  - acceptance: 由真实全局 B/C/边界行证明 stacked constraint 单射
-  - acceptance: 全局 Schur 正定或等价 mixed inf-sup
-- `L_P3` [partial] P3/P4：离散误差阶与根收敛
-  - acceptance: 真实插值/压力投影
-  - acceptance: 离散误差方程与 h 无关稳定估计
-  - acceptance: 由实际离散定义推出声明误差阶（无 LP 假设）
-- `L_P4` [open] P4：零调优参数
-  - acceptance: 全局格式定义和边界/装配中无调优参数
-  - acceptance: 所有常数 h 无关且不为经验拟合
-- `L_B` [partial] B：全部边界条件与全局边界行
-  - acceptance: 全局 Dirichlet/Neumann/mixed/pure-Neumann 分区与数据
-  - acceptance: 纯 Neumann 均零 gauge、数据兼容、Neumann 提升与约束 RHS shift
-- `L_L` [partial] L：物理 Lean 桥（Piola/守恒/边界面矩）
-  - acceptance: 全局 physical flux/pressure 与局部 Piola 装配一致
-  - acceptance: 全局 physical conservation/pairing 与边界函数
-- `L_P5` [partial] P5：全局物理桥/全矩共享面粘合
-  - acceptance: 全矩共享面连续性 C 的 rank 与 Bstack 单射
-  - acceptance: 全局物理散度/边界平衡与真实 global solution 连接
+- `L_SPD` [partial] SPD / 唯一可解
+  - acceptance: 全局装配矩阵 SPD（或声明子空间上 SPD）
+  - acceptance: 核与边界条件精确
+  - acceptance: unique KKT/离散解
+- `L_H1` [open] H1/energy 一阶收敛
+  - acceptance: h_n→0
+  - acceptance: 无 LP 假设
+  - acceptance: 显式 regularity/shape constants
+  - acceptance: H1/energy error 达声明阶
+- `L_L2` [open] L2 二阶/高阶收敛
+  - acceptance: 对偶/稳定性论证
+  - acceptance: L2 error 达声明阶
+  - acceptance: 边界/数据兼容
 
 ## Links (highest priority first)
 
-- E_error_P3 [open, p2] I_error -> L_P3: 从误差方程、稳定性和插值逼近推出 P3/P4 根收敛
-  - next: fixed finite-system KKT stability bound 已证；仍缺 mesh-family-uniform stability、H(div) interpolant、O(h^k) approximation/residual consistency 的具体实例，不能算 P3/P4 根
-  - acceptance: concrete global stability instance; concrete global interpolation/projection approximation; concrete residual consistency and h_n→0 root
-  - files: HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceGlobalKKTStability.lean, HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean
-- E_Rformat_P4 [open, p3] R_format -> L_P4: 从格式定义证明无调优参数
-  - next: 尚无专门 no-tuning Lean 定理；先完整 global format 再审计所有常数/边界
-  - acceptance: zero tuning parameters in global format
-- E_Rspec_global [partial, p1] R_spec -> I_global: 从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT
-  - next: 第一层四胞 RT1/RT2 全矩实例已证；继续一般多胞/多深度/物理朝向全局 C rank
-  - acceptance: Bstack injective on a non-vacuous full-moment instance
-- E_global_P2 [partial, p1] I_global -> L_P2: 全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性
-  - next: 第一层四胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞/多深度、物理朝向与全局 C rank
-  - acceptance: RT2 and general multi-cell shared-face all-moment C rank proof
-  - files: HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean, HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean, HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean, HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT2.lean
-- E_global_P5 [partial, p1] I_global -> I_P5: 由全局耦合 flux/pressure 与共享面粘合连接 P5 全矩物理守恒
-  - next: 从完整 C/Bstack 和 physical face moment 定义全局 P5 balance
-  - acceptance: global all-moment physical bridge
-- E_P5_leaf [partial, p2] I_P5 -> L_P5: P5 全局物理桥闭合
-  - next: all-moment global physical bridge
-  - acceptance: global P5 root bridge
-- E_Rmodel_error [partial, p2] R_model -> I_error: 从方程/数据定义实际离散解、load moments 与离散误差方程
-  - next: reference/global cell load RHS 已装配；下一步 stacked coupled boundary/continuity RHS shift 与 actual discrete error equation
-  - acceptance: global physical load/solution and actual discrete error equation
-  - files: HOFVM/PFRTTri/ReferencePhysicalLoad.lean, HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean
-- E_Rmodel_interp [partial, p2] R_model -> I_interp: 从精确解假设构造真实 RT/P 插值与压力投影
-  - next: physical affine RT1/RT2 插值、global piecewise 插值与局部 moment/divergence 已证；下一步共享面 H(div) 连续性/gluing、完整 P1/P2 commuting 与 interpolation error bounds
-  - acceptance: canonical RT/P interpolation/projection definition + real moment bridge
-  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean, HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean, HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean, HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean, HOFVM/PFRTTri/ReferenceGlobalInterpolation.lean
-- E_Rspec_boundary [partial, p2] R_spec -> I_boundary: 从 spec 边界规则构造全局边界行/数据提升/兼容
-  - next: first-level RT1/depth2 RT2 全局 Neumann/weak-Dirichlet RHS 已组装；下一步所有边界组合、压力边界 trace 语义、全局 pure-Neumann gauge/compatibility
-  - acceptance: all boundary cases global existence/compatibility
-  - files: HOFVM/PFRTTri/ReferenceGlobalBoundary.lean, HOFVM/PFRTTri/ReferenceGlobalBoundaryRHS.lean
-- E_boundary_P2 [partial, p2] I_boundary -> L_P2: 边界数据/边界行与全局 KKT 一致
-  - next: global boundary rows and reduced RHS consistency
-  - acceptance: global KKT for every boundary case
-- E_boundary_P5 [partial, p2] I_boundary -> L_P5: 边界物理面矩/弱 Dirichlet load 与 global P5 一致
-  - next: global physical boundary functional assembly
-  - acceptance: global boundary physical balance
-- E_boundary_leaf_B [partial, p2] I_boundary -> L_B: 把局部面矩/weak Dirichlet/pure-Neumann 接口提升为全部边界条件的全局行与数据
-  - next: 边界分区/selector 已定义；下一步全局边界行/RHS 与兼容性定理
-  - acceptance: global boundary rows and data for all boundary classes; constraint RHS shift included
-  - files: HOFVM/PFRTTri/ReferenceGlobalBoundary.lean, HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean, HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean
-- E_global_error [partial, p2] I_global -> I_error: 全局耦合 KKT 解进入误差方程
-  - next: 完整 stacked RHS shift 与 lifted error equation 已证；下一步具体 global interpolation residual、boundary RHS consistency 与 h-independent stability
-  - acceptance: concrete scheme error equation
-  - files: HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean
-- E_incidence_P5 [partial, p2] I_incidence -> I_P5: 由 depth-1/2 incidence/局部守恒连接全局 P5
-  - next: 一般深度、全矩面朝向、全局边界项
-  - acceptance: all-depth/all-moment conservation
-- E_interp_error [partial, p2] I_interp -> I_error: 由插值/投影构造离散解误差方程
-  - next: global weak-divergence/load residual 装配公式已证；下一步 H(div) 连续性、O(h^k) residual bound 与真实 global interpolation residual consistency
-  - acceptance: error equation
-  - files: HOFVM/PFRTTri/ReferenceInterpolationResidual.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean, HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean, HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean
-- E_K_leaf [partial, p3] I_K -> L_P2: P2 KKT/核闭合
-  - next: global physical constraint rank
-  - acceptance: global KKT bijection
-- E_P1b_leaf_L [partial, p3] I_P1b -> L_L: 由真实矩/DOF 泛函链构造物理 Piola 面矩桥与物理守恒函数
-  - next: real moment functional extension + physical face-moment/energy bridge
-  - acceptance: physical flux face moments match Piola-mapped reference moments; physical conservation pairing
-  - files: HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean
-- E_Rformat_K [partial, p3] R_format -> I_K: 从离散定义推出局部/约化 KKT 核与可解性
-  - next: 将 local KKT 与全局 stacked constraint 连接
-  - acceptance: global KKT bijection with real B/C
-- E_Rformat_W [partial, p3] R_format -> I_W: 从物理/参考胞定义推出质量 SPD/coercivity
-  - next: 将 reference/块 SPD 与真实物理几何和全局装配连接
-  - acceptance: global physical W SPD
-- E_Rmesh_incidence [partial, p3] R_mesh -> I_incidence: 由网格几何生成 depth-1/2 incidence 与物理局部守恒
-  - next: 定义任意深度递归 incidence/全矩面朝向与共享面粘合
-  - acceptance: all-moment shared-face gluing
-- E_W_leaf [partial, p3] I_W -> L_SPD: W SPD/coercivity 闭合
-  - next: global physical W SPD
-  - acceptance: global physical W SPD
-- E_P1b_leaf [proved, p3] I_P1b -> L_P1b: P1b 矩泛函链闭合
-  - next: 实解析矩泛函扩展
-  - acceptance: real moment functional extension
-- E_Rformat_P1b [proved, p3] R_format -> I_P1b: 从参考胞 RT1/RT2 定义到矩/DOF 泛函链
-  - next: 补实系数解析矩泛函扩展，把 real cast 矩阵与真实函数空间连接
-  - acceptance: real moment functional extension + linearity/DOF bridge
+- E_coerc_error [open, p1] S_coercivity -> S_error: 强制性与误差方程共同给出稳定性估计
+  - next: prove energy stability estimate
+  - acceptance: energy stability estimate
+- E_error_h1 [open, p1] S_error -> S_h1: 由误差方程与稳定性得到 H1/energy 阶
+  - next: combine error equation, coercivity and consistency
+  - acceptance: H1/energy declared order
+- E_global_coerc [open, p1] S_global_spd -> S_coercivity: 从全局 SPD/核常数推出离散 Poincaré/强制性
+  - next: prove discrete Poincaré/coercivity with h-independent constant
+  - acceptance: h-independent coercivity
+- E_h1_l2 [open, p1] S_h1 -> S_l2: 由 H1 稳定性与对偶论证得 L2 二阶
+  - next: prove duality/L2 estimate
+  - acceptance: L2 order estimate
+- E_h1_leaf [open, p1] S_h1 -> L_H1: H1/energy 一阶收敛根
+  - next: close root theorem on h_n→0 mesh family
+  - acceptance: H1 convergence root
+- E_l2_leaf [open, p1] S_l2 -> L_L2: L2 高阶收敛根
+  - next: close L2 root theorem
+  - acceptance: L2 convergence root
+- E_Rformat_flux [partial, p1] R_format -> S_flux: 从格式定义提取通量一致性与误差表示
+  - next: 把 exact local flux/divergence 公式接到通量 consistency 接口
+  - acceptance: flux consistency interface
+- E_Rformat_linear [partial, p1] R_format -> S_linear: 从格式定义证明仿射/线性保持
+  - next: 整理 RT/P reproduction 与 affine Piola 的 exactness 入口
+  - acceptance: affine/linear exactness 定理
+- E_Rformat_local [partial, p1] R_format -> S_local: 从格式定义提取最小局部重建/通量/能量对象
+  - next: 把 SM-VFVM energy→flux→Hessian 路径与现有参考胞资产对齐
+  - acceptance: 明确局部 energy/flux/Hessian 定义; 与现有 RT/P 资产接口
+- E_cellspd_global [partial, p1] S_cell_spd -> S_global_spd: 由单元 Hessian 与核常数做全局装配 SPD
+  - next: 从局部 Hessian/kernel 证明全局矩阵 SPD（或声明子空间）
+  - acceptance: global assembled SPD
+- E_consistency_error [partial, p1] S_consistency -> S_error: consistency/插值误差进入 error equation
+  - next: 组装 concrete global error equation with residual
+  - acceptance: global error equation
+- E_flux_consistency [partial, p1] S_flux -> S_consistency: 通量误差/残差进入 consistency bound
+  - next: 从 local residual 与 interpolation/projection 证明 O(h^k) consistency bound
+  - acceptance: analytic consistency bound
+- E_global_SPD_leaf [partial, p1] S_global_spd -> L_SPD: 全局 SPD/核/唯一可解闭合
+  - next: 补 mesh-uniform SPD 与边界/核精确性
+  - acceptance: global SPD and unique solvability
+- E_linear_flux [partial, p1] S_linear -> S_flux: 线性保持推出通量的一致性/精确性
+  - next: prove linear-preserving flux exactness from exactness endpoint
+  - acceptance: linear-preserving flux consistency
+- E_local_cellspd [partial, p1] S_local -> S_cell_spd: 由局部能量导出单元 Hessian 对称/SPD
+  - next: 统一 mass/Hessian SPD 与核常数接口
+  - acceptance: cell Hessian SPD and kernel statement
+- E_local_flux [partial, p1] S_local -> S_flux: 由局部重建导出 flux/weak divergence
+  - next: 把 local flux balance 与 RT-span residual vanishing 接入统一 flux consistency
+  - acceptance: local flux/w divergence formulas
+- E_mesh_global [partial, p1] R_mesh -> S_global_spd: 网格几何/装配保证全局矩阵结构
+  - next: 定义 h_n→0 网格族与装配条件
+  - acceptance: mesh-family assembly assumptions

@@ -1,0 +1,635 @@
+{
+  "schema_version": 1,
+  "project": "pf-rt-tri",
+  "title": "pf-rt-tri proof obligation graph: root assumptions/format -> leaf quality obligations",
+  "roots": [
+    "R_format",
+    "R_model",
+    "R_mesh",
+    "R_spec"
+  ],
+  "leaves": [
+    "L_P1b",
+    "L_SPD",
+    "L_P2",
+    "L_P3",
+    "L_P4",
+    "L_B",
+    "L_L",
+    "L_P5"
+  ],
+  "nodes": [
+    {
+      "id": "R_format",
+      "kind": "root",
+      "title": "格式定义：RT1/RT2 reference/local 格式与全局 Piola/KKT 接口",
+      "status": "partial",
+      "description": "参考胞 RT1/RT2、Piola、质量/约束、块装配、通用 global coupled interface；完整全局物理格式仍未闭合。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceRT1Integrals.lean",
+        "HOFVM/PFRTTri/ReferenceRT2Moments.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean"
+      ]
+    },
+    {
+      "id": "R_model",
+      "kind": "root",
+      "title": "方程、数据、系数与正则性假设",
+      "status": "assumption",
+      "description": "Poisson/扩散方程的精确解正则性、统一椭圆系数、源项/边界数据与真解存在性；当前为显式定理参数而非全局形式化。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean",
+        "HOFVM/PFRTTri/ReferenceAffineTaylorApprox.lean"
+      ]
+    },
+    {
+      "id": "R_mesh",
+      "kind": "root",
+      "title": "网格族与二进/仿射几何假设",
+      "status": "partial",
+      "description": "reference triangle、affine Piola、第一/二层 dyadic incidence 与局部覆盖；一般网格族 shape regularity 未完整定义。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceDyadicMesh.lean",
+        "HOFVM/PFRTTri/ReferenceDyadicIncidenceDepth2.lean",
+        "HOFVM/PFRTTri/ReferenceSquareMesh.lean"
+      ]
+    },
+    {
+      "id": "R_spec",
+      "kind": "root",
+      "title": "锁定 spec：边界/DOF/零调优/局部守恒口径",
+      "status": "partial",
+      "description": "研究 spec 固定了 Dirichlet weak load、Neumann essential flux moments、pure-Neumann gauge、无调优参数；Lean 已局部对齐但全局边界行未装配。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean",
+        "HOFVM/PFRTTri/ReferenceWeakConstraintBridge.lean"
+      ]
+    },
+    {
+      "id": "I_P1b",
+      "kind": "intermediate",
+      "title": "P1b 局部矩/DOF 泛函链",
+      "status": "proved",
+      "description": "rational moment rows、实际 face moment 桥、实 cast DOF matrix 双射、RT1/RT2 实系数解析矩泛函与 real moment map 双射。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceRT1PolynomialAnalytic.lean",
+        "HOFVM/PFRTTri/ReferenceRT2PolynomialMoments.lean",
+        "HOFVM/PFRTTri/ReferenceRTDofReal.lean",
+        "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
+      ]
+    },
+    {
+      "id": "I_W",
+      "kind": "intermediate",
+      "title": "局部/块 W SPD 与统一 coercivity",
+      "status": "partial",
+      "description": "reference/有限 patch/块对角与变系数参考胞 W SPD 已证；完整物理全局装配未证。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean",
+        "HOFVM/PFRTTri/ReferenceVariableEnergyRT2.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalBlockAssembly.lean"
+      ]
+    },
+    {
+      "id": "I_K",
+      "kind": "intermediate",
+      "title": "局部/约化/weak KKT 可解性",
+      "status": "partial",
+      "description": "local/reduced/weak constraint KKT 双射与多个边界 mask；完整全局物理 B 的 rank 未闭合。",
+      "lean_files": [
+        "HOFVM/PFRTTri/KktBijective.lean",
+        "HOFVM/PFRTTri/ReferenceWeakConstraintBridge.lean",
+        "HOFVM/PFRTTri/ReferenceMixedSpecWeakDirichlet.lean"
+      ]
+    },
+    {
+      "id": "I_global",
+      "kind": "intermediate",
+      "title": "全局耦合装配接口",
+      "status": "partial",
+      "description": "通用 finite-index KKT、block W、stacked B,C；两胞 RT1/RT2 全矩连续性实例已证；一般多胞物理 C rank 未证。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT2.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean"
+      ]
+    },
+    {
+      "id": "I_boundary",
+      "kind": "intermediate",
+      "title": "边界数据与本地面矩接口",
+      "status": "partial",
+      "description": "FaceLift、weakDirichletLoad、spec mixed、pure-Neumann local compatibility、first/depth2 boundary partition 与 selector 已证；global 边界行/RHS/兼容/gauge 未完成。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalBoundaryRHS.lean",
+        "HOFVM/PFRTTri/ReferenceMixedSpecData.lean",
+        "HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean",
+        "HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean"
+      ]
+    },
+    {
+      "id": "I_incidence",
+      "kind": "intermediate",
+      "title": "二进 incidence / 物理局部守恒",
+      "status": "partial",
+      "description": "深度 1/2 incidence、局部 physical face moment 桥、深度 1/2 守恒与显式非零 witness；一般深度与全矩胶合未证。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceDyadicIncidenceDepth2.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean",
+        "HOFVM/PFRTTri/ReferenceDyadicDepth2PhysicalConservation.lean"
+      ]
+    },
+    {
+      "id": "I_interp",
+      "kind": "intermediate",
+      "title": "真实 RT/P 插值与压力投影",
+      "status": "partial",
+      "description": "实系数 RT1/RT2 解析矩泛函、参考胞 RT1/RT2 插值与 P1/P2 symbolic pressure projection 已证；完整 P1 commuting diagram、Lebesgue measure bridge、Piola pullback、global piecewise interpolant/projection 未完成。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean",
+        "HOFVM/PFRTTri/ReferenceDyadicRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalInterpolation.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjection.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean",
+        "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
+      ]
+    },
+    {
+      "id": "I_error",
+      "kind": "intermediate",
+      "title": "离散解、误差方程与残差",
+      "status": "partial",
+      "description": "参考/全局 cell load RHS 与代数混合误差方程已定义；真实 interpolation residual、解析 consistency/approximation 与 global solution error equation 未完成。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
+        "HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalKKTStability.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
+      ]
+    },
+    {
+      "id": "I_P5",
+      "kind": "intermediate",
+      "title": "全局 P5 物理桥（全矩）",
+      "status": "partial",
+      "description": "深度 2 局部守恒与显式 witness 已有；全局 physical flux/pressure 与全矩共享面胶合、全局边界函数未证。",
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceDyadicDepth2PhysicalConservation.lean"
+      ]
+    },
+    {
+      "id": "L_P1b",
+      "kind": "leaf",
+      "title": "P1b：面/内部矩泛函链接",
+      "status": "proved",
+      "acceptance": [
+        "实际 RT1/RT2 面矩与内部矩泛函链在真实系数域定义并连接 DOF 矩阵",
+        "real DOF matrix 双射与实解析矩泛函桥接"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceRTDofReal.lean",
+        "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
+      ],
+      "description": "实系数 RT1/RT2 多项式基、face/interior moment/actual integral、线性性及与 real-cast DOF 矩阵的桥已证。"
+    },
+    {
+      "id": "L_SPD",
+      "kind": "leaf",
+      "title": "P2：W SPD / 核/严格凸",
+      "status": "partial",
+      "acceptance": [
+        "全局装配质量矩阵在真实自由通量空间上 SPD",
+        "统一 coercivity 与真实物理几何/变系数一致"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean"
+      ]
+    },
+    {
+      "id": "L_P2",
+      "kind": "leaf",
+      "title": "P2：全局 KKT 核/可解性",
+      "status": "partial",
+      "acceptance": [
+        "由真实全局 B/C/边界行证明 stacked constraint 单射",
+        "全局 Schur 正定或等价 mixed inf-sup"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean"
+      ]
+    },
+    {
+      "id": "L_P3",
+      "kind": "leaf",
+      "title": "P3/P4：离散误差阶与根收敛",
+      "status": "partial",
+      "acceptance": [
+        "真实插值/压力投影",
+        "离散误差方程与 h 无关稳定估计",
+        "由实际离散定义推出声明误差阶（无 LP 假设）"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjection.lean",
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
+        "HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean"
+      ],
+      "description": "参考胞 RT1/RT2 插值、P1/P2 projection、代数误差方程与 abstract mixed convergence interface 已定义；具体 global 稳定性/逼近/一致性实例与 P3/P4 root 定理未证。"
+    },
+    {
+      "id": "L_P4",
+      "kind": "leaf",
+      "title": "P4：零调优参数",
+      "status": "open",
+      "acceptance": [
+        "全局格式定义和边界/装配中无调优参数",
+        "所有常数 h 无关且不为经验拟合"
+      ],
+      "lean_files": [],
+      "description": "P4 零调优参数目前是 spec 条文与物理格式设计属性；尚无专门 Lean no-tuning 定理/全局格式审计。"
+    },
+    {
+      "id": "L_B",
+      "kind": "leaf",
+      "title": "B：全部边界条件与全局边界行",
+      "status": "partial",
+      "acceptance": [
+        "全局 Dirichlet/Neumann/mixed/pure-Neumann 分区与数据",
+        "纯 Neumann 均零 gauge、数据兼容、Neumann 提升与约束 RHS shift"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean"
+      ]
+    },
+    {
+      "id": "L_L",
+      "kind": "leaf",
+      "title": "L：物理 Lean 桥（Piola/守恒/边界面矩）",
+      "status": "partial",
+      "acceptance": [
+        "全局 physical flux/pressure 与局部 Piola 装配一致",
+        "全局 physical conservation/pairing 与边界函数"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean"
+      ]
+    },
+    {
+      "id": "L_P5",
+      "kind": "leaf",
+      "title": "P5：全局物理桥/全矩共享面粘合",
+      "status": "partial",
+      "acceptance": [
+        "全矩共享面连续性 C 的 rank 与 Bstack 单射",
+        "全局物理散度/边界平衡与真实 global solution 连接"
+      ],
+      "lean_files": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "E_Rformat_P1b",
+      "from": "R_format",
+      "to": "I_P1b",
+      "status": "proved",
+      "priority": 3,
+      "obligation": "从参考胞 RT1/RT2 定义到矩/DOF 泛函链",
+      "next": "补实系数解析矩泛函扩展，把 real cast 矩阵与真实函数空间连接",
+      "acceptance": [
+        "real moment functional extension + linearity/DOF bridge"
+      ]
+    },
+    {
+      "id": "E_Rformat_W",
+      "from": "R_format",
+      "to": "I_W",
+      "status": "partial",
+      "priority": 3,
+      "obligation": "从物理/参考胞定义推出质量 SPD/coercivity",
+      "next": "将 reference/块 SPD 与真实物理几何和全局装配连接",
+      "acceptance": [
+        "global physical W SPD"
+      ]
+    },
+    {
+      "id": "E_Rformat_K",
+      "from": "R_format",
+      "to": "I_K",
+      "status": "partial",
+      "priority": 3,
+      "obligation": "从离散定义推出局部/约化 KKT 核与可解性",
+      "next": "将 local KKT 与全局 stacked constraint 连接",
+      "acceptance": [
+        "global KKT bijection with real B/C"
+      ]
+    },
+    {
+      "id": "E_Rmesh_incidence",
+      "from": "R_mesh",
+      "to": "I_incidence",
+      "status": "partial",
+      "priority": 3,
+      "obligation": "由网格几何生成 depth-1/2 incidence 与物理局部守恒",
+      "next": "定义任意深度递归 incidence/全矩面朝向与共享面粘合",
+      "acceptance": [
+        "all-moment shared-face gluing"
+      ]
+    },
+    {
+      "id": "E_Rspec_global",
+      "from": "R_spec",
+      "to": "I_global",
+      "status": "partial",
+      "priority": 1,
+      "obligation": "从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT",
+      "next": "第一层四胞 RT1/RT2 全矩实例已证；继续一般多胞/多深度/物理朝向全局 C rank",
+      "acceptance": [
+        "Bstack injective on a non-vacuous full-moment instance"
+      ]
+    },
+    {
+      "id": "E_Rspec_boundary",
+      "from": "R_spec",
+      "to": "I_boundary",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "从 spec 边界规则构造全局边界行/数据提升/兼容",
+      "next": "first-level RT1/depth2 RT2 全局 Neumann/weak-Dirichlet RHS 已组装；下一步所有边界组合、压力边界 trace 语义、全局 pure-Neumann gauge/compatibility",
+      "acceptance": [
+        "all boundary cases global existence/compatibility"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalBoundaryRHS.lean"
+      ]
+    },
+    {
+      "id": "E_Rmodel_interp",
+      "from": "R_model",
+      "to": "I_interp",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
+      "next": "physical affine RT1/RT2 插值、global piecewise 插值与局部 moment/divergence 已证；下一步共享面 H(div) 连续性/gluing、完整 P1/P2 commuting 与 interpolation error bounds",
+      "acceptance": [
+        "canonical RT/P interpolation/projection definition + real moment bridge"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjection.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalInterpolation.lean"
+      ]
+    },
+    {
+      "id": "E_Rmodel_error",
+      "from": "R_model",
+      "to": "I_error",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "从方程/数据定义实际离散解、load moments 与离散误差方程",
+      "next": "reference/global cell load RHS 已装配；下一步 stacked coupled boundary/continuity RHS shift 与 actual discrete error equation",
+      "acceptance": [
+        "global physical load/solution and actual discrete error equation"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferencePhysicalLoad.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean"
+      ]
+    },
+    {
+      "id": "E_P1b_leaf",
+      "from": "I_P1b",
+      "to": "L_P1b",
+      "status": "proved",
+      "priority": 3,
+      "obligation": "P1b 矩泛函链闭合",
+      "next": "实解析矩泛函扩展",
+      "acceptance": [
+        "real moment functional extension"
+      ]
+    },
+    {
+      "id": "E_W_leaf",
+      "from": "I_W",
+      "to": "L_SPD",
+      "status": "partial",
+      "priority": 3,
+      "obligation": "W SPD/coercivity 闭合",
+      "next": "global physical W SPD",
+      "acceptance": [
+        "global physical W SPD"
+      ]
+    },
+    {
+      "id": "E_K_leaf",
+      "from": "I_K",
+      "to": "L_P2",
+      "status": "partial",
+      "priority": 3,
+      "obligation": "P2 KKT/核闭合",
+      "next": "global physical constraint rank",
+      "acceptance": [
+        "global KKT bijection"
+      ]
+    },
+    {
+      "id": "E_global_P2",
+      "from": "I_global",
+      "to": "L_P2",
+      "status": "partial",
+      "priority": 1,
+      "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
+      "next": "第一层四胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞/多深度、物理朝向与全局 C rank",
+      "acceptance": [
+        "RT2 and general multi-cell shared-face all-moment C rank proof"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT2.lean"
+      ]
+    },
+    {
+      "id": "E_global_P5",
+      "from": "I_global",
+      "to": "I_P5",
+      "status": "partial",
+      "priority": 1,
+      "obligation": "由全局耦合 flux/pressure 与共享面粘合连接 P5 全矩物理守恒",
+      "next": "从完整 C/Bstack 和 physical face moment 定义全局 P5 balance",
+      "acceptance": [
+        "global all-moment physical bridge"
+      ]
+    },
+    {
+      "id": "E_incidence_P5",
+      "from": "I_incidence",
+      "to": "I_P5",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "由 depth-1/2 incidence/局部守恒连接全局 P5",
+      "next": "一般深度、全矩面朝向、全局边界项",
+      "acceptance": [
+        "all-depth/all-moment conservation"
+      ]
+    },
+    {
+      "id": "E_boundary_P2",
+      "from": "I_boundary",
+      "to": "L_P2",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "边界数据/边界行与全局 KKT 一致",
+      "next": "global boundary rows and reduced RHS consistency",
+      "acceptance": [
+        "global KKT for every boundary case"
+      ]
+    },
+    {
+      "id": "E_boundary_P5",
+      "from": "I_boundary",
+      "to": "L_P5",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "边界物理面矩/弱 Dirichlet load 与 global P5 一致",
+      "next": "global physical boundary functional assembly",
+      "acceptance": [
+        "global boundary physical balance"
+      ]
+    },
+    {
+      "id": "E_interp_error",
+      "from": "I_interp",
+      "to": "I_error",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "由插值/投影构造离散解误差方程",
+      "next": "global weak-divergence/load residual 装配公式已证；下一步 H(div) 连续性、O(h^k) residual bound 与真实 global interpolation residual consistency",
+      "acceptance": [
+        "error equation"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean",
+        "HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean"
+      ]
+    },
+    {
+      "id": "E_global_error",
+      "from": "I_global",
+      "to": "I_error",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "全局耦合 KKT 解进入误差方程",
+      "next": "完整 stacked RHS shift 与 lifted error equation 已证；下一步具体 global interpolation residual、boundary RHS consistency 与 h-independent stability",
+      "acceptance": [
+        "concrete scheme error equation"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean",
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean"
+      ]
+    },
+    {
+      "id": "E_error_P3",
+      "from": "I_error",
+      "to": "L_P3",
+      "status": "open",
+      "priority": 2,
+      "obligation": "从误差方程、稳定性和插值逼近推出 P3/P4 根收敛",
+      "next": "fixed finite-system KKT stability bound 已证；仍缺 mesh-family-uniform stability、H(div) interpolant、O(h^k) approximation/residual consistency 的具体实例，不能算 P3/P4 根",
+      "acceptance": [
+        "concrete global stability instance",
+        "concrete global interpolation/projection approximation",
+        "concrete residual consistency and h_n→0 root"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean",
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalKKTStability.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean"
+      ]
+    },
+    {
+      "id": "E_Rformat_P4",
+      "from": "R_format",
+      "to": "L_P4",
+      "status": "open",
+      "priority": 3,
+      "obligation": "从格式定义证明无调优参数",
+      "next": "尚无专门 no-tuning Lean 定理；先完整 global format 再审计所有常数/边界",
+      "acceptance": [
+        "zero tuning parameters in global format"
+      ]
+    },
+    {
+      "id": "E_P5_leaf",
+      "from": "I_P5",
+      "to": "L_P5",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "P5 全局物理桥闭合",
+      "next": "all-moment global physical bridge",
+      "acceptance": [
+        "global P5 root bridge"
+      ]
+    },
+    {
+      "id": "E_boundary_leaf_B",
+      "from": "I_boundary",
+      "to": "L_B",
+      "status": "partial",
+      "priority": 2,
+      "obligation": "把局部面矩/weak Dirichlet/pure-Neumann 接口提升为全部边界条件的全局行与数据",
+      "next": "边界分区/selector 已定义；下一步全局边界行/RHS 与兼容性定理",
+      "acceptance": [
+        "global boundary rows and data for all boundary classes",
+        "constraint RHS shift included"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean",
+        "HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean",
+        "HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean"
+      ]
+    },
+    {
+      "id": "E_P1b_leaf_L",
+      "from": "I_P1b",
+      "to": "L_L",
+      "status": "partial",
+      "priority": 3,
+      "obligation": "由真实矩/DOF 泛函链构造物理 Piola 面矩桥与物理守恒函数",
+      "next": "real moment functional extension + physical face-moment/energy bridge",
+      "acceptance": [
+        "physical flux face moments match Piola-mapped reference moments",
+        "physical conservation pairing"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferencePhysicalFaceMoment.lean"
+      ]
+    }
+  ]
+}
