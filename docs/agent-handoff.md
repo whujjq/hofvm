@@ -3858,6 +3858,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   `Bstack` 单射为显式假设，完整物理共享面全矩 C 的 rank、全局边界、真实
   插值/离散解、P3/P4/P5 仍待完成。
 
+### 0.9b333 Goal Round 331 补充：全局耦合 KKT 变异测试与 1050 定理 gate（2026-12-18）
+
+- 对 `global_coupled_kkt_exists_unique` 的结论做 `= rhs → = 0` 变异：
+  **MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 141；
+  - Placeholders/axioms 0；
+  - 1050 theorems checked，0 failures；
+  - 1013 unconditional、37 conditional；
+  - theorem-tree sync files=141，missing_files=[]；
+- 更新 README/状态报告计数；
+- 下一关卡：完整物理共享面全矩连续性矩阵 C 的单射/秩及与 depth-1/2
+  incidence 的实例化；不再回到局部边界 mask 扩展。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
