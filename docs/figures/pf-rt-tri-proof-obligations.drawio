@@ -1,5 +1,5 @@
 <mxfile host="Electron">
-  <diagram id="Mvb0PlW3OXeLItYlcCBi" name="pageWithNumber">
+  <diagram id="re8V70CatUecKjN0BjmS" name="pageWithNumber">
     <mxGraphModel grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="0" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -89,8 +89,8 @@
             <mxGeometry height="54" width="283" x="1428" y="714" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="L_P3&#xa;P3/P4：离散误差阶与根收敛" mermaidId="n:n_L_P3" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#FDECEC;strokeColor=#C9302C;fontColor=#1B1F24;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="L_P3&#xa;P3/P4：离散误差阶与根收敛" id="19">
-          <mxCell parent="1" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#FDECEC;strokeColor=#C9302C;fontColor=#1B1F24;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" vertex="1">
+        <UserObject label="L_P3&#xa;P3/P4：离散误差阶与根收敛" mermaidId="n:n_L_P3" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#FFF6E0;strokeColor=#D6B656;fontColor=#1B1F24;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="L_P3&#xa;P3/P4：离散误差阶与根收敛" id="19">
+          <mxCell parent="1" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#FFF6E0;strokeColor=#D6B656;fontColor=#1B1F24;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" vertex="1">
             <mxGeometry height="54" width="311" x="1832" y="590" as="geometry" />
           </mxCell>
         </UserObject>

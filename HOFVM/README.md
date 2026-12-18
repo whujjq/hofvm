@@ -134,6 +134,8 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceInterpolationRT2` | **reference RT2 interpolation (2026-12-18):** all 15 moments, RT2 reproduction, local flux/divergence and Lebesgue volume divergence integral. |
 | `PFRTTri/ReferencePressureProjection` | **reference pressure P1/P2 projection (2026-12-18):** symbolic Galerkin normal equations, orthogonality, idempotence and linearity. |
 | `PFRTTri/ReferenceGlobalLoadAssembly` | **global cell load/RHS assembly (2026-12-18):** cellwise load vectors, global source RHS, block/reduced RT1/RT2 load KKT existence-uniqueness. |
+| `PFRTTri/ReferenceDiscreteErrorEquation` | **algebraic mixed error equation (2026-12-18):** residual/error definitions and exact KKT error equation; componentwise and global block-diag RT1/RT2 source-RHS instantiations. |
+| `PFRTTri/ReferenceMixedConvergenceInterface` | **mixed convergence interface (2026-12-18):** explicit stability/approximation/consistency/data bounds imply declared-order error bound without LP. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2` | **explicit nonzero RT2 first-level dyadic physical balance (2026-12-18):** RT2 face-moment matrix bridge, concrete rational coefficients, and boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessNonzeroGluing` | **nonzero shared-face gluing witness (2026-12-18):** RT1 A/M diagonal shared-face moments `+1/-1` with physical balance boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing` | **nonzero shared-face gluing witness (RT2, 2026-12-18):** RT2 A/M shared-face moments `+1/-1` with boundary value `1`. |
@@ -193,8 +195,8 @@ For the chosen parameter-free scheme:
 
 Use `lake build HOFVM` and `lake env lean HOFVM/<File>.lean` for checks.
 
-Build status (2026-12-18): `lake build HOFVM` succeeds with 9197 jobs; the
-recursive gate audits 149 files and 1253 theorems with 0 failures, and every
+Build status (2026-12-18): `lake build HOFVM` succeeds with 9199 jobs; the
+recursive gate audits 151 files and 1274 theorems with 0 failures, and every
 reported theorem depends only on `[propext, Classical.choice, Quot.sound]`.
 The PFRTTri work now includes local reference/affine Taylor estimates,
 finite-patch and growing-count convergence, physical face moments and

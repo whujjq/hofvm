@@ -158,8 +158,9 @@
       "kind": "intermediate",
       "title": "离散解、误差方程与残差",
       "status": "partial",
-      "description": "参考胞 P1/P2 load、global cell load/RHS 与 block/reduced load KKT 已定义；完整 stacked coupled boundary/continuity RHS shift、global solution operator 与 discrete error equation 未定义。",
+      "description": "参考/全局 cell load RHS 与代数混合误差方程已定义；真实 interpolation residual、解析 consistency/approximation 与 global solution error equation 未完成。",
       "lean_files": [
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
         "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean",
         "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
       ]
@@ -219,13 +220,20 @@
       "id": "L_P3",
       "kind": "leaf",
       "title": "P3/P4：离散误差阶与根收敛",
-      "status": "open",
+      "status": "partial",
       "acceptance": [
         "真实插值/压力投影",
         "离散误差方程与 h 无关稳定估计",
         "由实际离散定义推出声明误差阶（无 LP 假设）"
       ],
-      "lean_files": []
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjection.lean",
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
+        "HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean"
+      ],
+      "description": "参考胞 RT1/RT2 插值、P1/P2 projection、代数误差方程与 abstract mixed convergence interface 已定义；具体 global 稳定性/逼近/一致性实例与 P3/P4 root 定理未证。"
     },
     {
       "id": "L_P4",
@@ -488,14 +496,15 @@
       "id": "E_interp_error",
       "from": "I_interp",
       "to": "I_error",
-      "status": "open",
+      "status": "partial",
       "priority": 2,
       "obligation": "由插值/投影构造离散解误差方程",
-      "next": "RT1/RT2 插值与 P1/P2 projection 已定义；下一步组装 actual discrete error equation",
+      "next": "代数误差方程已定义；下一步把真实 RT1/RT2 插值/压力投影残差代入并形成具体的 interpolation/consistency 误差方程",
       "acceptance": [
         "error equation"
       ],
       "lean_files": [
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
         "HOFVM/PFRTTri/ReferencePressureProjection.lean"
@@ -520,12 +529,16 @@
       "id": "E_error_P3",
       "from": "I_error",
       "to": "L_P3",
-      "status": "open",
+      "status": "partial",
       "priority": 2,
       "obligation": "从误差方程、稳定性和插值逼近推出 P3/P4 根收敛",
-      "next": "P3/P4 root theorem without LP assumption",
+      "next": "抽象 mixed convergence interface 已证；下一步具体化 r=1/r=2 的 global stability、插值/投影逼近与 residual consistency",
       "acceptance": [
         "declared order convergence root"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean",
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean"
       ]
     },
     {

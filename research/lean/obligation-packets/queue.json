@@ -1,25 +1,5 @@
 [
   {
-    "id": "E_error_P3",
-    "status": "open",
-    "priority": 2,
-    "from": "I_error",
-    "to": "L_P3",
-    "obligation": "从误差方程、稳定性和插值逼近推出 P3/P4 根收敛",
-    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_error_P3.md",
-    "next": "P3/P4 root theorem without LP assumption"
-  },
-  {
-    "id": "E_interp_error",
-    "status": "open",
-    "priority": 2,
-    "from": "I_interp",
-    "to": "I_error",
-    "obligation": "由插值/投影构造离散解误差方程",
-    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_interp_error.md",
-    "next": "RT1/RT2 插值与 P1/P2 projection 已定义；下一步组装 actual discrete error equation"
-  },
-  {
     "id": "E_Rspec_global",
     "status": "partial",
     "priority": 1,
@@ -48,5 +28,25 @@
     "obligation": "由全局耦合 flux/pressure 与共享面粘合连接 P5 全矩物理守恒",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P5.md",
     "next": "从完整 C/Bstack 和 physical face moment 定义全局 P5 balance"
+  },
+  {
+    "id": "E_P5_leaf",
+    "status": "partial",
+    "priority": 2,
+    "from": "I_P5",
+    "to": "L_P5",
+    "obligation": "P5 全局物理桥闭合",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_P5_leaf.md",
+    "next": "all-moment global physical bridge"
+  },
+  {
+    "id": "E_Rmodel_error",
+    "status": "partial",
+    "priority": 2,
+    "from": "R_model",
+    "to": "I_error",
+    "obligation": "从方程/数据定义实际离散解、load moments 与离散误差方程",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rmodel_error.md",
+    "next": "reference/global cell load RHS 已装配；下一步 stacked coupled boundary/continuity RHS shift 与 actual discrete error equation"
   }
 ]

@@ -22,7 +22,7 @@
 - `L_P2` [partial] P2：全局 KKT 核/可解性
   - acceptance: 由真实全局 B/C/边界行证明 stacked constraint 单射
   - acceptance: 全局 Schur 正定或等价 mixed inf-sup
-- `L_P3` [open] P3/P4：离散误差阶与根收敛
+- `L_P3` [partial] P3/P4：离散误差阶与根收敛
   - acceptance: 真实插值/压力投影
   - acceptance: 离散误差方程与 h 无关稳定估计
   - acceptance: 由实际离散定义推出声明误差阶（无 LP 假设）
@@ -41,13 +41,6 @@
 
 ## Links (highest priority first)
 
-- E_error_P3 [open, p2] I_error -> L_P3: 从误差方程、稳定性和插值逼近推出 P3/P4 根收敛
-  - next: P3/P4 root theorem without LP assumption
-  - acceptance: declared order convergence root
-- E_interp_error [open, p2] I_interp -> I_error: 由插值/投影构造离散解误差方程
-  - next: RT1/RT2 插值与 P1/P2 projection 已定义；下一步组装 actual discrete error equation
-  - acceptance: error equation
-  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean
 - E_Rspec_global [partial, p1] R_spec -> I_global: 从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT
   - next: 两胞 RT1/RT2 全矩实例已证；继续一般多胞/全局物理 C rank
   - acceptance: Bstack injective on a non-vacuous full-moment instance
@@ -82,6 +75,10 @@
   - next: 定义 global boundary partition、Neumann lift、weak-Dirichlet load 汇总、pure-Neumann gauge/compatibility
   - acceptance: global boundary rows and data for all boundary classes; constraint RHS shift included
   - files: HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean, HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean
+- E_error_P3 [partial, p2] I_error -> L_P3: 从误差方程、稳定性和插值逼近推出 P3/P4 根收敛
+  - next: 抽象 mixed convergence interface 已证；下一步具体化 r=1/r=2 的 global stability、插值/投影逼近与 residual consistency
+  - acceptance: declared order convergence root
+  - files: HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean
 - E_global_error [partial, p2] I_global -> I_error: 全局耦合 KKT 解进入误差方程
   - next: global cell load RHS 与 block/reduced load KKT 已证；下一步完整 stacked coupled RHS shift、global solution consistency 与 error equation
   - acceptance: concrete scheme error equation
@@ -89,6 +86,10 @@
 - E_incidence_P5 [partial, p2] I_incidence -> I_P5: 由 depth-1/2 incidence/局部守恒连接全局 P5
   - next: 一般深度、全矩面朝向、全局边界项
   - acceptance: all-depth/all-moment conservation
+- E_interp_error [partial, p2] I_interp -> I_error: 由插值/投影构造离散解误差方程
+  - next: 代数误差方程已定义；下一步把真实 RT1/RT2 插值/压力投影残差代入并形成具体的 interpolation/consistency 误差方程
+  - acceptance: error equation
+  - files: HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean
 - E_K_leaf [partial, p3] I_K -> L_P2: P2 KKT/核闭合
   - next: global physical constraint rank
   - acceptance: global KKT bijection

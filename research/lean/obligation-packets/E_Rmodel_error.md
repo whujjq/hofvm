@@ -2,7 +2,7 @@
 
 Project: pf-rt-tri
 Link: `R_model` -> `I_error`
-Status: **open**  Priority: 2
+Status: **partial**  Priority: 2
 
 ## Root / source context
 
@@ -11,8 +11,8 @@ Status: **open**  Priority: 2
 
 ## Target / leaf context
 
-- `I_error` [open]: 离散解、误差方程与残差
-  - 离散格式解、physical load moments、离散误差方程与 consistency residual 未定义。
+- `I_error` [partial]: 离散解、误差方程与残差
+  - 参考/全局 cell load RHS 与代数混合误差方程已定义；真实 interpolation residual、解析 consistency/approximation 与 global solution error equation 未完成。
 
 ## Current link obligation
 
@@ -20,15 +20,18 @@ Status: **open**  Priority: 2
 
 ## Required next step
 
-定义 physical load functional、global solution operator、error equation
+reference/global cell load RHS 已装配；下一步 stacked coupled boundary/continuity RHS shift 与 actual discrete error equation
 
 ## Acceptance criteria
 
-- [ ] actual discrete error equation
+- [ ] global physical load/solution and actual discrete error equation
 
 ## Suggested Lean files
 
 - `HOFVM/PFRTTri/ReferenceAffineTaylorApprox.lean`
+- `HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean`
+- `HOFVM/PFRTTri/ReferencePhysicalLoad.lean`
 - `HOFVM/PFRTTri/ReferenceVariableEnergyRT1.lean`
 
 ## Guardrails

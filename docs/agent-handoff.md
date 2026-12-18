@@ -3952,6 +3952,26 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 义务图：`E_global_error` 更新为 partial；open 链接缩至 2 条：
   `E_error_P3`、`E_interp_error`。
 
+### 0.9b340 队列推进：代数误差方程与 mixed 收敛接口（2026-12-18）
+
+- 新增 `ReferenceDiscreteErrorEquation.lean`：Kkt error/residual 定义、
+  `kktMapGen W B (zH-zI)=rhs-kktMapGen W B zI` 分量/点态形式、全局 coupled
+  KKT 与 block-diag RT1/RT2 source-RHS 误差方程；仍仅代数层；
+- 新增 `ReferenceMixedConvergenceInterface.lean`：显式 stability/approx/
+  consistency 假设下的 `mixed_declared_order_error`、flux/pressure 误差界；
+  接口模板不等于 pf-rt-tri 具体根定理；
+- 标准三公理，无 sorry/admit/native_decide；接入 `HOFVM.lean`。
+
+### 0.9b341 队列推进验证：1274 定理 gate（2026-12-18）
+
+- `ReferenceDiscreteErrorEquation.lean` 的 `kkt_error_equation_gen`
+  变异测试：**MUTATION KILLED**；
+- `lake build HOFVM` 成功（9199 jobs）；
+- 全量 gate PASS：151 files，1274 theorems checked，0 failures，
+  placeholders/axioms 0，1236 unconditional / 38 conditional；
+- 义务图状态：所有 open 链接已推进为 partial；当前 2 proved / 21 partial，
+  节点 2 proved / 18 partial / 1 assumption。剩余工作为具体实例化而非接口缺失。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

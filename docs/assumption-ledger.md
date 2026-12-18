@@ -149,6 +149,8 @@ F10 的统一下界也不得在未证明点态 SPD+紧性推出前宣称为一�
 | G14 | `ReferenceInterpolationRT2` | 参考胞 RT2 实矩插值/局部 divergence bridge | 仅参考胞 RT2；global piecewise/Piola/commuting diagram 未证 |
 | G15 | `ReferencePressureProjection` | 参考胞 P1/P2 symbolic Galerkin projection | 仅参考胞 `triIntegralR`；独立 Lebesgue measure bridge 与 global projection 未证 |
 | G16 | `ReferenceGlobalLoadAssembly` | 全局 cell load/RHS 与 block/reduced KKT | 仅 cell load/RHS 块；完整 stacked coupled condition C 的 boundary/continuity RHS shift 与 multiplier coupling 未证 |
+| G17 | `ReferenceDiscreteErrorEquation` | KKT residual/error 方程 | 精确代数恒等式；解析 residual/consistency/approximation 与 h-independent stability 未证 |
+| G18 | `ReferenceMixedConvergenceInterface` 的 stability/approximation/consistency | 抽象 mixed 收敛接口 | 所需具体 global mesh/boundary/插值/稳定性实例未证；不得当作 pf-rt-tri 根定理 |
 
 **G 层仍未 discharge 的义务**：递归多层共享面 incidence 与朝向；一般
 共享面面矩胶合（非显式系数）；完整压力 Dirichlet/Neumann/mixed 边界语义与
