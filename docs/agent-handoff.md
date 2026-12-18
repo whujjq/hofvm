@@ -3788,6 +3788,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 标准三公理；无 `sorry`/`admit`/native_decide；接入 `HOFVM.lean` 后
   `lake build HOFVM` 成功。
 
+### 0.9b329 Goal Round 328 补充：蜂群产物变异测试与 1015 定理 gate（2026-12-18）
+
+- 对 `depth2Face_faceMate2` 的结论做变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 139；
+  - Placeholders/axioms 0；
+  - 1015 theorems checked，0 failures；
+  - 980 unconditional、35 conditional；
+  - theorem-tree sync files=139，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：一般深度 n 的递归 incidence、其他边组合、全局边界兼容/装配、
+  真实插值/离散解、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
