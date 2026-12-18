@@ -111,6 +111,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceRTDofReal` | **real RT1/RT2 moment bijection (2026-12-18):** cast DOF matrices are bijective; every real face/interior moment vector has a unique coefficient vector. |
 | `PFRTTri/ReferenceDirichletRT1` | **RT1 face-moment boundary parametrization (2026-12-18):** prescribed six face moments plus free interior flux parametrize every RT1 coefficient vector. |
 | `PFRTTri/ReferenceDirichletRT2` | **RT2 face-moment boundary parametrization (2026-12-18):** prescribed nine face moments plus free interior flux parametrize every RT2 coefficient vector. |
+| `PFRTTri/ReferenceDirichletKKT` | **local Dirichlet-face KKT (2026-12-18):** lifted face-moment data is shifted into the free-interior RHS, yielding unique RT1/RT2 local gauge KKT solutions for arbitrary RHS. |
 | `PFRTTri/ReferenceTranslatedScaling` | **translated scaling finite-patch convergence (2026-12-17):** shrinking a fixed finite family of cells around arbitrary centers makes the RT1 and RT2 physical squared L2 errors tend to zero. |
 | `PFRTTri/ReferenceTranslatedPressureScaling` | **translated-scaling pressure convergence (2026-12-17):** P1 `O(h^6)` and P2 `O(h^8)` bounds and finite-patch convergence around arbitrary translation centers. |
 | `PFRTTri/ReferenceFinitePatchConvergence` | **combined finite-patch convergence (2026-12-17):** RT1/RT2 flux and P1/P2 pressure errors tend to zero simultaneously on a fixed finite family of shrinking translated cells. |

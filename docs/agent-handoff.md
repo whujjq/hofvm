@@ -3398,6 +3398,17 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 更新 README/状态报告计数；
 - 仍待：完整局部 Dirichlet/mixed KKT、边界 RHS 兼容、全局装配与 P5。
 
+### 0.9b302 Goal Round 283 进展：局部 Dirichlet 面矩 KKT（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDirichletKKT.lean` 并接入 `HOFVM.lean`：
+  - `rt1_dirichlet_local_kkt_exists_unique`；
+  - `rt2_dirichlet_local_kkt_exists_unique`；
+  - 将任意面矩数据的 `rt1FaceLift` / `rt2FaceLift` 贡献移入自由内部质量
+    方程右端，使用已证 pure-Neumann gauge KKT 双射得到任意 RHS 唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：mixed 边界、非齐次 Neumann 数据、跨胞兼容性、真实全局装配、真实
+  插值/离散解、P5 全局根定理与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
