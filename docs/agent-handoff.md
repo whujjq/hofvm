@@ -3682,6 +3682,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：weak Dirichlet `G_D`、其他边组合、递归 incidence/胶合、全局装配、
   真实插值/离散解、P5 与最终收口。
 
+### 0.9b322 Goal Round 294 进展：局部 weak-Dirichlet load `G_D`（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean` 并接入
+  `HOFVM.lean`：
+  - `weakDirichletLoadRT1/RT2`：由参考面矩行构造的 edge1,2 局部
+    Dirichlet load；
+  - `weakDirichletLoadMixedRT1/RT2`；
+  - `mixed_rt1_weak_dirichlet_neumann_exists_unique` /
+    `mixed_rt2_weak_dirichlet_neumann_exists_unique`：将 edge0 essential
+    Neumann 提升与 edges1,2 weak-Dirichlet `G_D` 同时移入 weak reduced
+    KKT RHS，得到唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：其他边组合、全局弱 Dirichlet/Neumann 兼容与边界装配、递归
+  incidence、真实插值/离散解、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

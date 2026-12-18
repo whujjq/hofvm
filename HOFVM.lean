@@ -128,6 +128,7 @@ import HOFVM.PFRTTri.ReferenceMixedRT1
 import HOFVM.PFRTTri.ReferenceMixedRT2
 import HOFVM.PFRTTri.ReferenceMixedBoundaryData
 import HOFVM.PFRTTri.ReferenceWeakConstraintBridge
+import HOFVM.PFRTTri.ReferenceWeakDirichletLoad
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessRT2
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessNonzeroGluing
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing
