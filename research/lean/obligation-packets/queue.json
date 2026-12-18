@@ -1,0 +1,52 @@
+[
+  {
+    "id": "E_global_P2",
+    "status": "open",
+    "priority": 1,
+    "from": "I_global",
+    "to": "L_P2",
+    "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P2.md",
+    "next": "完整物理全矩共享面 C 的 rank；减少 global theorem 的 Bstack 单射为已证几何/代数结论"
+  },
+  {
+    "id": "E_Rmodel_error",
+    "status": "open",
+    "priority": 2,
+    "from": "R_model",
+    "to": "I_error",
+    "obligation": "从方程/数据定义实际离散解、load moments 与离散误差方程",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rmodel_error.md",
+    "next": "定义 physical load functional、global solution operator、error equation"
+  },
+  {
+    "id": "E_Rmodel_interp",
+    "status": "open",
+    "priority": 2,
+    "from": "R_model",
+    "to": "I_interp",
+    "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rmodel_interp.md",
+    "next": "定义 real moment extension、canonical RT/P interpolation/projection"
+  },
+  {
+    "id": "E_error_P3",
+    "status": "open",
+    "priority": 2,
+    "from": "I_error",
+    "to": "L_P3",
+    "obligation": "从误差方程、稳定性和插值逼近推出 P3/P4 根收敛",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_error_P3.md",
+    "next": "P3/P4 root theorem without LP assumption"
+  },
+  {
+    "id": "E_global_error",
+    "status": "open",
+    "priority": 2,
+    "from": "I_global",
+    "to": "I_error",
+    "obligation": "全局耦合 KKT 解进入误差方程",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_error.md",
+    "next": "global solution + load definition + consistency"
+  }
+]

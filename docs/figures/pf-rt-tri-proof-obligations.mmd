@@ -1,0 +1,72 @@
+flowchart LR
+  n_ROOT["pf-rt-tri proof obligations"]
+  n_R_format["R_format\n格式定义：RT1/RT2 reference/local 格式与全局 Piola/KKT 接口"]
+  n_R_model["R_model\n方程、数据、系数与正则性假设"]
+  n_R_mesh["R_mesh\n网格族与二进/仿射几何假设"]
+  n_R_spec["R_spec\n锁定 spec：边界/DOF/零调优/局部守恒口径"]
+  n_I_P1b["I_P1b\nP1b 局部矩/DOF 泛函链"]
+  n_I_W["I_W\n局部/块 W SPD 与统一 coercivity"]
+  n_I_K["I_K\n局部/约化/weak KKT 可解性"]
+  n_I_global["I_global\n全局耦合装配接口"]
+  n_I_boundary["I_boundary\n边界数据与本地面矩接口"]
+  n_I_incidence["I_incidence\n二进 incidence / 物理局部守恒"]
+  n_I_interp["I_interp\n真实 RT/P 插值与压力投影"]
+  n_I_error["I_error\n离散解、误差方程与残差"]
+  n_I_P5["I_P5\n全局 P5 物理桥（全矩）"]
+  n_L_P1b["L_P1b\nP1b：面/内部矩泛函链接"]
+  n_L_SPD["L_SPD\nP2：W SPD / 核/严格凸"]
+  n_L_P2["L_P2\nP2：全局 KKT 核/可解性"]
+  n_L_P3["L_P3\nP3/P4：离散误差阶与根收敛"]
+  n_L_P4["L_P4\nP4：零调优参数"]
+  n_L_B["L_B\nB：全部边界条件与全局边界行"]
+  n_L_L["L_L\nL：物理 Lean 桥（Piola/守恒/边界面矩）"]
+  n_L_P5["L_P5\nP5：全局物理桥/全矩共享面粘合"]
+  n_ROOT --> n_R_format
+  n_R_format --> n_I_P1b
+  n_R_format --> n_I_W
+  n_R_format --> n_I_K
+  n_R_mesh --> n_I_incidence
+  n_R_spec --> n_I_global
+  n_R_spec --> n_I_boundary
+  n_R_model --> n_I_interp
+  n_R_model --> n_I_error
+  n_I_P1b --> n_L_P1b
+  n_I_W --> n_L_SPD
+  n_I_K --> n_L_P2
+  n_I_global --> n_L_P2
+  n_I_global --> n_I_P5
+  n_I_incidence --> n_I_P5
+  n_I_boundary --> n_L_P2
+  n_I_boundary --> n_L_P5
+  n_I_interp --> n_I_error
+  n_I_global --> n_I_error
+  n_I_error --> n_L_P3
+  n_R_format --> n_L_P4
+  n_I_P5 --> n_L_P5
+  n_I_boundary --> n_L_B
+  n_I_P1b --> n_L_L
+  classDef proved fill:#E7F6EC,stroke:#82B366,color:#1B1F24
+  classDef partial fill:#FFF6E0,stroke:#D6B656,color:#1B1F24
+  classDef open fill:#FDECEC,stroke:#C9302C,color:#1B1F24
+  classDef assumption fill:#EEF4FF,stroke:#6C8EBF,color:#1B1F24
+  class n_R_format partial
+  class n_R_model assumption
+  class n_R_mesh partial
+  class n_R_spec partial
+  class n_I_P1b partial
+  class n_I_W partial
+  class n_I_K partial
+  class n_I_global partial
+  class n_I_boundary partial
+  class n_I_incidence partial
+  class n_I_interp open
+  class n_I_error open
+  class n_I_P5 partial
+  class n_L_P1b partial
+  class n_L_SPD partial
+  class n_L_P2 partial
+  class n_L_P3 open
+  class n_L_P4 partial
+  class n_L_B partial
+  class n_L_L partial
+  class n_L_P5 partial

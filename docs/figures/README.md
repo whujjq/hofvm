@@ -37,6 +37,27 @@ PNG/SVG exports. Use `--skip-extraction` to reuse the existing declaration TSV
 or `--skip-render` to regenerate only data/JSON. Set `DRAWIO_CLI` if draw.io is
 not at the default macOS path.
 
+## Proof-obligation graph tool
+
+`research/lean/pf-rt-tri-proof-obligations.json` is the machine-readable
+root-to-leaf obligation graph. `scripts/proof_obligation_tool.py` manages it:
+
+```sh
+python3 scripts/proof_obligation_tool.py validate
+python3 scripts/proof_obligation_tool.py report \
+  --out research/lean/pf-rt-tri-obligation-report.md
+python3 scripts/proof_obligation_tool.py next --limit 8
+python3 scripts/proof_obligation_tool.py queue --limit 5
+python3 scripts/proof_obligation_tool.py packet --link E_global_P2
+python3 scripts/proof_obligation_tool.py mermaid \
+  --out docs/figures/pf-rt-tri-proof-obligations.mmd
+```
+
+The graph records roots (format/model/mesh/spec assumptions), intermediate
+bridges, quality leaves, and individual proof links with status, priority,
+evidence files, next step, and acceptance criteria. Work packets are written to
+`research/lean/obligation-packets/` for bounded subagent delegation.
+
 ## Scope caveat
 
 - File import closure is **transitive for the selected root file**; the full 125-file import DAG is in `pf-rt-tri-imports-full.*` and `pf-rt-tri-imports.json`.

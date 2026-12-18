@@ -1,0 +1,50 @@
+# Proof obligation packet: E_global_P2
+
+Project: pf-rt-tri
+Link: `I_global` -> `L_P2`
+Status: **open**  Priority: 1
+
+## Root / source context
+
+- `I_global` [partial]: 全局耦合装配接口
+  - 通用 finite-index KKT、block W、stacked constraint B,C、两胞 RT1 continuity 实例；完整物理 C rank 未证。
+
+## Target / leaf context
+
+- `L_P2` [partial]: P2：全局 KKT 核/可解性
+  - leaf acceptance: 由真实全局 B/C/边界行证明 stacked constraint 单射
+  - leaf acceptance: 全局 Schur 正定或等价 mixed inf-sup
+
+## Current link obligation
+
+全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性
+
+## Required next step
+
+完整物理全矩共享面 C 的 rank；减少 global theorem 的 Bstack 单射为已证几何/代数结论
+
+## Acceptance criteria
+
+- [ ] full-moment physical C rank proof
+- [ ] (leaf) 由真实全局 B/C/边界行证明 stacked constraint 单射
+- [ ] (leaf) 全局 Schur 正定或等价 mixed inf-sup
+
+## Suggested Lean files
+
+- `HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean`
+
+## Guardrails
+
+- Do not weaken the theorem statement or swap the target operator.
+- Do not add tuning parameters or h-dependent constants.
+- Do not use sorry/admit/custom axiom/native_decide.
+- Distinguish local/reference-cell results from global scheme-level results.
+- New Lean must be checked with `lake build HOFVM`, mutation test, and full `python3 scripts/lean_verify.py gate`.
+- Record scope/assumption changes in theorem-tree, assumption-ledger, README and handoff.
+
+## Suggested verification commands
+
+```sh
+lake build HOFVM
+python3 scripts/lean_verify.py gate
+```
