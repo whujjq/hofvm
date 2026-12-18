@@ -3317,6 +3317,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：递归多层 incidence、一般共享面胶合/朝向、完整边界、真实插值/
   离散解、P5 全局根定理与最终收口。
 
+### 0.9b296 Goal Round 280 进展：实系数 RT1/RT2 矩矩阵双射（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceRTDofReal.lean` 并接入 `HOFVM.lean`：
+  - `dofMatrixRT1R` / `dofLeftInverseRT1R` 及实左右逆；
+  - `dofMatrixRT1R_mulVec_bijective`、`dofMatrixRT1R_exists_unique`；
+  - `dofMatrixRT2R` / `dofLeftInverseRT2R`；
+  - `dofMatrixRT2R_mulVec_bijective`、`dofMatrixRT2R_exists_unique`；
+  - 任意实 face/interior 矩向量存在唯一 RT1/RT2 系数向量；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：把实矩双射与具体边界条件/边界 DOF 限制、物理面矩、全局装配与
+  P5 根定理连接。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
