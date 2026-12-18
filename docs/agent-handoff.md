@@ -3742,6 +3742,18 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：该 spec 对齐划分的边界 load/数据 shift、其他边组合、递归
   incidence/胶合、全局装配、真实插值/离散解、P5 与最终收口。
 
+### 0.9b326 Goal Round 296 进展：spec 对齐划分的边界数据接口（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMixedSpecData.lean` 并接入 `HOFVM.lean`：
+  - `neumannEmbeddingSpecRT1/RT2`、`cNSpecRT1/RT2`；
+  - `weakDirichletLoadSpecRT1/RT2`（edge0 weak-Dirichlet load）；
+  - `specRT1FluxWithData` / `specRT2FluxWithData` 及固定面矩定理；
+  - `mixed_spec_rt1_weak_dirichlet_neumann_exists_unique` /
+    `mixed_spec_rt2_weak_dirichlet_neumann_exists_unique`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：其他边组合、全局边界兼容/装配、递归 incidence/胶合、真实插值/
+  离散解、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

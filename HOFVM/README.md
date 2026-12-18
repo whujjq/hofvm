@@ -120,6 +120,7 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceWeakConstraintBridge` | **weak-constraint bridge (2026-12-18):** proves pressure mass P1/P2 injectivity and reduces mixed RT1/RT2 KKT bijectivity to the weak constraint `Dᵀ M_p` convention. |
 | `PFRTTri/ReferenceWeakDirichletLoad` | **local weak-Dirichlet load (2026-12-18):** defines `G_D` on edges1,2 from reference face-moment rows and combines it with essential-Neumann edge0 data and weak KKT constraints. |
 | `PFRTTri/ReferenceMixedSpecWeakDirichlet` | **spec-aligned mixed partition (2026-12-18):** weak-Dirichlet edge0 free moments + essential-Neumann edges1,2 fixed moments, for both RT1/RT2 with unweighted and weak constraints. |
+| `PFRTTri/ReferenceMixedSpecData` | **spec-aligned mixed data interface (2026-12-18):** fixed essential-Neumann moments on edges1,2, weak-Dirichlet load on edge0, and reduced weak KKT RHS shifts for RT1/RT2. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2` | **explicit nonzero RT2 first-level dyadic physical balance (2026-12-18):** RT2 face-moment matrix bridge, concrete rational coefficients, and boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessNonzeroGluing` | **nonzero shared-face gluing witness (2026-12-18):** RT1 A/M diagonal shared-face moments `+1/-1` with physical balance boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing` | **nonzero shared-face gluing witness (RT2, 2026-12-18):** RT2 A/M shared-face moments `+1/-1` with boundary value `1`. |
