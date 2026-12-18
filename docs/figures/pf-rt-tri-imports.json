@@ -1,0 +1,967 @@
+{
+  "source": "HOFVM/PFRTTri/*.lean direct import statements",
+  "module_count": 125,
+  "edge_count": 237,
+  "modules": {
+    "AffinePiolaEnergy": {
+      "direct_pfrttri_imports": [
+        "ReferenceTensorEnergy"
+      ],
+      "external_imports": [
+        "Mathlib.LinearAlgebra.Matrix.Adjugate",
+        "Mathlib.LinearAlgebra.Matrix.Nondegenerate",
+        "Mathlib.LinearAlgebra.Matrix.PosDef"
+      ]
+    },
+    "AffinePiolaKKT": {
+      "direct_pfrttri_imports": [
+        "AffinePiolaEnergy",
+        "LocalConstraintRT1"
+      ],
+      "external_imports": []
+    },
+    "AffinePiolaMeasure": {
+      "direct_pfrttri_imports": [
+        "AffinePiolaEnergy",
+        "ReferenceAffineChange",
+        "ReferenceEnergyMeasure"
+      ],
+      "external_imports": []
+    },
+    "AffinePiolaRT2": {
+      "direct_pfrttri_imports": [
+        "AffinePiolaEnergy",
+        "ReferenceRT2KKT"
+      ],
+      "external_imports": []
+    },
+    "AffinePiolaRT2Measure": {
+      "direct_pfrttri_imports": [
+        "AffinePiolaMeasure",
+        "AffinePiolaRT2",
+        "ReferenceRT2EnergyMeasure"
+      ],
+      "external_imports": []
+    },
+    "FinitePatchConservation": {
+      "direct_pfrttri_imports": [
+        "ReferenceMeasureConservation",
+        "ReferenceRT2Conservation"
+      ],
+      "external_imports": []
+    },
+    "FinitePatchEnergy": {
+      "direct_pfrttri_imports": [
+        "AffinePiolaEnergy",
+        "AffinePiolaMeasure",
+        "AffinePiolaRT2",
+        "AffinePiolaRT2Measure"
+      ],
+      "external_imports": []
+    },
+    "GaugeAlgebra": {
+      "direct_pfrttri_imports": [
+        "KktAlgebra"
+      ],
+      "external_imports": []
+    },
+    "GaugeBijective": {
+      "direct_pfrttri_imports": [
+        "GaugeAlgebra"
+      ],
+      "external_imports": [
+        "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas"
+      ]
+    },
+    "KktAlgebra": {
+      "direct_pfrttri_imports": [],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.Matrix.DotProduct",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.Tactic"
+      ]
+    },
+    "KktBijective": {
+      "direct_pfrttri_imports": [
+        "KktAlgebra"
+      ],
+      "external_imports": [
+        "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas"
+      ]
+    },
+    "LocalConstraintRT1": {
+      "direct_pfrttri_imports": [
+        "KktAlgebra",
+        "ReferenceTensorEnergy"
+      ],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceActualNorms": {
+      "direct_pfrttri_imports": [
+        "AffinePiolaMeasure",
+        "ReferenceEnergyMeasure",
+        "ReferenceRT2EnergyMeasure"
+      ],
+      "external_imports": []
+    },
+    "ReferenceAffineChange": {
+      "direct_pfrttri_imports": [
+        "ReferenceLebesgueTriangle"
+      ],
+      "external_imports": [
+        "Mathlib.LinearAlgebra.Determinant",
+        "Mathlib.MeasureTheory.Constructions.Pi",
+        "Mathlib.MeasureTheory.Function.Jacobian",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension"
+      ]
+    },
+    "ReferenceAffineDerivative": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffinePullback"
+      ],
+      "external_imports": [
+        "Mathlib.Algebra.MvPolynomial.PDeriv"
+      ]
+    },
+    "ReferenceAffinePullback": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineChange"
+      ],
+      "external_imports": [
+        "Mathlib.Algebra.MvPolynomial.Eval",
+        "Mathlib.Algebra.MvPolynomial.Funext",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse"
+      ]
+    },
+    "ReferenceAffineRT1Taylor": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineTaylorApprox",
+        "ReferenceMatrixNorm"
+      ],
+      "external_imports": []
+    },
+    "ReferenceAffineRT2Taylor": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineRT1Taylor"
+      ],
+      "external_imports": []
+    },
+    "ReferenceAffineTaylorApprox": {
+      "direct_pfrttri_imports": [
+        "ReferencePiolaWeakDivergence",
+        "ReferenceRT1Taylor",
+        "ReferenceRT2Taylor"
+      ],
+      "external_imports": []
+    },
+    "ReferenceBetaIntegral": {
+      "direct_pfrttri_imports": [
+        "ReferenceEdgeIntegral"
+      ],
+      "external_imports": [
+        "Mathlib.Analysis.Calculus.Deriv.Pow",
+        "Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceConservation": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1Integrals"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDirichletKKT": {
+      "direct_pfrttri_imports": [
+        "ReferenceDirichletRT1",
+        "ReferenceDirichletRT2",
+        "ReferencePureNeumannGauge"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDirichletRT1": {
+      "direct_pfrttri_imports": [
+        "ReferenceRTDofReal",
+        "ReferenceWeakNeumannKernel"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDirichletRT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceRTDofReal",
+        "ReferenceWeakNeumannKernelRT2"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDivergenceCompatibility": {
+      "direct_pfrttri_imports": [
+        "LocalConstraintRT1",
+        "ReferenceRT1"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicDepth2PhysicalConservation": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicFirstPatchWitness",
+        "ReferenceDyadicFirstPatchWitnessRT2",
+        "ReferenceDyadicIncidenceDepth2"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicFirstPatchConservation": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicIncidence",
+        "ReferencePhysicalFaceMoment"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicFirstPatchWitness": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicFirstPatchConservation",
+        "ReferenceRT1DOF",
+        "ReferenceRT1Integrals",
+        "ReferenceRT1PolynomialAnalytic"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicFirstPatchWitnessNonzeroGluing": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicFirstPatchWitness"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicFirstPatchWitnessRT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicFirstPatchConservation",
+        "ReferencePhysicalFaceMoment",
+        "ReferenceRT2DOF",
+        "ReferenceRT2Moments",
+        "ReferenceRT2PolynomialMoments"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicFirstPatchWitnessRT2"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicGlobalP1": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicTaylor",
+        "ReferenceFinitePartition",
+        "ReferenceSquareP1Error"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicGlobalP2": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicGlobalP1",
+        "ReferenceSquareP2Error"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicIncidence": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicMesh"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicIncidenceDepth2": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicIncidence"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicMesh": {
+      "direct_pfrttri_imports": [
+        "AffinePiolaMeasure",
+        "ReferenceTriangleSubdivision"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicRT1": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicGlobalP1",
+        "ReferenceSquareRT1Error",
+        "ReferenceTranslatedScaling"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicRT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineRT2Taylor",
+        "ReferenceDyadicRT1",
+        "ReferenceSquareRT2Error"
+      ],
+      "external_imports": []
+    },
+    "ReferenceDyadicScaling": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineTaylorApprox",
+        "ReferenceDyadicMesh"
+      ],
+      "external_imports": [
+        "Mathlib.Analysis.Normed.Group.Bounded"
+      ]
+    },
+    "ReferenceDyadicTaylor": {
+      "direct_pfrttri_imports": [
+        "ReferenceDyadicScaling",
+        "ReferenceFinitePatchTaylor"
+      ],
+      "external_imports": []
+    },
+    "ReferenceEdgeIntegral": {
+      "direct_pfrttri_imports": [],
+      "external_imports": [
+        "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceEnergyMeasure": {
+      "direct_pfrttri_imports": [
+        "ReferenceLebesgueTriangle",
+        "ReferenceTensorEnergy"
+      ],
+      "external_imports": []
+    },
+    "ReferenceEvalIntegral": {
+      "direct_pfrttri_imports": [
+        "ReferenceTriangleIntegral"
+      ],
+      "external_imports": []
+    },
+    "ReferenceFinitePartition": {
+      "direct_pfrttri_imports": [],
+      "external_imports": [
+        "Mathlib.MeasureTheory.Integral.Bochner.Set"
+      ]
+    },
+    "ReferenceFinitePatchConvergence": {
+      "direct_pfrttri_imports": [
+        "ReferenceTranslatedPressureScaling",
+        "ReferenceTranslatedScaling"
+      ],
+      "external_imports": []
+    },
+    "ReferenceFinitePatchTaylor": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineRT1Taylor",
+        "ReferenceAffineRT2Taylor"
+      ],
+      "external_imports": []
+    },
+    "ReferenceGlobalBlockAssembly": {
+      "direct_pfrttri_imports": [
+        "KktBijective",
+        "LocalConstraintRT1",
+        "ReferenceRT2KKT",
+        "ReferenceVariableFinitePatch"
+      ],
+      "external_imports": []
+    },
+    "ReferenceGlobalCoupledAssembly": {
+      "direct_pfrttri_imports": [
+        "ReferenceGlobalBlockAssembly"
+      ],
+      "external_imports": [
+        "Mathlib.Data.Matrix.ColumnRowPartitioned"
+      ]
+    },
+    "ReferenceGrowingPatchConvergence": {
+      "direct_pfrttri_imports": [
+        "ReferenceFinitePatchConvergence"
+      ],
+      "external_imports": []
+    },
+    "ReferenceGrowingPatchTotalConvergence": {
+      "direct_pfrttri_imports": [
+        "ReferenceGrowingPatchConvergence",
+        "ReferenceTranslatedPressureScaling"
+      ],
+      "external_imports": []
+    },
+    "ReferenceIntegralCast": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1Integrals",
+        "ScalarMonomialEnergy"
+      ],
+      "external_imports": []
+    },
+    "ReferenceLebesgueTriangle": {
+      "direct_pfrttri_imports": [
+        "ReferenceEvalIntegral"
+      ],
+      "external_imports": [
+        "Mathlib.MeasureTheory.Integral.Prod",
+        "Mathlib.Topology.Algebra.MvPolynomial"
+      ]
+    },
+    "ReferenceLineMeasure": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineChange",
+        "ReferenceAffinePullback",
+        "ReferenceTriangleVolume"
+      ],
+      "external_imports": [
+        "Mathlib.LinearAlgebra.Determinant",
+        "Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar"
+      ]
+    },
+    "ReferenceMatrixNorm": {
+      "direct_pfrttri_imports": [],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceMeasureConservation": {
+      "direct_pfrttri_imports": [
+        "ReferenceConservation",
+        "ReferenceLebesgueTriangle",
+        "ReferenceRT1PolynomialAnalytic",
+        "ReferenceRT2Conservation",
+        "ReferenceRT2PolynomialMoments"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMeasureMoments": {
+      "direct_pfrttri_imports": [
+        "ReferenceLebesgueTriangle",
+        "ReferenceRT2PolynomialMoments"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMixedBoundaryData": {
+      "direct_pfrttri_imports": [
+        "ReferenceMixedRT1",
+        "ReferenceMixedRT2"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMixedEdge2RT1": {
+      "direct_pfrttri_imports": [
+        "ReferenceReducedKKT",
+        "ReferenceWeakConstraintBridge",
+        "ReferenceWeakDirichletLoad"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMixedEdge2RT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceMixedSpecData"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMixedRT1": {
+      "direct_pfrttri_imports": [
+        "LocalConstraintRT1",
+        "ReferenceRTDofReal",
+        "ReferenceReducedKKT"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMixedRT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT2KKT",
+        "ReferenceRTDofReal",
+        "ReferenceReducedKKT"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMixedSpecData": {
+      "direct_pfrttri_imports": [
+        "ReferenceMixedSpecWeakDirichlet",
+        "ReferenceWeakDirichletLoad"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMixedSpecWeakDirichlet": {
+      "direct_pfrttri_imports": [
+        "ReferenceWeakConstraintBridge"
+      ],
+      "external_imports": []
+    },
+    "ReferenceMonomialMass": {
+      "direct_pfrttri_imports": [
+        "KktAlgebra"
+      ],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceMonomialMass3": {
+      "direct_pfrttri_imports": [
+        "KktAlgebra"
+      ],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceMonomialMass3Bridge": {
+      "direct_pfrttri_imports": [
+        "ReferenceMonomialMass3",
+        "ScalarMonomialEnergy"
+      ],
+      "external_imports": []
+    },
+    "ReferencePhysicalConservation": {
+      "direct_pfrttri_imports": [
+        "FinitePatchConservation",
+        "ReferenceMeasureConservation",
+        "ReferencePiolaWeakDivergence"
+      ],
+      "external_imports": [
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferencePhysicalFaceMoment": {
+      "direct_pfrttri_imports": [
+        "ReferencePhysicalConservation",
+        "ReferencePiolaAlgebra"
+      ],
+      "external_imports": []
+    },
+    "ReferencePiolaAlgebra": {
+      "direct_pfrttri_imports": [
+        "ReferencePiolaWeakDivergence"
+      ],
+      "external_imports": []
+    },
+    "ReferencePiolaDivergence": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineDerivative"
+      ],
+      "external_imports": [
+        "Mathlib.LinearAlgebra.Matrix.Adjugate",
+        "Mathlib.LinearAlgebra.Matrix.Trace"
+      ]
+    },
+    "ReferencePiolaWeakDivergence": {
+      "direct_pfrttri_imports": [
+        "ReferencePiolaDivergence"
+      ],
+      "external_imports": []
+    },
+    "ReferencePointwiseCoercivity": {
+      "direct_pfrttri_imports": [
+        "ReferenceTriangleVolume",
+        "ReferenceVariableEnergyRT1",
+        "ReferenceVariableEnergyRT2"
+      ],
+      "external_imports": [
+        "Mathlib.Analysis.Normed.Module.RCLike.Real",
+        "Mathlib.Topology.MetricSpace.ProperSpace",
+        "Mathlib.Topology.Order.Compact"
+      ]
+    },
+    "ReferencePureNeumannCompatibility": {
+      "direct_pfrttri_imports": [
+        "ReferencePureNeumannGauge"
+      ],
+      "external_imports": []
+    },
+    "ReferencePureNeumannGauge": {
+      "direct_pfrttri_imports": [
+        "GaugeBijective",
+        "ReferenceWeakNeumannKernel",
+        "ReferenceWeakNeumannKernelRT2"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT1": {
+      "direct_pfrttri_imports": [],
+      "external_imports": [
+        "Mathlib.Algebra.MvPolynomial.Basic",
+        "Mathlib.Algebra.MvPolynomial.Eval",
+        "Mathlib.Algebra.MvPolynomial.PDeriv",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceRT1DOF": {
+      "direct_pfrttri_imports": [],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceRT1Integrals": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1",
+        "ReferenceRT1DOF",
+        "ReferenceRT1Mass"
+      ],
+      "external_imports": [
+        "Mathlib.Algebra.MvPolynomial.Basic",
+        "Mathlib.Algebra.MvPolynomial.Eval",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceRT1Mass": {
+      "direct_pfrttri_imports": [
+        "KktAlgebra"
+      ],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceRT1PolynomialAnalytic": {
+      "direct_pfrttri_imports": [
+        "ReferenceIntegralCast",
+        "ReferenceRT1Integrals",
+        "ReferenceRT2PolynomialEdge",
+        "ReferenceRT2PolynomialInterior"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT1Taylor": {
+      "direct_pfrttri_imports": [
+        "ReferenceReproductionNorms",
+        "ReferenceTaylorTriangle"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2AnalyticMoments": {
+      "direct_pfrttri_imports": [
+        "ReferenceBetaIntegral",
+        "ReferenceEdgeIntegral",
+        "ReferenceRT2Moments",
+        "ReferenceTriangleIntegral"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2Conservation": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT2Moments"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2Constraint": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT2"
+      ],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceRT2DOF": {
+      "direct_pfrttri_imports": [],
+      "external_imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.Tactic"
+      ]
+    },
+    "ReferenceRT2Energy": {
+      "direct_pfrttri_imports": [
+        "ReferenceMonomialMass3",
+        "ReferenceRT2"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2EnergyMeasure": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineChange",
+        "ReferenceMonomialMass3Bridge",
+        "ReferenceRT2Energy"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2KKT": {
+      "direct_pfrttri_imports": [
+        "KktBijective",
+        "ReferenceRT2Constraint",
+        "ReferenceRT2Energy"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2Moments": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1Integrals",
+        "ReferenceRT2",
+        "ReferenceRT2DOF"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2PolynomialEdge": {
+      "direct_pfrttri_imports": [
+        "ReferenceEvalIntegral",
+        "ReferenceRT2AnalyticMoments"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2PolynomialInterior": {
+      "direct_pfrttri_imports": [
+        "ReferenceIntegralCast",
+        "ReferenceRT2PolynomialEdge"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2PolynomialMoments": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1PolynomialAnalytic",
+        "ReferenceRT2PolynomialInterior"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2Reproduction": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT2Moments"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRT2Taylor": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1Taylor",
+        "ReferenceReproductionNorms",
+        "ReferenceTaylorTriangle"
+      ],
+      "external_imports": []
+    },
+    "ReferenceRTDofReal": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1DOF",
+        "ReferenceRT2DOF"
+      ],
+      "external_imports": []
+    },
+    "ReferenceReducedKKT": {
+      "direct_pfrttri_imports": [
+        "KktBijective"
+      ],
+      "external_imports": []
+    },
+    "ReferenceReproduction": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT1Integrals"
+      ],
+      "external_imports": []
+    },
+    "ReferenceReproductionNorms": {
+      "direct_pfrttri_imports": [
+        "ReferenceActualNorms",
+        "ReferenceIntegralCast",
+        "ReferenceRT2Reproduction",
+        "ReferenceReproduction"
+      ],
+      "external_imports": []
+    },
+    "ReferenceSquareConservation": {
+      "direct_pfrttri_imports": [
+        "ReferencePhysicalFaceMoment",
+        "ReferenceSquareMesh"
+      ],
+      "external_imports": []
+    },
+    "ReferenceSquareMesh": {
+      "direct_pfrttri_imports": [
+        "ReferenceLineMeasure"
+      ],
+      "external_imports": [
+        "Mathlib.MeasureTheory.Measure.Lebesgue.Basic"
+      ]
+    },
+    "ReferenceSquareP1Error": {
+      "direct_pfrttri_imports": [
+        "ReferenceSquareRT1Error"
+      ],
+      "external_imports": []
+    },
+    "ReferenceSquareP2Error": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineTaylorApprox",
+        "ReferenceSquareRT1Error"
+      ],
+      "external_imports": []
+    },
+    "ReferenceSquarePPhysicalError": {
+      "direct_pfrttri_imports": [
+        "ReferenceSquareP1Error",
+        "ReferenceSquareP2Error",
+        "ReferenceSquareRTPhysicalError"
+      ],
+      "external_imports": []
+    },
+    "ReferenceSquareRT1Error": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineRT1Taylor",
+        "ReferenceSquareMesh"
+      ],
+      "external_imports": []
+    },
+    "ReferenceSquareRT2Error": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineRT2Taylor",
+        "ReferenceSquareRT1Error"
+      ],
+      "external_imports": []
+    },
+    "ReferenceSquareRTPhysicalError": {
+      "direct_pfrttri_imports": [
+        "ReferenceSquareRT1Error",
+        "ReferenceSquareRT2Error",
+        "ReferenceTranslatedScaling"
+      ],
+      "external_imports": []
+    },
+    "ReferenceTaylorTriangle": {
+      "direct_pfrttri_imports": [
+        "ReferenceTriangleVolume"
+      ],
+      "external_imports": [
+        "HOFVM.BrambleHilbert"
+      ]
+    },
+    "ReferenceTensorEnergy": {
+      "direct_pfrttri_imports": [
+        "ScalarMonomialEnergy"
+      ],
+      "external_imports": []
+    },
+    "ReferenceTranslatedPressureScaling": {
+      "direct_pfrttri_imports": [
+        "ReferenceTranslatedScaling"
+      ],
+      "external_imports": []
+    },
+    "ReferenceTranslatedScaling": {
+      "direct_pfrttri_imports": [
+        "ReferenceUniformScaling"
+      ],
+      "external_imports": []
+    },
+    "ReferenceTriangleIntegral": {
+      "direct_pfrttri_imports": [
+        "ReferenceBetaIntegral",
+        "ScalarMonomialEnergy"
+      ],
+      "external_imports": []
+    },
+    "ReferenceTriangleSubdivision": {
+      "direct_pfrttri_imports": [
+        "ReferenceLineMeasure"
+      ],
+      "external_imports": []
+    },
+    "ReferenceTriangleVolume": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineChange",
+        "ReferenceMonomialMass3Bridge"
+      ],
+      "external_imports": []
+    },
+    "ReferenceUniformScaling": {
+      "direct_pfrttri_imports": [
+        "ReferenceAffineRT1Taylor",
+        "ReferenceAffineRT2Taylor"
+      ],
+      "external_imports": []
+    },
+    "ReferenceVariableEnergyRT1": {
+      "direct_pfrttri_imports": [
+        "ReferenceEnergyMeasure",
+        "ReferenceFinitePartition"
+      ],
+      "external_imports": []
+    },
+    "ReferenceVariableEnergyRT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceFinitePartition",
+        "ReferenceRT2EnergyMeasure",
+        "ReferenceTriangleVolume"
+      ],
+      "external_imports": []
+    },
+    "ReferenceVariableFinitePatch": {
+      "direct_pfrttri_imports": [
+        "ReferencePointwiseCoercivity"
+      ],
+      "external_imports": []
+    },
+    "ReferenceWeakConstraintBridge": {
+      "direct_pfrttri_imports": [
+        "ReferenceMixedRT1",
+        "ReferenceMixedRT2",
+        "ReferenceWeakNeumannKernel",
+        "ReferenceWeakNeumannKernelRT2"
+      ],
+      "external_imports": []
+    },
+    "ReferenceWeakDirichletLoad": {
+      "direct_pfrttri_imports": [
+        "ReferenceMixedBoundaryData",
+        "ReferenceWeakConstraintBridge"
+      ],
+      "external_imports": []
+    },
+    "ReferenceWeakNeumannKernel": {
+      "direct_pfrttri_imports": [
+        "LocalConstraintRT1"
+      ],
+      "external_imports": []
+    },
+    "ReferenceWeakNeumannKernelRT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT2Constraint",
+        "ReferenceRT2DOF",
+        "ReferenceRT2Energy"
+      ],
+      "external_imports": []
+    },
+    "ScalarMonomialEnergy": {
+      "direct_pfrttri_imports": [
+        "ReferenceMonomialMass"
+      ],
+      "external_imports": [
+        "Mathlib.Algebra.MvPolynomial.Basic",
+        "Mathlib.Algebra.MvPolynomial.Eval",
+        "Mathlib.Tactic"
+      ]
+    },
+    "TwoCellKKT": {
+      "direct_pfrttri_imports": [
+        "LocalConstraintRT1",
+        "ReferenceRT1DOF"
+      ],
+      "external_imports": []
+    },
+    "TwoCellRT2": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT2Energy"
+      ],
+      "external_imports": []
+    },
+    "TwoCellRT2KKT": {
+      "direct_pfrttri_imports": [
+        "ReferenceRT2DOF",
+        "ReferenceRT2KKT"
+      ],
+      "external_imports": []
+    }
+  }
+}

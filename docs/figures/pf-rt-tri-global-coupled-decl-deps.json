@@ -1,0 +1,283 @@
+{
+  "source": "Lean environment extraction (scripts/lean_decl_deps.lean)",
+  "root": "HOFVM.PFRTTri.global_coupled_kkt_exists_unique",
+  "nodes": [
+    {
+      "name": "HOFVM.PFRTTri.QuadPosDef",
+      "module": "HOFVM.PFRTTri.KktAlgebra",
+      "kind": "def"
+    },
+    {
+      "name": "HOFVM.PFRTTri.QuadPosDefGen",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "def"
+    },
+    {
+      "name": "HOFVM.PFRTTri.blockDiagMatrix",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalBlockAssembly",
+      "kind": "def"
+    },
+    {
+      "name": "HOFVM.PFRTTri.blockDiagMatrix_dotProduct",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalBlockAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.blockDiagMatrix_quadratic_pos",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalBlockAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.blockDiagMatrix_symm",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalBlockAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.blockDiagRect",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalBlockAssembly",
+      "kind": "def"
+    },
+    {
+      "name": "HOFVM.PFRTTri.dotProduct_mulVec_transpose_apply",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.global_coupled_kkt_bijective",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.global_coupled_kkt_exists_unique",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktLinearGen",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "def"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktLinearGen._abel_2",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktLinearGen._abel_3",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktLinearGen._proof_1",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktLinearGen._proof_2",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktMapGen",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "def"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktMapGen_bijective",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktMapGen_eq_zero_iff",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktMapGen_injective",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktMapGen_injective._abel_1_2",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.kktMapGen_injective._abel_1_3",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "theorem"
+    },
+    {
+      "name": "HOFVM.PFRTTri.stackedConstraint",
+      "module": "HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly",
+      "kind": "def"
+    }
+  ],
+  "edges": [
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_dotProduct",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix"
+    },
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen",
+      "to": "HOFVM.PFRTTri.QuadPosDef"
+    },
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen",
+      "to": "HOFVM.PFRTTri.QuadPosDefGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix"
+    },
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix_quadratic_pos"
+    },
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix_symm"
+    },
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_quadratic_pos",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix"
+    },
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_quadratic_pos",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix_dotProduct"
+    },
+    {
+      "from": "HOFVM.PFRTTri.blockDiagMatrix_symm",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_bijective",
+      "to": "HOFVM.PFRTTri.QuadPosDef"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_bijective",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_bijective",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix_quadPosDefGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_bijective",
+      "to": "HOFVM.PFRTTri.kktMapGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_bijective",
+      "to": "HOFVM.PFRTTri.kktMapGen_bijective"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_bijective",
+      "to": "HOFVM.PFRTTri.stackedConstraint"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_exists_unique",
+      "to": "HOFVM.PFRTTri.QuadPosDef"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_exists_unique",
+      "to": "HOFVM.PFRTTri.blockDiagMatrix"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_exists_unique",
+      "to": "HOFVM.PFRTTri.global_coupled_kkt_bijective"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_exists_unique",
+      "to": "HOFVM.PFRTTri.kktMapGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.global_coupled_kkt_exists_unique",
+      "to": "HOFVM.PFRTTri.stackedConstraint"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktLinearGen",
+      "to": "HOFVM.PFRTTri.kktLinearGen._proof_1"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktLinearGen",
+      "to": "HOFVM.PFRTTri.kktLinearGen._proof_2"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktLinearGen",
+      "to": "HOFVM.PFRTTri.kktMapGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktLinearGen._proof_1",
+      "to": "HOFVM.PFRTTri.kktLinearGen._abel_2"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktLinearGen._proof_1",
+      "to": "HOFVM.PFRTTri.kktLinearGen._abel_3"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktLinearGen._proof_1",
+      "to": "HOFVM.PFRTTri.kktMapGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktLinearGen._proof_2",
+      "to": "HOFVM.PFRTTri.kktMapGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_bijective",
+      "to": "HOFVM.PFRTTri.QuadPosDefGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_bijective",
+      "to": "HOFVM.PFRTTri.kktLinearGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_bijective",
+      "to": "HOFVM.PFRTTri.kktMapGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_bijective",
+      "to": "HOFVM.PFRTTri.kktMapGen_injective"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_eq_zero_iff",
+      "to": "HOFVM.PFRTTri.QuadPosDefGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_eq_zero_iff",
+      "to": "HOFVM.PFRTTri.dotProduct_mulVec_transpose_apply"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_eq_zero_iff",
+      "to": "HOFVM.PFRTTri.kktMapGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_injective",
+      "to": "HOFVM.PFRTTri.QuadPosDefGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_injective",
+      "to": "HOFVM.PFRTTri.kktMapGen"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_injective",
+      "to": "HOFVM.PFRTTri.kktMapGen_eq_zero_iff"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_injective",
+      "to": "HOFVM.PFRTTri.kktMapGen_injective._abel_1_2"
+    },
+    {
+      "from": "HOFVM.PFRTTri.kktMapGen_injective",
+      "to": "HOFVM.PFRTTri.kktMapGen_injective._abel_1_3"
+    },
+    {
+      "from": "HOFVM.PFRTTri.stackedConstraint",
+      "to": "HOFVM.PFRTTri.blockDiagRect"
+    }
+  ]
+}
