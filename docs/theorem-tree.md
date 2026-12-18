@@ -199,6 +199,8 @@
 | `HOFVM/PFRTTri/GaugeBijective.lean` | **P2 方形 gauge KKT 双射（2026-12-16）**：引入标量 gauge 乘子 `λ`，`gaugeSquareKKT` 为 `(Wc-Bu, -Bᵀc+λg, g·u)`；`gaugeSquareKKT_eq_zero` 与 `gaugeSquareKKT_bijective` 在 `W` SPD、`ker B=span{1}`、`g·1≠0` 下证明双射，任意 RHS 唯一解；标准三公理 | 抽象纯 Neumann gauge 可解性已闭合；实际全局 `B` 的核刻画、边界兼容条件与物理装配仍待补 |
 | `HOFVM/PFRTTri/AffinePiolaKKT.lean` | **P2 仿射物理局部 KKT（2026-12-16）**：`affinePiolaKKTLinear`；`affinePiolaKKT_bijective`：`detJ>0`、`LamInv` SPD 时，物理局部质量矩阵 + 参考约束矩阵的 KKT 映射双射（任意局部 RHS 唯一解）；标准三公理 | 物理质量矩阵的局部 KKT 可解性已证；约束仍为参考 `B`，测度换元/物理约束变换和全局装配仍待补 |
 
+| `HOFVM/PFRTVertexDual/CentroidDualPatch.lean` | **顶点对偶具体最小补丁（2026-12-18）**：单位正方形一原胞→四原始顶点持有的对偶四边形；显式九点/四胞/12 面；证明每胞面积 `1/4`、总面积 1、共享面 3/5/7/8 同面反号、任意面通量与荷载下全局边界平衡及局部平衡解的总守恒；标准三公理，面积变异 KILLED | 仅 Cartesian 一原胞 E2；与数值九点/四胞/12 面有专项对应测试。未证明一般畸变网格覆盖、实际 RT/Piola 装配、局部/约化 SPD、Neumann 常数核或 r=1/r=2 收敛根定理 |
+
 所有模块均参数自由、只依赖 Mathlib 或当前库内其他参数自由模块。没有从
 `archive/` 的旧模块导入任何内容。
 
@@ -222,6 +224,13 @@
 数值证据；下一步需要在当前干净 Lean 树中接入真实 RT_r/Piola/面矩/压力/装配/边界，并直接
 证明稳定性 + 逼近 + 一致性收敛阶（不以 LP 为假设）。其数值结论见
 `research/energy/candidates/pf-rt-tri/README.md`。
+
+**2026-12-18 顶点型补丁更新：** `pf-rt-vertex-dual-v1` 已有数值 E0/E1 与
+`HOFVM/PFRTVertexDual/CentroidDualPatch.lean` 的具体一原胞 E2 几何/守恒证据，并有数值—Lean
+九点、四胞、12 面对应测试。该模块不是实际畸变对偶网格上的完整 RT/Piola 装配，也未证明
+SPD/核或收敛根定理；因此上述“具体格式根节点尚不存在”的结论不变。候选摘要见
+`research/energy/candidates/pf-rt-vertex-dual/README.md`，裁决见
+`probe/energy/pf-rt-vertex-dual/verdict-lean.json`。
 
 **2026-12-16 学习与 P0：** 已读当前 19 模块全部假设并落盘
 `research/lean/paramfree-tree-assumptions-study-2026-12-16.md`；首批 Lean 结果为

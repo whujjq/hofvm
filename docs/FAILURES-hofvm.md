@@ -272,3 +272,16 @@
 
 **结论**：结构网格（quad/tri）P3 L²≈4.3、H¹≈4.0（超阶，结构网超收敛），P4 前渐近爬向 5——与 Pk 理论（L²=k+1、H¹=k）相容。异常限于非结构/扰动族。
 **教训**：扰动网格实验必须用**嵌套**扰动（各层同 seed 同相对幅度且细层含粗层点），否则 rate 无意义。
+
+## 顶点型质心对偶实现与 Lean 工具失败（2026-12-18）
+
+| 节点 | 尝试 | 关键指标/报错 | 红/绿 | 分类 | 排除了什么与修复 |
+|---|---|---|---|---|---|
+| 边界扇区排序 | 最初对非角边界与角点直接使用普通 `atan2(x-v)` 排序 | 右上角的负/正角度分支切口使多边形顶点跨序，`build_mesh` 报坏边/非流形 | 红→绿 | IMPL/CHECK | 这是实现错误，不是质心对偶格式的数学反例。改用指向域内的参考方向，以 `atan2(cross,dot)` 展开扇区角；只改变同一 CCW 多边形的循环起点，无调参；两族五层拓扑、面积、detJ 与全量回归通过 |
+| 五层探针中断 | 首次一次性跑完整 `probe.py` | 300 秒工具时限终止；逐例 `results.json` 已保存；`--resume` 续跑 82.5 秒完成 | 红→绿 | CHECK/资源 | 排除“中断后必须全部重算”和用部分结果冒充完整；逐例落盘、`partial` 标记与 resume 后才裁决，最终 32 精确+14 五层用例完整 |
+| Lean import 审计 | 新模块直接编译成功后立即跑 `lean_verify.py check` | 自动 axiom sweep 曾显示声明 missing/0 有效检查，尽管直接编译成功 | 红→绿 | E/工具链 | 新模块 `.olean` 尚未生成导致导入审计不一致；先 `lake build HOFVM.PFRTVertexDual.CentroidDualPatch` 再 check，复验为 5 定理/0 failure |
+| Lean 并行验证 | 宽 Mathlib import 下并行 full check/mutate | 工具时限超时，未得到数学反例 | 红→绿 | E/计算 | 改为七个精确 import 并顺序执行；直接编译、check 和 `1/4→1/3` 变异均通过/KILLED。不得把工具超时写成定理失败或把旧日志冒充新通过 |
+| 全量 gate 第一次 | 首次 `lean_verify.py gate` 重定向完整日志 | 300 秒工具上限被杀，日志为空 | 红 | E/资源 | 不能声称 gate 通过；在 `lake build` 已单独成功、缓存已热的实质变化下只重试一次，并显式输出 JSON |
+| 全量 gate 第二次 | `PYTHONUNBUFFERED=1 ... gate --json-out ...` | 56.66 秒；`lake build` 通过（9215 jobs），扫描 168 文件/1772 定理、0 placeholder；公理扫描 0 定理并退出 1：`ReferenceGlobalMeanZeroGauge.olean` 不存在 | 红 | CHECK/E（无关未构建模块阻断） | 预存在未跟踪 `HOFVM/PFRTTri/ReferenceGlobalMeanZeroGauge.lean` 被递归审计导入但不在根构建内；不修改、不纳入本轮提交，不把新模块单文件通过冒充全量 gate 通过。原始证据 `probe/energy/pf-rt-vertex-dual/{lean-gate.log,lean-gate.json}`；后续应先厘清该模块归属再重跑全量 gate |
+
+**沉淀**：边界排序要先处理周期分支；长数值波必须可续跑且最终检查完整性；Lean 直接编译、模块构建和自动审计的状态不能混同，失败后需说明实质变化再重试。全量构建成功不等于递归 axiom sweep 成功；无关未跟踪源文件也会被 rglob 审计纳入。

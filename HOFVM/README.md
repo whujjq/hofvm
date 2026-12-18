@@ -186,6 +186,8 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceIntegralCast` | **rational-to-real symbolic integral cast (2026-12-16):** polynomial coefficient map and `triIntegralR (mapRatToReal p) = (triIntegral p : ℝ)`. Semantic 2D eval integral and Piola remain open. |
 | `PFRTTri/ReferenceEvalIntegral` | **evaluated-polynomial iterated integral (2026-12-16):** `iteratedEvalIntegral p = triIntegralR p` for Mathlib iterated `intervalIntegral` of `eval` on the reference triangle. Full 2D Lebesgue/Fubini and Piola remain open. |
 
+| `PFRTVertexDual/CentroidDualPatch` | **concrete vertex-owned centroid-dual patch (2026-12-18):** explicit one-primal-cell Cartesian four-dual-cell geometry; area `1/4`, total area 1, shared-face opposite incidence and arbitrary-state boundary balance. Standard axioms only; this is E2 patch evidence, not general-mesh SPD or convergence. |
+
 All modules are imported by `HOFVM.lean`.  There is **no root theorem for a
 concrete new scheme yet**, and no penalty/tuning parameter is permitted in any
 new theorem statement (P4 hard rule).
@@ -210,9 +212,14 @@ For the chosen parameter-free scheme:
 
 Use `lake build HOFVM` and `lake env lean HOFVM/<File>.lean` for checks.
 
-Build status (2026-12-18): `lake build HOFVM` succeeds with 9214 jobs; the
-recursive gate audits 166 files and 1717 theorems with 0 failures, and every
-reported theorem depends only on `[propext, Classical.choice, Quot.sound]`.
+Build status (2026-12-18): `lake build` succeeds with 9215 jobs. The
+recursive gate scanned 168 files and 1772 theorems and found 0 placeholders,
+but its batch axiom sweep checked 0 theorems because the pre-existing untracked
+`HOFVM/PFRTTri/ReferenceGlobalMeanZeroGauge.lean` had no built `.olean`.
+Therefore the full gate is **not passed** and no new all-tree axiom claim is
+made. The new `PFRTVertexDual/CentroidDualPatch` single-file check separately
+passed five theorems with standard axioms only. See
+`probe/energy/pf-rt-vertex-dual/{lean-gate.log,lean-gate.json}`.
 The PFRTTri work now includes local reference/affine Taylor estimates,
 finite-patch and growing-count convergence, physical face moments and
 finite-patch/closed-patch physical conservation, planar line/triangle

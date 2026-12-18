@@ -1,0 +1,131 @@
+{
+  "candidateId": "pf-rt-vertex-dual",
+  "spec_id": "pf-rt-vertex-dual-v1",
+  "spec_hash": "15873fa8728e556fe9d510f6aded379b9f8aa58bc461fb59197a93080a227a71",
+  "contract_id": "hofvm-problem-contract-v2",
+  "contract_hash": "60dc3d59df036faf8705c8695d02f74d63ff2273c36d05dadddaf09c28f6fe56",
+  "channel": "LEAN",
+  "schemeStatus": "partial",
+  "targetStatus": "open",
+  "evidenceLevel": "E2 for the explicit one-primal-cell Cartesian patch only",
+  "module": "HOFVM/PFRTVertexDual/CentroidDualPatch.lean",
+  "probeFile": "probe/energy/pf-rt-vertex-dual/probe.lean",
+  "build": {
+    "commands": [
+      "lake build HOFVM.PFRTVertexDual.CentroidDualPatch",
+      "lake env lean probe/energy/pf-rt-vertex-dual/probe.lean",
+      "python3 scripts/lean_verify.py check HOFVM/PFRTVertexDual/CentroidDualPatch.lean"
+    ],
+    "exit": 0,
+    "theoremsChecked": 5,
+    "placeholders": 0,
+    "customAxioms": 0,
+    "axioms": "[propext, Classical.choice, Quot.sound] only",
+    "logs": [
+      "probe/energy/pf-rt-vertex-dual/lean-build.log",
+      "probe/energy/pf-rt-vertex-dual/lean-check.log"
+    ]
+  },
+  "fullGate": {
+    "command": "PYTHONUNBUFFERED=1 python3 scripts/lean_verify.py gate --json-out probe/energy/pf-rt-vertex-dual/lean-gate.json",
+    "status": "blocked",
+    "firstAttempt": "The initial gate run was killed at the 300-second tool limit with an empty log; it is not a passing result.",
+    "secondAttempt": {
+      "exit": 1,
+      "elapsed_s": 56.66,
+      "build": "PASS: Build completed successfully (9215 jobs)",
+      "filesScanned": 168,
+      "theoremsScanned": 1772,
+      "placeholders": 0,
+      "theoremsAxiomsChecked": 0,
+      "error": "object file '.lake/build/lib/lean/HOFVM/PFRTTri/ReferenceGlobalMeanZeroGauge.olean' of module HOFVM.PFRTTri.ReferenceGlobalMeanZeroGauge does not exist",
+      "cause": "The recursive audit imports the pre-existing untracked ReferenceGlobalMeanZeroGauge.lean, which is outside the root build and has no olean. The file was not modified or included in this wave."
+    },
+    "logs": [
+      "probe/energy/pf-rt-vertex-dual/lean-gate.log",
+      "probe/energy/pf-rt-vertex-dual/lean-gate.json"
+    ],
+    "interpretation": "The full gate did not pass and no all-tree axiom-sweep success is claimed. This unrelated import failure does not invalidate the separately passing five-theorem module check and killed mutation."
+  },
+  "theorems": [
+    {
+      "name": "HOFVM.PFRTVertexDual.dualCell_signedArea",
+      "statement": "Each of the four explicit CCW dual quadrilaterals has signed area 1/4.",
+      "status": "proved",
+      "evidenceLevel": "E2"
+    },
+    {
+      "name": "HOFVM.PFRTVertexDual.dualPatch_total_signedArea",
+      "statement": "The four signed dual-cell areas sum to the unit-square area 1.",
+      "status": "proved",
+      "evidenceLevel": "E2"
+    },
+    {
+      "name": "HOFVM.PFRTVertexDual.dualPatch_sharedFaces_opposite",
+      "statement": "Canonical interior faces 3, 5, 7, 8 have equal face ids and opposite outward incidence signs in their two owner cells for arbitrary single-valued face fluxes.",
+      "status": "proved",
+      "evidenceLevel": "E2"
+    },
+    {
+      "name": "HOFVM.PFRTVertexDual.dualPatch_global_balance",
+      "statement": "For arbitrary face fluxes and loads, the sum of the four dual-cell residuals equals outward boundary flux minus total load.",
+      "status": "proved",
+      "evidenceLevel": "E2"
+    },
+    {
+      "name": "HOFVM.PFRTVertexDual.dualPatch_conservative_solution",
+      "statement": "If all four local balances vanish, outward boundary flux equals total load.",
+      "status": "proved",
+      "evidenceLevel": "E2"
+    }
+  ],
+  "mutation": {
+    "command": "python3 scripts/lean_verify.py mutate --file HOFVM/PFRTVertexDual/CentroidDualPatch.lean --find 'polygon4SignedArea (dualCellVertex c) = 1 / 4' --replace 'polygon4SignedArea (dualCellVertex c) = 1 / 3'",
+    "result": "KILLED",
+    "log": "probe/energy/pf-rt-vertex-dual/lean-mutation.log"
+  },
+  "numericalBridge": {
+    "test": "py.tests.test_pf_rt_vertex_dual.TestPFRTVertexDual.test_one_primal_cell_matches_lean_patch",
+    "status": "passed",
+    "content": "Nine point coordinates, four CCW cells up to cyclic rotation, areas 1/4, twelve geometric faces, oriented incidence on faces 3/5/7/8, and the same arbitrary-state boundary balance. Numeric canonical-face orientation is explicitly converted to Lean endpoint orientation.",
+    "fullRegression": "45 tests passed in 18.957 s; log probe/energy/pf-rt-vertex-dual/python-tests.log"
+  },
+  "openObligations": [
+    {
+      "name": "general_admissible_dual_mesh_topology_and_coverage",
+      "status": "open",
+      "failureClass": "B/D",
+      "minimalMissingLemma": "The locked centroid/midpoint construction on every admissible distorted logical quad mesh produces a nonoverlapping CCW manifold partition with the stated boundary tags and shared-face incidence."
+    },
+    {
+      "name": "physical_RT_Piola_mass_and_reduced_SPD",
+      "status": "open",
+      "failureClass": "B/D",
+      "minimalMissingLemma": "Positive detJ and coefficient ellipticity imply positivity of every physical Piola mass block and positivity of the generalized pressure Schur complement after the declared boundary elimination."
+    },
+    {
+      "name": "pure_neumann_kernel_exactly_constants",
+      "status": "open",
+      "failureClass": "B/D",
+      "minimalMissingLemma": "A discrete Poincare/inf-sup argument on the connected vertex-dual complex identifying the pressure Schur kernel with the single global constant mode before gauge."
+    },
+    {
+      "name": "r1_r2_mesh_uniform_high_order_convergence_root",
+      "status": "open",
+      "failureClass": "B/D",
+      "minimalMissingLemma": "Mesh-uniform stability plus RT/Piola approximation and consistency/error-equation estimates yielding pressure and flux error bounds of order r+1 with mesh-independent constants for r=1,2."
+    }
+  ],
+  "toolingNotes": [
+    "The first check run occurred before the new module .olean existed and reported five missing declarations although direct compilation had passed; building the module resolved that import-audit issue.",
+    "Parallel full-Mathlib check/mutation runs timed out (class E). Replacing the broad import with seven specific imports reduced the module build to 6.8 s; sequential check and mutation then passed. These were tooling failures, not mathematical counterexamples."
+  ],
+  "notClaimed": [
+    "The mixed KKT matrix is SPD",
+    "Numerical eigenvalues are a mesh-uniform coercivity proof",
+    "Observed convergence slopes are a Lean convergence theorem",
+    "The explicit four-cell patch proves general distorted-mesh coverage",
+    "An independent agent reviewed the proof"
+  ],
+  "independentReview": "Not performed: this session is prohibited from using the Agent tool. The main agent checked the statement/proof/operator correspondence only; this is not independent review."
+}

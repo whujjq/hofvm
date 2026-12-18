@@ -4309,3 +4309,29 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 
 （历史：原下一步“定第一轮种子候选”已执行完毕；round 1 已收口，验证波 wf_9d3cab7e7e5f 判丢失，
 修复件车道（divmatch-rt/hdg-schur/wg-stab）仍在跑——收口前不启新波/冒烟。）
+
+### 0.10 顶点型对偶候选完成本轮验证（2026-12-18）
+
+- 用户要求重试“单元型+顶点型、高阶、SPD、内部矩、数值+Lean”。本轮不重走已封存 LS+罚 SIPG：
+  单元型配对基线使用仓库既有 `pf-rt-quad-v1`（spec hash `b48b1d086a9c92217c9fa93f5e78803b173dd1e4d516ee714e49d118487da70a`），
+  新增真正原始顶点持有的 `pf-rt-vertex-dual-v1`（spec hash `15873fa8728e556fe9d510f6aded379b9f8aa58bc461fb59197a93080a227a71`）。
+- 新实现 `py/fvm_research/dual_meshes.py`：内部顶点四中心、非角边界两中心+两边中点、角点原始角+两中点+中心；
+  无三角化/几何松弛/调参。边界扇区使用内部参考方向排序以解决 `atan2` 分支切口；两族五层对偶胞数
+  25/81/289/1089/4225、总面积 1、共享面反号、detJ 全正。
+- 数值：32 精确用例与 14 个五层收敛用例完整落盘；最大精确通量误差 `7.321e-12`，r=2 精确压力
+  `3.321e-13`；r=1/r=2 末三层压力与通量均约二/三阶；四边界、C1–C3、有限 patch SPD/常数核、
+  固定求积 +4 敏感度和高阶模态/翻面变异均验证。完整 KKT 是鞍点，SPD 指 `W_ff` 与压力 Schur；
+  压力系数不冒充矩值，内部矩坐标 `mu=M a`，Gram SPD。数值裁决 `usable-in-scope / target limited`。
+- 本轮复跑全量 **45 tests / 18.957 s 全绿**。单元型完整五层探针未重跑，只复验其回归测试；其五层数字是
+  仓库既有报告证据，不能写成本轮实测。
+- Lean：`HOFVM/PFRTVertexDual/CentroidDualPatch.lean` 仅证明显式一原胞 Cartesian 四对偶胞的面积、
+  共享面反号与任意状态边界平衡，共 5 个无条件定理；直接编译与单文件 check 通过，仅标准三公理，
+  面积 `1/4→1/3` 变异 KILLED。专项数值测试逐点对应九点/四胞/12 面及面朝向。
+- 全量 Lean gate 边界：第一次在 300 秒工具上限被终止；第二次 `lake build` 通过（9215 jobs），递归静态扫描 168 文件/1772 定理、0 placeholder，但批量公理导入因预存在未跟踪
+  `HOFVM/PFRTTri/ReferenceGlobalMeanZeroGauge.lean` 缺少 `.olean` 而失败，公理扫描 0 定理，**全量 gate 未通过**。该无关文件未修改且不得纳入本轮提交；新模块的五定理单文件 check 与变异结论独立有效。证据 `probe/energy/pf-rt-vertex-dual/{lean-gate.log,lean-gate.json}`。
+- **仍未完成**：一般畸变对偶网格覆盖定理、实际物理 RT/Piola 全装配 Lean 桥、网格一致 Schur/inf–sup/
+  Poincaré、Neumann 常数核、r=1/r=2 稳定性+逼近+一致性误差根定理。现有抽象 KKT/收敛接口和固定系统
+  稳定性不能 discharge 这些义务，经验斜率也不是 E3。
+- 本会话禁止 Agent，因此没有独立代理审查；主代理复核已明确记录，不冒充规则 9 的独立重建。
+- 唯一下一步：从该候选的实际畸变对偶网格和物理 RT/Piola 装配出发，先证明网格一致稳定性与核，
+  再补逼近/一致性和高阶误差根定理；不得通过新增等价于结论的假设闭合。

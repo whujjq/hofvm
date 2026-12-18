@@ -187,3 +187,23 @@ UPDATED RANK AND WHY: rank 4 drops to 24/54, blocked; route rank stays 4 but onl
   (exclude constant from moments; face-moment/exact boundary pairing) can reopen it
 NEXT SINGLE GATE: repair moment coordinates + 2D boundary pairing, retest smallest 1D/2D patches exactly
 ```
+
+```text
+DATE / REVIEWER: 2026-12-18 / coordinator (main-agent mathematical review; not independent review)
+ROUTE + SPEC HASH: route-2 vertex-owned companion pf-rt-vertex-dual, spec sha256
+  15873fa8728e556fe9d510f6aded379b9f8aa58bc461fb59197a93080a227a71
+OLD SCORE -> NEW SCORE: candidate-level weighted 45/54 (D0 3, P1 3, P2 2, P3 2, B 2, P4 3, L 2, A 3);
+  route table not re-ranked; L=2 reflects only a concrete one-primal-cell E2 bridge, not physical global operator closure
+CHANGED DIMENSIONS: added genuine vertex/dual-cell conservation ownership on kershaw/sine logical quads;
+  same zero-parameter RT/Piola local operator as pf-rt-quad; five-level E1 and minimal concrete Lean E2
+NEW EVIDENCE: probe/energy/pf-rt-vertex-dual/{results.json,report.md,verdict-num.json,verdict-lean.json};
+  HOFVM/PFRTVertexDual/CentroidDualPatch.lean; py/tests/test_pf_rt_vertex_dual.py;
+  32 exact cases, 14 five-level convergence cases, 45 tests green; r=1/r=2 tail fits about 2/3;
+  five concrete Lean theorems, standard axioms only, area mutation KILLED
+HARD GATES PASSED / FAILED: D0/P1/P4 pass in declared scope; P2 finite-patch SPD/kernel only, no uniform bound;
+  P3 E1 only; B all four partitions in scope; L partial minimal patch, general physical assembly/root theorem open
+UPDATED RANK AND WHY: adds the requested vertex-centered companion without changing the route-2 family ranking;
+  numerical schemeStatus=usable-in-scope and targetStatus=limited; novelty not claimed
+NEXT SINGLE GATE: formalize the actual distorted centroid-dual physical RT/Piola assembly and prove mesh-uniform
+  reduced stability/kernel, then approximation+consistency and the r=1/r=2 error root theorem without LP.
+```

@@ -164,3 +164,4 @@ import HOFVM.PFRTTri.ReferenceDivergenceConsistency
 import HOFVM.PFRTTri.ReferenceGlobalInterpolation
 import HOFVM.PFRTTri.ReferenceGlobalKKTStability
 import HOFVM.PFRTTri.ReferenceGlobalResidualConsistency
+import HOFVM.PFRTVertexDual.CentroidDualPatch

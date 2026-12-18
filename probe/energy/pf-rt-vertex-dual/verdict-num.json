@@ -1,0 +1,292 @@
+{
+  "candidateId": "pf-rt-vertex-dual",
+  "spec_id": "pf-rt-vertex-dual-v1",
+  "spec_hash": "15873fa8728e556fe9d510f6aded379b9f8aa58bc461fb59197a93080a227a71",
+  "contract_id": "hofvm-problem-contract-v2",
+  "contract_hash": "60dc3d59df036faf8705c8695d02f74d63ff2273c36d05dadddaf09c28f6fe56",
+  "channel": "NUM",
+  "schemeStatus": "usable-in-scope",
+  "targetStatus": "limited",
+  "evidenceLevel": "E0+E1",
+  "scope": "strictly convex centroid-dual quadrilaterals of contract kershaw/sine logical quad meshes; one dual cell per original vertex; RT_1/Q_1 and RT_2/Q_2; C1/C2/C3; four boundary partitions and pure-Neumann gauge",
+  "parameterAudit": "empty; fixed centers, midpoints, RT/Piola, quadrature and gauge",
+  "checks": [
+    {
+      "name": "vertex_owned_dual_topology",
+      "redLight": "bad tiling/incidence/detJ",
+      "result": true,
+      "value": 10
+    },
+    {
+      "name": "exact_flux_and_r2_pressure",
+      "redLight": "reproduction error >=2e-9",
+      "result": true,
+      "value": {
+        "flux_reproduction_all_families_boundaries_r1_r2": true,
+        "pressure_reproduction_r2": true,
+        "conservation_symmetry_arbitrary_state_balance": true,
+        "max_flux_l2": 7.321107507009569e-12,
+        "max_pressure_l2_r2": 3.321039242108319e-13,
+        "r1_pressure_l2_range": [
+          0.005063654429149249,
+          0.006139402541606893
+        ]
+      }
+    },
+    {
+      "name": "conservation_for_solution_and_random_dofs",
+      "redLight": "balance >=2e-8",
+      "result": true,
+      "value": [
+        {
+          "r": 1,
+          "random_dof_balance_identity": 7.105427357601002e-15,
+          "oriented_flux_shape_ok": true
+        },
+        {
+          "r": 2,
+          "random_dof_balance_identity": 2.842170943040401e-14,
+          "oriented_flux_shape_ok": true
+        }
+      ]
+    },
+    {
+      "name": "local_and_reduced_spd_kernel",
+      "redLight": "non-SPD or wrong Neumann nullity",
+      "result": true,
+      "value": [
+        {
+          "r": 1,
+          "boundary": "dirichlet",
+          "reduced_symmetry": 0.0,
+          "eig_min": 33.385270549285636,
+          "eig_second": 59.228678628030806,
+          "eig_max": 8943.219177365381,
+          "zero_count_at_1e-8max": 0,
+          "cond_nonzero": 267.879188343338
+        },
+        {
+          "r": 1,
+          "boundary": "mixed_lr",
+          "reduced_symmetry": 0.0,
+          "eig_min": 23.701103683711526,
+          "eig_second": 31.402326332096457,
+          "eig_max": 8851.602508016444,
+          "zero_count_at_1e-8max": 0,
+          "cond_nonzero": 373.46794588724856
+        },
+        {
+          "r": 1,
+          "boundary": "neumann",
+          "reduced_symmetry": 0.0,
+          "eig_min": 1.8815913792123394e-13,
+          "eig_second": 7.485052728533333,
+          "eig_max": 4864.194969282069,
+          "zero_count_at_1e-8max": 1,
+          "cond_nonzero": 649.8544693933223,
+          "gauge_integral": 3.2959746043559335e-16
+        },
+        {
+          "r": 2,
+          "boundary": "dirichlet",
+          "reduced_symmetry": 0.0,
+          "eig_min": 33.36670324644288,
+          "eig_second": 58.73744120688099,
+          "eig_max": 27844.1123735302,
+          "zero_count_at_1e-8max": 0,
+          "cond_nonzero": 834.4879674769359
+        },
+        {
+          "r": 2,
+          "boundary": "mixed_lr",
+          "reduced_symmetry": 0.0,
+          "eig_min": 23.702414033414218,
+          "eig_second": 31.401317894545276,
+          "eig_max": 27693.08935963451,
+          "zero_count_at_1e-8max": 0,
+          "cond_nonzero": 1168.3657757642104
+        },
+        {
+          "r": 2,
+          "boundary": "neumann",
+          "reduced_symmetry": 0.0,
+          "eig_min": -4.911914868661474e-14,
+          "eig_second": 7.483901582517374,
+          "eig_max": 16845.071174750152,
+          "zero_count_at_1e-8max": 1,
+          "cond_nonzero": 2250.840819994314,
+          "gauge_integral": 3.7914116290949096e-14
+        }
+      ]
+    },
+    {
+      "name": "red_light_mutations",
+      "redLight": "mutation does not fail",
+      "result": true,
+      "value": [
+        {
+          "name": "highest_pressure_mode_perturbation_1e-2",
+          "base_flux_l2": 4.505704801376186e-12,
+          "mutated_flux_l2": 0.0254035657893279,
+          "red": true
+        },
+        {
+          "name": "flip_one_boundary_face_flux_sign",
+          "face_id": 40,
+          "base_max_balance": 3.187866637333059e-12,
+          "mutated_max_balance": 0.47749999999915577,
+          "red": true
+        }
+      ]
+    },
+    {
+      "name": "observed_high_order_rates",
+      "redLight": "tail fit below r+0.8",
+      "result": true,
+      "value": [
+        {
+          "label": "trig_aniso-dirichlet-kershaw-r1",
+          "r": 1,
+          "pressure_fitted_last3": 2.0060649247300684,
+          "flux_fitted_last3": 1.993551486751271,
+          "pressure_last_pair": 2.001463070594415,
+          "flux_last_pair": 1.9944586683907606
+        },
+        {
+          "label": "smooth_var-dirichlet-kershaw-r1",
+          "r": 1,
+          "pressure_fitted_last3": 1.9731580447526313,
+          "flux_fitted_last3": 1.9914546706101819,
+          "pressure_last_pair": 1.982191103491402,
+          "flux_last_pair": 1.9903497622840611
+        },
+        {
+          "label": "trig_aniso-dirichlet-sine-r1",
+          "r": 1,
+          "pressure_fitted_last3": 1.9984441443942653,
+          "flux_fitted_last3": 1.9972167112869033,
+          "pressure_last_pair": 1.9965502776095492,
+          "flux_last_pair": 1.9955129908383598
+        },
+        {
+          "label": "smooth_var-dirichlet-sine-r1",
+          "r": 1,
+          "pressure_fitted_last3": 1.9701221289724304,
+          "flux_fitted_last3": 1.9780593838554956,
+          "pressure_last_pair": 1.9801334993730406,
+          "flux_last_pair": 1.983001010311676
+        },
+        {
+          "label": "trig_aniso-dirichlet-kershaw-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.969189734781697,
+          "flux_fitted_last3": 2.9732907854915993,
+          "pressure_last_pair": 2.9797466889420643,
+          "flux_last_pair": 2.9819713295039447
+        },
+        {
+          "label": "smooth_var-dirichlet-kershaw-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.9832996918394246,
+          "flux_fitted_last3": 2.9804016625138225,
+          "pressure_last_pair": 2.985345748416798,
+          "flux_last_pair": 2.985105859395929
+        },
+        {
+          "label": "trig_aniso-dirichlet-sine-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.9395591805408445,
+          "flux_fitted_last3": 2.952124679324433,
+          "pressure_last_pair": 2.962571381087808,
+          "flux_last_pair": 2.969231383522269
+        },
+        {
+          "label": "smooth_var-dirichlet-sine-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.951284265985246,
+          "flux_fitted_last3": 2.9630411829749637,
+          "pressure_last_pair": 2.970562712737601,
+          "flux_last_pair": 2.9738535222618268
+        },
+        {
+          "label": "trig_aniso-neumann-kershaw-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.9691900898464243,
+          "flux_fitted_last3": 2.9732621241251285,
+          "pressure_last_pair": 2.9797467628684036,
+          "flux_last_pair": 2.9819562056985003
+        },
+        {
+          "label": "trig_aniso-mixed_lr-kershaw-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.9691897366700784,
+          "flux_fitted_last3": 2.9732668048591213,
+          "pressure_last_pair": 2.9797466917950186,
+          "flux_last_pair": 2.9819556067117445
+        },
+        {
+          "label": "trig_aniso-mixed_bl-kershaw-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.969189911430861,
+          "flux_fitted_last3": 2.9732763107667584,
+          "pressure_last_pair": 2.9797467258662667,
+          "flux_last_pair": 2.9819636928445217
+        },
+        {
+          "label": "smooth_var-neumann-kershaw-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.9832999789204315,
+          "flux_fitted_last3": 2.980570180565613,
+          "pressure_last_pair": 2.985345818409701,
+          "flux_last_pair": 2.9852238539341025
+        },
+        {
+          "label": "smooth_var-mixed_lr-kershaw-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.9832997216466084,
+          "flux_fitted_last3": 2.980409797525251,
+          "pressure_last_pair": 2.9853457589553964,
+          "flux_last_pair": 2.985109660744573
+        },
+        {
+          "label": "smooth_var-mixed_bl-kershaw-r2",
+          "r": 2,
+          "pressure_fitted_last3": 2.983299746624978,
+          "flux_fitted_last3": 2.9804508468210793,
+          "pressure_last_pair": 2.985345762090339,
+          "flux_last_pair": 2.9851417055959004
+        }
+      ]
+    }
+  ],
+  "mainResults": {
+    "max_exact_flux_l2": 7.321107507009569e-12,
+    "max_exact_pressure_l2_r2": 3.321039242108319e-13,
+    "max_kkt_relative_residual": 1.0375138248530646e-12,
+    "max_cell_balance_residual": 7.351459441196084e-10,
+    "r1_pressure_tail_fit_range": [
+      1.9701221289724304,
+      2.0060649247300684
+    ],
+    "r1_flux_tail_fit_range": [
+      1.9780593838554956,
+      1.9972167112869033
+    ],
+    "r2_pressure_tail_fit_range": [
+      2.9395591805408445,
+      2.9832999789204315
+    ],
+    "r2_flux_tail_fit_range": [
+      2.952124679324433,
+      2.980570180565613
+    ]
+  },
+  "uncoveredObligations": [
+    "mesh-uniform inf-sup/Poincare, approximation, consistency and high-order error root theorem",
+    "general polygons, curved cells, 3D, C4 and dual-mesh repair outside the declared admissible families",
+    "exact rational non-affine volume integration",
+    "independent mathematical reviewer and physical numerical-operator Lean bridge",
+    "mathematical novelty beyond standard RT on a centroid-dual complex"
+  ],
+  "scopeNote": "The complete mixed KKT system is saddle-point, not SPD; SPD refers to W_ff and the pressure Schur complement after boundary elimination/gauge. Pressure coefficients are not mislabeled as moment values; mu=M a is the documented invertible internal-moment coordinate map."
+}

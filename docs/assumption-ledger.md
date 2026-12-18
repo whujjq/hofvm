@@ -172,3 +172,18 @@ F10 的统一下界也不得在未证明点态 SPD+紧性推出前宣称为一�
 全局边界行；跨胞耦合全局装配；真实 RT/P 插值、离散解误差方程与 P3/P4；
 P5 全网格物理桥与最终收口。G 层定理不得单独宣称为一般多边形新格式或全局
 离散格式根定理。
+
+## H. PFRTVertexDual 具体补丁的假设边界（2026-12-18）
+
+| 编号 | Lean 名称/位置 | 精确含义 | 状态 |
+|---|---|---|---|
+| H1 | `CentroidDualPatch.dualPoint` / `dualCell` | 单位正方形的九个显式几何点和四个 CCW 对偶胞 | 固定 Cartesian 几何，无自由参数；每胞面积 `1/4` 与总面积 1 已证 |
+| H2 | `incidentFace` / `incidentSign` | 12 个 canonical face 与四胞 outward sign | 显式组合定义；共享面 3/5/7/8 同面反号已证 |
+| H3 | `dualPatch_global_balance` 的 `F : Fin 12 → ℝ`、`load : Fin 4 → ℝ` | 任意单值面通量与任意对偶胞荷载 | 不是稳定性/收敛假设；总残差=外边界通量−总荷载已无条件证明 |
+| H4 | `dualPatch_conservative_solution` 的 `hlocal` | 四个局部残差分别为零 | 仅用于从局部平衡推出总平衡的显式前提，不冒充 KKT 可解性、SPD 或收敛假设 |
+
+本模块没有引入 `sorry`、`admit`、自定义 axiom 或新的数学 binder 来洗白 SPD/收敛。
+仍未 discharge 的格式级义务是：一般许可畸变网格的质心对偶覆盖/流形；实际非仿射
+RT/Piola 质量、约束和边界装配；`W_ff`/压力 Schur 的网格一致正定性；纯 Neumann 恰常数核；
+RT/压力插值逼近、一致性与误差方程；r=1 二阶、r=2 三阶且常数网格无关的根定理。
+数值广义特征值和观测斜率不得 discharge 这些义务。当前会话未使用独立代理审查。

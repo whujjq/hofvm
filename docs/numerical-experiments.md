@@ -340,3 +340,21 @@ pure-Neumann gauge），`targetStatus=limited`。r=2 在真非仿射 kershaw/sin
 （压力与通量 L2），但无误差/inf-sup/网格一致条件数定理、无物理 Lean 桥；一般多边形、曲边、
 3D、C4 未覆盖；本质是标准张量积 RT/Piola 混合法，新颖性未声张；非仿射积分用固定高阶 Gauss
 而非精确积分；能量配对仍是混合互补 `Wq=Bu`，不是 `face_flux=dE/dy`。
+
+### pf-rt-vertex-dual：原始顶点持有的质心对偶 RT/FVE（2026-12-18）
+
+> 候选 `pf-rt-vertex-dual-v1`，spec SHA-256 `15873fa8728e556fe9d510f6aded379b9f8aa58bc461fb59197a93080a227a71`；
+> 合同 `hofvm-problem-contract-v2`。对偶网格实现 `py/fvm_research/dual_meshes.py`，局部算子复用
+> `PFRTQuadAdapter`；产物 `probe/energy/pf-rt-vertex-dual/{spec.md,probe.py,results.json,report.md,verdict-num.json,verdict-lean.json}`。
+
+| 实验 | 配方 | 关键指标 | 与断言比较 | 红/绿 | 排除了什么 |
+|---|---|---|---|---|---|
+| 顶点对偶拓扑/几何 | kershaw/sine 原四边形，5 层；每原顶点一个质心对偶四边形 | 对偶胞 25/81/289/1089/4225；总面积 1；流形共享面反号；装配点 detJ 全正；max quality 3.425–9.400 | 无三角化、无几何调参；全层通过 | 绿（E0/E1 几何） | 排除把原单元守恒换名成顶点型；排除分支切口修复后的拓扑/朝向错误 |
+| 精确性/任意状态守恒 | 2 族 × r=1/2 × poly2_iso/aniso × 4 边界；随机压力 DOF | 32 用例最大通量 L2 `7.321e-12`；r=2 压力 `3.321e-13`；任意状态平衡约 1e-14；r=1 二次压力为允许 Q1 投影误差 | 通量/r=2 压力复现、局部/全局平衡全过 | 绿（E0） | 排除边界符号、单值面通量、内部模态空转与只验证解上守恒 |
+| SPD/核/内部矩 | kershaw 小 patch；r=1/2；Dirichlet/mixed/pure Neumann；压力 Gram | Dirichlet/mixed 广义约化谱正定；Neumann 恰一零模、第二特征值约 7.484；Gram SPD；高阶模态扰动和翻面变异见红 | 有限 patch 核与可解性通过；非均匀稳定证明 | 绿+变异红 | 排除把完整 KKT 误称 SPD；排除把系数冒充矩值；不推出 h 一致下界 |
+| 五层收敛 | 2 族、r=1/2、Dirichlet/C3；r=2 另测 Neumann/mixed_lr/mixed_bl；共 14 用例 | r=1 末三层压力/通量拟合 `[1.9701,2.0061]`/`[1.9781,1.9972]`；r=2 `[2.9396,2.9833]`/`[2.9521,2.9806]`；最大 KKT 残差 `1.038e-12`、平衡 `7.351e-10` | 达到预注册 E1 经验阶；不是定理 | 绿（E1） | 排除只在单一网格或 Dirichlet 下的高阶假象（仍限声明域） |
+| 求积/回归/Lean 桥 | 求积 +4；45 py tests；一原胞九点/四胞/12 面 Lean 对应 | 求积最大差 `8.331e-15`；45 tests/18.957 s 全绿；Lean 5 定理三公理、面积变异 KILLED | 数值—Lean 最小 patch 一致；一般网格义务未闭合 | 绿（E2 仅 patch） | 排除 Lean 与数值几何排列/面朝向不一致；不把抽象模板当根定理 |
+
+**结论**：`schemeStatus=usable-in-scope`、`targetStatus=limited`。顶点型 r=1/r=2 分别观测约二/三阶，
+零调参且四边界覆盖；但没有一般网格覆盖、网格一致稳定性、实际物理 RT/Piola 全桥或高阶误差根定理。
+本轮未重跑单元型完整五层探针，只复跑其回归测试；单元型五层数字引用仓库既有报告。

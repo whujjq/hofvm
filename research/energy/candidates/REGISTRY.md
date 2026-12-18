@@ -90,3 +90,9 @@
 可在五/六边形闭合，但其自由 `μ_E` 与 P4 空参数冲突（`μ=tr(M0)` 与 `2μ` 均 SPD/一致但不同）。
 三角化后处理不是多边形胞 P_r 格式。当前无 E1 多边形收敛数据；见
 `probe/energy/pf-rt-polygon/` 与 `research/lean/polygon-feasibility-audit-2026-12-16.md`。
+
+### round-5（2026-12-18）：顶点型质心对偶格式
+
+| id | 族 | 一句话定位 | 自报死穴（验证波靶点） | 状态 |
+|---|---|---|---|---|
+| pf-rt-vertex-dual | 原始顶点持有的质心对偶 RT/FVE（无参数） | 每原顶点一个对偶四边形；内部/边界/角分别由四中心、两中心+两边中点、角+两中点+中心构造；复用张量积 RT/Piola 与 Q_r 压力；共享面矩和真实内部矩；四边界+pure-Neumann gauge | 一般网格覆盖、网格一致 SPD/inf–sup/Poincaré、物理 RT/Piola Lean 全桥、收敛根定理、独立审查；不主张标准 RT 的新颖性 | **usable-in-scope / target limited**（spec sha256 `15873fa8728e556fe9d510f6aded379b9f8aa58bc461fb59197a93080a227a71`；r=1/r=2 观测约二/三阶；E0+E1；Lean 仅一原胞 E2 面积/反号/任意状态平衡；45 py tests 全绿；`probe/energy/pf-rt-vertex-dual/`） |
