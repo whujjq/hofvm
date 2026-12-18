@@ -3712,6 +3712,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：其他边组合、全局弱 Dirichlet/Neumann 兼容与边界装配、递归
   incidence、真实插值/离散解、P5 与最终收口。
 
+### 0.9b324 Goal Round 295 进展：spec 对齐 mixed weak-Dirichlet 划分（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMixedSpecWeakDirichlet.lean` 并接入
+  `HOFVM.lean`：
+  - RT1 `Fspec` 8×4：自由矩行 `0,1,6,7`（edge0 weak-Dirichlet，edges1,2
+    essential-Neumann）；
+  - RT2 `FRspec2` 15×9：自由矩行 `0,1,2,9..14`；
+  - 证明 `Fspec`/`FRspec2` 单射、unweighted 与 weak reduced constraint
+    满列秩；
+  - `mixed_spec_rt1/rt2_kkt_bijective` 与 weak 版本、及任意 RHS 唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 该划分与锁定 spec 的 weak-Dirichlet/essential-Neumann 约定一致；边界 load
+  `G_D`/Neumann 数据 shift 接入该具体划分、其他边组合、全局装配与 P5 仍待
+  完成。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
