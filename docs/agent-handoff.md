@@ -3754,6 +3754,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：其他边组合、全局边界兼容/装配、递归 incidence/胶合、真实插值/
   离散解、P5 与最终收口。
 
+### 0.9b327 Goal Round 296 补充：spec 边界数据变异测试与 945 定理 gate（2026-12-18）
+
+- 对 `specRT1FluxWithData_fixed_faceMoment` 的固定面矩结论 `= gN j`
+  做 `= 0` 变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 136；
+  - Placeholders/axioms 0；
+  - 945 theorems checked，0 failures；
+  - 910 unconditional、35 conditional；
+  - theorem-tree sync files=136，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：其他边组合、全局边界兼容/装配、递归 incidence/胶合、真实插值/
+  离散解、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
