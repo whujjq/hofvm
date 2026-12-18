@@ -3344,6 +3344,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：把实矩双射与具体边界条件/边界 DOF 限制、物理面矩、全局装配与
   P5 根定理连接。
 
+### 0.9b298 Goal Round 281 进展：RT1 面矩边界数据参数化（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDirichletRT1.lean` 并接入 `HOFVM.lean`：
+  - `dofMatrixRT1R_mul_freeFluxN`；
+  - `faceDataEmbeddingRT1`、`rt1FaceLift`、`rt1PrescribedFlux`；
+  - `rt1PrescribedFlux_faceMoment`：任意面矩数据 `g` 与自由内部通量 `x`
+    构造的 RT1 系数向量其六个面矩恰为 `g`；
+  - `rt1_flux_decomposition`：任意 RT1 系数向量唯一分解为面矩提升 +
+    `freeFluxN` 自由内部通量；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：完整局部 Dirichlet/mixed KKT（而非仅面矩参数化）、RT2 面矩参数化、
+  边界 RHS 兼容、全局装配与 P5。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
