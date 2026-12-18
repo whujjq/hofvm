@@ -3727,6 +3727,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   `G_D`/Neumann 数据 shift 接入该具体划分、其他边组合、全局装配与 P5 仍待
   完成。
 
+### 0.9b325 Goal Round 295 补充：spec 划分变异测试与 935 定理 gate（2026-12-18）
+
+- 对 `mixed_spec_rt1_kkt_exists_unique` 的结论 `kktMap ... z = rhs` 做
+  `= 0` 变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 135；
+  - Placeholders/axioms 0；
+  - 935 theorems checked，0 failures；
+  - 900 unconditional、35 conditional；
+  - theorem-tree sync files=135，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：该 spec 对齐划分的边界 load/数据 shift、其他边组合、递归
+  incidence/胶合、全局装配、真实插值/离散解、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
