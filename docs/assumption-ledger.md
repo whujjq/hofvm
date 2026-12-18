@@ -141,6 +141,7 @@ F10 的统一下界也不得在未证明点态 SPD+紧性推出前宣称为一�
 | G6 | `ReferencePureNeumannCompatibility` 的 `hcompat` | 压力 RHS 与常数压力核向量正交 | 局部兼容条件；已证此时 gauge 乘子为零并得唯一局部相容解；全局纯 Neumann 兼容/边界数据未证 |
 | G7 | `ReferenceReducedKKT` 的 `hF`、`hBF` | 通量子空间参数 `F` 单射、`FᵀB` 单射 | 通用假设；已在 `ReferenceMixedRT1/RT2` 对具体 edge0 essential/Neumann、edges1,2 自由（齐次 weak-Dirichlet）局部实例 discharge；`ReferenceWeakConstraintBridge` 已形式化未加权 `Dᵀ` 到 weak `DᵀM_p` 的压力质量换元桥（局部具体实例）；其他边组合/一般网格未证 |
 | G8 | `ReferenceMixedBoundaryData` | 非齐次 essential/Neumann 面矩提升与 reduced mass-RHS shift | 已证；仅局部 RT1/RT2 edge0 essential 数据实例；使用未加权 `Dᵀ`；weak Dirichlet `G_D` 在 `ReferenceWeakDirichletLoad` 中给出局部 edges1,2 版本；constraint 块 shift、跨胞兼容/全局装配未证 |
+| G9 | `ReferenceGlobalCoupledAssembly` 的 `hStack` | stacked constraint `Bstack = [blockDiagRect B, C]` 单射 | 通用耦合 KKT 定理以该单射为显式假设；两胞 RT1 + 单条 continuity constraint 的非平凡实例已 discharge；完整多胞共享面全矩 C 的 rank 未证 |
 
 **G 层仍未 discharge 的义务**：递归多层共享面 incidence 与朝向；一般
 共享面面矩胶合（非显式系数）；完整压力 Dirichlet/Neumann/mixed 边界语义与

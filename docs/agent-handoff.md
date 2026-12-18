@@ -3841,6 +3841,23 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 收口审计建议的下一优先级：generic finite mesh/incidence interface 上的
   global coupled assembly；不再扩展 depth≥3 局部变体。
 
+### 0.9b332 Goal Round 331 进展：全局耦合装配第一层（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean` 并接入
+  `HOFVM.lean`：
+  - `QuadPosDefGen`、`kktMapGen`（任意有限指标）；
+  - `blockDiagMatrix_quadPosDefGen`；
+  - `stackedConstraint B C` 与 `stackedConstraint_mulVec`；
+  - `global_coupled_kkt_bijective` / `global_coupled_kkt_exists_unique`：
+    在 `Bstack` 单射假设下，块对角质量 SPD + 全局 stacked constraint KKT
+    双射；
+  - 非平凡具体实例：两胞 RT1 质量块 + 真实 continuity row
+    `flux(0,0) - flux(1,0)=0`，证明 `Bstack` 单射与 KKT 双射；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 这是收口审计建议的 global coupled assembly 第一步；generic 定理仍以
+  `Bstack` 单射为显式假设，完整物理共享面全矩 C 的 rank、全局边界、真实
+  插值/离散解、P3/P4/P5 仍待完成。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
