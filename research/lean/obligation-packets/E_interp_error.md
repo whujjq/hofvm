@@ -7,12 +7,12 @@ Status: **open**  Priority: 2
 ## Root / source context
 
 - `I_interp` [partial]: 真实 RT/P 插值与压力投影
-  - 实系数 RT1/RT2 解析矩泛函已闭合；参考胞 RT1 实矩插值与局部 divergence bridge 已证；完整 P1 commuting diagram、pressure L2 projection、global piecewise interpolation、RT2 插值未完成。
+  - 实系数 RT1/RT2 解析矩泛函、参考胞 RT1/RT2 插值与 P1/P2 symbolic pressure projection 已证；完整 P1 commuting diagram、Lebesgue measure bridge、Piola pullback、global piecewise interpolant/projection 未完成。
 
 ## Target / leaf context
 
 - `I_error` [partial]: 离散解、误差方程与残差
-  - 参考胞 P1/P2 load moments/functional/reference load KKT 已定义；global source/load lifting、global solution operator 与 discrete error equation 未定义。
+  - 参考胞 P1/P2 load、global cell load/RHS 与 block/reduced load KKT 已定义；完整 stacked coupled boundary/continuity RHS shift、global solution operator 与 discrete error equation 未定义。
 
 ## Current link obligation
 
@@ -20,7 +20,7 @@ Status: **open**  Priority: 2
 
 ## Required next step
 
-discrete error equation
+RT1/RT2 插值与 P1/P2 projection 已定义；下一步组装 actual discrete error equation
 
 ## Acceptance criteria
 
@@ -30,8 +30,11 @@ discrete error equation
 
 - `HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean`
 - `HOFVM/PFRTTri/ReferenceDyadicRT1.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean`
 - `HOFVM/PFRTTri/ReferenceInterpolationRT1.lean`
+- `HOFVM/PFRTTri/ReferenceInterpolationRT2.lean`
 - `HOFVM/PFRTTri/ReferencePhysicalLoad.lean`
+- `HOFVM/PFRTTri/ReferencePressureProjection.lean`
 - `HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean`
 
 ## Guardrails

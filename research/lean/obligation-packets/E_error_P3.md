@@ -7,7 +7,7 @@ Status: **open**  Priority: 2
 ## Root / source context
 
 - `I_error` [partial]: 离散解、误差方程与残差
-  - 参考胞 P1/P2 load moments/functional/reference load KKT 已定义；global source/load lifting、global solution operator 与 discrete error equation 未定义。
+  - 参考胞 P1/P2 load、global cell load/RHS 与 block/reduced load KKT 已定义；完整 stacked coupled boundary/continuity RHS shift、global solution operator 与 discrete error equation 未定义。
 
 ## Target / leaf context
 
@@ -33,6 +33,7 @@ P3/P4 root theorem without LP assumption
 
 ## Suggested Lean files
 
+- `HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean`
 - `HOFVM/PFRTTri/ReferencePhysicalLoad.lean`
 
 ## Guardrails

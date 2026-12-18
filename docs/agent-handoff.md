@@ -3929,6 +3929,29 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   当前节点状态 1 assumption / 1 open / 17 partial / 2 proved；
   链接状态 3 open / 18 partial / 2 proved。
 
+### 0.9b338 队列推进：RT2 插值、压力投影、全局 load 装配（2026-12-18）
+
+- 三个子代理分别产出并接入：
+  - `ReferenceInterpolationRT2.lean`：RT2 15 矩插值、face/interior/span
+    reproduction、local flux/divergence balance 与 volume divergence；
+  - `ReferencePressureProjection.lean`：P1/P2 压力投影、normal/Galerkin
+    equations、orthogonality、idempotence、linearity（`triIntegralR`）；
+  - `ReferenceGlobalLoadAssembly.lean`：global cell load vector/functional、
+    block-diag load matrix、global source RHS、block/reduced KKT 唯一解；
+- 标准三公理，`lake build HOFVM` 成功。
+- 仍待：完整 P1 commuting diagram/Lebesgue bridge、global piecewise
+  interpolant/projection、stacked coupled constraint 的 boundary/continuity
+  RHS shift 与离散误差方程。
+
+### 0.9b339 队列推进验证：1253 定理 gate（2026-12-18）
+
+- `referenceInterpolantRT2R_moment` 变异测试：**MUTATION KILLED**；
+- `lake build HOFVM` 成功（9197 jobs）；
+- 全量 gate PASS：149 files，1253 theorems checked，0 failures，
+  placeholders/axioms 0，1215 unconditional / 38 conditional；
+- 义务图：`E_global_error` 更新为 partial；open 链接缩至 2 条：
+  `E_error_P3`、`E_interp_error`。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

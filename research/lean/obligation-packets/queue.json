@@ -10,16 +10,6 @@
     "next": "P3/P4 root theorem without LP assumption"
   },
   {
-    "id": "E_global_error",
-    "status": "open",
-    "priority": 2,
-    "from": "I_global",
-    "to": "I_error",
-    "obligation": "全局耦合 KKT 解进入误差方程",
-    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_error.md",
-    "next": "global solution + load definition + consistency"
-  },
-  {
     "id": "E_interp_error",
     "status": "open",
     "priority": 2,
@@ -27,7 +17,7 @@
     "to": "I_error",
     "obligation": "由插值/投影构造离散解误差方程",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_interp_error.md",
-    "next": "discrete error equation"
+    "next": "RT1/RT2 插值与 P1/P2 projection 已定义；下一步组装 actual discrete error equation"
   },
   {
     "id": "E_Rspec_global",
@@ -48,5 +38,15 @@
     "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P2.md",
     "next": "两胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞共享面 C 的 rank 与全局 Bstack 单射"
+  },
+  {
+    "id": "E_global_P5",
+    "status": "partial",
+    "priority": 1,
+    "from": "I_global",
+    "to": "I_P5",
+    "obligation": "由全局耦合 flux/pressure 与共享面粘合连接 P5 全矩物理守恒",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P5.md",
+    "next": "从完整 C/Bstack 和 physical face moment 定义全局 P5 balance"
   }
 ]

@@ -143,11 +143,13 @@
       "kind": "intermediate",
       "title": "真实 RT/P 插值与压力投影",
       "status": "partial",
-      "description": "实系数 RT1/RT2 解析矩泛函已闭合；参考胞 RT1 实矩插值与局部 divergence bridge 已证；完整 P1 commuting diagram、pressure L2 projection、global piecewise interpolation、RT2 插值未完成。",
+      "description": "实系数 RT1/RT2 解析矩泛函、参考胞 RT1/RT2 插值与 P1/P2 symbolic pressure projection 已证；完整 P1 commuting diagram、Lebesgue measure bridge、Piola pullback、global piecewise interpolant/projection 未完成。",
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean",
         "HOFVM/PFRTTri/ReferenceDyadicRT1.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjection.lean",
         "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
       ]
     },
@@ -156,8 +158,9 @@
       "kind": "intermediate",
       "title": "离散解、误差方程与残差",
       "status": "partial",
-      "description": "参考胞 P1/P2 load moments/functional/reference load KKT 已定义；global source/load lifting、global solution operator 与 discrete error equation 未定义。",
+      "description": "参考胞 P1/P2 load、global cell load/RHS 与 block/reduced load KKT 已定义；完整 stacked coupled boundary/continuity RHS shift、global solution operator 与 discrete error equation 未定义。",
       "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean",
         "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
       ]
     },
@@ -355,12 +358,14 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-      "next": "参考胞 RT1 插值已证；下一步完整 P1 commuting diagram、pressure L2 projection、RT2 插值与 global piecewise interpolation",
+      "next": "RT1/RT2 参考胞插值与 P1/P2 projection 已证；下一步完整 P1 commuting diagram、Lebesgue bridge、Piola pullback 与 global piecewise interpolant/projection",
       "acceptance": [
         "canonical RT/P interpolation/projection definition + real moment bridge"
       ],
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean"
+        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjection.lean"
       ]
     },
     {
@@ -370,12 +375,13 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从方程/数据定义实际离散解、load moments 与离散误差方程",
-      "next": "参考胞 load 泛函已定义；下一步 global source/load lifting、global solution operator 与 discrete error equation",
+      "next": "reference/global cell load RHS 已装配；下一步 stacked coupled boundary/continuity RHS shift 与 actual discrete error equation",
       "acceptance": [
         "global physical load/solution and actual discrete error equation"
       ],
       "lean_files": [
-        "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
+        "HOFVM/PFRTTri/ReferencePhysicalLoad.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean"
       ]
     },
     {
@@ -485,21 +491,29 @@
       "status": "open",
       "priority": 2,
       "obligation": "由插值/投影构造离散解误差方程",
-      "next": "discrete error equation",
+      "next": "RT1/RT2 插值与 P1/P2 projection 已定义；下一步组装 actual discrete error equation",
       "acceptance": [
         "error equation"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjection.lean"
       ]
     },
     {
       "id": "E_global_error",
       "from": "I_global",
       "to": "I_error",
-      "status": "open",
+      "status": "partial",
       "priority": 2,
       "obligation": "全局耦合 KKT 解进入误差方程",
-      "next": "global solution + load definition + consistency",
+      "next": "global cell load RHS 与 block/reduced load KKT 已证；下一步完整 stacked coupled RHS shift、global solution consistency 与 error equation",
       "acceptance": [
         "concrete scheme error equation"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean"
       ]
     },
     {

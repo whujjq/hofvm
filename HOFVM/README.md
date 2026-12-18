@@ -131,6 +131,9 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceGlobalContinuityRT2` | **RT2 two-cell all-three-moment continuity (2026-12-18):** shared-edge continuity C from `dofMatrixRT2R` rows3..5; C full rank, Bstack injective, coupled KKT bijective. |
 | `PFRTTri/ReferencePhysicalLoad` | **reference physical load moments (2026-12-18):** pressure bases P1/P2, real load functionals, mass/weak-constraint compatibility, and reference load KKT existence-uniqueness. |
 | `PFRTTri/ReferenceInterpolationRT1` | **reference RT1 interpolation (2026-12-18):** real moment interpolation, moment reproduction, RT1 reproduction, and local flux/divergence bridge. |
+| `PFRTTri/ReferenceInterpolationRT2` | **reference RT2 interpolation (2026-12-18):** all 15 moments, RT2 reproduction, local flux/divergence and Lebesgue volume divergence integral. |
+| `PFRTTri/ReferencePressureProjection` | **reference pressure P1/P2 projection (2026-12-18):** symbolic Galerkin normal equations, orthogonality, idempotence and linearity. |
+| `PFRTTri/ReferenceGlobalLoadAssembly` | **global cell load/RHS assembly (2026-12-18):** cellwise load vectors, global source RHS, block/reduced RT1/RT2 load KKT existence-uniqueness. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2` | **explicit nonzero RT2 first-level dyadic physical balance (2026-12-18):** RT2 face-moment matrix bridge, concrete rational coefficients, and boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessNonzeroGluing` | **nonzero shared-face gluing witness (2026-12-18):** RT1 A/M diagonal shared-face moments `+1/-1` with physical balance boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing` | **nonzero shared-face gluing witness (RT2, 2026-12-18):** RT2 A/M shared-face moments `+1/-1` with boundary value `1`. |
@@ -190,8 +193,8 @@ For the chosen parameter-free scheme:
 
 Use `lake build HOFVM` and `lake env lean HOFVM/<File>.lean` for checks.
 
-Build status (2026-12-18): `lake build HOFVM` succeeds with 9194 jobs; the
-recursive gate audits 146 files and 1160 theorems with 0 failures, and every
+Build status (2026-12-18): `lake build HOFVM` succeeds with 9197 jobs; the
+recursive gate audits 149 files and 1253 theorems with 0 failures, and every
 reported theorem depends only on `[propext, Classical.choice, Quot.sound]`.
 The PFRTTri work now includes local reference/affine Taylor estimates,
 finite-patch and growing-count convergence, physical face moments and

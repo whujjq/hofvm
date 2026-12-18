@@ -146,6 +146,9 @@ F10 的统一下界也不得在未证明点态 SPD+紧性推出前宣称为一�
 | G11 | `ReferenceGlobalContinuityRT2` | RT2 两胞 edge1 三阶共享面矩 C、Bstack | 两胞 RT2 全三矩连续性实例已证；一般多胞物理 C rank 未证 |
 | G12 | `ReferencePhysicalLoad` | 参考胞 P1/P2 load moment 泛函与 reference load KKT | 仅参考胞 symbolic moment/load 泛函；全局 load/边界/真实 analytic/measure 泛函未证 |
 | G13 | `ReferenceInterpolationRT1` | 参考胞 RT1 实矩插值/局部 divergence bridge | 仅参考胞 RT1；完整 P1 commuting diagram、pressure L2 projection、global piecewise interpolation 与 RT2 插值未证 |
+| G14 | `ReferenceInterpolationRT2` | 参考胞 RT2 实矩插值/局部 divergence bridge | 仅参考胞 RT2；global piecewise/Piola/commuting diagram 未证 |
+| G15 | `ReferencePressureProjection` | 参考胞 P1/P2 symbolic Galerkin projection | 仅参考胞 `triIntegralR`；独立 Lebesgue measure bridge 与 global projection 未证 |
+| G16 | `ReferenceGlobalLoadAssembly` | 全局 cell load/RHS 与 block/reduced KKT | 仅 cell load/RHS 块；完整 stacked coupled condition C 的 boundary/continuity RHS shift 与 multiplier coupling 未证 |
 
 **G 层仍未 discharge 的义务**：递归多层共享面 incidence 与朝向；一般
 共享面面矩胶合（非显式系数）；完整压力 Dirichlet/Neumann/mixed 边界语义与
