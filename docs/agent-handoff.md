@@ -3459,6 +3459,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：为具体 RT1/RT2 mixed 边界面子空间选择 `F` 并 discharge
   `F` 单射与 `FᵀB` 单射，接入边界数据与全局装配。
 
+### 0.9b307 Goal Round 285 补充：reduced KKT 变异测试与 854 定理 gate（2026-12-18）
+
+- 对 `reduced_kkt_exists_unique` 的结论 `kktMap ... z = rhs` 做 `= 0`
+  变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 126；
+  - Placeholders/axioms 0；
+  - 854 theorems checked，0 failures；
+  - 819 unconditional、35 conditional；
+  - theorem-tree sync files=126，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：为具体 RT1/RT2 mixed 边界面子空间选择 `F` 并 discharge `F` 与
+  `FᵀB` 单射，接入边界数据与全局装配。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
