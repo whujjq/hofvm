@@ -3562,6 +3562,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：其他边/边组合、通用边拓扑、跨胞兼容/全局装配、真实插值/离散解、
   P5 与最终收口。
 
+### 0.9b314 Goal Round 289 进展：RT2 第一层非零物理守恒实例（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceDyadicFirstPatchWitnessRT2.lean` 并接入
+  `HOFVM.lean`：
+  - `faceRowRT2`、`actualFaceMomentRT2_basisLin_eq`；
+  - `dofMatrixRT2_mul_right_inverse`；
+  - 显式系数 `firstPatchCoeffART2/MRT2` 与 `firstPatchCoeffRT2`；
+  - `firstPatchCoeffRT2_hanti`；
+  - `first_level_dyadic_physical_balanceRT2_witness`：四子 RT2 物理散度积分
+    之和等于非零边界值 `1`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：递归多层 incidence/胶合、全局边界、真实插值/离散解、P5 根定理与
+  最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

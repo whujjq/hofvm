@@ -133,6 +133,7 @@
 | `HOFVM/PFRTTri/ReferenceMixedRT1.lean` | **B 具体 RT1 mixed 边界面（Dirichlet edge0，Neumann edge1/2）**：显式 8×6 自由通量矩阵 `F`，证明 `F` 单射、`Fᵀ * constraintMatrixRT1` 显式 6×3 满列秩；得到 reduced KKT 双射及任意 RHS 唯一解；标准三公理 | 具体 RT1 mixed 面 reduced KKT 已证（局部参考胞、shift 未接入面矩 RHS）；RT2 mixed、非齐次边界数据、跨胞兼容/全局装配与 P5 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceMixedRT2.lean` | **B 具体 RT2 mixed 边界面（Dirichlet edge0，Neumann edge1/2）**：显式 15×12 自由通量矩阵 `F`，证明 `F` 单射、`Fᵀ * constraintMatrixRT2R` 显式 12×6 满列秩；得到 reduced KKT 双射及任意 RHS 唯一解；标准三公理 | 具体 RT2 mixed 面 reduced KKT 已证（局部参考胞、shift 未接入面矩 RHS）；非齐次边界数据、跨胞兼容/全局装配与 P5 仍待完成 |
 | `HOFVM/PFRTTri/ReferenceMixedBoundaryData.lean` | **B 非齐次 mixed 边界数据 shift（2026-12-18）**：为 RT1/RT2 的 edge0 Dirichlet 面矩数据构造 `edge0FaceLift` 与 `mixedRT*FluxWithData`，证明其 edge0 面矩恰为给定数据；将提升项移入 reduced KKT RHS 后得到任意数据/任意源项的唯一解；标准三公理 | 局部参考胞非齐次 mixed 边界数据接口已证；其他边/边组合、RT2/RT1 通用边拓扑、跨胞兼容/全局装配与 P5 仍待完成 |
+| `HOFVM/PFRTTri/ReferenceDyadicFirstPatchWitnessRT2.lean` | **P5 第一层二进非零物理守恒实例（rt=2，2026-12-18）**：建立 RT2 面矩与 `dofMatrixRT2` 的桥；构造显式系数使内部共享面矩为零，得到四子 RT2 物理散度积分之和等于非零边界值 `1`；标准三公理 | RT2 第一层具体非零物理守恒实例已证；递归多层、一般胶合/朝向、全局边界与 P5 根定理仍待完成 |
  
 | `HOFVM/PFRTTri/ReferenceTranslatedScaling.lean` | **P4 平移缩放有限 patch 收敛（2026-12-17）**：RT1 的 `O(h^6)` 与 RT2 的 `O(h^8)` 平移缩放界，及固定有限胞集总物理误差趋于 0；标准三公理 | 固定有限 patch 的 RT1/RT2 平移缩放收敛已证；网格胞数随 h 增长、覆盖固定区域的全局 P4 收敛仍待完成 |
 | `HOFVM/PFRTTri/ReferenceTranslatedPressureScaling.lean` | **P4 平移缩放压力收敛（2026-12-17）**：P1 的 `O(h^6)` 与 P2 的 `O(h^8)` 平移缩放压力误差界，及固定有限 patch 总误差趋于 0；标准三公理 | 固定有限 patch 的平移缩放 P1/P2 压力收敛已证；增殖网格与全局 P4 仍待完成 |
