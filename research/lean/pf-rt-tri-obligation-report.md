@@ -66,13 +66,13 @@
   - acceptance: global physical load/solution and actual discrete error equation
   - files: HOFVM/PFRTTri/ReferencePhysicalLoad.lean, HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean
 - E_Rmodel_interp [partial, p2] R_model -> I_interp: 从精确解假设构造真实 RT/P 插值与压力投影
-  - next: RT1/RT2 参考胞插值、P1/P2 投影、Lebesgue bridge、global block pressure projection 已证；下一步 physical Jacobian/Piola pullback、global physical L2 与完整 commuting diagram
+  - next: 参考胞插值/projection、global block projection、physical |det J| L2 bridge 已证；下一步 physical flux Piola interpolation、完整 P1 commuting diagram 与 global piecewise flux interpolant
   - acceptance: canonical RT/P interpolation/projection definition + real moment bridge
-  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean, HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean, HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean
 - E_Rspec_boundary [partial, p2] R_spec -> I_boundary: 从 spec 边界规则构造全局边界行/数据提升/兼容
-  - next: first/depth2 边界分区与 selector 已定义；下一步 global boundary rows、Neumann/weakDirichlet RHS 汇总、pure-Neumann gauge/compatibility
+  - next: first-level RT1/depth2 RT2 全局 Neumann/weak-Dirichlet RHS 已组装；下一步所有边界组合、压力边界 trace 语义、全局 pure-Neumann gauge/compatibility
   - acceptance: all boundary cases global existence/compatibility
-  - files: HOFVM/PFRTTri/ReferenceGlobalBoundary.lean
+  - files: HOFVM/PFRTTri/ReferenceGlobalBoundary.lean, HOFVM/PFRTTri/ReferenceGlobalBoundaryRHS.lean
 - E_boundary_P2 [partial, p2] I_boundary -> L_P2: 边界数据/边界行与全局 KKT 一致
   - next: global boundary rows and reduced RHS consistency
   - acceptance: global KKT for every boundary case
@@ -84,16 +84,16 @@
   - acceptance: global boundary rows and data for all boundary classes; constraint RHS shift included
   - files: HOFVM/PFRTTri/ReferenceGlobalBoundary.lean, HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean, HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean
 - E_global_error [partial, p2] I_global -> I_error: 全局耦合 KKT 解进入误差方程
-  - next: global cell load RHS 与 block/reduced load KKT 已证；下一步完整 stacked coupled RHS shift、global solution consistency 与 error equation
+  - next: 完整 stacked RHS shift 与 lifted error equation 已证；下一步具体 global interpolation residual、boundary RHS consistency 与 h-independent stability
   - acceptance: concrete scheme error equation
-  - files: HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean
+  - files: HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean
 - E_incidence_P5 [partial, p2] I_incidence -> I_P5: 由 depth-1/2 incidence/局部守恒连接全局 P5
   - next: 一般深度、全矩面朝向、全局边界项
   - acceptance: all-depth/all-moment conservation
 - E_interp_error [partial, p2] I_interp -> I_error: 由插值/投影构造离散解误差方程
-  - next: 参考胞 RT1/RT2 interpolation+projection 残差与代数误差方程已证；下一步真实 interpolation residual consistency 与 global residual
+  - next: 参考胞 interpolation residual 与 global coupled RHS/error equation 已证；下一步 physical flux interpolation+projection residual consistency 与具体 global error equation
   - acceptance: error equation
-  - files: HOFVM/PFRTTri/ReferenceInterpolationResidual.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationResidual.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean
 - E_K_leaf [partial, p3] I_K -> L_P2: P2 KKT/核闭合
   - next: global physical constraint rank
   - acceptance: global KKT bijection

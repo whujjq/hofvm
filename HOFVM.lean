@@ -155,3 +155,6 @@ import HOFVM.PFRTTri.ReferenceInterpolationResidual
 import HOFVM.PFRTTri.ReferenceGlobalContinuityFirstLevelRT2
 import HOFVM.PFRTTri.ReferenceGlobalBoundary
 import HOFVM.PFRTTri.ReferenceGlobalPressureProjection
+import HOFVM.PFRTTri.ReferenceGlobalBoundaryRHS
+import HOFVM.PFRTTri.ReferenceGlobalPressureProjectionPhysical
+import HOFVM.PFRTTri.ReferenceGlobalCoupledRHS

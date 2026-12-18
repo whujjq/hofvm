@@ -4024,6 +4024,30 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 义务图状态仍为 2 proved / 17 partial / 1 assumption / 1 open 节点，
   2 proved / 19 partial / 2 open 链接；新增边界分区/全局压力投影已更新证据文件。
 
+### 0.9b346 队列推进：全局边界 RHS、物理 L2 桥、coupled RHS shift（2026-12-18）
+
+- 新增并接入：
+  - `ReferenceGlobalBoundaryRHS.lean`：first-level RT1/depth2 RT2 边界数据
+    汇总、Neumann lift、boundary shift、stacked/coupled RHS 与 KKT 唯一解；
+  - `ReferenceGlobalPressureProjectionPhysical.lean`：物理 affine cell
+    polynomial、physical L2 pairing、`|det J|` change-of-measure 与 P1/P2
+    Galerkin/orthogonality 转移；
+  - `ReferenceGlobalCoupledRHS.lean`：完整 stacked pressure/continuity RHS
+    shift、lifted KKT 等价、lifted residual/error equation 与四个具体 RT1/RT2
+    实例；
+- 标准三公理，无 sorry/admit/native_decide；`lake build HOFVM` 成功。
+- 仍待：其他边界组合/压力 trace/全局兼容、真实 physical flux interpolation、
+  P1 commuting diagram、解析 consistency/stability 与 P3/P4 根定理。
+
+### 0.9b347 队列推进验证：1545 定理 gate（2026-12-18）
+
+- 三个新模块的所有声明 `#print axioms` 均为标准三公理，无占位符/自定义 axiom；
+- `lake build HOFVM` 成功（9208 jobs）；
+- 全量 gate PASS：160 files，1545 theorems checked，0 failures，
+  placeholders/axioms 0，1507 unconditional / 38 conditional；
+- 义务图状态不变：2 proved / 19 partial / 2 open 链接；新增证据已写入报告/
+  packets，未把抽象模板或局部物理桥误标为 P3 根定理。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

@@ -113,7 +113,8 @@
         "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT2.lean",
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean",
-        "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean"
       ]
     },
     {
@@ -124,6 +125,7 @@
       "description": "FaceLift、weakDirichletLoad、spec mixed、pure-Neumann local compatibility、first/depth2 boundary partition 与 selector 已证；global 边界行/RHS/兼容/gauge 未完成。",
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalBoundaryRHS.lean",
         "HOFVM/PFRTTri/ReferenceMixedSpecData.lean",
         "HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean",
         "HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean"
@@ -151,6 +153,7 @@
         "HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean",
         "HOFVM/PFRTTri/ReferenceDyadicRT1.lean",
         "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
         "HOFVM/PFRTTri/ReferencePressureProjection.lean",
@@ -359,12 +362,13 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从 spec 边界规则构造全局边界行/数据提升/兼容",
-      "next": "first/depth2 边界分区与 selector 已定义；下一步 global boundary rows、Neumann/weakDirichlet RHS 汇总、pure-Neumann gauge/compatibility",
+      "next": "first-level RT1/depth2 RT2 全局 Neumann/weak-Dirichlet RHS 已组装；下一步所有边界组合、压力边界 trace 语义、全局 pure-Neumann gauge/compatibility",
       "acceptance": [
         "all boundary cases global existence/compatibility"
       ],
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalBoundary.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalBoundaryRHS.lean"
       ]
     },
     {
@@ -374,7 +378,7 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-      "next": "RT1/RT2 参考胞插值、P1/P2 投影、Lebesgue bridge、global block pressure projection 已证；下一步 physical Jacobian/Piola pullback、global physical L2 与完整 commuting diagram",
+      "next": "参考胞插值/projection、global block projection、physical |det J| L2 bridge 已证；下一步 physical flux Piola interpolation、完整 P1 commuting diagram 与 global piecewise flux interpolant",
       "acceptance": [
         "canonical RT/P interpolation/projection definition + real moment bridge"
       ],
@@ -383,7 +387,8 @@
         "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
         "HOFVM/PFRTTri/ReferencePressureProjection.lean",
         "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean",
-        "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean"
       ]
     },
     {
@@ -511,13 +516,14 @@
       "status": "partial",
       "priority": 2,
       "obligation": "由插值/投影构造离散解误差方程",
-      "next": "参考胞 RT1/RT2 interpolation+projection 残差与代数误差方程已证；下一步真实 interpolation residual consistency 与 global residual",
+      "next": "参考胞 interpolation residual 与 global coupled RHS/error equation 已证；下一步 physical flux interpolation+projection residual consistency 与具体 global error equation",
       "acceptance": [
         "error equation"
       ],
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
-        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean"
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean"
       ]
     },
     {
@@ -527,12 +533,13 @@
       "status": "partial",
       "priority": 2,
       "obligation": "全局耦合 KKT 解进入误差方程",
-      "next": "global cell load RHS 与 block/reduced load KKT 已证；下一步完整 stacked coupled RHS shift、global solution consistency 与 error equation",
+      "next": "完整 stacked RHS shift 与 lifted error equation 已证；下一步具体 global interpolation residual、boundary RHS consistency 与 h-independent stability",
       "acceptance": [
         "concrete scheme error equation"
       ],
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean",
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean"
       ]
     },
     {

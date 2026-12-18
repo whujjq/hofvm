@@ -33,6 +33,7 @@ Status: **partial**  Priority: 1
 - `HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean`
 - `HOFVM/PFRTTri/ReferenceWeakConstraintBridge.lean`
 - `HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean`
 
