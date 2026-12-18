@@ -163,6 +163,9 @@ F10 的统一下界也不得在未证明点态 SPD+紧性推出前宣称为一�
 | G28 | `ReferencePhysicalInterpolationRT1` | 物理 affine RT1 Piola 插值 | 仅 affine-cell polynomial flux；global piecewise/收敛未证 |
 | G29 | `ReferencePhysicalInterpolationRT2` | 物理 affine RT2 Piola 插值 | 仅 reference/affine-cell；physical moment bridge/global 未证 |
 | G30 | `ReferenceDivergenceConsistency` | 局部 weak-divergence residual/consistency | 仅 RT-span vanishing 与 exact residual；analytic O(h^k) bound、global stability 未证 |
+| G31 | `ReferenceGlobalInterpolation` | 全局 piecewise 物理插值/局部平衡 | 无共享面连续性/H(div)；boundary-only balance 依赖未证 hanti；无 global interpolation bound |
+| G32 | `ReferenceGlobalKKTStability` | 固定有限系统 residual-error 界 | 常数非 h-independent/mesh-uniform；未 discharge MixedResidualStability |
+| G33 | `ReferenceGlobalResidualConsistency` | 全局 weak divergence/load residual | 仅精确代数公式；O(h^k) bound、global stability 未证 |
 
 **G 层仍未 discharge 的义务**：递归多层共享面 incidence 与朝向；一般
 共享面面矩胶合（非显式系数）；完整压力 Dirichlet/Neumann/mixed 边界语义与

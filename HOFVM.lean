@@ -161,3 +161,6 @@ import HOFVM.PFRTTri.ReferenceGlobalCoupledRHS
 import HOFVM.PFRTTri.ReferencePhysicalInterpolationRT1
 import HOFVM.PFRTTri.ReferencePhysicalInterpolationRT2
 import HOFVM.PFRTTri.ReferenceDivergenceConsistency
+import HOFVM.PFRTTri.ReferenceGlobalInterpolation
+import HOFVM.PFRTTri.ReferenceGlobalKKTStability
+import HOFVM.PFRTTri.ReferenceGlobalResidualConsistency

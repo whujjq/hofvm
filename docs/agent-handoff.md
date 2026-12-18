@@ -4072,6 +4072,31 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 义务图仍为 2 proved / 19 partial / 2 open 链接；新增物理插值/散度残差证据
   已写入 report/packets，未宣称 P3 根定理。
 
+### 0.9b350 队列推进：全局 piecewise 插值、KKT 稳定性、全局 residual（2026-12-18）
+
+- 新增并接入：
+  - `ReferenceGlobalInterpolation.lean`：piecewise physical RT1/RT2
+    interpolant、cellwise moment reproduction、local divergence/weak-divergence/
+    flux balance、global summed weak-divergence/flux balance；boundary-only
+    formula 条件依赖 hanti；
+  - `ReferenceGlobalKKTStability.lean`：有限系统 KKT linear equivalence 与
+    residual-to-error bound、global coupled/two-cell 特化；常数固定有限系统、
+    非 mesh-uniform；
+  - `ReferenceGlobalResidualConsistency.lean`：global weak-divergence/load
+    residual、load/constraint block 公式、联合线性性、RT-span vanishing；
+- 标准三公理，无 sorry/admit/native_decide；`lake build HOFVM` 成功。
+- 仍待：共享面 H(div) 连续性、global interpolation/consistency 的 O(h^k)
+  bound、mesh-uniform stability；这些完成后才能组装 P3/P4 根定理。
+
+### 0.9b351 队列推进验证：1717 定理 gate（2026-12-18）
+
+- `piecewisePhysicalRT1Interpolant_face` 变异测试：**MUTATION KILLED**；
+- `lake build HOFVM` 成功（9214 jobs）；
+- 全量 gate PASS：166 files，1717 theorems checked，0 failures，
+  placeholders/axioms 0，1677 unconditional / 40 conditional；
+- 义务图仍为 2 proved / 19 partial / 2 open 链接；物理插值、固定系统稳定性
+  与全局 residual 证据已写入 report/packets；仍不宣称 P3 根定理。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

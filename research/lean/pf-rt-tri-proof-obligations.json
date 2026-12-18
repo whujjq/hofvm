@@ -152,6 +152,7 @@
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean",
         "HOFVM/PFRTTri/ReferenceDyadicRT1.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalInterpolation.lean",
         "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean",
         "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
@@ -172,7 +173,9 @@
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
         "HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalKKTStability.lean",
         "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
         "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
       ]
@@ -381,7 +384,7 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-      "next": "参考胞/物理 affine RT1/RT2 Piola 插值与 physical L2 pressure bridge 已证；下一步 global piecewise flux interpolant、完整 P1/P2 commuting diagram 与 interpolation error bounds",
+      "next": "physical affine RT1/RT2 插值、global piecewise 插值与局部 moment/divergence 已证；下一步共享面 H(div) 连续性/gluing、完整 P1/P2 commuting 与 interpolation error bounds",
       "acceptance": [
         "canonical RT/P interpolation/projection definition + real moment bridge"
       ],
@@ -393,7 +396,8 @@
         "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean",
         "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean",
         "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean",
-        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean"
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalInterpolation.lean"
       ]
     },
     {
@@ -521,7 +525,7 @@
       "status": "partial",
       "priority": 2,
       "obligation": "由插值/投影构造离散解误差方程",
-      "next": "参考胞 interpolation residual、global coupled RHS 与 weak divergence residual 已证；下一步完整 P1/P2 commuting、O(h^k) residual bound 与 concrete global error equation",
+      "next": "global weak-divergence/load residual 装配公式已证；下一步 H(div) 连续性、O(h^k) residual bound 与真实 global interpolation residual consistency",
       "acceptance": [
         "error equation"
       ],
@@ -529,7 +533,8 @@
         "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
         "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
         "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean",
-        "HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean"
+        "HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean"
       ]
     },
     {
@@ -555,7 +560,7 @@
       "status": "open",
       "priority": 2,
       "obligation": "从误差方程、稳定性和插值逼近推出 P3/P4 根收敛",
-      "next": "mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍为假设，0/3 具体实例）；补齐 global mesh/boundary、stability、approximation、consistency 后才能标 partial/proved",
+      "next": "fixed finite-system KKT stability bound 已证；仍缺 mesh-family-uniform stability、H(div) interpolant、O(h^k) approximation/residual consistency 的具体实例，不能算 P3/P4 根",
       "acceptance": [
         "concrete global stability instance",
         "concrete global interpolation/projection approximation",
@@ -563,7 +568,9 @@
       ],
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean",
-        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean"
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalKKTStability.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean"
       ]
     },
     {

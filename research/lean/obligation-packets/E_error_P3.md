@@ -23,7 +23,7 @@ Status: **open**  Priority: 2
 
 ## Required next step
 
-mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍为假设，0/3 具体实例）；补齐 global mesh/boundary、stability、approximation、consistency 后才能标 partial/proved
+fixed finite-system KKT stability bound 已证；仍缺 mesh-family-uniform stability、H(div) interpolant、O(h^k) approximation/residual consistency 的具体实例，不能算 P3/P4 根
 
 ## Acceptance criteria
 
@@ -38,7 +38,9 @@ mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍
 
 - `HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean`
 - `HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalKKTStability.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean`
+- `HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean`
 - `HOFVM/PFRTTri/ReferenceInterpolationRT1.lean`
 - `HOFVM/PFRTTri/ReferenceInterpolationRT2.lean`
 - `HOFVM/PFRTTri/ReferenceInterpolationResidual.lean`

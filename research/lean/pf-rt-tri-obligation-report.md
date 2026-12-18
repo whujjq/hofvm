@@ -42,9 +42,9 @@
 ## Links (highest priority first)
 
 - E_error_P3 [open, p2] I_error -> L_P3: 从误差方程、稳定性和插值逼近推出 P3/P4 根收敛
-  - next: mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍为假设，0/3 具体实例）；补齐 global mesh/boundary、stability、approximation、consistency 后才能标 partial/proved
+  - next: fixed finite-system KKT stability bound 已证；仍缺 mesh-family-uniform stability、H(div) interpolant、O(h^k) approximation/residual consistency 的具体实例，不能算 P3/P4 根
   - acceptance: concrete global stability instance; concrete global interpolation/projection approximation; concrete residual consistency and h_n→0 root
-  - files: HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean
+  - files: HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceGlobalKKTStability.lean, HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean
 - E_Rformat_P4 [open, p3] R_format -> L_P4: 从格式定义证明无调优参数
   - next: 尚无专门 no-tuning Lean 定理；先完整 global format 再审计所有常数/边界
   - acceptance: zero tuning parameters in global format
@@ -66,9 +66,9 @@
   - acceptance: global physical load/solution and actual discrete error equation
   - files: HOFVM/PFRTTri/ReferencePhysicalLoad.lean, HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean
 - E_Rmodel_interp [partial, p2] R_model -> I_interp: 从精确解假设构造真实 RT/P 插值与压力投影
-  - next: 参考胞/物理 affine RT1/RT2 Piola 插值与 physical L2 pressure bridge 已证；下一步 global piecewise flux interpolant、完整 P1/P2 commuting diagram 与 interpolation error bounds
+  - next: physical affine RT1/RT2 插值、global piecewise 插值与局部 moment/divergence 已证；下一步共享面 H(div) 连续性/gluing、完整 P1/P2 commuting 与 interpolation error bounds
   - acceptance: canonical RT/P interpolation/projection definition + real moment bridge
-  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean, HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean, HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean, HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean, HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean, HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean, HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean, HOFVM/PFRTTri/ReferenceGlobalInterpolation.lean
 - E_Rspec_boundary [partial, p2] R_spec -> I_boundary: 从 spec 边界规则构造全局边界行/数据提升/兼容
   - next: first-level RT1/depth2 RT2 全局 Neumann/weak-Dirichlet RHS 已组装；下一步所有边界组合、压力边界 trace 语义、全局 pure-Neumann gauge/compatibility
   - acceptance: all boundary cases global existence/compatibility
@@ -91,9 +91,9 @@
   - next: 一般深度、全矩面朝向、全局边界项
   - acceptance: all-depth/all-moment conservation
 - E_interp_error [partial, p2] I_interp -> I_error: 由插值/投影构造离散解误差方程
-  - next: 参考胞 interpolation residual、global coupled RHS 与 weak divergence residual 已证；下一步完整 P1/P2 commuting、O(h^k) residual bound 与 concrete global error equation
+  - next: global weak-divergence/load residual 装配公式已证；下一步 H(div) 连续性、O(h^k) residual bound 与真实 global interpolation residual consistency
   - acceptance: error equation
-  - files: HOFVM/PFRTTri/ReferenceInterpolationResidual.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean, HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationResidual.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean, HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean, HOFVM/PFRTTri/ReferenceGlobalResidualConsistency.lean
 - E_K_leaf [partial, p3] I_K -> L_P2: P2 KKT/核闭合
   - next: global physical constraint rank
   - acceptance: global KKT bijection
