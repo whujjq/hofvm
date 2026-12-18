@@ -3769,6 +3769,25 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：其他边组合、全局边界兼容/装配、递归 incidence/胶合、真实插值/
   离散解、P5 与最终收口。
 
+### 0.9b328 Goal Round 328 进展：蜂群子代理并行推进（2026-12-18）
+
+- 三个并行子代理分别产出独立新文件并全部编译通过：
+  - `HOFVM/PFRTTri/ReferenceDyadicIncidenceDepth2.lean`：
+    - 16 胞/48 面深度 2 `faceMate2` 对合、边界刻画、跨父胞边界子面匹配；
+    - `depth2Face_faceMate2` 给出全部深度 2 共享面图像相等；无 missing case；
+    - 仅剩一般深度 n 的递归推广。
+  - `HOFVM/PFRTTri/ReferenceMixedEdge2RT1.lean`：
+    - RT1 weak-Dirichlet edge2 / essential-Neumann edges0,1；
+    - 自由 rows 4..7，unweighted/weak KKT 双射；
+    - edge0,1 固定面矩提升 + edge2 weak-Dirichlet load；
+    - `mixed_rt1_edge2_weak_dirichlet_neumann_exists_unique`。
+  - `HOFVM/PFRTTri/ReferenceMixedEdge2RT2.lean`：
+    - RT2 同划分，自由 rows 6..14；
+    - unweighted/weak KKT 双射与数据接口；
+    - `mixed_rt2_edge2_weak_dirichlet_neumann_exists_unique`。
+- 标准三公理；无 `sorry`/`admit`/native_decide；接入 `HOFVM.lean` 后
+  `lake build HOFVM` 成功。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

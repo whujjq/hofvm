@@ -121,6 +121,9 @@ for constructing and proving new parameter-free finite-volume/FVE schemes.
 | `PFRTTri/ReferenceWeakDirichletLoad` | **local weak-Dirichlet load (2026-12-18):** defines `G_D` on edges1,2 from reference face-moment rows and combines it with essential-Neumann edge0 data and weak KKT constraints. |
 | `PFRTTri/ReferenceMixedSpecWeakDirichlet` | **spec-aligned mixed partition (2026-12-18):** weak-Dirichlet edge0 free moments + essential-Neumann edges1,2 fixed moments, for both RT1/RT2 with unweighted and weak constraints. |
 | `PFRTTri/ReferenceMixedSpecData` | **spec-aligned mixed data interface (2026-12-18):** fixed essential-Neumann moments on edges1,2, weak-Dirichlet load on edge0, and reduced weak KKT RHS shifts for RT1/RT2. |
+| `PFRTTri/ReferenceDyadicIncidenceDepth2` | **depth-2 dyadic face incidence (2026-12-18):** 16 cells / 48 faces, `faceMate2` involution, boundary characterization, and full shared-face image equalities. |
+| `PFRTTri/ReferenceMixedEdge2RT1` | **RT1 weak-Dirichlet edge2 / essential-Neumann edges0,1 (2026-12-18):** concrete reduced KKT and boundary data interface. |
+| `PFRTTri/ReferenceMixedEdge2RT2` | **RT2 weak-Dirichlet edge2 / essential-Neumann edges0,1 (2026-12-18):** concrete reduced KKT and boundary data interface. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2` | **explicit nonzero RT2 first-level dyadic physical balance (2026-12-18):** RT2 face-moment matrix bridge, concrete rational coefficients, and boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessNonzeroGluing` | **nonzero shared-face gluing witness (2026-12-18):** RT1 A/M diagonal shared-face moments `+1/-1` with physical balance boundary value `1`. |
 | `PFRTTri/ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing` | **nonzero shared-face gluing witness (RT2, 2026-12-18):** RT2 A/M shared-face moments `+1/-1` with boundary value `1`. |
