@@ -66,9 +66,9 @@
   - acceptance: global physical load/solution and actual discrete error equation
   - files: HOFVM/PFRTTri/ReferencePhysicalLoad.lean, HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean
 - E_Rmodel_interp [partial, p2] R_model -> I_interp: 从精确解假设构造真实 RT/P 插值与压力投影
-  - next: 参考胞插值/projection、global block projection、physical |det J| L2 bridge 已证；下一步 physical flux Piola interpolation、完整 P1 commuting diagram 与 global piecewise flux interpolant
+  - next: 参考胞/物理 affine RT1/RT2 Piola 插值与 physical L2 pressure bridge 已证；下一步 global piecewise flux interpolant、完整 P1/P2 commuting diagram 与 interpolation error bounds
   - acceptance: canonical RT/P interpolation/projection definition + real moment bridge
-  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean, HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean, HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean, HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean, HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean, HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean
 - E_Rspec_boundary [partial, p2] R_spec -> I_boundary: 从 spec 边界规则构造全局边界行/数据提升/兼容
   - next: first-level RT1/depth2 RT2 全局 Neumann/weak-Dirichlet RHS 已组装；下一步所有边界组合、压力边界 trace 语义、全局 pure-Neumann gauge/compatibility
   - acceptance: all boundary cases global existence/compatibility
@@ -91,9 +91,9 @@
   - next: 一般深度、全矩面朝向、全局边界项
   - acceptance: all-depth/all-moment conservation
 - E_interp_error [partial, p2] I_interp -> I_error: 由插值/投影构造离散解误差方程
-  - next: 参考胞 interpolation residual 与 global coupled RHS/error equation 已证；下一步 physical flux interpolation+projection residual consistency 与具体 global error equation
+  - next: 参考胞 interpolation residual、global coupled RHS 与 weak divergence residual 已证；下一步完整 P1/P2 commuting、O(h^k) residual bound 与 concrete global error equation
   - acceptance: error equation
-  - files: HOFVM/PFRTTri/ReferenceInterpolationResidual.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationResidual.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean, HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean
 - E_K_leaf [partial, p3] I_K -> L_P2: P2 KKT/核闭合
   - next: global physical constraint rank
   - acceptance: global KKT bijection

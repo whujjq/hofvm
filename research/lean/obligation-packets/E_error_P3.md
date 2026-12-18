@@ -37,6 +37,7 @@ mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍
 ## Suggested Lean files
 
 - `HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean`
+- `HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean`
 - `HOFVM/PFRTTri/ReferenceInterpolationRT1.lean`
 - `HOFVM/PFRTTri/ReferenceInterpolationRT2.lean`

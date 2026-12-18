@@ -158,3 +158,6 @@ import HOFVM.PFRTTri.ReferenceGlobalPressureProjection
 import HOFVM.PFRTTri.ReferenceGlobalBoundaryRHS
 import HOFVM.PFRTTri.ReferenceGlobalPressureProjectionPhysical
 import HOFVM.PFRTTri.ReferenceGlobalCoupledRHS
+import HOFVM.PFRTTri.ReferencePhysicalInterpolationRT1
+import HOFVM.PFRTTri.ReferencePhysicalInterpolationRT2
+import HOFVM.PFRTTri.ReferenceDivergenceConsistency

@@ -4048,6 +4048,30 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 义务图状态不变：2 proved / 19 partial / 2 open 链接；新增证据已写入报告/
   packets，未把抽象模板或局部物理桥误标为 P3 根定理。
 
+### 0.9b348 队列推进：物理 RT1/RT2 插值与 divergence consistency（2026-12-18）
+
+- 新增并接入：
+  - `ReferencePhysicalInterpolationRT1.lean`：contravariant Piola pullback、
+    physical cofactor face moment、physical RT1 interpolant、moment reproduction
+    与 local Piola divergence；
+  - `ReferencePhysicalInterpolationRT2.lean`：inverse Piola pullback、physical
+    RT2 flux interpolant、15 moment reproduction、idempotence 与 local divergence；
+  - `ReferenceDivergenceConsistency.lean`：RT1/RT2 weak divergence residual、
+    RT-span divergence reproduction、weak moment matrix、projection invariance
+    与 local boundary flux balance；
+- 标准三公理，无 sorry/admit/native_decide；`lake build HOFVM` 成功。
+- 仍待：full P1/P2 commuting for arbitrary polynomial flux、O(h^k) residual
+  bound、global piecewise interpolation 与 mesh-uniform KKT stability。
+
+### 0.9b349 队列推进验证：1629 定理 gate（2026-12-18）
+
+- `physicalRT1Interpolant_face` 变异测试：**MUTATION KILLED**；
+- `lake build HOFVM` 成功（9211 jobs）；
+- 全量 gate PASS：163 files，1629 theorems checked，0 failures，
+  placeholders/axioms 0，1591 unconditional / 38 conditional；
+- 义务图仍为 2 proved / 19 partial / 2 open 链接；新增物理插值/散度残差证据
+  已写入 report/packets，未宣称 P3 根定理。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

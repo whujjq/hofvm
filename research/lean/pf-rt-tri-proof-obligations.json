@@ -156,6 +156,8 @@
         "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean",
         "HOFVM/PFRTTri/ReferencePressureProjection.lean",
         "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean",
         "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
@@ -169,6 +171,7 @@
       "description": "参考/全局 cell load RHS 与代数混合误差方程已定义；真实 interpolation residual、解析 consistency/approximation 与 global solution error equation 未完成。",
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
+        "HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean",
         "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
         "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
@@ -378,7 +381,7 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-      "next": "参考胞插值/projection、global block projection、physical |det J| L2 bridge 已证；下一步 physical flux Piola interpolation、完整 P1 commuting diagram 与 global piecewise flux interpolant",
+      "next": "参考胞/物理 affine RT1/RT2 Piola 插值与 physical L2 pressure bridge 已证；下一步 global piecewise flux interpolant、完整 P1/P2 commuting diagram 与 interpolation error bounds",
       "acceptance": [
         "canonical RT/P interpolation/projection definition + real moment bridge"
       ],
@@ -388,7 +391,9 @@
         "HOFVM/PFRTTri/ReferencePressureProjection.lean",
         "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean",
         "HOFVM/PFRTTri/ReferenceGlobalPressureProjection.lean",
-        "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalPressureProjectionPhysical.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT1.lean",
+        "HOFVM/PFRTTri/ReferencePhysicalInterpolationRT2.lean"
       ]
     },
     {
@@ -516,14 +521,15 @@
       "status": "partial",
       "priority": 2,
       "obligation": "由插值/投影构造离散解误差方程",
-      "next": "参考胞 interpolation residual 与 global coupled RHS/error equation 已证；下一步 physical flux interpolation+projection residual consistency 与具体 global error equation",
+      "next": "参考胞 interpolation residual、global coupled RHS 与 weak divergence residual 已证；下一步完整 P1/P2 commuting、O(h^k) residual bound 与 concrete global error equation",
       "acceptance": [
         "error equation"
       ],
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
         "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
-        "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalCoupledRHS.lean",
+        "HOFVM/PFRTTri/ReferenceDivergenceConsistency.lean"
       ]
     },
     {
