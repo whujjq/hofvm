@@ -4379,3 +4379,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   （后者为前序未跟踪文件；不得误带入本轮 commit）。
 - 唯一下一步：先决定是否修订 `pf-rt-polygon-macro` 的 flux 目标（保留红记录）或重设计压力/通量空间；
   之后才能推进 actual `W_ff/B_f`/几何/gauge discharge 与稳定性+逼近+一致性+H1/L2 根定理。
+
+### 0.12 Lean 收敛代码瘦身草稿（2026-12-19）
+
+- 用户指出库中无关定理过多，要求先筛选直接证明收敛可能需要的 Lean code。已落盘草稿：
+  `research/lean/pf-rt-polygon-macro-convergence-draft-2026-12-19.md`；
+  机器可读 keep/drop：`research/lean/pf-rt-polygon-macro-convergence-keep-2026-12-19.json`；
+  可编译的 44 文件 import 边界：`research/lean/pf-rt-polygon-macro-convergence-imports-draft.lean`。
+- 筛选结果：全库 169 个 `HOFVM` 模块；最小不可省 2（`KktAlgebra` + `MacroPressureSchur`）；
+  推荐局部核 22；若复用旧 Taylor 逼近则 43；加可选根模板 `ReferenceMixedConvergenceInterface` 共 44；
+  建议排除 125（旧 tri 全局链单文件闭包 29–74 个、dyadic/witness/square/variable/vertex-dual/未用通用工具）。
+- 新根计划：在 `HOFVM/PFRTPolygonMacro/` 新写 7 个模块（`MacroMesh`, `MacroSpaces`,
+  `MacroErrorEquation`, `MacroStability`, `MacroApproximation`, `MacroConsistency`,
+  `MacroConvergence`），不 import 旧全局链；R1 先闭合 `压力 L2 + 压力破片 H1 + 通量 L2 ≤ C h^r`，
+  R2 再用对偶提压力 L2 到 `h^{r+1}`；**MacroStability（网格一致 Schur/inf-sup/能量强制）是主攻坚**。
+- 当前只做草稿，**未移动/删除任何 125 个排除模块**；等新根在 44 文件边界内编译后再归档。
+  草稿 import 边界已用 `lake env lean` 编译通过（无 sorry/axiom/占位，也不含任何收敛定理）。
