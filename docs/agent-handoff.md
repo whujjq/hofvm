@@ -3826,6 +3826,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - this is a direct instance of the existing incidence, not a new global P5
     root theorem; do not extend to depth≥3 variants under the new goal.
 
+### 0.9b331 Goal 收口启动补充：深度 2 P5 验证与 1032 定理 gate（2026-12-18）
+
+- 对 `depth2_dyadic_physical_balanceRT2_witness` 做 `= 1 → = 0` 变异：
+  **MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 140；
+  - Placeholders/axioms 0；
+  - 1032 theorems checked，0 failures；
+  - 995 unconditional、37 conditional；
+  - theorem-tree sync files=140，missing_files=[]；
+- 更新 README/状态报告计数；
+- 收口审计建议的下一优先级：generic finite mesh/incidence interface 上的
+  global coupled assembly；不再扩展 depth≥3 局部变体。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
