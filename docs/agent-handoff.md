@@ -3547,6 +3547,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：其他边/边组合、通用边拓扑、跨胞兼容/全局装配、真实插值/离散解、
   P5 与最终收口。
 
+### 0.9b313 Goal Round 288 补充：mixed 边界数据变异测试与 874 定理 gate（2026-12-18）
+
+- 对 `mixedRT1FluxWithData_faceMoment` 的结论 `= g j` 做 `= 0` 变异：
+  **MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 129；
+  - Placeholders/axioms 0；
+  - 874 theorems checked，0 failures；
+  - 839 unconditional、35 conditional；
+  - theorem-tree sync files=129，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：其他边/边组合、通用边拓扑、跨胞兼容/全局装配、真实插值/离散解、
+  P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
