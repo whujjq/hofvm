@@ -3532,6 +3532,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：面矩 RHS shift、非齐次边界数据、跨胞兼容/全局装配、真实插值/
   离散解、P5 与最终收口。
 
+### 0.9b312 Goal Round 288 进展：非齐次 mixed 边界数据 shift（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMixedBoundaryData.lean` 并接入 `HOFVM.lean`：
+  - `edge0DataEmbeddingRT1/RT2`、`edge0FaceLiftRT1/RT2`；
+  - `mixedRT1FluxWithData` / `mixedRT2FluxWithData`；
+  - `mixedRT1FluxWithData_faceMoment` / `mixedRT2FluxWithData_faceMoment`：
+    给定 edge0 面矩数据 `g` 与自由内部通量参数构造的通量其 edge0 面矩
+    恰为 `g`；
+  - `mixed_rt1_kkt_with_edge0_data_exists_unique` /
+    `mixed_rt2_kkt_with_edge0_data_exists_unique`：将 lift 的质量贡献移入
+    reduced KKT RHS，任意数据/源项唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：其他边/边组合、通用边拓扑、跨胞兼容/全局装配、真实插值/离散解、
+  P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
