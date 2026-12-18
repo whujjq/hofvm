@@ -136,6 +136,8 @@ import HOFVM.PFRTTri.ReferenceMixedEdge2RT1
 import HOFVM.PFRTTri.ReferenceMixedEdge2RT2
 import HOFVM.PFRTTri.ReferenceDyadicDepth2PhysicalConservation
 import HOFVM.PFRTTri.ReferenceGlobalCoupledAssembly
+import HOFVM.PFRTTri.ReferenceGlobalContinuityRT1
+import HOFVM.PFRTTri.ReferenceRealMomentFunctional
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessRT2
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessNonzeroGluing
 import HOFVM.PFRTTri.ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing

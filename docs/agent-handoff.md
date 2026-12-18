@@ -3873,6 +3873,22 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 下一关卡：完整物理共享面全矩连续性矩阵 C 的单射/秩及与 depth-1/2
   incidence 的实例化；不再回到局部边界 mask 扩展。
 
+### 0.9b334 Proof-obligation graph tool 与子代理推进（2026-12-18）
+
+- 新增 `research/lean/pf-rt-tri-proof-obligations.json` 与
+  `scripts/proof_obligation_tool.py`：根/中间桥/叶节点及链接优先级、
+  状态、证据、验收条件、工作包生成、报告和 Mermaid。
+- 生成工作包目录 `research/lean/obligation-packets/`，当前队列优先：
+  `E_global_P2`、`E_Rmodel_error`、`E_Rmodel_interp`、`E_error_P3`、
+  `E_global_error`。
+- 两个子代理按工作包推进：
+  - `ReferenceGlobalContinuityRT1.lean`：两胞 RT1 edge1 两阶共享面矩 C、
+    C 满列秩、Bstack 单射、全局耦合 KKT 双射/唯一解；
+  - `ReferenceRealMomentFunctional.lean`：RT1/RT2 实系数多项式 basis、
+    实 face/interior moment/actual integral、线性性、real-cast DOF bridge、
+    real moment map 双射与 rational compatibility。
+- 标准三公理；无 sorry/admit/native_decide；接入 `HOFVM.lean`。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

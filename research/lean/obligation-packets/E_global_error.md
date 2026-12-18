@@ -7,7 +7,7 @@ Status: **open**  Priority: 2
 ## Root / source context
 
 - `I_global` [partial]: 全局耦合装配接口
-  - 通用 finite-index KKT、block W、stacked constraint B,C、两胞 RT1 continuity 实例；完整物理 C rank 未证。
+  - 通用 finite-index KKT、block W、stacked constraint B,C；两胞 RT1 单 DOF 及 edge1 两阶全矩连续性实例已证；RT2/一般多胞物理 C rank 未证。
 
 ## Target / leaf context
 
@@ -28,6 +28,7 @@ global solution + load definition + consistency
 
 ## Suggested Lean files
 
+- `HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean`
 
 ## Guardrails

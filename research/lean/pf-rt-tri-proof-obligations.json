@@ -69,12 +69,13 @@
       "id": "I_P1b",
       "kind": "intermediate",
       "title": "P1b 局部矩/DOF 泛函链",
-      "status": "partial",
-      "description": "rational moment rows、实际 face moment 桥、real cast DOF matrix 双射；实系数解析矩泛函扩展未定义。",
+      "status": "proved",
+      "description": "rational moment rows、实际 face moment 桥、实 cast DOF matrix 双射、RT1/RT2 实系数解析矩泛函与 real moment map 双射。",
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceRTDofReal.lean",
         "HOFVM/PFRTTri/ReferenceRT1PolynomialAnalytic.lean",
-        "HOFVM/PFRTTri/ReferenceRT2PolynomialMoments.lean"
+        "HOFVM/PFRTTri/ReferenceRT2PolynomialMoments.lean",
+        "HOFVM/PFRTTri/ReferenceRTDofReal.lean",
+        "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
       ]
     },
     {
@@ -106,8 +107,9 @@
       "kind": "intermediate",
       "title": "全局耦合装配接口",
       "status": "partial",
-      "description": "通用 finite-index KKT、block W、stacked constraint B,C、两胞 RT1 continuity 实例；完整物理 C rank 未证。",
+      "description": "通用 finite-index KKT、block W、stacked constraint B,C；两胞 RT1 单 DOF 及 edge1 两阶全矩连续性实例已证；RT2/一般多胞物理 C rank 未证。",
       "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
         "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean"
       ]
     },
@@ -139,11 +141,12 @@
       "id": "I_interp",
       "kind": "intermediate",
       "title": "真实 RT/P 插值与压力投影",
-      "status": "open",
-      "description": "canonical RT/P interpolation、real face moment extension、复曲线/物理 Piola 插值、pressure L2 projection 未定义。",
+      "status": "partial",
+      "description": "实系数 RT1/RT2 解析矩泛函已闭合；canonical H(div) RT/P interpolation、Piola pullback、pressure L2 projection 仍未定义。",
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceDyadicGlobalP1.lean",
-        "HOFVM/PFRTTri/ReferenceDyadicRT1.lean"
+        "HOFVM/PFRTTri/ReferenceDyadicRT1.lean",
+        "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
       ]
     },
     {
@@ -168,14 +171,16 @@
       "id": "L_P1b",
       "kind": "leaf",
       "title": "P1b：面/内部矩泛函链接",
-      "status": "partial",
+      "status": "proved",
       "acceptance": [
         "实际 RT1/RT2 面矩与内部矩泛函链在真实系数域定义并连接 DOF 矩阵",
         "real DOF matrix 双射与实解析矩泛函桥接"
       ],
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceRTDofReal.lean"
-      ]
+        "HOFVM/PFRTTri/ReferenceRTDofReal.lean",
+        "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
+      ],
+      "description": "实系数 RT1/RT2 多项式基、face/interior moment/actual integral、线性性及与 real-cast DOF 矩阵的桥已证。"
     },
     {
       "id": "L_SPD",
@@ -271,7 +276,7 @@
       "id": "E_Rformat_P1b",
       "from": "R_format",
       "to": "I_P1b",
-      "status": "partial",
+      "status": "proved",
       "priority": 3,
       "obligation": "从参考胞 RT1/RT2 定义到矩/DOF 泛函链",
       "next": "补实系数解析矩泛函扩展，把 real cast 矩阵与真实函数空间连接",
@@ -322,7 +327,7 @@
       "status": "partial",
       "priority": 1,
       "obligation": "从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT",
-      "next": "完整物理 shared-face all-moment C 的 rank / 非零全局 Bstack",
+      "next": "两胞 RT1 全矩实例已证；继续 RT2/多胞/全局物理 C rank",
       "acceptance": [
         "Bstack injective on a non-vacuous full-moment instance"
       ]
@@ -343,12 +348,15 @@
       "id": "E_Rmodel_interp",
       "from": "R_model",
       "to": "I_interp",
-      "status": "open",
+      "status": "partial",
       "priority": 2,
       "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-      "next": "定义 real moment extension、canonical RT/P interpolation/projection",
+      "next": "已证实系数多项式矩泛函；下一步定义 canonical RT interpolant、物理 Piola pullback 和 pressure L2 projection",
       "acceptance": [
-        "interpolation/projection definitions + approximation bridge"
+        "canonical RT/P interpolation/projection definition + real moment bridge"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
       ]
     },
     {
@@ -367,7 +375,7 @@
       "id": "E_P1b_leaf",
       "from": "I_P1b",
       "to": "L_P1b",
-      "status": "partial",
+      "status": "proved",
       "priority": 3,
       "obligation": "P1b 矩泛函链闭合",
       "next": "实解析矩泛函扩展",
@@ -403,12 +411,15 @@
       "id": "E_global_P2",
       "from": "I_global",
       "to": "L_P2",
-      "status": "open",
+      "status": "partial",
       "priority": 1,
       "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
-      "next": "完整物理全矩共享面 C 的 rank；减少 global theorem 的 Bstack 单射为已证几何/代数结论",
+      "next": "两胞 RT1 edge1 两阶全矩 C/Bstack 已证；下一步 RT2 全矩 C、一般多胞共享面 C 的 rank 与 Bstack 单射",
       "acceptance": [
-        "full-moment physical C rank proof"
+        "RT2 and general multi-cell shared-face all-moment C rank proof"
+      ],
+      "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean"
       ]
     },
     {

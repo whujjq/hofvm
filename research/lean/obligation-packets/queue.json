@@ -1,15 +1,5 @@
 [
   {
-    "id": "E_global_P2",
-    "status": "open",
-    "priority": 1,
-    "from": "I_global",
-    "to": "L_P2",
-    "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
-    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P2.md",
-    "next": "完整物理全矩共享面 C 的 rank；减少 global theorem 的 Bstack 单射为已证几何/代数结论"
-  },
-  {
     "id": "E_Rmodel_error",
     "status": "open",
     "priority": 2,
@@ -18,16 +8,6 @@
     "obligation": "从方程/数据定义实际离散解、load moments 与离散误差方程",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rmodel_error.md",
     "next": "定义 physical load functional、global solution operator、error equation"
-  },
-  {
-    "id": "E_Rmodel_interp",
-    "status": "open",
-    "priority": 2,
-    "from": "R_model",
-    "to": "I_interp",
-    "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rmodel_interp.md",
-    "next": "定义 real moment extension、canonical RT/P interpolation/projection"
   },
   {
     "id": "E_error_P3",
@@ -48,5 +28,25 @@
     "obligation": "全局耦合 KKT 解进入误差方程",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_error.md",
     "next": "global solution + load definition + consistency"
+  },
+  {
+    "id": "E_interp_error",
+    "status": "open",
+    "priority": 2,
+    "from": "I_interp",
+    "to": "I_error",
+    "obligation": "由插值/投影构造离散解误差方程",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_interp_error.md",
+    "next": "discrete error equation"
+  },
+  {
+    "id": "E_Rspec_global",
+    "status": "partial",
+    "priority": 1,
+    "from": "R_spec",
+    "to": "I_global",
+    "obligation": "从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rspec_global.md",
+    "next": "两胞 RT1 全矩实例已证；继续 RT2/多胞/全局物理 C rank"
   }
 ]

@@ -13,7 +13,7 @@
 
 ## Leaves
 
-- `L_P1b` [partial] P1b：面/内部矩泛函链接
+- `L_P1b` [proved] P1b：面/内部矩泛函链接
   - acceptance: 实际 RT1/RT2 面矩与内部矩泛函链在真实系数域定义并连接 DOF 矩阵
   - acceptance: real DOF matrix 双射与实解析矩泛函桥接
 - `L_SPD` [partial] P2：W SPD / 核/严格凸
@@ -41,15 +41,9 @@
 
 ## Links (highest priority first)
 
-- E_global_P2 [open, p1] I_global -> L_P2: 全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性
-  - next: 完整物理全矩共享面 C 的 rank；减少 global theorem 的 Bstack 单射为已证几何/代数结论
-  - acceptance: full-moment physical C rank proof
 - E_Rmodel_error [open, p2] R_model -> I_error: 从方程/数据定义实际离散解、load moments 与离散误差方程
   - next: 定义 physical load functional、global solution operator、error equation
   - acceptance: actual discrete error equation
-- E_Rmodel_interp [open, p2] R_model -> I_interp: 从精确解假设构造真实 RT/P 插值与压力投影
-  - next: 定义 real moment extension、canonical RT/P interpolation/projection
-  - acceptance: interpolation/projection definitions + approximation bridge
 - E_error_P3 [open, p2] I_error -> L_P3: 从误差方程、稳定性和插值逼近推出 P3/P4 根收敛
   - next: P3/P4 root theorem without LP assumption
   - acceptance: declared order convergence root
@@ -60,14 +54,22 @@
   - next: discrete error equation
   - acceptance: error equation
 - E_Rspec_global [partial, p1] R_spec -> I_global: 从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT
-  - next: 完整物理 shared-face all-moment C 的 rank / 非零全局 Bstack
+  - next: 两胞 RT1 全矩实例已证；继续 RT2/多胞/全局物理 C rank
   - acceptance: Bstack injective on a non-vacuous full-moment instance
+- E_global_P2 [partial, p1] I_global -> L_P2: 全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性
+  - next: 两胞 RT1 edge1 两阶全矩 C/Bstack 已证；下一步 RT2 全矩 C、一般多胞共享面 C 的 rank 与 Bstack 单射
+  - acceptance: RT2 and general multi-cell shared-face all-moment C rank proof
+  - files: HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean
 - E_global_P5 [partial, p1] I_global -> I_P5: 由全局耦合 flux/pressure 与共享面粘合连接 P5 全矩物理守恒
   - next: 从完整 C/Bstack 和 physical face moment 定义全局 P5 balance
   - acceptance: global all-moment physical bridge
 - E_P5_leaf [partial, p2] I_P5 -> L_P5: P5 全局物理桥闭合
   - next: all-moment global physical bridge
   - acceptance: global P5 root bridge
+- E_Rmodel_interp [partial, p2] R_model -> I_interp: 从精确解假设构造真实 RT/P 插值与压力投影
+  - next: 已证实系数多项式矩泛函；下一步定义 canonical RT interpolant、物理 Piola pullback 和 pressure L2 projection
+  - acceptance: canonical RT/P interpolation/projection definition + real moment bridge
+  - files: HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean
 - E_Rspec_boundary [partial, p2] R_spec -> I_boundary: 从 spec 边界规则构造全局边界行/数据提升/兼容
   - next: 全局 Dirichlet/Neumann/mixed partition、纯 Neumann 均零 gauge、constraint RHS shift
   - acceptance: all boundary cases global existence/compatibility
@@ -87,9 +89,6 @@
 - E_K_leaf [partial, p3] I_K -> L_P2: P2 KKT/核闭合
   - next: global physical constraint rank
   - acceptance: global KKT bijection
-- E_P1b_leaf [partial, p3] I_P1b -> L_P1b: P1b 矩泛函链闭合
-  - next: 实解析矩泛函扩展
-  - acceptance: real moment functional extension
 - E_P1b_leaf_L [partial, p3] I_P1b -> L_L: 由真实矩/DOF 泛函链构造物理 Piola 面矩桥与物理守恒函数
   - next: real moment functional extension + physical face-moment/energy bridge
   - acceptance: physical flux face moments match Piola-mapped reference moments; physical conservation pairing
@@ -97,9 +96,6 @@
 - E_Rformat_K [partial, p3] R_format -> I_K: 从离散定义推出局部/约化 KKT 核与可解性
   - next: 将 local KKT 与全局 stacked constraint 连接
   - acceptance: global KKT bijection with real B/C
-- E_Rformat_P1b [partial, p3] R_format -> I_P1b: 从参考胞 RT1/RT2 定义到矩/DOF 泛函链
-  - next: 补实系数解析矩泛函扩展，把 real cast 矩阵与真实函数空间连接
-  - acceptance: real moment functional extension + linearity/DOF bridge
 - E_Rformat_P4 [partial, p3] R_format -> L_P4: 从格式定义证明无调优参数
   - next: 完整 global format 与所有常数/边界 no-parameter 审计
   - acceptance: zero tuning parameters in global format
@@ -112,3 +108,9 @@
 - E_W_leaf [partial, p3] I_W -> L_SPD: W SPD/coercivity 闭合
   - next: global physical W SPD
   - acceptance: global physical W SPD
+- E_P1b_leaf [proved, p3] I_P1b -> L_P1b: P1b 矩泛函链闭合
+  - next: 实解析矩泛函扩展
+  - acceptance: real moment functional extension
+- E_Rformat_P1b [proved, p3] R_format -> I_P1b: 从参考胞 RT1/RT2 定义到矩/DOF 泛函链
+  - next: 补实系数解析矩泛函扩展，把 real cast 矩阵与真实函数空间连接
+  - acceptance: real moment functional extension + linearity/DOF bridge
