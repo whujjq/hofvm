@@ -1,6 +1,6 @@
 # `pf-rt-tri` Lean verification status (2026-12-18 update)
 
-递归 gate（2026-12-18 最新）：143 files，1095 theorems，0 failures，placeholders/axioms 0；仅标准三公理。
+递归 gate（2026-12-18 最新）：146 files，1160 theorems，0 failures，placeholders/axioms 0；仅标准三公理。
 本报告记录当前 Lean 形式化进展；结论只覆盖列出的定理本身。证据分级：
 
 - **E1**：Lean 编译、`#print axioms` 通过，但仍为符号/参考/局部层；
