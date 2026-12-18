@@ -3619,6 +3619,23 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：递归多层 incidence/胶合、一般胶合/朝向、全局边界、真实插值/
   离散解、P5 根定理与最终收口。
 
+### 0.9b318 Goal Round 291 进展：RT2 非零内部面胶合实例（2026-12-18）
+
+- 新增
+  `HOFVM/PFRTTri/ReferenceDyadicFirstPatchWitnessRT2NonzeroGluing.lean`
+  并接入 `HOFVM.lean`：
+  - 显式系数 `firstPatchCoeffA2RT2/M2RT2` 与 `firstPatchCoeff2RT2`；
+  - A/M 对角共享面矩分别为 `+1` / `-1`，另有边界矩行 0 为 `1`；
+  - `firstPatchCoeff2RT2_hanti`；
+  - `first_level_dyadic_physical_balanceRT2_nonzero_internal_gluing`：
+    四子 RT2 物理散度积分之和等于 `1`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 更新 `docs/assumption-ledger.md` 的 G 层（块装配、第一层 incidence、
+  hanti、实矩双射、局部边界接口、pure-Neumann 兼容、reduced KKT 的精确
+  scope）。
+- 仍待：递归多层 incidence/胶合、一般胶合/朝向、全局边界、真实插值/
+  离散解、P5 根定理与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
