@@ -3502,6 +3502,19 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：面矩 RHS shift、RT2 mixed、跨胞兼容/全局装配、真实插值/离散解、
   P5 与最终收口。
 
+### 0.9b310 Goal Round 287 进展：具体 RT2 mixed 边界面 reduced KKT（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferenceMixedRT2.lean` 并接入 `HOFVM.lean`：
+  - 显式 15×12 自由通量矩阵 `F`（Dirichlet edge0，Neumann edge1/2）；
+  - `dofMatrixRT2R_mul_F`：15×12 selection 矩阵；
+  - `F_mulVec_injective`；
+  - `F_transpose_mul_constraintMatrixRT2R`：显式 12×6 reduced constraint；
+  - `F_transpose_constraintMatrixRT2R_mulVec_injective`；
+  - `mixed_rt2_kkt_bijective`、`mixed_rt2_kkt_exists_unique`；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：面矩 RHS shift、非齐次边界数据、跨胞兼容/全局装配、真实插值/
+  离散解、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
