@@ -21,6 +21,22 @@ The declaration graph is produced by `scripts/lean_decl_deps.lean`, which import
 
 This captures theorem-to-theorem, theorem-to-definition, definition-to-definition, and assumption-predicate dependencies (for example `QuadPosDefGen`, `blockDiagMatrix`, `stackedConstraint`) directly from Lean, not from documentation prose.
 
+## Automated rebuild
+
+Run from the repository root:
+
+```sh
+python3 scripts/make_pfrt_tri_lean_graphs.py
+```
+
+The script parses all `HOFVM/PFRTTri/*.lean` imports, runs
+`scripts/lean_decl_deps.lean` through `lake env lean` to extract declaration
+dependencies from the loaded Lean environment, computes the selected-root
+closures, and calls the draw.io desktop CLI to regenerate `.drawio` plus
+PNG/SVG exports. Use `--skip-extraction` to reuse the existing declaration TSV
+or `--skip-render` to regenerate only data/JSON. Set `DRAWIO_CLI` if draw.io is
+not at the default macOS path.
+
 ## Scope caveat
 
 - File import closure is **transitive for the selected root file**; the full 125-file import DAG is in `pf-rt-tri-imports-full.*` and `pf-rt-tri-imports.json`.
