@@ -157,7 +157,7 @@ HOFVM/PFRTTri/AffinePiolaMeasure.lean
 | 旧边界/gauge/mixed 特例 | `ReferenceGlobalMeanZeroGauge`, `ReferencePureNeumann*`, `ReferenceMixedSpec*`, `ReferenceMixedEdge2*` | 旧 tri 的局部边界实例；宏胞边界在 `MacroBoundary` 新定义（第一根先 Dirichlet，后续 mixed/Neumann） |
 | 通用但未用工具 | `Recovery*`, `PkReconstruction`, `MomentCancellation`, `Lagrange1D`, `GlobalConsistency`, `EnergyInfSup`, `CoerciveInfSup`, `P2Energy`, `BoundaryFace`, `EnergyGram`, `GaussQuadrature` | 当前根证明链未依赖；保留在库中，但不纳入根 import 闭包 |
 
-## 3. 需要新写的 7 个宏胞模块（草稿）
+## 3. 需要新写的 7 个宏胞模块（草稿；只为根定理服务，不是先铺基础设施）
 
 建议都放在 `HOFVM/PFRTPolygonMacro/`，只 import Tier 1（必要时 Tier 2），不 import 旧全局链：
 
@@ -218,8 +218,11 @@ theorem macro_R2_pressure_l2_convergence
 
 ## 4. 实施顺序与停止规则
 
-1. **Step 1（先做）**：`MacroMesh` + `MacroSpaces`。验证目标：`B_macro=B_fine*T`、`f_macro=T^T f_fine`、局部 `W` SPD → `W_ff` SPD；不引入旧全局链。
-2. **Step 2（核心）**：`MacroStability`。建议先尝试：
+**根定理优先（root-first）**：`MacroMesh` 和 `MacroSpaces` 不是交付物，它们只是把实际离散解 `u_h` 和网格尺度 `h` 定义出来；没有它们，`theorem ... convergence` 没有可陈述的对象。若某个定义模块不能进入根定理陈述或证明，就不写。
+
+0. **Step 0（先锁定陈述）**：在 `MacroConvergence.lean` 中先写出 R1/R2 的 Lean 定理陈述和误差定义（此时允许暂时只定义、不证明；不把未证明的定理标成已证）。
+1. **Step 1（最小定义）**：只补根陈述直接需要的 `MacroMesh` + `MacroSpaces` 定义与装配恒等式：`B_macro=B_fine*T`、`f_macro=T^T f_fine`、局部 `W` SPD → `W_ff` SPD；不引入旧全局链。
+2. **Step 2（核心证明）**：`MacroStability`。建议先尝试：
    - 细辅助网格 `RT_r/P_r` 的一致 inf-sup（需要显式几何质量假设）；
    - 压力子空间/转移 `T` 单射 ⇒ 宏观 Schur 下界；
    - 若在“任意直边简单多边形 + 仅 h≤h0”上不成立，先给出明确反例或最小几何条件，不偷偷加假设。
