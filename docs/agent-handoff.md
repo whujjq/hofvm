@@ -3972,6 +3972,36 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 义务图状态：所有 open 链接已推进为 partial；当前 2 proved / 21 partial，
   节点 2 proved / 18 partial / 1 assumption。剩余工作为具体实例化而非接口缺失。
 
+### 0.9b342 队列推进：第一层四胞连续性、Lebesgue 投影桥、插值残差（2026-12-18）
+
+- 新增并接入：
+  - `ReferenceGlobalContinuityFirstLevelRT1.lean`：第一层四胞 RT1 全六矩
+    C/Bstack、C 满列秩、Bstack 单射、耦合 KKT 双射/唯一解；
+  - `ReferencePressureProjectionLebesgue.lean`：实多项式 L2 pairing 与
+    `triIntegralR` 一致，P1/P2 Galerkin/正交性/唯一性转移到实际 L2 pair；
+  - `ReferenceInterpolationResidual.lean`：参考胞 RT1/RT2 flux interpolant
+    + pressure projection 残差分量、具体参考胞代数误差方程；
+- 标准三公理，无 sorry/admit/native_decide；`lake build HOFVM` 成功。
+- 独立 graph 审查见 `research/lean/pf-rt-tri-obligation-graph-review-2026-12-18.md`：
+  - 当前义务图语义上过宽，L_P3 最小路径与 spec 质量义务需分开；
+  - `E_error_P3` 仅抽象模板，已恢复为 open；`L_P4`/`E_Rformat_P4` 恢复 open；
+  - 收敛真实主干：format/mesh → interpolation/projection → error equation →
+    global stability/consistency/approximation → h_n→0 root；
+  - P1b/SPD/boundary/physical bridge/P5 是 spec 质量义务，不全是收敛前提。
+
+### 0.9b343 队列推进与独立 graph 审查验证（2026-12-18）
+
+- `firstLevelRT1_kkt_exists_unique` 变异测试：**MUTATION KILLED**；
+- `lake build HOFVM` 成功（9202 jobs）；
+- 全量 gate PASS：154 files，1333 theorems checked，0 failures，
+  placeholders/axioms 0，1295 unconditional / 38 conditional；
+- graph 审查报告：
+  `research/lean/pf-rt-tri-obligation-graph-review-2026-12-18.md`；
+  - `E_error_P3` 恢复 open（抽象模板不能算 concrete root progress）；
+  - `L_P4`/`E_Rformat_P4` 恢复 open（无专门 Lean no-tuning 定理）；
+  - 当前节点状态 2 proved / 17 partial / 1 assumption / 1 open；
+    链接状态 2 proved / 19 partial / 2 open。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：

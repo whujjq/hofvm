@@ -1,5 +1,25 @@
 [
   {
+    "id": "E_error_P3",
+    "status": "open",
+    "priority": 2,
+    "from": "I_error",
+    "to": "L_P3",
+    "obligation": "从误差方程、稳定性和插值逼近推出 P3/P4 根收敛",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_error_P3.md",
+    "next": "mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍为假设，0/3 具体实例）；补齐 global mesh/boundary、stability、approximation、consistency 后才能标 partial/proved"
+  },
+  {
+    "id": "E_Rformat_P4",
+    "status": "open",
+    "priority": 3,
+    "from": "R_format",
+    "to": "L_P4",
+    "obligation": "从格式定义证明无调优参数",
+    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rformat_P4.md",
+    "next": "尚无专门 no-tuning Lean 定理；先完整 global format 再审计所有常数/边界"
+  },
+  {
     "id": "E_Rspec_global",
     "status": "partial",
     "priority": 1,
@@ -17,7 +37,7 @@
     "to": "L_P2",
     "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P2.md",
-    "next": "两胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞共享面 C 的 rank 与全局 Bstack 单射"
+    "next": "两胞 RT1/RT2 与第一层四胞 RT1 全矩 C/Bstack 已证；下一步 RT2 第一层四胞、一般多胞和物理朝向"
   },
   {
     "id": "E_global_P5",
@@ -28,25 +48,5 @@
     "obligation": "由全局耦合 flux/pressure 与共享面粘合连接 P5 全矩物理守恒",
     "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_global_P5.md",
     "next": "从完整 C/Bstack 和 physical face moment 定义全局 P5 balance"
-  },
-  {
-    "id": "E_P5_leaf",
-    "status": "partial",
-    "priority": 2,
-    "from": "I_P5",
-    "to": "L_P5",
-    "obligation": "P5 全局物理桥闭合",
-    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_P5_leaf.md",
-    "next": "all-moment global physical bridge"
-  },
-  {
-    "id": "E_Rmodel_error",
-    "status": "partial",
-    "priority": 2,
-    "from": "R_model",
-    "to": "I_error",
-    "obligation": "从方程/数据定义实际离散解、load moments 与离散误差方程",
-    "packet": "/Users/jage/AI/hofvm/research/lean/obligation-packets/E_Rmodel_error.md",
-    "next": "reference/global cell load RHS 已装配；下一步 stacked coupled boundary/continuity RHS shift 与 actual discrete error equation"
   }
 ]

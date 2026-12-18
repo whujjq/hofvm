@@ -7,11 +7,12 @@ Status: **open**  Priority: 2
 ## Root / source context
 
 - `I_error` [partial]: 离散解、误差方程与残差
-  - 参考胞 P1/P2 load、global cell load/RHS 与 block/reduced load KKT 已定义；完整 stacked coupled boundary/continuity RHS shift、global solution operator 与 discrete error equation 未定义。
+  - 参考/全局 cell load RHS 与代数混合误差方程已定义；真实 interpolation residual、解析 consistency/approximation 与 global solution error equation 未完成。
 
 ## Target / leaf context
 
-- `L_P3` [open]: P3/P4：离散误差阶与根收敛
+- `L_P3` [partial]: P3/P4：离散误差阶与根收敛
+  - 参考胞 RT1/RT2 插值、P1/P2 projection、代数误差方程与 abstract mixed convergence interface 已定义；具体 global 稳定性/逼近/一致性实例与 P3/P4 root 定理未证。
   - leaf acceptance: 真实插值/压力投影
   - leaf acceptance: 离散误差方程与 h 无关稳定估计
   - leaf acceptance: 由实际离散定义推出声明误差阶（无 LP 假设）
@@ -22,19 +23,27 @@ Status: **open**  Priority: 2
 
 ## Required next step
 
-P3/P4 root theorem without LP assumption
+mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍为假设，0/3 具体实例）；补齐 global mesh/boundary、stability、approximation、consistency 后才能标 partial/proved
 
 ## Acceptance criteria
 
-- [ ] declared order convergence root
+- [ ] concrete global stability instance
+- [ ] concrete global interpolation/projection approximation
+- [ ] concrete residual consistency and h_n→0 root
 - [ ] (leaf) 真实插值/压力投影
 - [ ] (leaf) 离散误差方程与 h 无关稳定估计
 - [ ] (leaf) 由实际离散定义推出声明误差阶（无 LP 假设）
 
 ## Suggested Lean files
 
+- `HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean`
 - `HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean`
+- `HOFVM/PFRTTri/ReferenceInterpolationRT1.lean`
+- `HOFVM/PFRTTri/ReferenceInterpolationRT2.lean`
+- `HOFVM/PFRTTri/ReferenceInterpolationResidual.lean`
+- `HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean`
 - `HOFVM/PFRTTri/ReferencePhysicalLoad.lean`
+- `HOFVM/PFRTTri/ReferencePressureProjection.lean`
 
 ## Guardrails
 

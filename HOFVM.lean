@@ -149,3 +149,6 @@ import HOFVM.PFRTTri.ReferencePressureProjection
 import HOFVM.PFRTTri.ReferenceGlobalLoadAssembly
 import HOFVM.PFRTTri.ReferenceDiscreteErrorEquation
 import HOFVM.PFRTTri.ReferenceMixedConvergenceInterface
+import HOFVM.PFRTTri.ReferenceGlobalContinuityFirstLevelRT1
+import HOFVM.PFRTTri.ReferencePressureProjectionLebesgue
+import HOFVM.PFRTTri.ReferenceInterpolationResidual

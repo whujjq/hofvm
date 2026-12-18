@@ -26,7 +26,7 @@
   - acceptance: 真实插值/压力投影
   - acceptance: 离散误差方程与 h 无关稳定估计
   - acceptance: 由实际离散定义推出声明误差阶（无 LP 假设）
-- `L_P4` [partial] P4：零调优参数
+- `L_P4` [open] P4：零调优参数
   - acceptance: 全局格式定义和边界/装配中无调优参数
   - acceptance: 所有常数 h 无关且不为经验拟合
 - `L_B` [partial] B：全部边界条件与全局边界行
@@ -41,13 +41,20 @@
 
 ## Links (highest priority first)
 
+- E_error_P3 [open, p2] I_error -> L_P3: 从误差方程、稳定性和插值逼近推出 P3/P4 根收敛
+  - next: mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍为假设，0/3 具体实例）；补齐 global mesh/boundary、stability、approximation、consistency 后才能标 partial/proved
+  - acceptance: concrete global stability instance; concrete global interpolation/projection approximation; concrete residual consistency and h_n→0 root
+  - files: HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean
+- E_Rformat_P4 [open, p3] R_format -> L_P4: 从格式定义证明无调优参数
+  - next: 尚无专门 no-tuning Lean 定理；先完整 global format 再审计所有常数/边界
+  - acceptance: zero tuning parameters in global format
 - E_Rspec_global [partial, p1] R_spec -> I_global: 从 spec 的全局自由度语义构造 stacked constraint 与耦合 KKT
   - next: 两胞 RT1/RT2 全矩实例已证；继续一般多胞/全局物理 C rank
   - acceptance: Bstack injective on a non-vacuous full-moment instance
 - E_global_P2 [partial, p1] I_global -> L_P2: 全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性
-  - next: 两胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞共享面 C 的 rank 与全局 Bstack 单射
+  - next: 两胞 RT1/RT2 与第一层四胞 RT1 全矩 C/Bstack 已证；下一步 RT2 第一层四胞、一般多胞和物理朝向
   - acceptance: RT2 and general multi-cell shared-face all-moment C rank proof
-  - files: HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean, HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean
+  - files: HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean, HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean, HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean
 - E_global_P5 [partial, p1] I_global -> I_P5: 由全局耦合 flux/pressure 与共享面粘合连接 P5 全矩物理守恒
   - next: 从完整 C/Bstack 和 physical face moment 定义全局 P5 balance
   - acceptance: global all-moment physical bridge
@@ -59,9 +66,9 @@
   - acceptance: global physical load/solution and actual discrete error equation
   - files: HOFVM/PFRTTri/ReferencePhysicalLoad.lean, HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean
 - E_Rmodel_interp [partial, p2] R_model -> I_interp: 从精确解假设构造真实 RT/P 插值与压力投影
-  - next: RT1/RT2 参考胞插值与 P1/P2 projection 已证；下一步完整 P1 commuting diagram、Lebesgue bridge、Piola pullback 与 global piecewise interpolant/projection
+  - next: RT1/RT2 参考胞插值、P1/P2 projection 与多项式 Lebesgue bridge 已证；下一步 global piecewise interpolant、Piola pullback、完整 P1 commuting diagram
   - acceptance: canonical RT/P interpolation/projection definition + real moment bridge
-  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean, HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean
 - E_Rspec_boundary [partial, p2] R_spec -> I_boundary: 从 spec 边界规则构造全局边界行/数据提升/兼容
   - next: 全局 Dirichlet/Neumann/mixed partition、纯 Neumann 均零 gauge、constraint RHS shift
   - acceptance: all boundary cases global existence/compatibility
@@ -75,10 +82,6 @@
   - next: 定义 global boundary partition、Neumann lift、weak-Dirichlet load 汇总、pure-Neumann gauge/compatibility
   - acceptance: global boundary rows and data for all boundary classes; constraint RHS shift included
   - files: HOFVM/PFRTTri/ReferenceWeakDirichletLoad.lean, HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean
-- E_error_P3 [partial, p2] I_error -> L_P3: 从误差方程、稳定性和插值逼近推出 P3/P4 根收敛
-  - next: 抽象 mixed convergence interface 已证；下一步具体化 r=1/r=2 的 global stability、插值/投影逼近与 residual consistency
-  - acceptance: declared order convergence root
-  - files: HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean
 - E_global_error [partial, p2] I_global -> I_error: 全局耦合 KKT 解进入误差方程
   - next: global cell load RHS 与 block/reduced load KKT 已证；下一步完整 stacked coupled RHS shift、global solution consistency 与 error equation
   - acceptance: concrete scheme error equation
@@ -87,9 +90,9 @@
   - next: 一般深度、全矩面朝向、全局边界项
   - acceptance: all-depth/all-moment conservation
 - E_interp_error [partial, p2] I_interp -> I_error: 由插值/投影构造离散解误差方程
-  - next: 代数误差方程已定义；下一步把真实 RT1/RT2 插值/压力投影残差代入并形成具体的 interpolation/consistency 误差方程
+  - next: 参考胞 RT1/RT2 interpolation+projection 残差与代数误差方程已证；下一步真实 interpolation residual consistency 与 global residual
   - acceptance: error equation
-  - files: HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean, HOFVM/PFRTTri/ReferenceInterpolationRT1.lean, HOFVM/PFRTTri/ReferenceInterpolationRT2.lean, HOFVM/PFRTTri/ReferencePressureProjection.lean
+  - files: HOFVM/PFRTTri/ReferenceInterpolationResidual.lean, HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean
 - E_K_leaf [partial, p3] I_K -> L_P2: P2 KKT/核闭合
   - next: global physical constraint rank
   - acceptance: global KKT bijection
@@ -100,9 +103,6 @@
 - E_Rformat_K [partial, p3] R_format -> I_K: 从离散定义推出局部/约化 KKT 核与可解性
   - next: 将 local KKT 与全局 stacked constraint 连接
   - acceptance: global KKT bijection with real B/C
-- E_Rformat_P4 [partial, p3] R_format -> L_P4: 从格式定义证明无调优参数
-  - next: 完整 global format 与所有常数/边界 no-parameter 审计
-  - acceptance: zero tuning parameters in global format
 - E_Rformat_W [partial, p3] R_format -> I_W: 从物理/参考胞定义推出质量 SPD/coercivity
   - next: 将 reference/块 SPD 与真实物理几何和全局装配连接
   - acceptance: global physical W SPD

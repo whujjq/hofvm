@@ -109,6 +109,7 @@
       "status": "partial",
       "description": "通用 finite-index KKT、block W、stacked B,C；两胞 RT1/RT2 全矩连续性实例已证；一般多胞物理 C rank 未证。",
       "lean_files": [
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean",
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean",
         "HOFVM/PFRTTri/ReferenceGlobalCoupledAssembly.lean"
@@ -150,6 +151,7 @@
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
         "HOFVM/PFRTTri/ReferencePressureProjection.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean",
         "HOFVM/PFRTTri/ReferenceRealMomentFunctional.lean"
       ]
     },
@@ -162,6 +164,7 @@
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
         "HOFVM/PFRTTri/ReferenceGlobalLoadAssembly.lean",
+        "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
         "HOFVM/PFRTTri/ReferencePhysicalLoad.lean"
       ]
     },
@@ -239,14 +242,13 @@
       "id": "L_P4",
       "kind": "leaf",
       "title": "P4：零调优参数",
-      "status": "partial",
+      "status": "open",
       "acceptance": [
         "全局格式定义和边界/装配中无调优参数",
         "所有常数 h 无关且不为经验拟合"
       ],
-      "lean_files": [
-        "research/energy/candidates/pf-rt-tri/spec.md"
-      ]
+      "lean_files": [],
+      "description": "P4 零调优参数目前是 spec 条文与物理格式设计属性；尚无专门 Lean no-tuning 定理/全局格式审计。"
     },
     {
       "id": "L_B",
@@ -366,14 +368,15 @@
       "status": "partial",
       "priority": 2,
       "obligation": "从精确解假设构造真实 RT/P 插值与压力投影",
-      "next": "RT1/RT2 参考胞插值与 P1/P2 projection 已证；下一步完整 P1 commuting diagram、Lebesgue bridge、Piola pullback 与 global piecewise interpolant/projection",
+      "next": "RT1/RT2 参考胞插值、P1/P2 projection 与多项式 Lebesgue bridge 已证；下一步 global piecewise interpolant、Piola pullback、完整 P1 commuting diagram",
       "acceptance": [
         "canonical RT/P interpolation/projection definition + real moment bridge"
       ],
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
         "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
-        "HOFVM/PFRTTri/ReferencePressureProjection.lean"
+        "HOFVM/PFRTTri/ReferencePressureProjection.lean",
+        "HOFVM/PFRTTri/ReferencePressureProjectionLebesgue.lean"
       ]
     },
     {
@@ -435,13 +438,14 @@
       "status": "partial",
       "priority": 1,
       "obligation": "全局耦合装配解决 P2 的 B/C 单射与 KKT 稳定性",
-      "next": "两胞 RT1/RT2 全矩 C/Bstack 已证；下一步一般多胞共享面 C 的 rank 与全局 Bstack 单射",
+      "next": "两胞 RT1/RT2 与第一层四胞 RT1 全矩 C/Bstack 已证；下一步 RT2 第一层四胞、一般多胞和物理朝向",
       "acceptance": [
         "RT2 and general multi-cell shared-face all-moment C rank proof"
       ],
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceGlobalContinuityRT1.lean",
-        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean"
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityRT2.lean",
+        "HOFVM/PFRTTri/ReferenceGlobalContinuityFirstLevelRT1.lean"
       ]
     },
     {
@@ -499,15 +503,13 @@
       "status": "partial",
       "priority": 2,
       "obligation": "由插值/投影构造离散解误差方程",
-      "next": "代数误差方程已定义；下一步把真实 RT1/RT2 插值/压力投影残差代入并形成具体的 interpolation/consistency 误差方程",
+      "next": "参考胞 RT1/RT2 interpolation+projection 残差与代数误差方程已证；下一步真实 interpolation residual consistency 与 global residual",
       "acceptance": [
         "error equation"
       ],
       "lean_files": [
-        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean",
-        "HOFVM/PFRTTri/ReferenceInterpolationRT1.lean",
-        "HOFVM/PFRTTri/ReferenceInterpolationRT2.lean",
-        "HOFVM/PFRTTri/ReferencePressureProjection.lean"
+        "HOFVM/PFRTTri/ReferenceInterpolationResidual.lean",
+        "HOFVM/PFRTTri/ReferenceDiscreteErrorEquation.lean"
       ]
     },
     {
@@ -529,12 +531,14 @@
       "id": "E_error_P3",
       "from": "I_error",
       "to": "L_P3",
-      "status": "partial",
+      "status": "open",
       "priority": 2,
       "obligation": "从误差方程、稳定性和插值逼近推出 P3/P4 根收敛",
-      "next": "抽象 mixed convergence interface 已证；下一步具体化 r=1/r=2 的 global stability、插值/投影逼近与 residual consistency",
+      "next": "mixed_declared_order_error 仅为条件模板（stability/approx/consistency 仍为假设，0/3 具体实例）；补齐 global mesh/boundary、stability、approximation、consistency 后才能标 partial/proved",
       "acceptance": [
-        "declared order convergence root"
+        "concrete global stability instance",
+        "concrete global interpolation/projection approximation",
+        "concrete residual consistency and h_n→0 root"
       ],
       "lean_files": [
         "HOFVM/PFRTTri/ReferenceMixedConvergenceInterface.lean",
@@ -545,10 +549,10 @@
       "id": "E_Rformat_P4",
       "from": "R_format",
       "to": "L_P4",
-      "status": "partial",
+      "status": "open",
       "priority": 3,
       "obligation": "从格式定义证明无调优参数",
-      "next": "完整 global format 与所有常数/边界 no-parameter 审计",
+      "next": "尚无专门 no-tuning Lean 定理；先完整 global format 再审计所有常数/边界",
       "acceptance": [
         "zero tuning parameters in global format"
       ]
