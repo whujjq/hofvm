@@ -3667,6 +3667,21 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
   - 已按审查修正 docs 中 “Dirichlet” 命名、constraint 约定、hanti 零阶面矩、
     pure-Neumann 单向兼容与 gauge 差异等 scope 描述。
 
+### 0.9b321 Goal Round 293 补充：weak-constraint bridge 变异测试与 911 定理 gate（2026-12-18）
+
+- 对 `mixed_rt1_kkt_weak_exists_unique` 的结论 `kktMap ... z = rhs` 做
+  `= 0` 变异：**MUTATION KILLED**；
+- 运行 `python3 scripts/lean_verify.py gate`：
+  - Overall PASS，`lake build` PASS；
+  - Files audited 133；
+  - Placeholders/axioms 0；
+  - 911 theorems checked，0 failures；
+  - 876 unconditional、35 conditional；
+  - theorem-tree sync files=133，missing_files=[]；
+- 更新 README/状态报告计数；
+- 仍待：weak Dirichlet `G_D`、其他边组合、递归 incidence/胶合、全局装配、
+  真实插值/离散解、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
