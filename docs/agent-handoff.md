@@ -3422,6 +3422,20 @@ cell-centered 或 dual-cell 守恒）；PDE/网格/制造解/边界/系数类/�
 - 仍待：mixed 边界、非齐次 Neumann 数据、跨胞兼容性、真实全局装配、真实
   插值/离散解、P5 全局根定理与最终收口。
 
+### 0.9b304 Goal Round 284 进展：局部 pure-Neumann 兼容条件（2026-12-18）
+
+- 新增 `HOFVM/PFRTTri/ReferencePureNeumannCompatibility.lean` 并接入
+  `HOFVM.lean`：
+  - `gaugeSquareKKT_multiplier_zero_of_compatible`；
+  - `freeWeakConstraintMatrixRT1/RT2_mulVec_constantPressureVec*`；
+  - `referenceRT1_pureNeumann_compatible_exists_unique`；
+  - `referenceRT2_pureNeumann_compatible_exists_unique`；
+  - 压力 RHS 与常数核向量正交时 gauge 乘子为零，得到 pure-Neumann 相容
+    唯一解；
+  - 标准三公理，`lake build HOFVM` 成功。
+- 仍待：全局纯 Neumann 兼容/边界数据、mixed 边界、跨胞兼容性、真实全局
+  装配、P5 与最终收口。
+
 ### 0.9b250 Goal Round 251 进展：递归 gate 通过 674 定理（2026-12-17）
 
 - 运行 `python3 scripts/lean_verify.py gate`：
